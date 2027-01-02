@@ -28,7 +28,7 @@ import { LOVED, ICO_LOVED, lovedBlock, freeChip, freeOf, freeRow } from "./benef
 import { onComputer } from "./chat.js";
 import { CMP, baseOf, similarBlock, cmpAttr, clubHint, bestSize, renderCmp, renderSectorAdd, plural, q0Of, qtyOf, leaveCompare, qtySelector, departmentSelector, setCMP_REG, enabledDepartments } from "./compare.js";
 import { renderHero } from "./home.js";
-import { DET_OPEN, historyBlock, choiceBox, writeOffChip, purchaseDetails, lowRow, whenPrices, putRow } from "./list-item.js";
+import { DET_OPEN, historyBlock, choiceBox, writeOffChip, purchaseDetails, lowRow, usualRow, whenPrices, putRow } from "./list-item.js";
 import { itemIcon, currentList, listObj, listsOn, inCurrentList, listName, renderLists, didNotReply, asList } from "./lists.js";
 import { renderSameAsks } from "./same-question.js";
 import { IC_ACTIONS } from "./offers.js";
@@ -127,7 +127,7 @@ function drawList(){
         // O quadro só com o aviso e a sugestão numa linha dela; embaixo, as ações retraídas
         errorB ? html`<span class="i-wait i-error" role="status">${errorB}</span>` : hated ? html`<span class="i-wait">Só achei ${hated}, que está nos odiados.</span>` : itNothing(x.it.produto) ? html`<span class="i-wait">${itNothing(x.it.produto)}</span>` : expiredOf(x.it.produto) ? html`<span class="i-wait">${expiredOf(x.it.produto)}: o encarte venceu.</span>` : searched ? html`<span class="i-wait">A última busca não achou.${silentTxt}</span>${sug ? html`<span class="i-tried">Quis dizer <button type="button" class="link fix-btn" data-de="${x.it.produto}" data-para="${sug}">${sug}</button>? Toque no nome para trocar.</span>` : ''}` : ''}</div
         >${
-        actions}${separateBlock(x)}${searchedBlock(x.it.produto, '')}${backRow(x)}${
+        usualRow(x.it.produto)}${actions}${separateBlock(x)}${searchedBlock(x.it.produto, '')}${backRow(x)}${
       purchasesRow(x)}${refusedRow(x)}${
         actionsBlock(html`<button type="button" class="ghost big ic-btn i-search" data-buscapreco="${x.i}" aria-busy=${searching ? 'true' : nothing}><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.TAG)}</svg>${searching ? itSearchTxt(x.it.produto) : 'Buscar preço'}</button><button
           type="button" class="ghost big ic-btn i-brand" data-buscaitem="${x.i}"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.SEARCH)}</svg>Buscar item</button>`)}</li>`;

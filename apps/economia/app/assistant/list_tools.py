@@ -7,7 +7,7 @@ from assistant import common, own_price_tools, restock_tools
 from data import config, export
 from helpers import dates, money, text_economia as text
 from integrations import inventory, purchases
-from services import forgotten, allergy, at_home, cheapest, generics, item_fields, item_record, item_wait, offers, popular_pharmacy, price_history, purchase_record, restock, running_out, same_question, shopping_account, shopping_list, spending, tastes, price_tiers
+from services import forgotten, allergy, at_home, cheapest, generics, item_fields, item_record, item_wait, offers, popular_pharmacy, price_history, purchase_record, restock, running_out, same_question, shopping_account, shopping_list, spending, tastes, price_tiers, usual_store
 from stores import site_age
 from assistant import schema
 from shared.text_sizes import NAME
@@ -63,6 +63,8 @@ def _tool_list(a, cfg, of):
                 parts.append("é um parecido: nenhuma loja tem o produto certo")
         elif not site_age.new_sites_txt(i):
             parts.append(tastes.no_price_txt(i))
+            usual = usual_store.usual_of(book.days.get(text.norm(i["produto"])))
+            parts += [usual_store.usual_txt(usual).rstrip(".")] if usual else []
         parts += [f'{p["loja"]} {money.br_price(money.unit_price(p, i["quantidade"]))} fora da conta: a casa não compra {p["parte"]} ali' for p in i["precos"] if p.get("parte")][:2]
         if choices.get(text.norm(i["produto"])):
             parts.append(choices[text.norm(i["produto"])])

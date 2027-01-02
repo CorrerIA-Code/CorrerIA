@@ -15,6 +15,11 @@ def within(distances, way):
     return {s for s, km in distances.items() if km <= reach} or {min(distances, key=distances.get)}
 
 
+def reaches(km, way):
+    reach = WAYS.get(way, WAYS["carro"])[1]
+    return not reach or km <= reach
+
+
 def kilos(base, item, count):
     """Os quilos do que se leva de um item (o litro conta como um quilo); 0 no que não diz o tamanho."""
     size, chosen = money.measurement((base or {}).get("quantidade"), (base or {}).get("unidade")), item.get("escolha") if isinstance(item, dict) else None

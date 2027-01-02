@@ -42,7 +42,7 @@ function priceHere(x, id){
 export function purchaseItems(id){
   var fromHere = arr(ITINERARY && ITINERARY.pl.lojas[id]).map(function(z){ return {k:norm(z.x.it.produto), n:z.x.it.produto, q:z.x.n, a:z.x.it.quanto || '', o:z.x.it.recado || '', v:priceEach(z.y, z.x.n), g:priceSign(z.y), d:stoppedHint(z, id), s:watchedAt(z.x.it.produto, id)}; });
   // e os sem preço aqui, que a loja pode ter: os do tipo dela (um remédio não aparece no mercado)
-  if (fromHere.length) fromHere = fromHere.concat(ITINERARY.pl.fora.concat(ITINERARY.sem).filter(function(x){ return inSector(departmentOf(x.it.produto))(id); }).map(function(x){ return priceHere(x, id); }));
+  if (fromHere.length || (ITINERARY && ITINERARY.pl.costuma[id])) fromHere = fromHere.concat(ITINERARY.pl.fora.concat(ITINERARY.sem).filter(function(x){ return inSector(departmentOf(x.it.produto))(id); }).map(function(x){ return priceHere(x, id); }));
   return fromHere;
 }
 export function openPurchase(id){

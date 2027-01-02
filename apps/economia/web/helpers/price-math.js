@@ -24,8 +24,10 @@ import { yearDate, brDate, fmtDayISO, longDay, daysUntil, todayISO, norm, total,
 import { activeCategory } from "./offers.js";
 import { withoutRefused, productOf } from "./not-this.js";
 import { dealsFor, pctOff, unitWith } from "./own-discount.js";
+import { paidByStore, paidOnTxt } from "./last-paid.js";
 import { lowestFor, tiersOf } from "./price-tiers.js";
 import { notBoughtAt } from "./store-parts.js";
+import { streetStore } from "./usual-store.js";
 
 // ===== Minha lista =====
 // Quantas vezes o de sempre a compra deste dia levou (o `levou` do item: {n: quantos, x: quantas vezes o tamanho}); a de antes de isto ser guardado vale 1
@@ -167,7 +169,7 @@ export function linkArrow(l){ return html`<span class="i-open">${l.achado ? 'Abr
 // passa da meia-noite é uma só: 1 hora de folga. O servidor faz a mesma conta para o CorrerIA (vistos_antes)
 export function watchedAt(product, id){
   var vs = (itemOf(product) || {}).vistos || {}, t = vs[id] ? +new Date(vs[id].em) : 0;
-  if (!t) return '';
+  if (!t){ var paid = paidHere(product).filter(function(y){ return y.id === id; })[0]; return paid ? paidOnTxt(paid.pago) : ''; }
   var last = Math.max.apply(null, Object.keys(vs).map(function(r){ return +new Date(vs[r].em) || 0; }).concat(+new Date(D.gerado_em) || 0));
   var day = last - t > 36e5 ? fmtDayISO.format(new Date(t)) : '';
   return day && day < fmtDayISO.format(new Date(last)) ? 'visto em ' + brDate(day) : '';
@@ -208,9 +210,16 @@ function onceDrawn(what, product, fn){
   return DRAWN.get(k);
 }
 export function pricesOf(product, n){ return onceDrawn('p' + (n || 1), product, function(p){ return countsPrices(p, n); }).slice(); }
+// O que a casa pagou nas lojas da rua que a busca não trouxe (o _paid_rows do servidor): o preço já é o do caixa, sem outro desconto
+function paidHere(product){ return onceDrawn('pago', product, readsPaid); }
+function readsPaid(product){
+  var it = listedItem(product), item = itemOf(product), s = departmentOf(product); if (!it || it.setor === FAIR) return [];
+  return paidByStore(it).map(function(p){ var v = Math.round(p.preco * 100) / 100; return {id:streetStore(p.loja), v:v, preco:v, frete:0, pago:p.dia, velho:p.velho, link:''}; })
+    .filter(function(y){ return y.id && !(item && item.precos && y.id in item.precos) && (!s || catOf(y.id) === s); });
+}
 function countsPrices(product, n){
-  var item = itemOf(product);
-  if (!item || !item.precos) return [];
+  var item = itemOf(product), mine = paidHere(product).filter(function(y){ return !y.velho && !notBoughtAt(y.id, product); });
+  if (!item || !item.precos) return byCost(mine, n);
   // O preço à parte (sem tamanho, ou fora do comum: um kit) não entra; o parecido (a busca solta) vem depois dos achados pelo nome e nunca é o mais
   // barato deles. Tudo o que o cartão diz (o mais barato, a economia, o por litro do item nos Similares e no Comparar tamanhos) sai desta lista
   var links = item.links || {}, seenItems = item.vistos || {}, ap = item.a_parte || {}, pair = arr(SIMILAR[norm(product)]);
@@ -222,11 +231,11 @@ function countsPrices(product, n){
       if (x.link && x.via === 'web' && !marketLink(id, x.link)) x.link = '';  // Preço da IA num marketplace: Procurar nele
       if (G[id] && pair.indexOf(G[id].nome) >= 0) x.parecido = true;
       return x;
-    }).filter(function(x){ return x.v > 0; }), n);
+    }).filter(function(x){ return x.v > 0; }).concat(mine), n);
 }
 // O preço que veio sem tamanho, ou com o preço por litro mais de 3 vezes o dos outros (um kit), aparece numa linha à parte, com o porquê, fora das
 // contas 1.144.0: e o preço baixo demais (o erro da loja) e o muito diferente do único outro, que pede para conferir
-var PQ_SEPARATE = {kit:'preço fora do comum: pode ser um kit', baixo:'preço baixo demais: confira na loja', confira:'os preços estão muito diferentes: confira'};
+var PQ_SEPARATE = {kit:'preço fora do comum: pode ser um kit', baixo:'preço baixo demais: confira na loja', confira:'os preços estão muito diferentes: confira', pago:'faz mais de um mês: fora da conta'};
 // E o de um site com menos de 6 meses (o servidor diz: a_parte «novo» e o dia em sites_novos), com os outros tamanhos dele
 function partOf(product){
   var item = itemOf(product), ap = (item && item.a_parte) || {}, links = (item && item.links) || {}, sn = (item && item.sites_novos) || {};
@@ -235,6 +244,7 @@ function partOf(product){
     .map(function(id){ var x = ownPrice(priceOf(id, item.precos[id]), product, item.precos[id]), part = notBoughtAt(id, product); x.link = links[id] || ''; x.parte = part; x.motivo = part ? 'nao_compro' : ap[id]; x.novo = part ? '' : sn[id]; return x; })
     .concat(arr(item && item.tamanhos).filter(function(t){ return t.site_novo && serve(t.rede); }).map(function(t){
       var x = priceOf(t.rede, t); x.link = t.fonte || ''; x.obs = t.embalagem || ''; x.novo = t.site_novo; x.tam = item.base ? measurementTxt(Number(t.quantidade), item.base) : ''; return x; }))
+    .concat(paidHere(product).map(function(y){ var part = notBoughtAt(y.id, product); return Object.assign({}, y, {parte:part, motivo:part ? 'nao_compro' : 'pago'}); }).filter(function(y){ return y.parte || y.velho; }))
     .filter(function(x){ return x.v > 0; });
 }
 export function separateBlock(x){

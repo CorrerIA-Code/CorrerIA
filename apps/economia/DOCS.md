@@ -297,6 +297,12 @@ Quando a loja publica o preço de atacado («a partir de 12 unidades»), ele fic
 
 Viu na prateleira? Anote em **Comprar agora › Preço por quantidade**. O anotado vale por 30 dias.
 
+### O que você pagou vale como preço da loja
+
+O mercadinho sem site não aparece em busca nenhuma. Quando você responde o **Quanto pagou?** com a loja, o último preço pago passa a valer para ela: na lista, no Roteiro e no **Mandar a lista**, com «você pagou, em 3 de janeiro». Onde a busca trouxe um preço, vale o da busca.
+
+Depois de um mês, o preço continua à vista, com a data, e sai da conta do mais barato. Precisa ser uma loja do seu **Onde**; em outra embalagem, o preço não vale.
+
 ### Histórico de preços
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/historico-precos.webp" width="260" alt="O Histórico de preços de um café"></p>
@@ -304,6 +310,8 @@ Viu na prateleira? Anote em **Comprar agora › Preço por quantidade**. O anota
 A cada busca, o EconomIA guarda o menor preço de cada item, um por dia. No Agora, o item com dois dias ou mais mostra o gráfico, o menor, o maior e a média. Com menos de uma semana, ainda é cedo para dizer se é promoção de verdade. Ele entra no Backup; no Exportar, não.
 
 O que você pagou entra pelo **Quanto pagou?** ou pelo CorrerIA. A foto da nota, mandada na conversa dele, é lida pela IA, sem o CPF e o nome, e nada é anotado antes do seu Sim.
+
+**Costuma sair mais barato**: no item sem preço e no Histórico, uma frase diz a loja que mais vezes teve o menor preço: «Nos últimos três meses, costuma sair mais barato no Atacado Estrela: em 8 de 11 vezes.» Aparece com quatro dias guardados ou mais, quando uma loja ganha mais da metade. É o que já aconteceu, não uma promessa.
 
 **Costuma baixar**: quando o preço cai e volta de tempos em tempos, o item diz «Costuma baixar a cada 6 semanas. A última foi há 5.» Uma baixa é um preço pelo menos 8% abaixo do normal, que depois volta. Aparece com três ou mais. A próxima pode não vir.
 
@@ -390,6 +398,8 @@ O EconomIA testa as combinações e mostra:
 - a loja, o tamanho ou o similar que você escolheu para um item, se escolheu;
 - a loja que só vende um item da lista, como o pet shop da ração, mesmo com muitos mercados por perto;
 - só o produto certo: um **Parecido** entra apenas quando nenhuma loja tem o que você pediu;
+- o item sem preço em nenhuma loja, na loja em que ele **costuma sair mais barato**, com o porquê: numa das paradas ou, se couber no seu máximo, em mais uma. Ele não entra no total;
+- a loja que mais vezes teve o menor preço dos seus itens, nos últimos três meses;
 - quanto uma parada a mais economizaria. Se for pouco, ele recomenda menos.
 
 O total é o dos produtos, sem o combustível.

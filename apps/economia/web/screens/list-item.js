@@ -1,4 +1,5 @@
 /* Lista: os detalhes de um item. */
+import { usualOf, usualTxt } from "../helpers/usual-store.js";
 import { priceTimes } from "../helpers/how-much.js";
 import { isRunningOut } from "../helpers/running-out.js";
 import { shortWhen } from "../components/ai-usage.js";
@@ -62,6 +63,8 @@ export function writeOffChip(x){
   var b = writeOffOf(x);
   return b && (b.agora || b.esperar) ? html` <span class="chip seal">${b.agora ? 'Na baixa' : 'Dá para esperar'}</span>` : '';
 }
+// no item sem preço: onde ele costuma sair mais barato
+export function usualRow(product){ var u = usualOf(product); return u ? html`<p class="i-choice-note num">${usualTxt(u)}</p>` : ''; }
 function contraMedia(v, media){
   var pct = media ? Math.round((v - media) / media * 100) : 0;
   return pct === 0 ? 'na média' : Math.abs(pct) + '% ' + (pct < 0 ? 'abaixo' : 'acima') + ' da média';
@@ -82,12 +85,13 @@ export function historyBlock(x){
     class="hist-average" x1="${P}" x2="${W - P}" y1="${Y(media).toFixed(1)}" y2="${Y(media).toFixed(1)}"/><polyline
     class="hist-line" points="${pts}"/><circle
     class="hist-dot" cx="${X(last).toFixed(1)}" cy="${Y(last[1]).toFixed(1)}" r="3.5"/></svg>`;
+  var usual = usualOf(x.it.produto);
   return html`<details class="i-detail i-hist" data-det="${k + '|hist'}" ?open=${live(!!(DET_OPEN[k + '|hist']))}><summary><svg
     class="detail-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.TRENDING_UP)}</svg>Histórico${hintTxt(contraMedia(last[1], media))}</summary><div
     class="i-size">${graph}<p
     class="hist-dates num"><span>${dm(d[0][0])}</span><span>${dm(last[0])}</span></p><p
     class="i-sub num">${last[0] === todayISO() ? 'Hoje' : 'Em ' + dm(last[0])} <b>${brl.format(last[1])}</b>${last[2] ? ' (' + asText(last[2]) + ')' : ''} · média <b>${brl.format(media)}</b> em ${d.length} dias</p><p
-    class="i-sub num">Menor <b>${brl.format(min)}</b> em ${dm(d[iMin][0])}${d[iMin][2] ? ' (' + asText(d[iMin][2]) + ')' : ''} · maior <b>${brl.format(max)}</b> em ${dm(d[iMax][0])}</p></div
+    class="i-sub num">Menor <b>${brl.format(min)}</b> em ${dm(d[iMin][0])}${d[iMin][2] ? ' (' + asText(d[iMin][2]) + ')' : ''} · maior <b>${brl.format(max)}</b> em ${dm(d[iMax][0])}</p>${usual ? html`<p class="i-sub num">${usualTxt(usual)}</p>` : ''}</div
     ></details>`;
 }
 // «R$ 18,99, não compensa»: o online sem abrir a linha

@@ -12,6 +12,7 @@ export function within(distances, way){
   var near = ids.filter(function(id){ return distances[id] <= reach; });
   return near.length ? near : [ids.toSorted(function(a, b){ return distances[a] - distances[b]; })[0]];
 }
+export function reaches(km, way){ var reach = wayOf(way)[2]; return !reach || km <= reach; }
 // os quilos do que se leva deste item (o litro conta como um quilo); 0 no que não diz o tamanho
 export function kilosOf(x){
   var b = (itemOf(x.it.produto) || {}).base || {}, each = TO_KILOS[String(b.unidade || '').toLowerCase()] * Number(b.quantidade);

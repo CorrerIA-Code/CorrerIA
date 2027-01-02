@@ -11,7 +11,7 @@ from helpers import dates, money, text_economia as text
 from integrations import google_quota, quotas, serpapi, tomtom
 from matching import same_item, size, vocabulary
 from search import answers, brands, compare, focused, queue, run as search_run
-from services import allergy, cheapest, fair_price, generics, numbers, offers, options, popular_pharmacy, price_history, reviews, shopping_list, spending, tastes
+from services import allergy, cheapest, fair_price, generics, numbers, offers, options, popular_pharmacy, price_history, reviews, shopping_list, spending, tastes, usual_store
 import settings
 from stores import cart, direct as stores_direct, map as map_mod, sites
 from assistant import schema
@@ -132,6 +132,8 @@ def _tool_price(a, cfg, of):
             rows.append(offers._prices_row(data, of, book.base(data["produto"])))
         else:
             rows.append(f"{config.name_of_item(item)} está na lista, mas " + (tastes.no_price_txt(data) if data and (data.get("so_odiado") or data.get("encarte_vencido")) else "ficou sem preço na última busca") + "." + _who_was_silent(of))
+        usual = usual_store.usual_of(book.days.get(text.norm(config.name_of_item(item))))
+        rows += [usual_store.usual_txt(usual)] if usual else []
         if free_of_charge.get(text.norm(config.name_of_item(item))):
             rows.append(f"{config.name_of_item(item)}: {popular_pharmacy.free_txt(free_of_charge[text.norm(config.name_of_item(item))])}.")
         if price_history._drop_txt(cfg, item):
@@ -238,6 +240,8 @@ def _tool_price_history(a, cfg, of):
         item = next((i for i in cfg.get("lista") or [] if text.norm(config.name_of_item(i)) == text.norm(h["nome"])), h["nome"])
         if price_history._drop_txt(cfg, item):
             rows.append(price_history._drop_txt(cfg, item))
+        usual = usual_store.usual_of(h.get("dias"))
+        rows += [usual_store.usual_txt(usual)] if usual else []
         rows.append("Os últimos: " + "; ".join(f"{dates.br_date(d)[:5]} {money.br_price(p)}" for d, p, _ in days[-8:]) + ".")
         pg = spending.paid_for(h["nome"])
         if pg:
@@ -260,6 +264,8 @@ def _tool_price_history(a, cfg, of):
         last = days[-1]
         rows.append(f"- {name}: {money.br_price(last[1])}" + (f" ({last[2]})" if last[2] else "") + (f", visto pela última vez em {dates.br_date(last[0])}, não é o preço de agora" if last[0] < searched else "")
                     + f", {price_history._contra_media(last[1], media)} de {len(days)} dias ({money.br_price(media)}); o menor foi {money.br_price(smaller[1])}.")
+    usual = usual_store.usual_of_list(cfg, usual_store.kept_days())
+    rows += [usual_store.usual_list_txt(usual)] if usual else []
     return "\n".join(rows)
 
 

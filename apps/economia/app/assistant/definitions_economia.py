@@ -36,7 +36,7 @@ CORRERIA_TOOLS = [
      "descricao": "O preço de um produto em cada loja (da lista, pela última busca: o dia, o tamanho e o preço por quilo, litro ou "
                   "unidade), da mais barata à mais cara para a quantidade que está na lista, com o preço de cada uma e o total, e as ofertas que são esse produto; as de outro tamanho vêm à parte, para comparar pelo preço por medida. "
                   "Com mais de um item parecido na lista (dois leites), traz cada um: diga os dois ou pergunte qual. Com três baixas de preço "
-                  "ou mais no histórico, diz de quanto em quanto tempo o item costuma baixar e se dá para esperar; o passado não garante.",
+                  "ou mais no histórico, diz de quanto em quanto tempo o item costuma baixar e se dá para esperar; o passado não garante. Diz também em que loja o item costuma sair mais barato. O preço com «a casa pagou» é o que a própria casa disse, com o dia.",
      "entrada": schema._obj({"produto": schema.PRODUCT}, ["produto"])},
     {"nome": "escolher_marca", "titulo": "Escolher a marca", "grava": False, "apaga": False,
      "descricao": "As marcas de um produto sem marca (\"leite\", \"sabão em pó\") nas lojas com busca no site, como o Escolher a marca "
@@ -60,8 +60,8 @@ CORRERIA_TOOLS = [
                       "de_novo": {"type": "boolean"}}, ["produto"])},
     {"nome": "historico_precos", "titulo": "Histórico de preços", "grava": False, "apaga": False,
      "descricao": "O preço de um item da lista ao longo dos dias (o menor de cada dia, guardado a cada busca): o de agora contra a "
-                  "média, o menor e o maior, para saber se a promoção é de verdade, e de quanto em quanto tempo ele costuma baixar. Sem produto, os itens da lista com o preço de "
-                  "hoje contra a média deles, o que mais caiu primeiro.",
+                  "média, o menor e o maior, para saber se a promoção é de verdade, de quanto em quanto tempo ele costuma baixar e em que loja costuma sair mais barato. Sem produto, os itens da lista com o preço de "
+                  "hoje contra a média deles, o que mais caiu primeiro, e a loja que mais vezes teve o menor preço da lista.",
      "entrada": schema._obj({"produto": {"type": "string", "description": "O item da lista (o nome ou parte dele). Vazio: todos os da lista."}})},
     # o endereço da casa nunca sai por uma ferramenta; sem cep, a ferramenta pede o CEP
     {"nome": "preco_bom", "titulo": "Esse preço está bom?", "grava": False, "apaga": False,

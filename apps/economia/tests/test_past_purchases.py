@@ -42,7 +42,7 @@ class PastPurchases(Scenario):
         self.paid(SOAP, day(-2), 18.9, count=2)
         self.assertEqual(self.S.of_item(cfg, "sabao flor 1 kg"), [{"dia": day(-2), "quantos": 2, "loja": "Mercado Sol", "preco": 18.9},
                                                                   {"dia": day(-30), "quantos": 1}, {"dia": day(-60), "quantos": 1}])
-        self.assertEqual(self.S.last_prices(cfg), {SOAP: {"dia": day(-2), "preco": 18.9, "loja": "Mercado Sol"}})
+        self.assertEqual(self.S.last_prices(cfg), {SOAP: {"dia": day(-2), "preco": 18.9, "loja": "Mercado Sol", "lojas": [{"dia": day(-2), "preco": 18.9, "loja": "Mercado Sol"}]}})
 
     def test_as_de_cada_dia_com_a_loja_dita(self):
         """O item sem preço vai para a única loja do dia; no dia sem loja nenhuma, os itens ficam juntos."""
