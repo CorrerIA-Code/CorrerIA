@@ -5,7 +5,7 @@ import os
 import re
 import zipfile
 import zlib
-from datetime import date, datetime, timedelta
+from datetime import date, timedelta
 from xml.sax.saxutils import escape as xml_esc
 
 from ai import search_prompts
@@ -158,14 +158,10 @@ def list_data(cfg=None, of=None):
         rows = book.ranked(prod, n)
         hidden = {"rede", "online", "sem_frete"} | ({"total"} if n == 1 else set())
         ps = [{k: v for k, v in r.items() if k not in hidden} for r in rows]
-        pace = None
-        if len(purchases) >= 2:
-            ds = [datetime.strptime(d, "%Y-%m-%d") for d in purchases]
-            pace = max(1, round(sum((ds[k] - ds[k - 1]).days for k in range(1, len(ds))) / (len(ds) - 1)))
         cmp_ = cheapest.right_ones(ps)
         item = {"produto": prod, "quantidade": n, "mais_barato": cheapest.cheapest(ps), "precos": ps,
                 "economia": (round(money.unit_price(cmp_[-1], n) - money.unit_price(cmp_[0], n), 2) or None) if len(cmp_) > 1 else None,
-                "compras": purchases, "compra_a_cada_dias": pace}
+                "compras": purchases, "compra_a_cada_dias": (item_record.pace(it) or {}).get("media")}
         found = book.found.get(text.norm(prod)) or {}
         if not ps:
             item.update({k: found[k] for k in ("so_odiado", "encarte_vencido") if found.get(k)})

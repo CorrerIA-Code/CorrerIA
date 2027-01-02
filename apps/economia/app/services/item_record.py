@@ -52,17 +52,24 @@ def half_up(value):
     return int(value + 0.5)
 
 
+def average_gap(days):
+    """De quantos em quantos dias, em média, são as compras destes dias (AAAA-MM-DD, em ordem e sem repetir); None com menos de dois."""
+    if len(days) < 2:
+        return None
+    first, last = (datetime.strptime(d, "%Y-%m-%d") for d in (days[0], days[-1]))
+    return (last - first).days / (len(days) - 1)
+
+
 def pace(item):
     """{"media": de quantos em quantos dias, "volta": quando a última compra deve acabar}, ou None com menos de duas compras. Cada compra dura pelo que
     levou: a de 3 dura 3 vezes a de 1. Igual ao pace da tela."""
     days = sorted({c for c in (item.get("compras") or []) if dates.data_ok(c)}) if isinstance(item, dict) else []
-    if len(days) < 2:
+    gap = average_gap(days)
+    if gap is None:
         return None
-    first, last = (datetime.strptime(d, "%Y-%m-%d") for d in (days[0], days[-1]))
-    spent = (last - first).days
-    each = spent / sum(taken(item, d) for d in days[:-1])
+    each = gap * (len(days) - 1) / sum(taken(item, d) for d in days[:-1])
     lasts = max(1, half_up(each * taken(item, days[-1])))
-    return {"media": max(1, half_up(spent / (len(days) - 1))), "volta": (last + timedelta(days=lasts)).strftime("%Y-%m-%d")}
+    return {"media": max(1, half_up(gap)), "volta": (datetime.strptime(days[-1], "%Y-%m-%d") + timedelta(days=lasts)).strftime("%Y-%m-%d")}
 
 
 def merge_taken(target, *others):

@@ -1,20 +1,16 @@
 """O gráfico Reposição: real × planejada, dos Gráficos, do Relatório e da IA: a conta, a frase e o desenho."""
 import math
-import unicodedata
 from datetime import date
 
+from helpers import text_economia as text
 from matching import same_item
+from services import item_record
 from shared import pdf, pdf_parts
 
 RESTOCK_BEFORE, RESTOCK_AFTER = 0.75, 1.33  # o real ÷ o planejado
 RESTOCK_MAX = 8  # os que batem entram até aqui; os que não batem aparecem todos
 UNIT_DAYS = {"dia": 1, "semana": 7, "mes": 30.44}
 SHEET_ROWS = 20  # quantos cabem numa folha do PDF
-
-
-def norm(s):
-    s = unicodedata.normalize("NFKD", str(s or "")).encode("ascii", "ignore").decode().lower()
-    return " ".join(s.split())
 
 
 def num(v):
@@ -51,16 +47,15 @@ def restock(items, purchases):
     rows = []
     for r in items or []:
         cs = sorted({c for c in _purchases_of(r.get("nome"), purchases) if _data_ok(c)})[-6:]
-        if len(cs) < 2:
+        real = item_record.average_gap(cs)
+        if real is None:
             continue
-        ds = [date.fromisoformat(c) for c in cs]
-        real = sum((ds[i] - ds[i - 1]).days for i in range(1, len(ds))) / (len(ds) - 1)
         plan_data = (num(r.get("cada")) or 30) * UNIT_DAYS.get(r.get("unidade"), 1)
         q = real / plan_data if plan_data else 1
         rows.append({"nome": str(r.get("nome")), "real": int(pdf_parts.half_up(real)), "plano": int(pdf_parts.half_up(plan_data)), "compras": len(cs),
                        "estado": "antes" if q < RESTOCK_BEFORE else "depois" if q > RESTOCK_AFTER else "ok", "q": q})
     order = {"antes": 0, "depois": 1, "ok": 2}
-    rows.sort(key=lambda x: (order[x["estado"]], -abs(math.log(max(x["q"], 0.01))), norm(x["nome"])))
+    rows.sort(key=lambda x: (order[x["estado"]], -abs(math.log(max(x["q"], 0.01))), text.norm(x["nome"])))
     before = [x["nome"] for x in rows if x["estado"] == "antes"]
     after = [x["nome"] for x in rows if x["estado"] == "depois"]
     signal = "neutro" if not rows else "ruim" if before else "neutro" if after else "bom"

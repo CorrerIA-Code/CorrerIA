@@ -4,6 +4,7 @@ Uma baixa é o preço cair até BAIXO vezes o normal dele e depois voltar. O nor
 e depois, para o preço que sobe ao longo do ano não virar baixa no começo nem alta no fim."""
 from bisect import bisect_left, bisect_right, insort
 from datetime import date, timedelta
+from statistics import median
 
 LOW = 0.92     # o «Bom» do Esse preço está bom? (GOOD_PRICE_CHEAP, no fair_price.py): as duas contas nunca se desmentem
 DIALOG = 90      # os dias de cada lado que dizem o normal
@@ -20,11 +21,6 @@ def _day(s):
         return date.fromisoformat(s) if isinstance(s, str) and len(s) == 10 else None
     except ValueError:
         return None
-
-
-def _median(s):  # de uma lista em ordem
-    n = len(s)
-    return s[n // 2] if n % 2 else (s[n // 2 - 1] + s[n // 2]) / 2
 
 
 def _prices(days, today):
@@ -48,7 +44,7 @@ def _usual(ps):
         while (d - ps[ini][0]).days > DIALOG:
             del order[bisect_left(order, ps[ini][1])]
             ini += 1
-        out.append(_median(order))
+        out.append(median(order))
     return out
 
 
@@ -74,7 +70,7 @@ def account(days, today):
     now = low[-1]
     beginnings = [ps[t[0]][0] for t in fell if t in came_back or t[1] == len(ps) - 1]
     between = sorted((b - a).days for a, b in zip(beginnings, beginnings[1:]))
-    each = round(_median(between))
+    each = round(median(between))
     correct = bisect_right(between, each * (1 + SLACK)) - bisect_left(between, each * (1 - SLACK))
     if each < EVERY_MIN or correct * 4 < len(between) * 3 or (today - beginnings[-1]).days > 2 * each:  # sem ritmo, ou parou de baixar
         return None

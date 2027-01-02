@@ -206,11 +206,5 @@ def _pct(o):
     return round(100 * (src - by) / src) if src and by and src > by else 0
 
 
-def _median(xs):
-    s = sorted(xs)
-    n = len(s)
-    return round(s[n // 2] if n % 2 else (s[n // 2 - 1] + s[n // 2]) / 2, 2)
-
-
 def _brl3(v):
     return "R$ " + f"{v:.2f}".replace(".", ",")
