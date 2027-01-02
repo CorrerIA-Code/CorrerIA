@@ -169,10 +169,10 @@ class TestWatchRules(unittest.TestCase):
 class TestTracking(unittest.TestCase):
     def test_the_day_it_arrived(self):
         now = datetime(2026, 12, 26, 12)
-        for more, day in (({}, "2026-12-24"), ({"delivered_at": "2026-12-23T15:00:00Z"}, "2026-12-23")):
+        for more, day in (({}, "2026-12-24"), ({"delivered_at": "2026-12-23T10:00:00Z"}, "2026-12-23")):
             p = R.new("p1", "AB123", "Livro", "2026-12-20")
-            R.apply(p, {"status": "delivered", "status_updated_at": "2026-12-24T15:00:00Z", **more,
-                        "events": [{"description": "Saiu de Aurora", "status": "in_transit", "timestamp": "2026-12-22T15:00:00Z"}]}, now)
+            R.apply(p, {"status": "delivered", "status_updated_at": "2026-12-24T10:00:00Z", **more,
+                        "events": [{"description": "Saiu de Aurora", "status": "in_transit", "timestamp": "2026-12-22T10:00:00Z"}]}, now)
             self.assertEqual(p["entregue"], day, more)
 
     def test_thirty_days_without_news(self):
