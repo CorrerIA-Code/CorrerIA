@@ -3,10 +3,10 @@ import { setScreens } from "../components/other-app.js";
 import { setLastPaid } from "../helpers/last-paid.js";
 import { renderUsage, setUSAGE } from "../components/ai-usage.js";
 import { SEARCH_IT, itSearch, itSearching, renderSide, setSEARCHIT } from "../components/nav.js";
-import { EX, arr, $ } from "../core/boot.js";
+import { arr, $ } from "../core/boot.js";
 import { drawIcon } from "../components/icons.js";
 import { openMore, everything } from "../core/navigation.js";
-import { D, MODE, example, state, indexes, setD, setSample, ui } from "../core/state.js";
+import { D, MODE, example, state, indexes, setD, setSample, ui, useNothing } from "../core/state.js";
 import { storeAnswers } from "../core/server-data.js";
 import { norm } from "../helpers/format.js";
 import { validityError } from "../helpers/offers.js";
@@ -127,7 +127,7 @@ export function reloads(comp, silenced, stopped){  // calado: só os amados e os
     if (api.uso_ia){ setUSAGE(api.uso_ia); renderUsage(); }
     storeAnswers(api); setLastPaid(api.pago_antes); setScreens(api.telas);
     if (api.ofertas && api.ofertas.categorias){ setD(api.ofertas); setSample(false); indexes(); renderSync(); everything(); loadsRoutes(); if (!comp && !silenced && !stopped && !arr((api.busca || {}).avisos).length) toastAlone('Ofertas atualizadas'); }
-    else if (!example && MODE === 'addon'){ setD(EX); setSample(true); indexes(); renderSync(); everything(); }  // a casa mudou: as de antes não valem
+    else if (!example && MODE === 'addon'){ useNothing(); indexes(); renderSync(); everything(); }  // a casa mudou: as de antes não valem
     else if (comp) renderDeals();
     if (silenced) renderList();
     if (comp && ui.view === 'ofertas' && api.busca && arr(api.busca.avisos).length) toast(api.busca.avisos[0]);

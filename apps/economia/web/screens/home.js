@@ -1,4 +1,5 @@
 /* A tela Agora. */
+import { askCep } from "./new-house.js";
 import { showOnly } from "./only-these.js";
 import { pace } from "../helpers/pace.js";
 import { priceTimes } from "../helpers/how-much.js";
@@ -19,12 +20,11 @@ import { isTracking } from "../helpers/stores.js";
 import * as icons from "../shared/icon-set.js";
 import { draw, desenhoSvg, html, nothing } from "../shared/lit.js";
 import { bestSize, shortName } from "./compare.js";
-import { myCoupons } from "./coupons.js";
+import { myCoupons, showCoupons } from "./coupons.js";
 import { drawCoupon } from "./coupon-card.js";
 import { toBuy } from "./lists.js";
 import { renderScreenOffers } from "./offers.js";
 import { computeRoute, economiaPlan } from "./route.js";
-import { openSection } from "./speak.js";
 
 // ===== Abertura: oportunidades de economia =====
 export function opportunities(){
@@ -87,10 +87,10 @@ function drawHero(){
   $('comecar').hidden = !!DATA.nao_abriu || !reallyNew();
   // o passo certo primeiro. Com o CEP salvo, é o primeiro item, e o do CEP vira o resto do perfil (as pessoas e os pets)
   var hasCep = !!state.cep, cepB = $('get-started-cep'), itemB = $('get-started-item');
-  $('get-started-txt').textContent = hasCep ? 'Adicione o que vocês compram sempre, como café ou sabão.' : 'Salve o CEP: é com ele que o EconomIA acha as lojas perto de casa.';
-  $('get-started-cep-txt').textContent = hasCep ? 'Preencher o perfil' : 'Salvar o CEP';
-  cepB.className = hasCep ? 'ghost big' : 'btn'; itemB.className = hasCep ? 'btn new-button' : 'ghost big';
-  cepB.parentNode.insertBefore(hasCep ? itemB : cepB, cepB.parentNode.firstChild);
+  $('get-started-txt').textContent = hasCep ? 'Adicione o que vocês compram sempre, como café ou sabão.' : 'É com o CEP que o EconomIA acha as lojas perto de casa.';
+  draw(hasCep ? nothing : askCep(), $('get-started-ask')); cepB.hidden = !hasCep;
+  itemB.className = hasCep ? 'btn new-button' : 'ghost big';
+  cepB.parentNode.insertBefore(itemB, cepB.parentNode.firstChild);
   drawCoupon(o.conta, o.total, couponWithoutValue());
   var chips = [];
   var names = function(all){ var l = all.map(shortName); return l.length > 2 ? l.slice(0, 2).join(', ') + ' e mais ' + (l.length - 2) : l.join(' e '); };
@@ -108,10 +108,10 @@ document.addEventListener('click', function(e){
   var openAt = b.dataset.ir;
   if (openAt === 'tamanho' || openAt === 'acabando'){ var o = opportunities(); showOnly(openAt, openAt === 'tamanho' ? o.tam : o.acabandoNomes); return; }
   if (openAt === 'lojasSec'){ openMore('lojas'); return; }
-  if (openAt === 'cupons'){ openSection($('coupon-mine')); openMore('lojas', null, 'h-contas'); return; }  // O Mandar print
+  if (openAt === 'cupons'){ goTo('ofertas'); showCoupons(true, true); return; }
   if (openAt === 'importar'){ openMore('config', 'dados', 'h-imp'); return; }
   if (openAt === 'mais'){ openMore('config', 'casa'); return; }  // Salvar o CEP, Preencher o perfil
   if (openAt === 'item'){ openAdd(); return; }
-  if (b.dataset.cat){ ui.aba = b.dataset.cat; saveUI(); setFilter('todas'); renderScreenOffers(); }
+  if (b.dataset.cat){ ui.aba = b.dataset.cat; saveUI(); setFilter('todas'); renderScreenOffers(); showCoupons(true); }
   goTo(openAt); window.scrollTo(0, 0);
 });

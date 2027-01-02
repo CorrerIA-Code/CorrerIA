@@ -99,13 +99,11 @@ class ListTop(unittest.TestCase):
 
 
 class TestSummaryWithIcons196(unittest.TestCase):
-    """O Melhor cupom agora e o Destaque para você com o ícone num quadrado de 30 px e o nome em cima, o número embaixo."""
+    """Cada número do Relatório com o ícone num quadrado de 30 px e o nome em cima, o número embaixo. O Resumo das Ofertas saiu: elas vêm primeiro."""
 
     def test_cada_quadro_do_resumo_com_o_icone(self):
         t = read_screen()
-        summary = re.search(r'<section class="panel of-summary" id="resumo"[^>]*>.*?<div class="summary">(.*?)\n      </div>', t, re.S).group(1)
-        boards = re.findall(r'<(?:div|button)[^>]*class="fact[^"]*"[^>]*>(<span class="fact-ic" aria-hidden="true"><svg viewBox="0 0 24 24">.*?</svg></span>)?<span class="k">([^<]+)', summary)
-        self.assertEqual([(bool(ic), name) for ic, name in boards], [(True, "Melhor cupom agora"), (True, "Destaque para você")])
+        self.assertNotIn('id="resumo"', t)
         fact = _rule(t, ".fact", t.index("\n.fact{"))
         self.assertEqual((fact["display"], fact["grid-template-columns"]), ("grid", "30px minmax(0,1fr)"), "o ícone e o nome lado a lado")
         self.assertEqual(_rule(t, ".fact .v,.fact .s")["grid-column"], "1/-1", "o número e a linha de baixo na largura toda")

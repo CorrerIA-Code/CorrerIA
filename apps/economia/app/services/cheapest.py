@@ -142,8 +142,8 @@ class Prices:
         for p in paid_here.shelf_rows(self.items.get(text.norm(product))):
             store, each = self.info.get(p["rede"]), round(float(p["preco"]), 2)
             if store and self.is_tracking(p["rede"]):
-                out.append({"rede": p["rede"], "online": False, "loja": store["nome"], "tipo": store["tipo"], "preco": each, "total": round(each * n, 2), "sem_frete": each,
-                            "pago": p["dia"], "prateleira": True, **self._why_not(product, p["rede"])})
+                out.append({"rede": p["rede"], "online": store["cat"] == "online", "loja": store["nome"], "tipo": store["tipo"], "preco": each, "total": round(each * n, 2), "sem_frete": each,
+                            "pago": p["dia"], "prateleira": True, "oferta": p["oferta"], **self._why_not(product, p["rede"])})
         return out
 
     def _paid_rows(self, product, prices, n):

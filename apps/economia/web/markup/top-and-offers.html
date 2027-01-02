@@ -18,7 +18,7 @@
   <!-- Sem rede, o que a pessoa mudou fica na tela e neste aparelho, com esta linha, e vai sozinho -->
   <div class="search-msg" id="by-save" role="status" aria-live="polite" hidden></div>
 
-  <div class="banner" id="banner" hidden><p><strong>Exemplo.</strong> <span id="bannerTxt"></span></p><div class="row-form" id="banner-action" hidden><button type="button" class="ghost big" data-ir="mais"><svg class="b-ic" viewBox="0 0 24 24" aria-hidden="true">{{icon map-pin}}</svg>Salvar o CEP</button></div></div>
+  <div class="banner" id="banner" hidden><p><strong>Exemplo.</strong> <span id="bannerTxt"></span></p></div>
 
   <!-- A página que ainda não tem os dados da casa. Sem conexão, diz isso e tenta de novo sozinha; a lista do Exemplo só aparece fora do Home Assistant -->
   <section class="view" id="v-carga" aria-label="Abertura" hidden>
@@ -33,7 +33,6 @@
     <div class="catbar">
       <div class="more-tab-row stores-tabs" id="cats" role="tablist" aria-label="Tipo de loja"></div>
       <p class="cat-note" id="catNote"></p>
-      <div class="no-prices" id="no-prices" hidden></div>
     </div>
     <!-- O botão saiu daqui e abre pelo + Adicionar / F2 (openEnc) -->
     <div class="parcel only-ai" id="flyer-sec">
@@ -45,29 +44,38 @@
         <div class="row-form window-actions"><button type="button" class="ghost big" id="flyer-close">Fechar</button><button type="button" class="btn" id="flyer-read">Ler com IA</button></div>
       </div>
     </div>
-    <!-- O Resumo é um cartão que fecha; no computador, o Resumo e os Cupons e clubes lado a lado e as Ofertas embaixo, na largura toda -->
+    <!-- As ofertas vêm primeiro. Os cupons ficam a um toque e, no monitor, ao lado -->
     <!-- Data-resultados, a lista do Procurar: a seta para baixo anda nela (o keyboard-keys.js); a linha é o li ou o que tem data-resultado -->
+    <div id="offers-new"></div>
     <div class="of-grid" data-results>
-    <section class="panel of-summary" id="resumo" aria-labelledby="h-ofresumo">
-      <div class="sec-head"><h2 id="h-ofresumo"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon chart-pie}}</svg></span>Resumo</h2></div>
-      <div class="summary">
-      <div class="fact" id="fact-coupon"><span class="fact-ic" aria-hidden="true"><svg viewBox="0 0 24 24">{{icon ticket}}</svg></span><span class="k">Melhor cupom agora</span><span class="v num" id="sum-coupon">—</span><span class="s" id="sum-coupon-s"></span></div>
-      <button type="button" class="fact fact-btn" id="factTop" aria-label="Destaque para você: ver a oferta"><span class="fact-ic" aria-hidden="true"><svg viewBox="0 0 24 24">{{icon star}}</svg></span><span class="k">Destaque para você<svg viewBox="0 0 24 24" aria-hidden="true">{{icon arrow-right}}</svg></span><span class="v num" id="sumTop">—</span><span class="s" id="sumTopS"></span></button>
-      </div>
-    </section>
+      <section class="panel of-coupons" id="cupSec" aria-labelledby="h-cupons">
+        <div class="sec-head"><h2 id="h-cupons"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon ticket}}</svg></span>Cupons e clubes</h2></div>
+        <div class="group" id="coupon-mine">
+          <!-- A câmera do app, como na Conversa -->
+          <div class="row-form coupon-sources only-ai"><button type="button" class="ghost big" id="coupon-photo"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon camera}}</svg>Tirar foto</button><label class="ghost big" for="coupon-file"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon image}}</svg>Escolher prints<input type="file" id="coupon-file" class="file-chip" data-sc-fora accept="image/*" multiple></label></div>
+          <div class="row-form"><button type="button" class="btn new-button" id="coupon-new"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon plus}}</svg>Novo cupom</button></div>
+          <div class="photo-box" id="coupon-box" hidden>
+            <div class="photos" id="coupon-prev"></div>
+            <div class="row-form"><button type="button" class="btn" id="coupon-read">Digitalizar com IA</button><button type="button" class="ghost big" id="coupon-close">Fechar</button></div>
+            <p class="hint" id="coupon-msg" aria-live="polite"></p>
+            <ul class="photo-items" id="coupon-items"></ul>
+            <div class="row-form" id="coupon-add-row" hidden><button type="button" class="btn" id="coupon-add">Guardar cupons</button></div>
+          </div>
+        </div>
+        <p class="hint" id="tickets-app" hidden></p>
+        <div class="tickets" id="tickets"></div>
+        <div id="coupon-list"></div>
+        <div id="tickets-inactive"></div>
+      </section>
       <section class="panel of-offers" aria-labelledby="h-ofertas">
         <div class="sec-head"><h2 id="h-ofertas"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon tag}}</svg></span>Ofertas</h2></div>
+        <div class="row-form of-open-coupons"><button type="button" class="ghost big" id="open-coupons" aria-expanded="false" aria-controls="cupSec"><svg class="b-ic" viewBox="0 0 24 24" aria-hidden="true">{{icon ticket}}</svg>Cupons e clubes<span class="num" id="open-coupons-n"></span></button></div>
         <p class="sec-meta" id="offers-meta"></p>
         <div class="of-upper" id="of-upper"><div class="grouping of-filters" id="of-filters"><button type="button" class="grouping-l" id="of-filters-l" tabindex="-1" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon sliders-horizontal}}</svg><span>Filtros</span><span class="grouping-val" id="of-filters-val" hidden></span></button><div id="filters"></div></div>
           <!-- O Ordenar por, embaixo do Filtros, a linha das outras listas (o renderOfferOrder) -->
           <div class="grouping" id="of-order" hidden></div></div>
         <ul class="deals" id="deals"></ul>
         <div id="deals-inactive"></div>
-      </section>
-      <section class="panel of-coupons" aria-labelledby="h-cupons">
-        <div class="sec-head"><h2 id="h-cupons"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon ticket}}</svg></span>Cupons e clubes</h2></div>
-        <div class="tickets" id="tickets"></div>
-        <div id="tickets-inactive"></div>
       </section>
     </div>
   </section>

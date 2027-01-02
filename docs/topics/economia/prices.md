@@ -2,14 +2,14 @@
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/ofertas.png" width="260" alt="As ofertas"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/ofertas-lista.webp" width="260" alt="A lista de ofertas"></p>
 
-A aba **Ofertas** traz as promoções e os cupons das lojas que você acompanha. O **Resumo** tem o Melhor cupom agora e o Destaque para você. **Filtros** escolhe a loja e tem o **Só o que está na lista**. **Ordenar por**: **Para você**, **Maior desconto** ou **Menor preço**. A oferta com prazo sai no dia seguinte ao último. Em cada oferta, **Abrir na loja** e as **Ações**:
+A aba **Ofertas** traz as promoções e os cupons das lojas que você acompanha. As ofertas vêm primeiro; **Cupons e clubes**, no alto, mostra os cupons, e no monitor largo eles ficam sempre ao lado. **Filtros** escolhe a loja e tem o **Só o que está na lista**. **Ordenar por**: **Para você**, **Maior desconto** ou **Menor preço**. A oferta com prazo sai no dia seguinte ao último. Tocar no nome abre a oferta na loja. **Pôr na lista** leva a oferta com o preço, até o dia em que ela vale, e a loja como **Sua escolha**; tocar de novo tira. Nas **Ações**:
 
 - **Comparar preço**: o mesmo produto nas outras lojas, primeiro sem IA. Outro tamanho conta pelo preço por quilo, litro ou unidade.
 - **Vale a pena?**: a IA avalia o produto, na Conversa.
 - **Esse preço está bom?** (com **Usar IA**): **Bom**, **Normal** ou **Caro**, com o porquê e as fontes. A referência é a mediana do que o EconomIA já viu, com o preço em 3 dias ou mais nos últimos 6 meses. Depois, vale a faixa de preço no Brasil, que a IA procura e guarda por 7 dias. Até 92% da referência é bom; de 108% para cima, caro. Vão só o nome do produto e o tamanho.
 - **Não mostrar**: **Só esta oferta**, **Nunca “palavra”** ou **Nada de** uma categoria. As palavras ficam em **Mais › Configurações › Casa › Nunca mostrar**. As escondidas ficam em **Escondidas (N)**, com o **Mostrar de novo**.
 
-Os vencidos ficam em **Vencidos (N)**. Num marketplace, quando o preço veio da IA, o **Abrir na loja** procura o produto na busca de lá, porque o link que a IA dá muitas vezes não existe.
+Os vencidos ficam em **Vencidos (N)**. Num marketplace, quando o preço veio da IA, o toque no nome procura o produto na busca de lá, porque o link que a IA dá muitas vezes não existe.
 
 A busca é guardada por etapa. Se a cota da IA acabar no meio, ou o EconomIA reiniciar, o que já veio fica na tela, e o aviso diz o que faltou.
 

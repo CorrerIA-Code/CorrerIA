@@ -173,6 +173,7 @@ CORRERIA_TOOLS = [
                       "a_partir": {"type": "string", "description": "Só entra na lista neste dia (AAAA-MM-DD) ou, todo ano, neste mês («dezembro»); vazio, entra já."},
                       "sem_pressa": {"type": "boolean", "description": "true: a casa quer comprar um dia, sem pressa; fica fora do total e do Roteiro."},
                       "quem_pediu": {"type": "string", "description": "O nome de quem pediu para pôr, se a pessoa disse."},
+                      "oferta_da_loja": {"type": "string", "description": "Quando o produto é uma oferta de economia_ofertas: a loja dela. O item leva o preço e a loja."},
                       "e_o_mesmo": {"type": "string", "description": "O nome do item que já está na lista, quando a pessoa disse que é o mesmo: fica só ele."},
                       "sao_dois": {"type": "boolean", "description": "true quando a pessoa disse que são dois itens diferentes: entra como outro item."},
                       "lista": {"type": "string", "description": "O nome da lista pronta, como \"Compra semanal\" (opcional: sem dizer, vai para a lista padrão)."}},

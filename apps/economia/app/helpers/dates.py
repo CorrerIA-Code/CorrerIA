@@ -90,7 +90,7 @@ def iso_date(txt):
 def watched_txt(p, before=", "):
     """«, visto em 21/12» do preço que não veio na última busca, e «, a casa pagou, em 03/01/2027» do que ela disse; "" no de agora."""
     if p.get("pago"):
-        return f'{before}{"visto na prateleira" if p.get("prateleira") else "a casa pagou"}, em {br_date(p["pago"])}'
+        return f'{before}{"visto na oferta" if p.get("oferta") else "visto na prateleira" if p.get("prateleira") else "a casa pagou"}, em {br_date(p["pago"])}'
     return f'{before}visto em {br_date(p["visto"])[:5]}' if p.get("visto") else ""
 
 

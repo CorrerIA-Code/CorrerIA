@@ -58,6 +58,10 @@ export function setMODE(v) { return (MODE = v); }
 export function nameOfStoreId(id){ return G[id] ? G[id].nome : String(id || '').slice(5).split('-').map(function(w, i){ return i && /^(de|do|da|dos|das|e)$/.test(w) ? w : w.charAt(0).toUpperCase() + w.slice(1); }).join(' '); }
 export function setSample(v) { return (example = v); }
 export function setD(v) { return (D = withEveryKind(v)); }
+// antes da primeira busca: os tipos de loja, sem nada inventado dentro
+export function useNothing(){
+  setD({versao:EX.versao, gerado_em:null, lista:[], categorias:EX.categorias.map(function(c){ return {id:c.id, nome:c.nome, singular:c.singular, redes:[], lojas:[], cupons:[], ofertas:[], contas:[]}; })}); example = true;
+}
 // Os tipos de loja que nenhuma busca trouxe entram vazios: a busca só devolve os marcados, e o desmarcado sumia do Onde, sem volta
 function withEveryKind(offers){
   var kinds = EX.categorias, list = offers.categorias, at = function(k){ return list.findIndex(function(c){ return c.id === k.id; }); };

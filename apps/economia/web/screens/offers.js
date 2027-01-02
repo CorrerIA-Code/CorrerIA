@@ -1,4 +1,5 @@
 /* As Ofertas. */
+import { putOfferButton, offerPrice, putOffer } from "./offer-put.js";
 import { COMP, RECLAME_ON } from "../core/server-data.js";
 import { regional, isTracking } from "../helpers/stores.js";
 import { offerAllergy } from "./settings-extras.js";
@@ -6,15 +7,15 @@ import { followSearch, showSearch, reloads } from "../api/search.js";
 import { noHA, toast, sendJson, errorMsg } from "../api/server.js";
 import { markTabs } from "../components/folds.js";
 import { IC_PICK, icPick, drawIcon } from "../components/icons.js";
-import { clearHighlight, highlight } from "../components/nav.js";
+import { clearHighlight } from "../components/nav.js";
 import { T_IC, onOpen, bIc, groupIcons, nothingFound } from "../components/title-icons.js";
 import { DLG, openDialog, dialogBody } from "../components/window.js";
 import { arr, brl, strip, $ } from "../core/boot.js";
 import { openMore, ofListReading, writeColor, inList, note, asksFromList, whyIs } from "../core/navigation.js";
 import { save } from "../core/save.js";
-import { CAT, D, G, MODE, NEVER, LABEL_TAG, state, example, filterSel, sourceLink, petsTotal, setCAT, setFilter, ui, iaOn } from "../core/state.js";
+import { CAT, D, G, MODE, NEVER, LABEL_TAG, state, filterSel, sourceLink, petsTotal, setCAT, setFilter, ui, iaOn } from "../core/state.js";
 import { applyColor, currentColor, paletteColor, saveUI } from "../core/theme.js";
-import { yearDate, brDate, daysUntil, fmtDayISO, todayISO, km, norm, pct, validity } from "../helpers/format.js";
+import { yearDate, brDate, daysUntil, fmtDayISO, todayISO, km, norm, pct } from "../helpers/format.js";
 import { NO_ONLINE, hidden, idOf, neverProduct, wordOf, removeNever, offerLink } from "../helpers/offers.js";
 import { ICO_OPEN, openLink, measurementTxt, perUnit, newChip } from "../helpers/price-math.js";
 import * as icons from "../shared/icon-set.js";
@@ -22,13 +23,12 @@ import { draw, desenhoSvg, asText, html, doMerge, keyedRow, keyedRows, live, not
 import { goodPriceBlock } from "./ai-settings.js";
 import { freeRow } from "./benefits.js";
 import { ratesOffer } from "./chat.js";
-import { renderCoupons } from "./coupons.js";
+import { renderCoupons, showCoupons } from "./coupons.js";
 import { INTEG, PB_ON, PB_ASKS, goodPrice } from "./integrations.js";
 import { closedTop, icAg } from "./list.js";
 import { ICO_STAR, noteBR, qtyBR } from "./review.js";
 import { ROUTE_LIST } from "./route.js";
 import { renderColors, renderProfile } from "./settings-look.js";
-import { noPrices } from "./stores.js";
 import { NAME } from "../shared/text-sizes.js";
 import { didNotReply } from "./lists.js";
 var openTerm = null, openMenu = null;
@@ -52,18 +52,7 @@ export function renderScreenOffers(){
   setCAT(active.filter(function(c){ return c.id === ui.aba; })[0]);
   draw(chunks(active.map(function(c){ var p = IC_PICK[c.id]; return html`<button type="button" role="tab" data-cat="${c.id}" aria-selected="${c.id === CAT.id}">${p ? drawIcon(p) : ''}<span>${c.nome}</span></button>`; })), $('cats'));
   $('cats').hidden = active.length < 2; markTabs();
-  var sp = noPrices(CAT);
-  $('no-prices').hidden = !sp.length;
-  draw(sp.length ? html`<details class="route-notice" ?open=${live(false)}><summary>${drawIcon(icons.CIRCLE_ALERT, 'ra-ic')}<span
-    class="ra-t">Sem preços</span><span
-    class="ra-n num">${sp.length}${sp.length === 1 ? ' loja' : ' lojas'}</span>${drawIcon(icons.CHEVRON_DOWN, 'ra-ch')}</summary
-    ><ul class="route-notice-list">${
-    sp.map(function(l){ return html`<li>${G[l.rede].nome}</li>`; })}</ul
-    ><div class="i-buttons route-notice-actions"><button
-    type="button" class="ghost big only-ai" data-enc="${sp.length === 1 ? G[sp[0].rede].nome : ''}">${bIc('image')}Mandar encarte</button><button
-    type="button" class="ghost big" data-ir="lojasSec">${bIc('plus')}Adicionar site</button></div
-    ></details>` : '', $('no-prices'));
-  $('catNote').textContent = CAT.id === 'petshops' && !petsTotal() ? 'Sem pets no seu perfil, as ofertas daqui ficam escondidas. Ajuste em Configurações › Casa.' : (example && CAT.aviso ? CAT.aviso : '');
+  $('catNote').textContent = CAT.id === 'petshops' && !petsTotal() ? 'Sem pets no seu perfil, as ofertas daqui ficam escondidas. Ajuste em Configurações › Casa.' : '';
   $('offers-meta').textContent = CAT.id === 'farmacias'
     ? ''
     : CAT.id === 'online'
@@ -72,7 +61,7 @@ export function renderScreenOffers(){
     ? 'Só para os pets do seu perfil.'
     : '';
   if (filterSel !== 'todas' && (!isTracking(filterSel) || !withOffer()[filterSel])) setFilter('todas');
-  renderSummary(); renderFilters(); renderDeals(); renderCoupons(); asksFromList();
+  renderFilters(); renderDeals(); renderCoupons(); asksFromList();
 }
 $('cats').addEventListener('click', function(e){
   var b = e.target.closest('button'); if (!b) return;
@@ -82,36 +71,6 @@ $('cats').addEventListener('click', function(e){
 
 // A vencida sai da tela, a mesma regra do _live_offers do servidor (a Conversa, as ferramentas e o sensor)
 function tabOffers(){ return arr(CAT.ofertas).filter(function(o){ return isTracking(o.rede) && !(o.valido_ate && daysUntil(o.valido_ate) < 0); }); }
-function renderSummary(){
-  var coup = arr(CAT.cupons).filter(function(c){ return isTracking(c.rede) && c.status === 'confirmado' && c.codigo && (!c.valido_ate || daysUntil(c.valido_ate) >= 0); })
-    .sort(function(a, b){ return (b.valor || 0) - (a.valor || 0); })[0];
-  $('sum-coupon').textContent = coup ? coup.codigo : '—';
-  $('sum-coupon-s').textContent = coup ? G[coup.rede].nome + ' · ' + (/^R\$/.test(coup.beneficio) ? coup.beneficio : coup.beneficio.charAt(0).toLowerCase() + coup.beneficio.slice(1)) + ' · ' + validity(coup).t.toLowerCase() : 'Os cupons do app da loja entram pelo print, em Mais › Lojas';
-  var itemList = tabOffers(), vis = itemList.filter(function(o){ return !hidden(o); }).sort(function(a, b){ return note(b) - note(a); });
-  var top = vis.filter(function(o){ return !o.site_novo; })[0];
-  TOP_ID = top ? idOf(top) : null;
-  $('sumTop').textContent = top ? (top.preco_normal ? '−' + pct(top) + '%' : brl.format(top.preco_oferta)) : '—';
-  $('sumTopS').textContent = top ? top.produto.split(' · ')[0] + ' · ' + G[top.rede].nome + (whyIs(top) ? ' · ' + whyIs(top).toLowerCase() : '') : 'Nada por enquanto';
-  // quadro vazio não ocupa espaço: sem cupom ou sem destaque, ele some (as escondidas ficam no fim das ofertas)
-  $('fact-coupon').hidden = !coup; $('factTop').hidden = !top;
-  showSummary();
-}
-// Procurando, só o que é achado
-function showSummary(){ $('resumo').hidden = !!OF_SEARCH || ($('fact-coupon').hidden && $('factTop').hidden); }
-var TOP_ID = null;
-// tocar no Destaque leva à oferta: Todas as lojas, a linha no meio da tela, piscando
-$('factTop').addEventListener('click', function(){
-  if (!TOP_ID) return;
-  if (ui.ofSoLista && !tabOffers().some(function(o){ return idOf(o) === TOP_ID && inList(o); })) listOnly(false);
-  if (filterSel !== 'todas' || OF_SEARCH){ setFilter('todas'); OF_SEARCH = ''; $('of-search').value = ''; showSummary(); renderFilters(); renderCoupons(); }
-  openMenu = null; renderDeals();
-  var li = [].filter.call($('deals').children, function(x){ return x.dataset.oferta === TOP_ID; })[0];
-  if (!li) return;
-  var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  li.scrollIntoView({block:'center', behavior:calm ? 'auto' : 'smooth'});
-  highlight(li);
-});
-
 function withOffer(){  // as lojas que têm oferta para mostrar (as escondidas não contam)
   var has = {};
   tabOffers().forEach(function(o){ if (!hidden(o)) has[o.rede] = true; });
@@ -182,7 +141,7 @@ document.addEventListener('click', function(e){
   i.focus({preventScroll:true});
 });
 export var OF_SEARCH = '';
-$('of-search').addEventListener('input', function(){ OF_SEARCH = norm(this.value); openMenu = null; showSummary(); renderDeals(); renderCoupons(); });
+$('of-search').addEventListener('input', function(){ OF_SEARCH = norm(this.value); openMenu = null; if (OF_SEARCH) showCoupons(true); renderDeals(); renderCoupons(); });
 function homeSearch(t){ return OF_SEARCH.split(' ').every(function(w){ return !w || t.indexOf(w) >= 0; }); }
 // O Procurar do alto vale também para os cupons (a loja, o benefício, a condição e o código)
 export function findCoupon(c){ return !OF_SEARCH || homeSearch(norm([(G[c.rede] || {}).nome, c.beneficio, c.condicao, c.codigo].join(' '))); }
@@ -248,8 +207,8 @@ function offerRow(o, oc){
       ? html`<button type="button" class="ghost big ic-btn d-btn" data-act="perfil">Ajustar no perfil</button>`
       : html`<button type="button" class="ghost big ic-btn d-btn" data-act="mostrar" data-id="${id}" data-tag=${oc.tag || nothing} data-termo=${oc.termo || nothing}>Mostrar de novo</button>`;
   } else {
-    action = chunks([openLink(offerLink(o), 'ghost big ic-btn d-btn d-abrir', html`${drawIcon(icons.EXTERNAL_LINK)}Abrir na loja`), actionsButton('d-btn', id, OF_ACTIONS[id])]);
-    // O que não é ir à loja fica nas Ações, com o nome e o ícone das Ações do item do Agora; abrem embaixo
+    action = chunks([putOfferButton(o, id), actionsButton('d-btn', id, OF_ACTIONS[id])]);
+    // O que não é pôr na lista fica nas Ações, com o nome e o ícone das Ações do item do Agora; abrem embaixo
     if (OF_ACTIONS[id]) rest = html`<button type="button" class="ghost big ic-btn d-btn" data-act="comparar" data-id="${id}" ?disabled=${COMPARING[id]}>${drawIcon(icons.SEARCH)}${COMPARING[id] ? (COMPARING[id] === 'fila' ? 'Na fila' : 'Comparando…') : 'Comparar preço'}</button>${
       iaOn() ? html`<button type="button" class="ghost big ic-btn d-btn only-ai" data-act="avaliar" data-id="${id}">${drawIcon(icons.MESSAGE_SQUARE)}Vale a pena?</button>` : ''}${
       PB_ON ? html`<button type="button" class="ghost big ic-btn d-btn" data-act="precobom" data-id="${id}" ?disabled=${PB_ASKS[id]}>${drawIcon(icons.TAG)}Esse preço está bom?</button>` : ''}<button
@@ -271,7 +230,7 @@ function offerRow(o, oc){
       type="button" class="ghost big" data-act="fechar">Cancelar</button></div>`;
   }
   return html`<li class="deal${oc ? ' muted' : ''}" data-oferta="${id}"><div
-    class="d-txt"><p class="d-prod">${o.produto}</p>${why}<p
+    class="d-txt"><p class="d-prod">${oc ? o.produto : openLink(offerLink(o), 'd-open', html`${o.produto} ${drawIcon(icons.EXTERNAL_LINK)}`)}</p>${why}<p
     class="d-meta"><span>${G[o.rede].nome}</span>${badge}${cond}${rec}${oc ? sourceLink(o.fonte) : ''}</p>${oc ? '' : freeRow(o.produto, true)}</div><div
     class="price num${o.preco_normal ? '' : ' only-price'}"><span class="de">${o.preco_normal ? html`${PRICE_LABEL[kind]} <s>${brl.format(o.preco_normal)}</s>` : o.encarte || kind === 'encarte' ? 'Encarte' : 'Preço atual'}</span><span class="via">${brl.format(o.preco_oferta)}${unit}</span>${o.tamanho && Number(o.tamanho.quantidade) > 0 && !o.unidade ? html`<span class="de">${perUnit(o.preco_oferta, Number(o.tamanho.quantidade), o.tamanho)}</span>` : o.unidades > 1 ? html`<span class="de">${brl.format(o.preco_oferta / o.unidades)} cada</span>` : ''}</div>${
     o.preco_normal ? html`<span class="off num">−${pct(o)}%</span>` : ''}<div
@@ -282,7 +241,6 @@ function offerRow(o, oc){
 // /api/busca; antes, um comparando só
 export var COMPARING = {};
 export function setCOMPARING(v) { return (COMPARING = v); }
-function offerPrice(o){ return Number(o.preco_oferta) + (typeof o.frete === 'number' ? o.frete : 0); }
 function compareBlock(o, id){
   var c = COMP[id];
   if (!c || COMPARING[id]) return '';
@@ -294,7 +252,7 @@ function compareBlock(o, id){
   var cheap = correct.filter(function(p){ return p.equivale < target - 0.005; });
   var day = c.em ? fmtDayISO.format(new Date(c.em)) : '';
   var when = day && day !== todayISO() ? ' · ' + brDate(day) : '';
-  var tit = cheap.length ? (cheap.length > 1 ? 'Mais barato em ' + cheap.length + ' lojas' : 'Mais barato em outra loja')
+  var tit = cheap.length ? 'Mais barato: ' + cheap[0].loja + ', ' + brl.format(cheap[0].preco) + (cheap.length > 1 ? ' e mais ' + (cheap.length - 1) : '')
     : !correct.length ? 'Preço só em site novo' : o.site_novo ? 'Preço em ' + (correct.length > 1 ? 'outras ' + correct.length + ' lojas' : 'outra loja') : 'Menor preço entre ' + (correct.length + 1) + ' lojas';
   var chip = function(p){
     var inside = html`<span class="ic-n">${p.loja}</span><b>${brl.format(p.preco)}</b>${
@@ -400,6 +358,7 @@ function offerAction(e){
   }
   var b = e.target.closest('button[data-act]'); if (!b) return;
   var act = b.dataset.act;
+  if (act === 'por'){ putOffer(arr(CAT.ofertas).filter(function(o){ return idOf(o) === b.dataset.id; })[0]); return; }
   if (act === 'comparar'){ compare(b.dataset.id); return; }
   if (act === 'reclame'){ openComplaint(b.dataset.id, b.dataset.loja); return; }
   if (act === 'menu'){ openMenu = openMenu === b.dataset.id ? null : b.dataset.id; openTerm = null; renderDeals(); return; }

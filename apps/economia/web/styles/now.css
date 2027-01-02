@@ -78,3 +78,61 @@
 }
 @media (min-width:1600px){.now-grid{grid-template-columns:minmax(0,1fr) 340px}}
 @media (max-width:999px){.from-1000{display:none}}
+
+/* Ofertas: elas vêm primeiro; os cupons, a um toque e, no monitor largo, ao lado */
+.of-coupons{display:none}
+.shows-coupons .of-coupons{display:flex}
+.of-open-coupons{margin:0}
+.of-open-coupons > .ghost{width:100%}
+.d-open{color:inherit;text-decoration:none}
+.d-open > svg{width:15px;height:15px;margin-left:4px;vertical-align:-2px;fill:none;stroke:var(--accent-text);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.d-put[aria-pressed="true"]{border-color:var(--accent-text);color:var(--accent-text)}
+.ticket-more{padding:0 14px 10px}
+.ticket-more > summary{cursor:pointer;font-size:14px;color:var(--ink-2)}
+.ticket-acts{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding-top:8px}
+.coupon-end > .ghost.risk{min-height:40px;padding:0 12px}
+@media (min-width:1000px){.of-open-coupons{position:absolute;top:14px;right:56px}.of-offers{position:relative}.of-open-coupons > .ghost{width:auto;min-height:44px;padding:0 14px}}
+@media (min-width:1600px){
+  .of-grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;align-items:start}
+  .of-coupons{display:flex;grid-column:2;grid-row:1}
+  .of-offers{grid-column:1;grid-row:1}
+  .of-open-coupons{display:none}
+}
+
+/* a casa nova: só o que falta para começar */
+.is-new-house > :not(#offers-new,#stores-new){display:none}
+.ask-cep{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.ask-cep > .field{min-width:0}
+
+/* Lojas: uma linha por loja */
+.store-row{grid-template-columns:auto minmax(0,1fr);gap:0 10px;padding:0}
+.store-row > .track{padding:12px 0}
+.store-line{display:flex;align-items:center;gap:10px;min-width:0;min-height:58px;padding:8px 0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.store-name{display:flex;flex:1;flex-direction:column;gap:2px;min-width:0}
+.store-name > .on-phone,#no-price-sec small{display:block}
+.store-name > small,#no-price-sec small{color:var(--muted);font-size:13px;font-weight:400}
+.store-arrow{width:18px;height:18px;flex:none;stroke:var(--muted);transition:transform .2s}
+.store-line[aria-expanded="true"] > .store-arrow{transform:rotate(90deg)}
+.store-row > .r-sub{padding:0 0 14px 36px}
+.store-row > .site-form{grid-column:1/-1;margin-bottom:14px}
+.on-wide{display:none}
+#no-price-sec .row > .ghost{min-height:40px}
+#no-price-sec .site-form{grid-column:1/-1}
+.how-manual svg{width:18px;height:18px;margin-right:6px;vertical-align:-3px}
+@media (min-width:1000px){
+  .on-wide{display:revert}
+  .store-name > .on-phone{display:none}
+  .store-name > .on-wide{display:block}
+  .store-row{grid-template-columns:auto minmax(0,1fr) 72px 60px 96px 150px;gap:0 14px;align-items:center}
+  .store-row > .r-val{font-size:16px}
+  .store-heads{min-height:36px;color:var(--muted);font-size:13px}
+  .store-heads.on-wide{display:grid}
+  .store-heads > span:first-child{width:26px}
+  .store-heads > span:nth-child(3){text-align:right}
+  .store-pct > .field{width:96px;min-height:40px;text-align:right}
+}
+@media (prefers-reduced-motion:reduce){.store-arrow{transition:none}}
+.new-msg:empty{display:none}
+.real-day{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:14px}
+.real-day > .field{width:72px;text-align:right}
+#real-days small{display:block;color:var(--muted);font-size:13px;font-weight:400}

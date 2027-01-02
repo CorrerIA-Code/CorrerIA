@@ -221,9 +221,9 @@ var IC_AG = {
   ordenar: desenhoSvg(icons.ARROW_UP_DOWN)
 };
 export function icAg(k){ return drawIcon(IC_AG[k] || k); }  // Ou o desenho, direto (o do setor)
-// Na primeira vez, o Filtros das Lojas e o Agrupar por da Reposição nascem fechados no celular e abertos no computador; depois, vale o que o aparelho
-// lembra. O Agrupar por e o Ver como da lista nascem fechados, numa linha só, com o escolhido ao lado
-export function closedTop(k){ return typeof ui[k] === 'boolean' ? ui[k] : !onComputer(); }
+// Na primeira vez, os Filtros, o Agrupar por, o Ordenar por e o Ver como nascem fechados, com o escolhido ao lado do nome; depois, vale o que o
+// aparelho lembra
+export function closedTop(k){ return typeof ui[k] === 'boolean' ? ui[k] : true; }
 // de início, a que mais ajuda (a primeira); o Nenhum por último
 function groupByOptions(){
   return (enabledDepartments().length > 1 ? [['setor', 'Onde comprar', 'tag']] : []).concat([['loja', 'Loja', 'store'], ['corredor', 'Corredor', 'aisles'], ['nenhum', 'Nenhum', 'list']]);
@@ -255,7 +255,7 @@ function renderGroupBy(items){
   var el = $('list-grouping'), ok = items.length >= 1 && !(SELL && !SELL.rep);
   el.hidden = !ok; $('list-upper').hidden = !ok;  // O cartão do alto da lista (.upper-list) some junto
   if (!ok){ draw(nothing, el); return; }
-  var ops = groupByOptions(), cur = groupList(items) || 'nenhum', shut = ui.agruparFechado !== false;
+  var ops = groupByOptions(), cur = groupList(items) || 'nenhum', shut = closedTop('agruparFechado');
   var name = (ops.filter(function(o){ return o[0] === cur; })[0] || ops[0])[1];
   el.className = 'grouping' + (shut ? ' is-closed' : '');
   draw(html`<button type="button" class="grouping-l" id="list-grouping-l" tabindex="-1" data-agrupar-dobra aria-expanded="${!shut}">${icAg('layers')}<span>Agrupar por</span>${shut ? html`<span class="grouping-val"><i>· </i>${name}</span>` : ''}</button>${
@@ -268,7 +268,7 @@ function renderViewAs(items, cur){
   var el = $('vis-list'), ok = items.length >= 2 && !(SELL && !SELL.rep);
   el.hidden = !ok;
   if (!ok){ draw(nothing, el); return; }
-  var shut = ui.verFechado !== false, ops = LIST_VIEWS.filter(function(o){ return o[0] !== 'lojas' || onComputer(); }), name = ops.filter(function(o){ return o[0] === cur; })[0][1];
+  var shut = closedTop('verFechado'), ops = LIST_VIEWS.filter(function(o){ return o[0] !== 'lojas' || onComputer(); }), name = ops.filter(function(o){ return o[0] === cur; })[0][1];
   el.className = 'grouping' + (shut ? ' is-closed' : '');
   draw(html`<button type="button" class="grouping-l" id="list-see-l" tabindex="-1" data-ver-dobra aria-expanded="${!shut}">${icAg('grid')}<span>Ver como</span>${shut ? html`<span class="grouping-val"><i>· </i>${name}</span>` : ''}</button>${
     shut ? '' : html`<div class="seg grouping-seg" role="group" aria-labelledby="list-see-l" data-n="${ops.length}" style="--n:${ops.length}">${ops.map(function(o){
@@ -426,12 +426,12 @@ function closeRes(x, summarizedOne){
 }
 $('vis-list').addEventListener('click', function(e){
   var b = e.target.closest('button'); if (!b) return;
-  if (b.hasAttribute('data-ver-dobra')){ ui.verFechado = ui.verFechado === false; saveUI(); renderList(); return; }
+  if (b.hasAttribute('data-ver-dobra')){ ui.verFechado = !closedTop('verFechado'); saveUI(); renderList(); return; }
   ui.lista = b.dataset.vis; saveUI(); RES_OPEN = {}; renderList();
 });
 $('list-grouping').addEventListener('click', function(e){
   var b = e.target.closest('button'); if (!b) return;
-  if (b.hasAttribute('data-agrupar-dobra')) ui.agruparFechado = ui.agruparFechado === false;
+  if (b.hasAttribute('data-agrupar-dobra')) ui.agruparFechado = !closedTop('agruparFechado');
   else ui.agrupar = b.dataset.agrupar || '';
   saveUI(); renderList();
 });

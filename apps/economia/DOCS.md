@@ -18,8 +18,8 @@ A sua lista de compras com o melhor preço nas farmácias, mercados e pet shops 
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/casa.webp" width="260" alt="A aba Casa"></p>
 
-1. Abra o **EconomIA**. No começo, o **Agora** mostra **Vamos começar**, com o primeiro passo em destaque.
-2. Em **Mais › Configurações › Casa**, preencha o CEP e a distância (1, 2, 5 km ou **Outro**) e toque em **Encontrar lojas**. O EconomIA acha as lojas perto de casa pelo mapa e testa de onde sai o preço de cada uma. Preencha também quem mora na casa, quantos pets, as restrições, os interesses e os dias em que você compra.
+1. Abra o **EconomIA**. No começo, o **Agora** mostra **Vamos começar**. Escreva o CEP ali mesmo e toque em **Achar lojas**: o EconomIA acha as lojas perto de casa pelo mapa e testa de onde sai o preço de cada uma.
+2. Em **Mais › Configurações › Casa**, escolha a distância (1, 2, 5 km ou **Outro**). Preencha também quem mora na casa, quantos pets, as restrições, os interesses e os dias em que você compra.
 3. No **Agora**, toque no **+** e adicione o que você compra sempre.
 4. Toque em **Buscar ofertas**. A busca leva alguns minutos, e você pode continuar usando o EconomIA.
 5. Quando comprar, toque em **Comprei hoje**: o EconomIA aprende de quanto em quanto tempo cada coisa acaba.
@@ -232,14 +232,14 @@ Com os **Consumíveis do InventarIA**:
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/ofertas.png" width="260" alt="As ofertas"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/ofertas-lista.webp" width="260" alt="A lista de ofertas"></p>
 
-A aba **Ofertas** traz as promoções e os cupons das lojas que você acompanha. O **Resumo** tem o Melhor cupom agora e o Destaque para você. **Filtros** escolhe a loja e tem o **Só o que está na lista**. **Ordenar por**: **Para você**, **Maior desconto** ou **Menor preço**. A oferta com prazo sai no dia seguinte ao último. Em cada oferta, **Abrir na loja** e as **Ações**:
+A aba **Ofertas** traz as promoções e os cupons das lojas que você acompanha. As ofertas vêm primeiro; **Cupons e clubes**, no alto, mostra os cupons, e no monitor largo eles ficam sempre ao lado. **Filtros** escolhe a loja e tem o **Só o que está na lista**. **Ordenar por**: **Para você**, **Maior desconto** ou **Menor preço**. A oferta com prazo sai no dia seguinte ao último. Tocar no nome abre a oferta na loja. **Pôr na lista** leva a oferta com o preço, até o dia em que ela vale, e a loja como **Sua escolha**; tocar de novo tira. Nas **Ações**:
 
 - **Comparar preço**: o mesmo produto nas outras lojas, primeiro sem IA. Outro tamanho conta pelo preço por quilo, litro ou unidade.
 - **Vale a pena?**: a IA avalia o produto, na Conversa.
 - **Esse preço está bom?** (com **Usar IA**): **Bom**, **Normal** ou **Caro**, com o porquê e as fontes. A referência é a mediana do que o EconomIA já viu, com o preço em 3 dias ou mais nos últimos 6 meses. Depois, vale a faixa de preço no Brasil, que a IA procura e guarda por 7 dias. Até 92% da referência é bom; de 108% para cima, caro. Vão só o nome do produto e o tamanho.
 - **Não mostrar**: **Só esta oferta**, **Nunca “palavra”** ou **Nada de** uma categoria. As palavras ficam em **Mais › Configurações › Casa › Nunca mostrar**. As escondidas ficam em **Escondidas (N)**, com o **Mostrar de novo**.
 
-Os vencidos ficam em **Vencidos (N)**. Num marketplace, quando o preço veio da IA, o **Abrir na loja** procura o produto na busca de lá, porque o link que a IA dá muitas vezes não existe.
+Os vencidos ficam em **Vencidos (N)**. Num marketplace, quando o preço veio da IA, o toque no nome procura o produto na busca de lá, porque o link que a IA dá muitas vezes não existe.
 
 A busca é guardada por etapa. Se a cota da IA acabar no meio, ou o EconomIA reiniciar, o que já veio fica na tela, e o aviso diz o que faltou.
 
@@ -512,7 +512,9 @@ Ligue **A compra vira gasto** em **Mais › Configurações › Opções › Lis
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/lojas.webp" width="260" alt="As Lojas"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/loja-acoes.webp" width="260" alt="As ações de uma loja"></p>
 
-Em **Mais › Lojas**, em abas: **Farmácias**, **Mercados**, **Pet shops** e **Online**. Cada loja mostra o horário, o endereço, os links, de onde vem o preço (**Como foi testado**) e as **Ações**. **Só sem fonte de preço**, no Filtros, mostra as que faltam.
+Em **Mais › Lojas**, em abas: **Farmácias**, **Mercados**, **Pet shops** e **Online**. Cada loja é uma linha, com a distância, se vocês são do clube e se ela tem preço. Um toque abre o horário, o endereço, os links, de onde vem o preço (**Como foi testado**) e os botões. No computador, as lojas ficam numa tabela, e o **clube** e o **desconto** mudam ali mesmo, na linha de cada uma.
+
+As lojas de que o EconomIA não achou o preço ficam no alto, com **Pôr site** em cada uma.
 
 - **Quais aparecem**: todas as que o mapa mostra dentro da distância que você escolheu, uma por rede, a mais perto.
 - **Testar agora** testa de novo só aquela loja. Quando o site barra programas, o EconomIA não força a entrada: o preço vem da busca da IA.
@@ -522,7 +524,7 @@ Em **Mais › Lojas**, em abas: **Farmácias**, **Mercados**, **Pet shops** e **
 - **Inativas**: desmarque a que não quer acompanhar. Ela sai das ofertas e do roteiro, e o EconomIA para de ler o site, o folheto e o Instagram dela. Dá para marcar de novo.
 - **O mesmo nome escrito de outro jeito** («Mar Supermercados» e «Supermercado Mar») é a mesma loja: a marca de inativa, o desconto, o clube e os cupons continuam nela.
 - **Está aberta?** Cada loja diz «Aberta, fecha às 20h» ou «Fechada, abre às 8h». O horário vem do mapa, que às vezes está velho: por isso vem com «(confira)». Muita loja não tem horário lá.
-- **Telefone e horário**, nas Ações: corrija ou escreva os dois, e o que você escrever vale no lugar do mapa. O telefone vira o **Ligar** e o **WhatsApp** da loja. Serve também para a loja que você pôs à mão.
+- **Telefone e horário**, na loja aberta: corrija ou escreva os dois, e o que você escrever vale no lugar do mapa. O telefone vira o **Ligar** e o **WhatsApp** da loja. Serve também para a loja que você pôs à mão.
 - **Loja que não apareceu**: no fim da lista, escreva o nome, o tipo e, se quiser, o CEP, o endereço e o site. Sem endereço, ela fica em Online.
 - **Manter as lojas em dia**, em **Configurações › Opções › Lojas** (ligado de início): uma vez por mês, o EconomIA procura as lojas novas de perto, testa as que não deram preço e confere os benefícios dos clubes, até 20 lojas por dia. Um aviso só conta o que mudou. De quantos em quantos dias cada coisa roda fica em **Mais opções**.
 
@@ -546,8 +548,8 @@ A linha **O que eu tenho aqui** junta o que a casa tem numa loja: «Clube, 5% (c
 - **Sou do clube**, em **O que eu tenho aqui**: marque nas lojas em que você é cadastrado. O preço de clube passa a valer na lista, no roteiro e nas ofertas. Nas online, marca a assinatura com frete grátis (Prime, Meli+, Clube iFood). Clube só de pontos não muda o preço. O preço de clube chega pela IA.
 - **Benefícios** (com a IA): o que o clube dá, quanto custa e como entrar, com a fonte. **Benefícios de todas** procura em todas, menos as vistas nos últimos 60 dias.
 - **Desconto**, em **O que eu tenho aqui**: o que vale sempre naquela loja, como o do cartão ou um cashback, de 0,5% a 50%. Nas online, vale no produto, não no frete.
-- **Aqui eu não compro**, nas Ações: a carne, o hortifrúti, a padaria, o remédio ou o que você escrever. Esses itens passam para a próxima loja, e a linha deles diz por quê. O que o EconomIA não sabe de que parte é continua valendo ali.
-- **Cupons do app**: em **Novo cupom**, escreva a loja, o que ele dá, o código, até quando vale e para qual produto. Ou tire ou escolha prints da carteira de cupons da loja e toque em **Digitalizar com IA**: os campos já vêm preenchidos. Eles aparecem nas Ofertas como **Seu cupom**. O EconomIA não entra na sua conta das lojas.
+- **Aqui eu não compro**, na loja aberta: a carne, o hortifrúti, a padaria, o remédio ou o que você escrever. Esses itens passam para a próxima loja, e a linha deles diz por quê. O que o EconomIA não sabe de que parte é continua valendo ali.
+- **Cupons**, em **Ofertas › Cupons e clubes**: em **Novo cupom**, escreva a loja, o que ele dá, o código, até quando vale e para qual produto. Ou tire ou escolha prints da carteira de cupons da loja e toque em **Digitalizar com IA**: os campos já vêm preenchidos. Eles aparecem ali como **Seu cupom**, e o **Apagar** fica nas **Ações** de cada um. O EconomIA não entra na sua conta das lojas.
 - **O cupom entra na conta**: «20% em protetor solar» muda o preço do protetor da lista («com o seu cupom») e a loja mais barata. No que tem valor mínimo, a parada do Roteiro diz se a compra alcança ou quanto falta. O que não dá para calcular («leve 3 pague 2») só é lembrado na parada. Usou? Toque em **Já usei**, e ele sai da conta.
 
 ### Mercadinhos e encartes
@@ -597,7 +599,7 @@ A busca só chama a IA para o que faltar. A ordem:
 5. O folheto da semana e o Instagram.
 6. A IA: as ofertas, os cupons, os marketplaces e o que ainda falta. Dos itens sem preço, ela procura até 8 por busca, e os que ficaram de fora vão na frente na seguinte.
 
-Na tela, a ordem está no cartão **Como o EconomIA busca os preços**, no fim de **Mais › Lojas**. Com o **Usar IA** desligado, o cartão mostra só o que funciona sem IA.
+O cartão **Como o EconomIA busca os preços**, no fim de **Mais › Lojas**, traz para cá.
 
 O EconomIA respeita o robots.txt de cada site e não dribla bloqueio. Um endereço que leva à rede da casa não abre.
 
@@ -735,16 +737,16 @@ O **alerta de orçamento**, em **Faturamento › Orçamentos e alertas**, só av
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/graficos.webp" width="260" alt="Os Gráficos"></p>
 
-Em **Mais › Gráficos**. Cada um responde uma pergunta, com uma frase em verde no que está bom e em vermelho no que pede atenção.
+Em **Mais › Gráficos**. Cada um responde uma pergunta, com uma frase em verde no que está bom e em vermelho no que pede atenção. O gráfico começa no primeiro mês com compra e cresce até chegar a 12. No monitor largo, são três por linha.
 
 - **Pago acima do menor preço**: as compras dos últimos 12 meses que saíram no menor preço do dia (até 2% acima) e as outras, quanto você pagou a mais, vezes quantos vieram, e em quais itens.
 - **Economia de verdade**: o que você pagou contra a média das lojas no mesmo dia, na mesma unidade, vezes quantos vieram.
 - **Gasto por mês e por loja**: as 3 lojas onde você mais gasta e as **Outras**, contra a média dos 3 meses antes. A compra que você anotou e a nota dela contam uma vez, mesmo com a loja escrita de dois jeitos: a nota com o mesmo total ou os mesmos itens no mesmo dia. Dali em diante, o EconomIA já sabe qual loja é aquela razão social.
 - **A inflação da sua casa**: o preço dos mesmos itens no último ano e o que mais puxou. O que você compra mais pesa mais. Aparece com 3 itens com preço em 2 meses.
-- **Reposição: real × planejada**: os itens com 2 compras ou mais. O que acaba antes fica em vermelho: diminua o intervalo. Todos os que não batem aparecem.
+- **Reposição: real × planejada**: os itens com 2 compras ou mais. O que acaba antes fica em vermelho. Todos os que não batem aparecem, e **Acertar os dias** abre os itens com os dias de verdade já escritos, para conferir e salvar de uma vez.
 - **Combustível** (com os **Postos**): a gasolina e o etanol na sua cidade, mês a mês. Embaixo, o preço nos postos perto de casa e qual dos dois abastecer, com a mesma conta de **Mais › Combustíveis**. Sem preço deste mês, a frase diz de que mês é o último.
 
-Sem histórico, o cartão diz o que falta. O EconomIA guarda para sempre o total das compras e o preço da ANP de cada mês. Para apagar os mais velhos, escolha o prazo em **Dados › Onde ficam os dados › Mais opções**. A nota lida pelo CorrerIA vale pelo dia na loja. Tudo sai no **Começar do zero**.
+O que ainda não tem o que mostrar fica num cartão só, com o que falta para cada gráfico, e não sai no PDF. O EconomIA guarda para sempre o total das compras e o preço da ANP de cada mês. Para apagar os mais velhos, escolha o prazo em **Dados › Onde ficam os dados › Mais opções**. A nota lida pelo CorrerIA vale pelo dia na loja. Tudo sai no **Começar do zero**.
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/clipboard-list.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Relatório
 

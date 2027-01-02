@@ -5,7 +5,7 @@ import { enableDueDate, dueDateTxt } from "../components/custom-field.js";
 import { bIc } from "../components/title-icons.js";
 import { toggles, $ } from "../core/boot.js";
 import { everything } from "../core/navigation.js";
-import { DATA, save } from "../core/save.js";
+import { save } from "../core/save.js";
 import { MODE, PETS, state, example, n0, ui } from "../core/state.js";
 import { STOCK_ID } from "../helpers/due-dates.js";
 import { neverProduct, removeNever } from "../helpers/offers.js";
@@ -113,7 +113,7 @@ $('catsCfg').addEventListener('click', function(e){
 $('where-form').addEventListener('submit', function(e){ e.preventDefault(); saveWhere(true); });
 
 // Encontrar lojas: só o mapa, na hora, sem buscar preços
-function locateStores(b, msg, inStores){
+export function locateStores(b, msg, inStores){
   if (MODE !== 'addon'){ toast('No Home Assistant, este botão registra as lojas perto de casa pelo mapa.'); return; }
   var cats = markedCats();
   travar(b); msg.className = 'hint'; msg.textContent = 'Procurando as lojas no mapa…';
@@ -148,9 +148,6 @@ $('where-msg').addEventListener('click', function(e){ if (e.target.closest('[dat
 
 // ---------- início ---------- O aviso do Exemplo, embaixo do título. A data da última busca saiu da tela
 export function renderSync(){
-  $('banner').hidden = !example;
-  $('bannerTxt').textContent = MODE !== 'addon'
-    ? 'As lojas, os preços e os itens são inventados. No Home Assistant, o Buscar ofertas traz os do seu bairro.'
-    : 'As lojas e os preços daqui são inventados.' + (DATA.nao_abriu ? '' : (state.cep ? ' Toque' : ' Salve o CEP e toque') + ' em Buscar ofertas para ver os do seu bairro.');
-  $('banner-action').hidden = MODE !== 'addon' || !!state.cep || !!DATA.nao_abriu;
+  $('banner').hidden = !example || MODE === 'addon';  // só a demonstração mostra lojas inventadas
+  $('bannerTxt').textContent = 'As lojas, os preços e os itens são inventados. No Home Assistant, o Buscar ofertas traz os do seu bairro.';
 }

@@ -131,9 +131,8 @@
       <div class="search-line" id="stores-line">
         <div class="search-magnifier" id="store-search-cx"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon search}}</svg><input class="field" type="search" id="store-search" placeholder="Procurar" aria-label="Procurar loja na lista" autocomplete="off" enterkeyhint="search"><kbd aria-hidden="true">/</kbd></div><button type="button" class="fold-all-button" id="stores-fold-all" data-cabecas="#mp-lojas .panel > .sec-head .fold-btn" data-escopo="#mp-lojas" hidden></button>
       </div>
-      <!-- O Filtros, num cartão, embaixo do Procurar; fecha pelo título (o aparelho lembra) -->
-      <div class="upper-list" id="stores-upper"><div class="grouping" id="stores-filters"><button type="button" class="grouping-l" id="stores-filters-l" tabindex="-1" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon sliders-horizontal}}</svg><span>Filtros</span><span class="grouping-val" id="stores-filters-val" hidden></span></button>
-        <div class="stores-filter" id="stores-filters-body"><label for="only-no-source">Só sem fonte de preço <span class="n" id="n-no-source"></span></label><input type="checkbox" class="switch" role="switch" id="only-no-source"></div></div></div>
+      <div id="stores-new"></div>
+      <section class="panel" id="no-price-sec" aria-labelledby="h-no-price" hidden></section>
       <section class="panel" id="lojasSec" aria-labelledby="h-lojas">
         <div class="sec-head"><h2 id="h-lojas"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon store}}</svg></span>Lojas perto de casa</h2></div>
         <p class="sec-meta">Desmarque as lojas que não quer ver.</p>
@@ -161,45 +160,10 @@
         <p class="hint" id="store-msg" aria-live="polite"></p>
         <div class="row-form window-actions"><button type="button" class="ghost big other" id="store-other">Adicionar e abrir outro</button><button class="btn" type="submit" id="store-save">Adicionar</button></div>
       </form></div>
-        <section class="panel" id="cupSec" aria-labelledby="h-contas">
-        <div class="sec-head"><h2 id="h-contas"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon ticket}}</svg></span>Cupons do app</h2></div>
-        <div class="group" id="coupon-mine">
-          <p class="sec-meta only-ai">O print da carteira de cupons do app da loja.</p>
-          <!-- A câmera do app, como na Conversa -->
-          <div class="row-form coupon-sources only-ai"><button type="button" class="ghost big" id="coupon-photo"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon camera}}</svg>Tirar foto</button><label class="ghost big" for="coupon-file"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon image}}</svg>Escolher prints<input type="file" id="coupon-file" class="file-chip" data-sc-fora accept="image/*" multiple></label></div>
-          <div class="row-form"><button type="button" class="btn new-button" id="coupon-new"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon plus}}</svg>Novo cupom</button></div>
-          <div class="photo-box" id="coupon-box" hidden>
-            <div class="photos" id="coupon-prev"></div>
-            <div class="row-form"><button type="button" class="btn" id="coupon-read">Digitalizar com IA</button><button type="button" class="ghost big" id="coupon-close">Fechar</button></div>
-            <p class="hint" id="coupon-msg" aria-live="polite"></p>
-            <ul class="photo-items" id="coupon-items"></ul>
-            <div class="row-form" id="coupon-add-row" hidden><button type="button" class="btn" id="coupon-add">Guardar cupons</button></div>
-          </div>
-          <ul class="rows" id="coupon-list"></ul>
-          <div id="coupon-due"></div>
-        </div>
-      </section>
       <section class="panel" aria-labelledby="h-como">
         <div class="sec-head"><h2 id="h-como"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon list-ordered}}</svg></span>Como o EconomIA busca os preços</h2></div>
-        <p class="sec-meta only-ai">Primeiro o que não gasta IA. A IA entra por último, só para o que faltar.</p>
-        <ol class="instructions">
-          <li><b>Lojas perto de casa.</b> Pelo mapa (<a class="site" href="https://www.openstreetmap.org/" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> e Google Maps).<span class="only-ai"> Sem IA.</span></li>
-          <li><b>Site das lojas sem site.</b> Pela busca do Brave, com a chave em Mais fontes de preço<span class="only-ai">, e pela IA</span>. Uma vez por mês.</li>
-          <li class="only-direct"><b>Site da loja.</b> Preço direto, quando o site permite.<span class="only-ai"> Sem IA.</span></li>
-          <li class="only-direct"><b>Busca do site.</b> A página de resultados da busca da loja.<span class="only-ai"> Sem IA.</span></li>
-          <li class="only-direct"><b>Páginas de produto.</b> Sites que só liberam a página do produto.<span class="only-ai"> Sem IA.</span></li>
-          <li class="only-direct"><b>Página de ofertas do site.</b> Lojas que mostram os preços na própria página.<span class="only-ai"> Sem IA.</span></li>
-          <li><b>Amazon, Google Shopping e Mercado Livre.</b> Pelo SerpApi, com a chave em Mais fontes de preço.<span class="only-ai"> Sem IA.</span></li>
-          <li><b>Shopee e AliExpress.</b> Pela API de afiliados de cada um, com a chave em Mais fontes de preço.<span class="only-ai"> Sem IA.</span></li>
-          <li class="only-ai only-leaflets"><b>Folheto da semana.</b> <span id="flyerNames"></span>. A IA lê cada folheto uma vez.</li>
-          <li class="only-ai only-leaflets"><b>Instagram das lojas.</b> Posts de oferta, lidos uma vez pela IA.</li>
-          <li class="only-no-ai only-leaflets"><b>Folhetos já lidos.</b> Até vencerem.</li>
-          <li class="only-ai"><b>Busca na web com IA.</b> O que faltou: outras lojas, marketplaces e cupons.</li>
-          <li class="only-ai"><b>Encarte do site.</b> Sites de ofertas que você cadastrou.</li>
-          <li class="only-ai only-items"><b>Itens sem preço.</b> Uma última pergunta só sobre eles.</li>
-          <li><b>Site novo.</b> Desde quando existe o site de cada loja da internet, pelo registro público do endereço (no .br, o <a class="site" href="https://registro.br/" target="_blank" rel="noopener noreferrer">Registro.br</a>).<span class="only-ai"> Sem IA.</span></li>
-        </ol>
-        <p class="hint">Cada produto achado é conferido antes de valer: pela seção onde a loja o cadastrou. Hambúrguer não entra como carne moída.</p>
-        <p class="hint only-ai">Preço do site e do folheto vale mais que o da busca na web.</p>
+        <p class="sec-meta">Cada produto achado é conferido antes de valer: pela seção onde a loja o cadastrou. Hambúrguer não entra como carne moída.</p>
+        <p class="sec-meta only-ai">Primeiro vem o que não gasta IA. O preço do site e do folheto vale mais que o da busca na web.</p>
+        <p class="how-manual"><a class="link" href="https://github.com/CorrerIA-Code/CorrerIA/blob/main/apps/economia/DOCS.md#primeiro-o-que-n%C3%A3o-gasta-ia" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon book-open}}</svg>Ver no manual</a></p>
       </section>
     </div>

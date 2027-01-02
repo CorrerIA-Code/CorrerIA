@@ -3,7 +3,7 @@ import { awaitReading } from "../api/ai-reading.js";
 import { errorMsg, sendJson } from "../api/server.js";
 import { openCam, camCan } from "../components/barcode.js";
 import { drawIcon } from "../components/icons.js";
-import { onOpen, bIc, NOTHING_FOUND } from "../components/title-icons.js";
+import { onOpen, NOTHING_FOUND } from "../components/title-icons.js";
 import { arr, $ } from "../core/boot.js";
 import { everything } from "../core/navigation.js";
 import { save } from "../core/save.js";
@@ -22,18 +22,18 @@ import { hasCoupon, openNewCoupon, usedButton } from "./new-coupon.js";
 var OVERDUE_OPEN = false;
 
 export function myCoupons(cat){
-  return state.cupons_meus.filter(function(k){ return G[k.rede] && !k.usado && (!cat || G[k.rede].cat === cat) && (!k.valido_ate || daysUntil(k.valido_ate) >= 0); })
-    .map(function(k){ return {rede:k.rede, codigo:k.codigo || null, beneficio:k.beneficio, condicao:k.condicao || (k.produto ? 'Em ' + k.produto : k.escrito ? '' : 'Da sua conta no app'), valido_ate:k.valido_ate || null, status:'confirmado', meu:true, escrito:k.escrito}; });
+  return state.cupons_meus.map(function(k, i){ return Object.assign({i:i}, k); }).filter(function(k){ return G[k.rede] && !k.usado && (!cat || G[k.rede].cat === cat) && (!k.valido_ate || daysUntil(k.valido_ate) >= 0); })
+    .map(function(k){ return {rede:k.rede, codigo:k.codigo || null, beneficio:k.beneficio, condicao:k.condicao || (k.produto ? 'Em ' + k.produto : k.escrito ? '' : 'Da sua conta no app'), valido_ate:k.valido_ate || null, status:'confirmado', meu:true, escrito:k.escrito, i:k.i, k:state.cupons_meus[k.i]}; });
 }
 export function renderCoupons(){
   var allItems = myCoupons(CAT.id).concat(arr(CAT.cupons).filter(function(c){ return isTracking(c.rede); })).filter(findCoupon);
   // os vencidos no fim, em Vencidos (N), recolhidos até um toque
   var expired = function(c){ return !!c.valido_ate && daysUntil(c.valido_ate) < 0; };
   var itemList = allItems.filter(function(c){ return !expired(c) && c.status !== 'login'; }), dueD = allItems.filter(expired);
-  // Os cupons que só estão no app da loja num cartão só, com o nome delas e o botão que leva à leitura do print
+  // Os que só estão no app da loja numa linha, com o nome delas: o print entra pelos botões de cima
   var noApp = iaOn() ? allItems.filter(function(c){ return c.status === 'login'; }).map(function(c){ return G[c.rede].nome; }).filter(function(n, i, a){ return a.indexOf(n) === i; }) : [];
-  var appCard = noApp.length ? html`<article class="ticket login"><div class="t-main"><p class="t-network">No app da loja</p><p class="t-ben">${joinWithAnd(noApp)}</p></div><div
-    class="stub" data-resultado><button type="button" class="ghost big ic-btn" data-ir="cupons">${bIc('image')}Mandar print</button></div></article>` : '';
+  $('tickets-app').hidden = !noApp.length;
+  $('tickets-app').textContent = noApp.length ? joinWithAnd(noApp) + (noApp.length > 1 ? ' têm cupons no app delas.' : ' tem cupons no app dela.') : '';
   var ticket = function(c, i){
     var v = validity(c);
     var stub = c.codigo
@@ -41,11 +41,11 @@ export function renderCoupons(){
       : html`<span class="lock">${c.meu && !c.escrito ? 'Já está no app da loja' : 'Sem código próprio'}</span>`;
     return html`<article class="ticket ${c.status}"><div
       class="t-main"><p class="t-network">${G[c.rede].nome}${c.meu ? html` <span class="chip seal">Seu cupom</span>` : ''}</p><p class="t-ben num">${c.beneficio}</p><p class="t-cond num">${c.condicao}${sourceLink(c.fonte) ? html` · ${sourceLink(c.fonte)}` : ''}</p></div><div
-      class="stub" data-resultado>${stub}<span class="chip ${v.k}">${v.t}</span></div></article>`;
+      class="stub" data-resultado>${stub}<span class="chip ${v.k}">${v.t}</span></div>${c.meu ? html`<details class="ticket-more"><summary>Ações</summary><div class="ticket-acts">${usedButton(c.k, c.i)}${deleteCoupon(c.i, c.beneficio)}</div></details>` : ''}</article>`;
   };
-  draw(dueD.length ? html`<details class="inactive" data-inat="cupons" ?open=${live(!!OVERDUE_OPEN)}><summary>Vencidos (${dueD.length})</summary><div class="tickets">${
-    dueD.map(function(c, i){ return ticket(c, itemList.length + i); })}</div></details>` : '', $('tickets-inactive'));
-  draw(itemList.length || appCard ? chunks([itemList.map(ticket), appCard]) : OF_SEARCH ? html`<p class="search-nothing">${NOTHING_FOUND}</p>` : html`<p class="empty">${dueD.length ? 'Nenhum cupom válido agora.' : 'Nenhum cupom das lojas que você acompanha.'}</p>`, $('tickets'));
+  renderOtherCoupons(dueD.map(function(c, i){ return ticket(c, itemList.length + i); }));
+  $('open-coupons-n').textContent = itemList.length ? ' (' + itemList.length + ')' : '';
+  draw(itemList.length ? itemList.map(ticket) : OF_SEARCH ? html`<p class="search-nothing">${NOTHING_FOUND}</p>` : html`<p class="empty">${dueD.length ? 'Nenhum cupom válido agora.' : 'Nenhum cupom das lojas que você acompanha.'}</p>`, $('tickets'));
 }
 onOpen($('tickets-inactive'), function(d, didOpen){ if (d.dataset.inat === 'cupons') OVERDUE_OPEN = didOpen; });
 document.addEventListener('click', function(e){
@@ -60,7 +60,6 @@ document.addEventListener('click', function(e){
   try { navigator.clipboard.writeText(b.dataset.code).then(function(){ says('Copiado'); back(); }, selects); } catch { selects(); }
 });
 
-export function renderAccounts(){ renderCouponList(); }
 
 // ===== Cupons do app pelo print =====
 export var couponPhotos = [], coupT = null;
@@ -153,33 +152,38 @@ $('coupon-add').addEventListener('click', function(){
   if (!newOnes){ $('coupon-msg').className = 'hint err'; $('coupon-msg').textContent = 'Marque pelo menos um cupom e escolha a loja.'; return; }
   couponCloses();
   save(newOnes > 1 ? newOnes + ' cupons guardados' : 'Cupom guardado');
-  renderCouponList(); renderScreenOffers(); renderHero();
+  renderScreenOffers(); renderHero();
 });
-var EXPIRING_COUPONS_OPEN = false;  // os Vencidos, abertos só até sair do app
-function renderCouponList(){
-  var l = state.cupons_meus.map(function(k, i){ return {k:k, i:i}; }).sort(function(a, b){ return (a.k.valido_ate || '9999') < (b.k.valido_ate || '9999') ? -1 : 1; });
-  var expired = function(x){ return !!x.k.usado || !!x.k.valido_ate && daysUntil(x.k.valido_ate) < 0; };
+function deleteCoupon(i, what){ return html`<button type="button" class="ghost big risk" data-cup="${i}" aria-label="Apagar o cupom ${what}">${IC_L.lixo}Apagar</button>`; }
+/* Os cupons da casa que não são desta aba: os de outro tipo de loja e, no fim, recolhidos, os vencidos e os já usados */
+function renderOtherCoupons(storesDue){
+  var isOver = function(k){ return !!k.usado || !!k.valido_ate && daysUntil(k.valido_ate) < 0; }, here = myCoupons(CAT.id).map(function(c){ return c.i; });
+  var all = state.cupons_meus.map(function(k, i){ return {k:k, i:i}; }).filter(function(x){ return findCoupon(x.k); }).sort(function(a, b){ return (a.k.valido_ate || '9999') < (b.k.valido_ate || '9999') ? -1 : 1; });
   var row = function(x){
     var k = x.k, v = validity({valido_ate:k.valido_ate, status:'confirmado'});
-    return html`<li class="row coupon-row"><span class="r-name">${k.beneficio}<small>${nameOfStoreId(k.rede)}${k.produto ? ' · para ' + asText(k.produto) : ''}${k.codigo ? ' · código ' + asText(k.codigo) : k.escrito ? '' : ' · já está no app'}</small>${expired(x) ? '' : usedButton(k, x.i)}</span><span
-      class="coupon-end"><span class="chip ${k.usado ? '' : v.k}">${k.usado ? 'Usado' : v.t}</span><button
-      type="button" class="ghost mem-del" data-cup="${x.i}" aria-label="Apagar o cupom ${k.beneficio}" title="Apagar">${IC_L.lixo}</button></span></li>`;
+    return html`<li class="row coupon-row"><span class="r-name">${k.beneficio}<small>${nameOfStoreId(k.rede)}${k.produto ? ' · para ' + asText(k.produto) : ''}${k.codigo ? ' · código ' + asText(k.codigo) : k.escrito ? '' : ' · já está no app'}</small>${isOver(k) ? '' : usedButton(k, x.i)}</span><span
+      class="coupon-end"><span class="chip ${k.usado ? '' : v.k}">${k.usado ? 'Usado' : v.t}</span>${deleteCoupon(x.i, k.beneficio)}</span></li>`;
   };
-  // Os vencidos no fim, em Vencidos (N), recolhidos, como nas Ofertas
-  var dueD = l.filter(expired);
-  draw(chunks(l.filter(function(x){ return !expired(x); }).map(row)), $('coupon-list'));
-  draw(dueD.length ? html`<details class="inactive" data-inat="cupons" ?open=${live(!!EXPIRING_COUPONS_OPEN)}><summary>${dueD.some(function(x){ return x.k.usado; }) ? 'Vencidos e usados' : 'Vencidos'} (${dueD.length})</summary><ul class="rows">${dueD.map(row)}</ul></details>` : '', $('coupon-due'));
+  var others = all.filter(function(x){ return !isOver(x.k) && here.indexOf(x.i) < 0; }), over = all.filter(function(x){ return isOver(x.k); });
+  draw(others.length ? html`<h3>De outras lojas</h3><ul class="rows">${others.map(row)}</ul>` : '', $('coupon-list'));
+  draw(storesDue.length || over.length ? html`<details class="inactive" data-inat="cupons" ?open=${live(!!OVERDUE_OPEN)}><summary>${over.some(function(x){ return x.k.usado; }) ? 'Vencidos e usados' : 'Vencidos'} (${storesDue.length + over.length})</summary>${
+    storesDue.length ? html`<div class="tickets">${storesDue}</div>` : ''}<ul class="rows">${over.map(row)}</ul></details>` : '', $('tickets-inactive'));
 }
-onOpen($('coupon-due'), function(d, didOpen){ if (d.dataset.inat === 'cupons') EXPIRING_COUPONS_OPEN = didOpen; });
+/* Cupons e clubes: a um toque e, no monitor largo, sempre ao lado das ofertas */
+export function showCoupons(open, goes){
+  var b = $('open-coupons'); b.setAttribute('aria-expanded', String(open)); $('v-ofertas').classList.toggle('shows-coupons', open);
+  if (open && goes) $('cupSec').scrollIntoView({block:'start', behavior:'smooth'});
+}
+$('open-coupons').addEventListener('click', function(){ showCoupons(this.getAttribute('aria-expanded') !== 'true', true); });
 /* o cupom que já foi usado sai da conta */
 export function usesCoupon(i){
   var c = state.cupons_meus[i]; if (!c) return;
   keepForUndo(undoCopy(['cupons_meus'])); c.usado = todayISO(); save(false); toastUndo('Cupom usado: fora da conta'); everything();
 }
-$('coupon-mine').addEventListener('click', function(e){
+$('cupSec').addEventListener('click', function(e){
   var used = e.target.closest('[data-coupon-used]'); if (used) return usesCoupon(Number(used.dataset.couponUsed));
   var b = e.target.closest('[data-cup]'); if (!b) return;
   keepForUndo(undoCopy(['cupons_meus']));
   state.cupons_meus.splice(Number(b.dataset.cup), 1);
-  save(false); toastUndo('Cupom apagado'); renderCouponList(); renderScreenOffers(); renderHero();
+  save(false); toastUndo('Cupom apagado'); renderScreenOffers(); renderHero();
 });

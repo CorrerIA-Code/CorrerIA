@@ -4,11 +4,11 @@ import { errorMsg, noHA, toast, sendJson, openJson, noResponseTxt } from "../api
 import { drawIcon } from "../components/icons.js";
 import { bIc } from "../components/title-icons.js";
 import { DLG, openDialog, dialogBody, closeDialog } from "../components/window.js";
-import { EX, arr, $ } from "../core/boot.js";
+import { arr, $ } from "../core/boot.js";
 import { everything } from "../core/navigation.js";
 import { DATA, adopts, renderData, didRestore, save } from "../core/save.js";
 import { COMP } from "../core/server-data.js";
-import { MODE, state, indexes, setD, setSample } from "../core/state.js";
+import { MODE, state, indexes, useNothing } from "../core/state.js";
 import { dataAs } from "../helpers/format.js";
 import { ofHome } from "../shared/house.js";
 import * as icons from "../shared/icon-set.js";
@@ -180,7 +180,7 @@ $('zero-yes').addEventListener('click', function(){
     .then(function(j){
       // sem a última busca, as ofertas voltam a ser as do exemplo, como numa instalação nova
       var no = !!DATA.nao_abriu;
-      adopts(j.config); renderData({}); setD(EX); setSample(true); Object.keys(COMP).forEach(function(id){ delete COMP[id]; }); indexes(); end(); renderSync(); everything();
+      adopts(j.config); renderData({}); useNothing(); Object.keys(COMP).forEach(function(id){ delete COMP[id]; }); indexes(); end(); renderSync(); everything();
       toast('Tudo apagado' + (no ? '' : '. Uma cópia ficou em Versões anteriores.'));
     })
     .catch(function(err){ end(); $('zeroMsg').className = 'hint err'; $('zeroMsg').textContent = errorMsg(err); });

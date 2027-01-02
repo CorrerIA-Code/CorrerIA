@@ -79,13 +79,6 @@
   .tsw{--sw-bg:var(--bg)}
   .h-ic{width:38px;height:38px;border-radius:11px}
   .h-ic svg{width:21px;height:21px}
-  /* No alto, o Resumo e os Cupons e clubes lado a lado, da mesma altura; embaixo, as Ofertas na largura toda */
-  .of-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"resumo cupons" "ofertas ofertas";gap:18px;align-items:stretch}
-  .of-grid:has(> .of-summary[hidden]){grid-template-areas:"cupons cupons" "ofertas ofertas"}
-  .of-grid > .of-summary{grid-area:resumo}
-  .of-grid > .of-offers{grid-area:ofertas}
-  .of-grid > .of-coupons{grid-area:cupons}
-  .of-grid > .folded{align-self:start}
   .toast{left:calc(50% + var(--side-w) / 2);bottom:24px}
   .cmp-bar{left:calc(var(--side-w) + 24px);right:24px;bottom:24px;flex-direction:row;align-items:center;justify-content:space-between;gap:16px}
   .cmp-actions{grid-template-columns:250px 250px}

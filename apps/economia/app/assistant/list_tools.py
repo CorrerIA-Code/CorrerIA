@@ -8,7 +8,7 @@ from data import config, export
 from helpers import dates, money, text_economia as text
 from matching import aisles
 from integrations import inventory, purchases
-from services import forgotten, allergy, at_home, cheapest, generics, item_fields, item_record, item_wait, keeping, offers, popular_pharmacy, price_history, purchase_record, restock, running_out, same_question, season, shopping_account, shopping_list, spending, tastes, price_tiers, usual_store
+from services import forgotten, allergy, at_home, cheapest, generics, item_fields, item_record, item_wait, keeping, offer_on_list, offers, popular_pharmacy, price_history, purchase_record, restock, running_out, same_question, season, shopping_account, shopping_list, spending, tastes, price_tiers, usual_store
 from stores import site_age
 from assistant import schema
 from shared.text_sizes import NAME
@@ -120,6 +120,8 @@ def _tool_list(a, cfg, of):
 
 def _tool_put_asking(a, cfg, of):
     """O Pôr na lista da IA: com um parecido na lista, nada entra até a pessoa dizer se é o mesmo (e_o_mesmo) ou se são dois (sao_dois)."""
+    if str(a.get("oferta_da_loja") or "").strip():
+        return _put_offer(a, cfg, of)
     prod = common._arg_text(a, "produto")
     item = next((i for i in cfg.get("lista") or [] if text.norm(config.name_of_item(i)) == text.norm(prod)), None)
     if str(a.get("e_o_mesmo") or "").strip():
@@ -134,6 +136,21 @@ def _tool_put_asking(a, cfg, of):
         return (f'Nada entrou: já há {name} na lista. Pergunte se {prod} é o mesmo. Se for, chame de novo com e_o_mesmo "{name}"; se são dois, ou se a pessoa '
                 "já tinha dito que quer os dois, com sao_dois true."), None
     return _tool_put(a, cfg, of)
+
+
+def _put_offer(a, cfg, of):
+    """A oferta vai para a lista com o preço e a loja dela."""
+    offer = offer_on_list.offer_named(cfg, of, common._arg_text(a, "produto"), common._arg_text(a, "oferta_da_loja"))
+    if offer is None:
+        raise schema.ToolError("Não achei essa oferta nessa loja. Veja as de agora em economia_ofertas.")
+    said, done = _tool_put_asking({**{k: v for k, v in a.items() if k != "oferta_da_loja"}, "produto": offer["produto"]}, cfg, of)
+    item = next((i for i in cfg.get("lista") or [] if isinstance(i, dict) and text.norm(i.get("produto")) == text.norm(offer["produto"])), None)
+    if item is None:  # há um parecido, e a pergunta vem antes
+        return said, done
+    fields = offer_on_list.offer_item_fields(item, offer)
+    item.update(fields)
+    done = done if done and done["tipo"] == "novo" else {"tipo": "campos", "produto": item["produto"], "campos": {**((done or {}).get("campos") or {}), **fields}}
+    return said.replace(" O preço vem na próxima busca do EconomIA.", "") + f" Com o preço da oferta: {money.br_price(offer_on_list.offer_cost(offer))}.", done
 
 
 def _put_as_the_same(a, cfg, of, prod, item):

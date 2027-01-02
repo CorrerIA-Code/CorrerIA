@@ -131,15 +131,15 @@ class TheHouseMoves(Scenario):
 @unittest.skipUnless(HAS_NODE, "sem o Node")
 class OnTheScreen(unittest.TestCase):
     def test_saving_another_cep_brings_the_house_again(self):
-        """A tela pergunta de novo o que vale só quando o CEP mudou; sem nada da casa nova, ficam as ofertas do exemplo, como antes da primeira busca."""
+        """A tela pergunta de novo o que vale só quando o CEP mudou; sem nada da casa nova, a tela fica vazia, como antes da primeira busca: nada inventado."""
         run = """(async () => { MODE = 'addon'; const asked = []; BASE = backup(state); state.%s;
           fetch = (u) => { asked.push(u); return Promise.resolve({ok: true, status: 200, json: () => Promise.resolve(u === 'api/config' ? {config: {rev: 2}} : {ofertas: null, busca: {}})}); };
           renderUsage = renderSync = everything = useStores = useFlyers = loadsRoutes = renderList = () => {};
           await sendConfig(0); for (let i = 0; i < 20; i++) await null;
-          return [asked, example, D.lista.length === EX.lista.length]; })()"""
+          return [asked, example, D.lista.length === 0]; })()"""
         house = {"cfg": {"cep": "01001-000"}, "of": {"versao": 2, "lista": [], "categorias": [{"id": "mercados", "redes": [], "lojas": [], "ofertas": [], "cupons": []}]}}
         moved, same = on_screen({**house, "run": "(setSample(false), " + run % "cep = '20010-000'" + ")"}, {**house, "run": "(setSample(false), " + run % "raio_km = 5" + ")"})
-        self.assertEqual((moved, same), ([["api/config", "api/estado"], True, True], [["api/config"], False, False]))
+        self.assertEqual((moved, same), ([["api/config", "api/estado"], True, True], [["api/config"], False, True]))
 
 
 if __name__ == "__main__":

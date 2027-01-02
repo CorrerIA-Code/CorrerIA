@@ -37,10 +37,11 @@ def paid_rows(rows, item):
 
 
 def shelf_rows(item):
-    """[{rede, dia, preco}]: o que alguém viu na prateleira e corrigiu no Comprar agora. Vale mais que o preço do site, pelos mesmos 30 dias."""
+    """[{rede, dia, preco, oferta}]: o que alguém viu na prateleira e corrigiu no Comprar agora, ou a oferta que pôs na lista. Vale mais que o preço do
+    site, pelos mesmos 30 dias ou até o dia da oferta."""
     kept = item.get("prateleira") if isinstance(item, dict) else None
-    return [{"rede": r, "dia": p["em"], "preco": p["preco"]} for r, p in (kept if isinstance(kept, dict) else {}).items()
-            if isinstance(p, dict) and dates.data_ok(p.get("em")) and not is_paid_old(p["em"]) and money.number(p.get("preco"))]
+    return [{"rede": r, "dia": p["em"], "preco": p["preco"], "oferta": p.get("oferta") is True} for r, p in (kept if isinstance(kept, dict) else {}).items()
+            if isinstance(p, dict) and dates.data_ok(p.get("em")) and not is_paid_old(p["em"]) and str(p.get("ate") or dates.today_br()) >= dates.today_br() and money.number(p.get("preco"))]
 
 
 def is_missing_today(item, network):

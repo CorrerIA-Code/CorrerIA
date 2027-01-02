@@ -27,7 +27,7 @@ import { goTo, everything } from "./navigation.js";
 import { opensNew } from "./new-from-correria.js";
 import { storePend, renderData, renderUnsaved, setNOBANK, trySave, BASE, KEY_PEND, setBASE, setTOSAVE } from "./save.js";
 import { storeAnswers } from "./server-data.js";
-import { D, KEY, MODE, state, indexes, readLocal, normalizes, renderShortcut, setD, setState, setSample, setMODE, setUser, ui, user } from "./state.js";
+import { KEY, MODE, state, indexes, readLocal, normalizes, renderShortcut, setD, setState, setSample, setMODE, setUser, ui, user, useNothing } from "./state.js";
 
 function begin(){
   loadScreen('');
@@ -100,8 +100,9 @@ function arrived(api){
     storeAnswers(api); setLastPaid(api.pago_antes); setScreens(api.telas); setTimeout(function(){ setOthers(api.no_mercado); }, 0);
     renderShortcut(api.atalho);
     loadsCare(everything);
-    // Sem uma busca ainda, as ofertas do Exemplo são só para ver; a casa nova começa vazia (o Exemplo virava a lista dela no 1º Salvar)
-    setD(api.ofertas && api.ofertas.categorias ? api.ofertas : EX); setSample(D === EX); indexes();
+    // Sem uma busca ainda, nada inventado: a casa nova começa vazia
+    if (api.ofertas && api.ofertas.categorias){ setD(api.ofertas); setSample(false); } else useNothing();
+    indexes();
     setNOBANK(!!api.sem_banco); renderData(api.dados); renderTables(arr(api.tabelas));
     setState(normalizes(api.config)); setBASE(backup(state));
     var pend = NEW ? null : readLocal(KEY_PEND);

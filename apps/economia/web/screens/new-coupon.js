@@ -26,7 +26,7 @@ export function openNewCoupon(c){
   c = c || {};
   var ids = Object.keys(G).filter(function(id){ return isTracking(id) || id === c.rede; }).sort(function(a, b){ return G[a].nome.localeCompare(G[b].nome, 'pt-BR'); });
   var field = function(id, ic, name, value, more){ return html`<div class="window-field"><label class="window-heading" for="${id}">${fieldIcon(ic)}${name}</label><input class="field" id="${id}" type="text" maxlength="${NAME}" autocomplete="off" placeholder="${more}" .value=${value || ''}></div>`; };
-  openDialog('Novo cupom', 'h-contas', html`<form class="window-form" id="new-coupon-form" novalidate><div class="window-field"><label class="window-heading" for="coupon-store">${fieldIcon(icons.STORE)}Loja</label><select class="field" id="coupon-store"><option value="">Escolha a loja</option>${
+  openDialog('Novo cupom', 'h-cupons', html`<form class="window-form" id="new-coupon-form" novalidate><div class="window-field"><label class="window-heading" for="coupon-store">${fieldIcon(icons.STORE)}Loja</label><select class="field" id="coupon-store"><option value="">Escolha a loja</option>${
     ids.map(function(id){ return html`<option value="${id}" .selected=${live(id === c.rede)}>${G[id].nome}</option>`; })}</select></div>${
     field('coupon-gives', icons.TICKET, 'O que ele dá', c.beneficio, 'Ex.: 20% ou R$ 10 acima de R$ 150')}${field('coupon-product', icons.TAG, 'Para qual produto', c.produto, 'Em branco, para a compra toda')}${
     field('coupon-code', icons.HASH, 'Código', c.codigo, 'Se tiver')}${field('coupon-until', icons.CALENDAR, 'Vale até', c.valido_ate ? yearDate(c.valido_ate) : '', 'dd/mm')}<div

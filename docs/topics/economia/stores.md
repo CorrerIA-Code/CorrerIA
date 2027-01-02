@@ -2,7 +2,9 @@
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/lojas.webp" width="260" alt="As Lojas"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/loja-acoes.webp" width="260" alt="As ações de uma loja"></p>
 
-Em **Mais › Lojas**, em abas: **Farmácias**, **Mercados**, **Pet shops** e **Online**. Cada loja mostra o horário, o endereço, os links, de onde vem o preço (**Como foi testado**) e as **Ações**. **Só sem fonte de preço**, no Filtros, mostra as que faltam.
+Em **Mais › Lojas**, em abas: **Farmácias**, **Mercados**, **Pet shops** e **Online**. Cada loja é uma linha, com a distância, se vocês são do clube e se ela tem preço. Um toque abre o horário, o endereço, os links, de onde vem o preço (**Como foi testado**) e os botões. No computador, as lojas ficam numa tabela, e o **clube** e o **desconto** mudam ali mesmo, na linha de cada uma.
+
+As lojas de que o EconomIA não achou o preço ficam no alto, com **Pôr site** em cada uma.
 
 - **Quais aparecem**: todas as que o mapa mostra dentro da distância que você escolheu, uma por rede, a mais perto.
 - **Testar agora** testa de novo só aquela loja. Quando o site barra programas, o EconomIA não força a entrada: o preço vem da busca da IA.
@@ -12,7 +14,7 @@ Em **Mais › Lojas**, em abas: **Farmácias**, **Mercados**, **Pet shops** e **
 - **Inativas**: desmarque a que não quer acompanhar. Ela sai das ofertas e do roteiro, e o EconomIA para de ler o site, o folheto e o Instagram dela. Dá para marcar de novo.
 - **O mesmo nome escrito de outro jeito** («Mar Supermercados» e «Supermercado Mar») é a mesma loja: a marca de inativa, o desconto, o clube e os cupons continuam nela.
 - **Está aberta?** Cada loja diz «Aberta, fecha às 20h» ou «Fechada, abre às 8h». O horário vem do mapa, que às vezes está velho: por isso vem com «(confira)». Muita loja não tem horário lá.
-- **Telefone e horário**, nas Ações: corrija ou escreva os dois, e o que você escrever vale no lugar do mapa. O telefone vira o **Ligar** e o **WhatsApp** da loja. Serve também para a loja que você pôs à mão.
+- **Telefone e horário**, na loja aberta: corrija ou escreva os dois, e o que você escrever vale no lugar do mapa. O telefone vira o **Ligar** e o **WhatsApp** da loja. Serve também para a loja que você pôs à mão.
 - **Loja que não apareceu**: no fim da lista, escreva o nome, o tipo e, se quiser, o CEP, o endereço e o site. Sem endereço, ela fica em Online.
 - **Manter as lojas em dia**, em **Configurações › Opções › Lojas** (ligado de início): uma vez por mês, o EconomIA procura as lojas novas de perto, testa as que não deram preço e confere os benefícios dos clubes, até 20 lojas por dia. Um aviso só conta o que mudou. De quantos em quantos dias cada coisa roda fica em **Mais opções**.
 
@@ -36,8 +38,8 @@ A linha **O que eu tenho aqui** junta o que a casa tem numa loja: «Clube, 5% (c
 - **Sou do clube**, em **O que eu tenho aqui**: marque nas lojas em que você é cadastrado. O preço de clube passa a valer na lista, no roteiro e nas ofertas. Nas online, marca a assinatura com frete grátis (Prime, Meli+, Clube iFood). Clube só de pontos não muda o preço. O preço de clube chega pela IA.
 - **Benefícios** (com a IA): o que o clube dá, quanto custa e como entrar, com a fonte. **Benefícios de todas** procura em todas, menos as vistas nos últimos 60 dias.
 - **Desconto**, em **O que eu tenho aqui**: o que vale sempre naquela loja, como o do cartão ou um cashback, de 0,5% a 50%. Nas online, vale no produto, não no frete.
-- **Aqui eu não compro**, nas Ações: a carne, o hortifrúti, a padaria, o remédio ou o que você escrever. Esses itens passam para a próxima loja, e a linha deles diz por quê. O que o EconomIA não sabe de que parte é continua valendo ali.
-- **Cupons do app**: em **Novo cupom**, escreva a loja, o que ele dá, o código, até quando vale e para qual produto. Ou tire ou escolha prints da carteira de cupons da loja e toque em **Digitalizar com IA**: os campos já vêm preenchidos. Eles aparecem nas Ofertas como **Seu cupom**. O EconomIA não entra na sua conta das lojas.
+- **Aqui eu não compro**, na loja aberta: a carne, o hortifrúti, a padaria, o remédio ou o que você escrever. Esses itens passam para a próxima loja, e a linha deles diz por quê. O que o EconomIA não sabe de que parte é continua valendo ali.
+- **Cupons**, em **Ofertas › Cupons e clubes**: em **Novo cupom**, escreva a loja, o que ele dá, o código, até quando vale e para qual produto. Ou tire ou escolha prints da carteira de cupons da loja e toque em **Digitalizar com IA**: os campos já vêm preenchidos. Eles aparecem ali como **Seu cupom**, e o **Apagar** fica nas **Ações** de cada um. O EconomIA não entra na sua conta das lojas.
 - **O cupom entra na conta**: «20% em protetor solar» muda o preço do protetor da lista («com o seu cupom») e a loja mais barata. No que tem valor mínimo, a parada do Roteiro diz se a compra alcança ou quanto falta. O que não dá para calcular («leve 3 pague 2») só é lembrado na parada. Usou? Toque em **Já usei**, e ele sai da conta.
 
 ### Mercadinhos e encartes
@@ -87,6 +89,6 @@ A busca só chama a IA para o que faltar. A ordem:
 5. O folheto da semana e o Instagram.
 6. A IA: as ofertas, os cupons, os marketplaces e o que ainda falta. Dos itens sem preço, ela procura até 8 por busca, e os que ficaram de fora vão na frente na seguinte.
 
-Na tela, a ordem está no cartão **Como o EconomIA busca os preços**, no fim de **Mais › Lojas**. Com o **Usar IA** desligado, o cartão mostra só o que funciona sem IA.
+O cartão **Como o EconomIA busca os preços**, no fim de **Mais › Lojas**, traz para cá.
 
 O EconomIA respeita o robots.txt de cada site e não dribla bloqueio. Um endereço que leva à rede da casa não abre.

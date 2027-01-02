@@ -1,4 +1,6 @@
 /* As lojas. */
+import { renderNoPriceStores } from "./stores-no-price.js";
+import { STORE_OPEN, storeRowHead, storeHeadings } from "./store-row.js";
 import { toast, getJson, errorMsg, sendJson } from "../api/server.js";
 import { shortWhen } from "../components/ai-usage.js";
 import { choicesHtml } from "../components/choices.js";
@@ -13,7 +15,7 @@ import { save } from "../core/save.js";
 import { NO_ANSWER, VIA_THE_API, storeAnswers } from "../core/server-data.js";
 import { SUBS, D, FLYERS, G, MKT, MODE, state, indexes, setD, setSample, ui, iaOn } from "../core/state.js";
 import { saveUI } from "../core/theme.js";
-import { cuts, brDate, km, norm, hasAll, storeKey } from "../helpers/format.js";
+import { cuts, brDate, km, norm, hasAll, storeKey, joinWithAnd } from "../helpers/format.js";
 import { marketBrand, setFollows } from "../helpers/offers.js";
 import { contactButton, phoneChips } from "../components/store-calls.js";
 import { haveTxt, storeTitle } from "../helpers/store-have.js";
@@ -25,9 +27,8 @@ import * as icons from "../shared/icon-set.js";
 import { draw, asText, html, doMerge, keyedRow, keyedRows, live, chunks, valorVivo } from "../shared/lit.js";
 import { CLUB_SEARCH, scheduleOf, storeName } from "./benefits.js";
 import { INTEG } from "./integrations.js";
-import { closedTop, toastUndo, keepForUndo, undoCopy } from "./list.js";
+import { toastUndo, keepForUndo, undoCopy } from "./list.js";
 import { IC_L, didNotReply } from "./lists.js";
-import { actionsButton } from "./offers.js";
 import { noSearchPrices } from "./restock.js";
 import { setRouteView } from "./route.js";
 import { zipAddress, mask } from "./settings-house.js";
@@ -76,6 +77,9 @@ function siteChip(l){ return siteTag(siteOf(l), G[l.rede].nome); }
 function siteTag(u, name){
   return u ? html`<a class="src map-a" href="${u}" target="_blank" rel="noopener" aria-label="Abrir o site de ${name}">${drawIcon(icons.GLOBE)}${host(u)}</a>` : '';
 }
+export function siteForm(l, cid){
+  return html`<form class="site-form" novalidate data-site-form="${l.rede}" data-cat="${cid}"><input class="field" type="url" inputmode="url" .value=${valorVivo(SITE_TYPED === null ? siteOf(l) : SITE_TYPED)} placeholder="Site, página de ofertas ou @ do Instagram" aria-label="Site de ofertas de ${G[l.rede].nome}"><button class="btn" type="submit">Salvar</button><button type="button" class="ghost big" data-site-fecha="1">Cancelar</button></form>`;
+}
 function siteButton(l){
   return html`<button type="button" class="ghost big ic-btn store-btn" data-site="${l.rede}">${drawIcon(icons.GLOBE)}${siteOf(l) ? 'Trocar site' : 'Adicionar site'}</button>`;
 }
@@ -105,7 +109,7 @@ function onlineSource(name){
   return iaOn() ? html`<span class="chip">Preço pela busca da IA</span>` : html`<span class="chip warn">Sem fonte de preço</span>`;
 }
 // mesma regra do selo: "Sem fonte de preço" (teste sem fonte, ou só com IA e a IA desligada) e "Sem preços"
-var ONLY_UNSOURCED = !!ui.soSemFonte, STORE_TERM = '';
+var STORE_TERM = '';
 function noSource(c, l, web){
   // O mercado da região que entrega sem a entrega confirmada (pelo site ou por você) ainda não tem de onde tirar o preço
   if (c.id === 'online' && regional(l.rede) && l.entrega && !l.entrega.atende && !simDelivery(l.rede) && !l.preco_fonte) return true;
@@ -113,32 +117,16 @@ function noSource(c, l, web){
   if (web) return !iaOn() && !viaApi(G[l.rede].nome);
   return noPrices(c).indexOf(l) >= 0;
 }
-function countWithoutSource(cats){
-  var n = 0;
-  cats.forEach(function(c){
-    var names = [];
-    arr(c.lojas).forEach(function(l){
-      if (!G[l.rede] || !isTracking(l.rede)) return;
-      var web = c.id === 'online' && !regional(l.rede);
-      names.push(norm(G[l.rede].nome));
-      if (noSource(c, l, web)) n++;
-    });
-    if (c.id === 'online') state.online.marketplaces.forEach(function(id){
-      var m = MKT.filter(function(x){ return x.id === id; })[0], f = m && (c.fontes_mkt || {})[id];
-      if (!m || names.some(function(x){ return x.indexOf(norm(m.nome)) === 0; })) return;
-      if (f ? !sourceOk({rede:'mkt:' + id, preco_fonte:f}) : !iaOn() && !viaApi(m.nome)) n++;
-    });
-  });
-  return n;
+// as acompanhadas sem de onde tirar o preço; as da internet não têm um site para pôr
+function storesWithout(cats){
+  return cats.reduce(function(all, c){ return all.concat(arr(c.lojas).filter(function(l){ return G[l.rede] && isTracking(l.rede) && !(c.id === 'online' && !regional(l.rede)) && noSource(c, l, false); }).map(function(l){ return {l:l, c:c}; })); }, []);
 }
 function storeKinds(){  // os tipos ligados em Configurações › Casa › Onde
   return D.categorias.filter(function(c){ return state.categorias.indexOf(c.id) >= 0; });
 }
-const flyerNames = () => FLYERS.sites.map(s => s.nome).join(', ').replace(/, (?=[^,]*$)/, ' e ');
 // os sites de folhetos e, quando faz duas semanas que nenhum chega, o que a pessoa pode fazer (o none_since, no servidor)
 export function renderFlyers(){
   draw(html`${chunks(FLYERS.sites.map((s, i) => html`${i ? (i === FLYERS.sites.length - 1 ? ' e ' : ', ') : ''}<a class="site" href=${s.site} target="_blank" rel="noopener noreferrer">${s.nome}</a>`))}, lidos uma vez pela IA.`, $('flyerSites'));
-  $('flyerNames').textContent = flyerNames();
   [['flyersNone', ''], ['option-flyers-none', ', em Mais › Lojas']].forEach(([id, where]) => {
     $(id).hidden = !FLYERS.sem_desde || !state.opcoes.folhetos;
     $(id).textContent = FLYERS.sem_desde ? `Nenhum folheto chega desde ${FLYERS.sem_desde.split('-').reverse().join('/')}. Se a loja mostra o encarte no site dela, toque em Adicionar site, na loja${where}, e cole o endereço da página.` : '';
@@ -178,16 +166,17 @@ export function renderStores(){
       }
       return -1;
     };
-    var noF = [], nameOk = [];
+    var nameOk = [];
     var rows = ord.map(function(l){
       var on = isTracking(l.rede), far = l.distancia_km > radiusOf(l.rede), mi = manualOf(G[l.rede].nome), web = c.id === 'online' && !regional(l.rede);
       if (mi >= 0) used[mi] = true;
-      noF.push(noSource(c, l, web)); nameOk.push(!STORE_TERM || hasAll(norm(G[l.rede].nome), STORE_TERM));
+      nameOk.push(!STORE_TERM || hasAll(norm(G[l.rede].nome), STORE_TERM));
       // Desmarcada, a loja não diz nada; a caixa já diz
       var txt = far ? (on ? 'Mais longe, mas você acompanha' : 'Mais longe que ' + comma(radiusOf(l.rede)) + ' km') : (on ? (!web && openTxt(l.rede)) || scheduleOf(l) : '');
-      return keyedRow(l.rede, html`<li class="row has-track${on ? '' : ' out'}"><label
-        class="track"><input type="checkbox" class="circle" data-rede="${l.rede}" .checked=${live(!!on)}><span class="r-name">${G[l.rede].nome}</span></label><span
-        class="r-val num">${web ? '' : km(l.distancia_km)}</span><span
+      var open = STORE_OPEN[l.rede], has = !noSource(c, l, web);
+      var head = storeRowHead({id:l.rede, name:G[l.rede].nome, on:on, far:web ? '' : km(l.distancia_km), said:txt, has:has, web:web, own:!web, from:joinWithAnd(arr(l.fontes).filter(function(f){ return f !== 'Mapa' && f !== 'Clube'; }))});
+      if (!open) return keyedRow(l.rede, html`<li class="row store-row${on ? '' : ' out'}">${head}</li>`);
+      return keyedRow(l.rede, html`<li class="row store-row is-open${on ? '' : ' out'}">${head}<span
         class="r-sub">${
         // Em ordem: o horário e o endereço, os links, de onde vem o preço, o clube, os recolhidos e os botões
         txt ? html`<span class="r-l">${txt}</span>` : ''}${l.endereco ? html`<span class="r-l">${l.endereco}</span>` : ''}<span
@@ -198,7 +187,7 @@ export function renderStores(){
         class="r-price">${on && changeChip(G[l.rede].nome) || (sourceMissing(l) ? sourceHtml(l, c.id, c, 'falta') : l.preco_fonte ? '' : web ? onlineSource(G[l.rede].nome) : noPriceNotice(c, l))}</span>${
         haveLine(l.rede)}${sourceDet(l, c.id, c)}${
         mi >= 0 ? html`<span class="r-l">Adicionada por você</span>` : ''}${storeButtons(c, l, c.id, mi)}</span>${
-        isSiteOpen === l.rede ? html`<form class="site-form" novalidate data-site-form="${l.rede}" data-cat="${c.id}"><input class="field" type="url" inputmode="url" .value=${valorVivo(SITE_TYPED === null ? siteOf(l) : SITE_TYPED)} placeholder="Site, página de ofertas ou @ do Instagram" aria-label="Site de ofertas de ${G[l.rede].nome}"><button class="btn" type="submit">Salvar</button><button type="button" class="ghost big" data-site-fecha="1">Cancelar</button></form>` : ''}</li
+        isSiteOpen === l.rede && has ? siteForm(l, c.id) : ''}</li
         >`);
     });
     var manuals = [];
@@ -217,44 +206,39 @@ export function renderStores(){
         if (has.some(function(n){ return n.indexOf(norm(m.nome)) === 0; })) return;
         var on = state.online.marketplaces.indexOf(m.id) >= 0, f = (c.fontes_mkt || {})[m.id], l = {rede:'mkt:' + m.id, preco_fonte:f};
         var sf = f ? !sourceOk(l) : !iaOn() && !viaApi(m.nome);
-        if ((ONLY_UNSOURCED && !sf) || (STORE_TERM && !hasAll(norm(m.nome), STORE_TERM))) return;
-        (on ? mktOn : mktOff).push(keyedRow('mkt:' + m.id, html`<li class="row has-track${on ? '' : ' out'}"><label class="track"><input type="checkbox" class="circle" data-mkt="${m.id}" .checked=${live(!!on)}><span class="r-name">${m.nome}</span></label><span class="r-val num"></span><span
+        if (STORE_TERM && !hasAll(norm(m.nome), STORE_TERM)) return;
+        (on ? mktOn : mktOff).push(keyedRow('mkt:' + m.id, html`<li class="row store-row${STORE_OPEN[l.rede] ? ' is-open' : ''}${on ? '' : ' out'}">${storeRowHead({id:l.rede, mark:m.id, name:m.nome, on:on, far:'', said:on ? 'Entrega no seu CEP' : '', has:!sf, web:true})}${!STORE_OPEN[l.rede] ? '' : html`<span
           class="r-sub">${on ? html`<span>Entrega no seu CEP</span>` : ''}${siteTag(m.site, m.nome)}<span class="src">App</span><span
-          class="r-price">${on && changeChip(m.nome) || (sourceMissing(l) ? sourceHtml(l, 'online', null, 'falta') : f ? '' : onlineSource(m.nome))}</span>${haveLine(l.rede)}${sourceDet(l, 'online')}${storeButtons(null, l, 'online')}</span></li>`));
+          class="r-price">${on && changeChip(m.nome) || (sourceMissing(l) ? sourceHtml(l, 'online', null, 'falta') : f ? '' : onlineSource(m.nome))}</span>${haveLine(l.rede)}${sourceDet(l, 'online')}${storeButtons(null, l, 'online')}</span>`}</li>`));
       });
     }
-    if (ONLY_UNSOURCED || STORE_TERM){  // só as sem fonte de preço (as adicionadas à mão ainda não foram testadas) e/ou só o nome procurado
-      var stays = rows.map(function(_, i){ return (!ONLY_UNSOURCED || noF[i]) && nameOk[i]; });
-      rows = rows.filter(function(_, i){ return stays[i]; }); active = active.filter(function(_, i){ return stays[i]; });
-      ord = ord.filter(function(_, i){ return stays[i]; }); if (ONLY_UNSOURCED) manuals = [];
+    if (STORE_TERM){  // só o nome procurado
+      rows = rows.filter(function(_, i){ return nameOk[i]; }); active = active.filter(function(_, i){ return nameOk[i]; }); ord = ord.filter(function(_, i){ return nameOk[i]; });
     }
     allInactive.push.apply(allInactive, rows.filter(function(_, i){ return !active[i]; }).concat(mktOff));
     var reg = ord.map(function(l){ return c.id === 'online' && regional(l.rede); });
     var mk = rows.filter(function(_, i){ return active[i] && !reg[i]; }), rg = rows.filter(function(_, i){ return active[i] && reg[i]; });
     var main = mk.concat(mktOn, manuals);
     // Todas desmarcadas: por que não há preço online e onde marcar (só com a lista inteira à vista)
-    var noneFound = c.id === 'online' && !main.length && !state.online.marketplaces.length && !ONLY_UNSOURCED && !STORE_TERM;
+    var noneFound = c.id === 'online' && !main.length && !state.online.marketplaces.length && !STORE_TERM;
     if (!main.length && !rg.length && !noneFound) return '';
     return chunks([main.length || noneFound ? html`<div class="group"><h3>${mode === 'semLocal' ? c.nome + ' sem localização' : c.nome}</h3>${mode === 'semLocal' ? html`<p class="hint">Sem endereço no mapa: contam como online, que entregam.</p>` : ''}${
-      noneFound ? html`<p class="hint">Nenhuma loja online está marcada. Abra Inativas e marque as que quiser.</p>` : html`<ul class="rows">${keyedRows(main)}</ul>`}</div>` : '', rg.length ? html`<div class="group"><h3>Mercados da região que entregam</h3><ul class="rows">${keyedRows(rg)}</ul></div>` : '']);
+      noneFound ? html`<p class="hint">Nenhuma loja online está marcada. Abra Inativas e marque as que quiser.</p>` : html`<ul class="rows store-rows">${storeHeadings(c.id !== 'online')}${keyedRows(main)}</ul>`}</div>` : '', rg.length ? html`<div class="group"><h3>Mercados da região que entregam</h3><ul class="rows store-rows">${keyedRows(rg)}</ul></div>` : '']);
   };
   var content = doMerge(active.map(function(c){ return group(c, 'local'); }));
   if (STORE_TERM || tab === 'online') content = doMerge(content, allActive.filter(function(c){ return c.id !== 'online'; }).map(function(c){ return group(c, 'semLocal'); }));
   // sem a aba Online (a busca ainda não trouxe nada online), as lojas sem localização ficam na aba delas
   else content = doMerge(content, (!allActive.some(function(c){ return c.id === 'online'; })) ? active.map(function(c){ return group(c, 'semLocal'); }) : '');
   var kInat = STORE_TERM ? 'busca' : 'aba:' + tab;
-  content = doMerge(content, allInactive.length ? html`<div class="group"><details class="inactive" data-inat="${kInat}" ?open=${live(!!(INAT_OPEN[kInat] || STORE_TERM))}><summary>Inativas (${allInactive.length})</summary><ul class="rows">${keyedRows(allInactive)}</ul></details></div>` : '');
-  draw(content || (STORE_TERM ? html`<div class="search-nothing" role="status">${nothingFound('store-search')}</div>` : ONLY_UNSOURCED ? html`<p class="hint">Todas as lojas têm fonte de preço.</p>` : ''), $('stores-cats')); groupIcons($('stores-cats'));
-  var nWithout = countWithoutSource(allActive);
-  $('n-no-source').textContent = nWithout ? '(' + nWithout + ')' : '';
-  $('only-no-source').checked = ONLY_UNSOURCED;
-  renderStoreFilters();
+  content = doMerge(content, allInactive.length ? html`<div class="group"><details class="inactive" data-inat="${kInat}" ?open=${live(!!(INAT_OPEN[kInat] || STORE_TERM))}><summary>Inativas (${allInactive.length})</summary><ul class="rows store-rows">${keyedRows(allInactive)}</ul></details></div>` : '');
+  draw(content || (STORE_TERM ? html`<div class="search-nothing" role="status">${nothingFound('store-search')}</div>` : ''), $('stores-cats')); groupIcons($('stores-cats'));
+  renderNoPriceStores(storesWithout(allActive), isSiteOpen);
   renderStoreKind();
 }
 // resultado do teste de preço (Encontrar lojas): de onde dá para tirar preço e, passo a passo, o que funcionou
 var SOURCE_LABEL = {site:['seal', 'Preço pelo site'], paginas:['seal', 'Preço pelas páginas do site'], ofertas_site:['seal', 'Preço pela página do site'], busca_site:['seal', 'Preço pela busca do site'], folheto:['', 'Folheto da semana'], instagram:['', 'Encarte do Instagram'], instagram_novo:['', 'Tem encarte no Instagram'],
   folheto_novo:['', 'Tem folheto'], api:['seal', 'Preço direto da loja'], ia:['', 'Preço pela busca da IA'], nenhum:['warn', 'Sem fonte de preço']};
-var TESTING = null, OPEN_SOURCE = {}, STORE_ACTIONS = {};
+var TESTING = null, OPEN_SOURCE = {};
 function testButton(l, cid){
   if (!/^(farmacias|mercados|petshops|online)$/.test(cid)) return '';
   return html`<button type="button" class="ghost big ic-btn store-btn" data-testar="${l.rede}" data-cat="${cid}" ?disabled=${TESTING}>${drawIcon(icons.ROTATE_CW)}${TESTING === l.rede ? 'Testando…' : 'Testar agora'}</button>`;
@@ -267,14 +251,13 @@ function storeButtons(c, l, cid, mi){
   var noP = !f && c && c.id !== 'online' && G[l.rede] && !(l.nova && isTracking(l.rede)) && noPrices(c).indexOf(l) >= 0 && !siteManual(G[l.rede].nome);
   var site = (f && (f.como === 'ia' || f.como === 'nenhum') && !(cid === 'online' && !regional(l.rede))) || noP ? siteButton(l) : '';
   var rm = mi >= 0 ? removeButton(mi) : '';
-  // À vista, o que a loja pede (a entrega, o site de uma sem preços); o resto nas Ações. O que a casa tem nela é a linha do haveLine
+  // Primeiro o que a loja pede (a entrega, o site de uma sem preços). O que a casa tem nela é a linha do haveLine
   var full = function(x){ return !!x; };
   var bs = [c && c.id === 'online' && regional(l.rede) ? deliveryButton(l) : '', site].filter(full);
   var notHere = G[l.rede] ? notHereButton(l.rede) : '', hasNone = hasNotHere(l.rede);
   if (hasNone) bs.push(notHere);
-  var rest = [haveTxt(l.rede) ? '' : haveButton(l.rede), hasNone ? '' : notHere, c && c.id !== 'online' && G[l.rede] ? contactButton(l.rede, G[l.rede].nome, l) : '', testButton(l, cid), rm].filter(full), opened = STORE_ACTIONS[l.rede];
-  if (rest.length) bs.push(actionsButton('store-btn', l.rede, opened));
-  return chunks([bs.length ? html`<span class="store-buttons" data-choice-grid>${bs}</span>` : '', opened && rest.length ? html`<span class="store-buttons" data-choice-grid>${rest}</span>` : '']);
+  var rest = [haveTxt(l.rede) ? '' : haveButton(l.rede), hasNone ? '' : notHere, c && c.id !== 'online' && G[l.rede] ? contactButton(l.rede, G[l.rede].nome, l) : '', testButton(l, cid), rm].filter(full);
+  return html`<span class="store-buttons" data-choice-grid>${bs.concat(rest)}</span>`;
 }
 /* «O que eu tenho aqui · Clube, 5% (cartão da loja), 2 cupons»: só na loja em que há o que mostrar; nas outras, fica nas Ações */
 function haveLine(id){
@@ -292,7 +275,7 @@ function discountOfButton(id, name){
   var d = discountOf(id);
   return html`<button type="button" class="ghost big ic-btn store-btn" data-desc="${id}" aria-pressed="${!!d}" aria-label="${'Desconto fixo em ' + name}">${SVG_PCT}${d ? 'Desconto ' + pctTxt(d.pct) + '%' : 'Desconto'}</button>`;
 }
-function removeDiscount(rid){ delete state.descontos[rid]; delete state.descontos[discountKey(discountName(rid))]; }
+export function removeDiscount(rid){ delete state.descontos[rid]; delete state.descontos[discountKey(discountName(rid))]; }
 export function discountKeyOf(rid){ return G[rid] ? rid : discountKey(storeName(rid)); }
 export function openDiscount(rid){
   var d = discountOf(rid) || {pct:0, como:''}, name = discountName(rid), other = !!d.pct && DISCOUNT_PCTS.indexOf(d.pct) < 0;
@@ -434,9 +417,7 @@ export function switchSubscription(id){
   save(a.nome + (on ? ': frete grátis nos produtos elegíveis' : ' desligado'));
   everything();
 }
-$('stores-cats').addEventListener('click', function(e){
-  var ac = e.target.closest('[data-acoes]');
-  if (ac){ STORE_ACTIONS[ac.dataset.acoes] = !STORE_ACTIONS[ac.dataset.acoes]; renderStores(); return; }
+$('mp-lojas').addEventListener('click', function(e){
   var en = e.target.closest('[data-entrega]');
   if (en){
     var rid = en.dataset.entrega, name = G[rid].nome, yes = simDelivery(rid);
@@ -454,8 +435,8 @@ $('stores-cats').addEventListener('click', function(e){
   if (b){ isSiteOpen = b.dataset.site; SITE_TYPED = null; renderStores(); var f = document.querySelector('[data-site-form] input'); if (f) f.focus(); return; }
   if (e.target.closest('[data-site-fecha]')){ isSiteOpen = null; renderStores(); }
 });
-$('stores-cats').addEventListener('input', function(e){ if (e.target.closest('[data-site-form]')) SITE_TYPED = e.target.value; });
-$('stores-cats').addEventListener('submit', function(e){
+$('mp-lojas').addEventListener('input', function(e){ if (e.target.closest('[data-site-form]')) SITE_TYPED = e.target.value; });
+$('mp-lojas').addEventListener('submit', function(e){
   var f = e.target.closest('[data-site-form]'); if (!f) return;
   e.preventDefault();
   if (saveSite(f.dataset.siteForm, f.dataset.cat, f.querySelector('input').value)){ isSiteOpen = null; everything(); }
@@ -471,17 +452,6 @@ $('stores-tabs').addEventListener('click', function(e){
   renderStores();
 });
 $('store-search').addEventListener('input', function(){ STORE_TERM = norm(this.value); if (STORE_TERM) openSection($('stores-cats')); renderStores(); });
-$('only-no-source').addEventListener('change', function(){ ONLY_UNSOURCED = this.checked; ui.soSemFonte = ONLY_UNSOURCED; saveUI(); renderStores(); });
-// O Filtros das Lojas fecha pelo título; fechado, «· Só sem fonte de preço» ou «· Todas» ao lado
-function renderStoreFilters(){
-  var shut = closedTop('lojasFiltrosFechado');
-  $('stores-filters').classList.toggle('is-closed', shut);
-  $('stores-filters-l').setAttribute('aria-expanded', String(!shut));
-  $('stores-filters-body').hidden = shut;
-  $('stores-filters-val').hidden = !shut;
-  $('stores-filters-val').textContent = '· ' + (ONLY_UNSOURCED ? 'Só sem fonte de preço' : 'Todas');
-}
-$('stores-filters-l').addEventListener('click', function(){ ui.lojasFiltrosFechado = !closedTop('lojasFiltrosFechado'); saveUI(); renderStoreFilters(); });
 $('stores-cats').addEventListener('change', function(e){
   var mk = e.target.closest('input[data-mkt]');
   if (mk){

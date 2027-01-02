@@ -272,7 +272,7 @@ function chatSample(){
   var last = CHAT.msgs[CHAT.msgs.length - 1];
   if (last && last.web && /^Compare/.test(last.texto)) return {resposta:'No Home Assistant, a sua IA compara as opções: se a marca é boa e confiável, o rendimento de verdade (como o osso do frango) e o preço do que se aproveita, e diz qual levar.', acoes:[]};
   if (last && last.web) return {resposta:'Depende. No Home Assistant, a sua IA procura na web a nota e as avaliações de quem comprou, as reclamações e o preço de costume deste produto, e diz se vale a pena.', acoes:[]};
-  if (last && /^como faço/i.test(last.texto)) return {resposta:'No Home Assistant, a sua IA responde pelo manual do EconomIA, com o caminho da tela. Por exemplo, os cupons ficam em Mais › Lojas.', acoes:[], caminhos:[['Mais', 'Lojas']]};
+  if (last && /^como faço/i.test(last.texto)) return {resposta:'No Home Assistant, a sua IA responde pelo manual do EconomIA, com o caminho da tela. Por exemplo, as lojas ficam em Mais › Lojas.', acoes:[], caminhos:[['Mais', 'Lojas']]};
   if (CHAT.envArqs.length) return {resposta:'No Home Assistant, a sua IA olha ' + (CHAT.envArqs.length > 1 ? 'os ' + CHAT.envArqs.length + ' arquivos' : 'o arquivo') + ' (uma nota, um encarte, uma lista) e responde.', acoes:[]};
   var newItem = ['Detergente 500 ml', 'Papel toalha', 'Sabonete'].filter(function(n){ return itemFromList(n) < 0; })[0];
   return {resposta:'No Home Assistant, a sua IA responde aqui, com a sua lista, os preços e as ofertas. Quando ela sugerir uma mudança, só acontece com o seu toque:',

@@ -136,7 +136,7 @@ export function linkArrow(l){ return html`<span class="i-open">${l.achado ? 'Abr
 // passa da meia-noite é uma só: 1 hora de folga. O servidor faz a mesma conta para o CorrerIA (vistos_antes)
 export function watchedAt(product, id){
   var vs = (itemOf(product) || {}).vistos || {}, t = vs[id] ? +new Date(vs[id].em) : 0, known = paidHere(product).filter(function(y){ return y.id === id; })[0];
-  if (known && known.prateleira) return seenOnShelf(known.pago);
+  if (known && known.prateleira) return seenOnShelf(known.pago, known.oferta);
   if (!t) return known ? paidOnTxt(known.pago) : '';
   var last = Math.max.apply(null, Object.keys(vs).map(function(r){ return +new Date(vs[r].em) || 0; }).concat(+new Date(D.gerado_em) || 0));
   var day = last - t > 36e5 ? fmtDayISO.format(new Date(t)) : '';
