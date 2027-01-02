@@ -11,6 +11,8 @@ Em **Mais › Lojas**, em abas: **Farmácias**, **Mercados**, **Pet shops** e **
 - **Sem resposta desde** aparece quando a loja não respondeu em duas buscas seguidas. Os preços de antes continuam, com o dia.
 - **Inativas**: desmarque a que não quer acompanhar. Ela sai das ofertas e do roteiro, e o EconomIA para de ler o site, o folheto e o Instagram dela. Dá para marcar de novo.
 - **O mesmo nome escrito de outro jeito** («Mar Supermercados» e «Supermercado Mar») é a mesma loja: a marca de inativa, o desconto, o clube e os cupons continuam nela.
+- **Está aberta?** Cada loja diz «Aberta, fecha às 20h» ou «Fechada, abre às 8h». O horário vem do mapa, que às vezes está velho: por isso vem com «(confira)». Muita loja não tem horário lá.
+- **Telefone e horário**, nas Ações: corrija ou escreva os dois, e o que você escrever vale no lugar do mapa. O telefone vira o **Ligar** e o **WhatsApp** da loja. Serve também para a loja que você pôs à mão.
 - **Loja que não apareceu**: no fim da lista, escreva o nome, o tipo e, se quiser, o CEP, o endereço e o site. Sem endereço, ela fica em Online.
 - **Manter as lojas em dia**, em **Configurações › Opções › Lojas** (ligado de início): uma vez por mês, o EconomIA procura as lojas novas de perto, testa as que não deram preço e confere os benefícios dos clubes, até 20 lojas por dia. Um aviso só conta o que mudou. De quantos em quantos dias cada coisa roda fica em **Mais opções**.
 

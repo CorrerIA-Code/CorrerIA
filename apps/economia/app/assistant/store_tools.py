@@ -3,7 +3,7 @@ import secrets
 
 from services import spending_limit
 from ai import search_prompts
-from assistant import common, own_price_tools
+from assistant import common, contact_tools, own_price_tools
 from data import config, export
 from helpers import dates, money, text_economia as text
 from integrations import google_routes, postal_code, serpapi, store_rating, tomtom
@@ -39,13 +39,15 @@ def _tool_stores(a, cfg, of):
     cat = a.get("categoria") if a.get("categoria") in schema.CORRERIA_CATS else None
     if not info:
         return "Nenhuma loja: a primeira busca do EconomIA é que acha as lojas perto do CEP. Comece uma com economia_buscar_agora."
-    active, inactive_list, silent_list = [], [], silent_stores.no_response()
+    active, inactive_list, silent_list, rows_of = [], [], silent_stores.no_response(), contact_tools.rows_by_store(of)
     for rid, i in sorted(info.items(), key=lambda x: (str(x[1]["tipo"]), x[1]["dist"] is None, x[1]["dist"] or 0, text.norm(x[1]["nome"]))):
         if cat and i["cat"] != cat:
             continue
         row = f'- {i["nome"]} ({i["tipo"]}' + (f', {str(round(i["dist"], 1)).replace(".", ",")} km' if money.number(i["dist"]) else "") + ")"
         if is_tracking(rid) and text.norm(i["nome"]) in silent_list:
             row += f": sem resposta desde {dates.br_date(silent_list[text.norm(i['nome'])])[:5]}"
+        elif is_tracking(rid) and i["cat"] != "online" and (said := contact_tools.contact_txt(cfg, rid, rows_of.get(rid), i["nome"])):
+            row += f": {said}"
         (active if is_tracking(rid) else inactive_list).append(row)
     none_found = cat in (None, "online") and "online" in (cfg.get("categorias") or settings.CATEGORIES) and not search_prompts.marked_mkts(cfg)
     if not active and not inactive_list:
@@ -58,8 +60,8 @@ def _tool_change_store(a, cfg, of):
     name = " ".join(str(a.get("loja") or "").split())[:NAME]
     if not name:
         raise schema.ToolError('Falta "loja": o nome da loja, como em economia_lojas.')
-    if not isinstance(a.get("acompanhar"), bool) and a.get("nao_compro") is None:
-        raise schema.ToolError('Falta "acompanhar": true (volta a acompanhar) ou false (deixa de acompanhar), ou "nao_compro": o que a casa não compra ali.')
+    if not isinstance(a.get("acompanhar"), bool) and a.get("nao_compro") is None and not contact_tools.asked(a):
+        raise schema.ToolError('Falta "acompanhar": true (volta a acompanhar) ou false (deixa de acompanhar), "nao_compro": o que a casa não compra ali, ou o telefone e o horário.')
     info, is_tracking = export.followed_networks(cfg, of)
     outside = {}
     finds = lambda: common.stores_named(info, info, name, a.get("categoria"))  # noqa: E731
@@ -77,6 +79,8 @@ def _tool_change_store(a, cfg, of):
     label = common.store_label(info, network)
     if a.get("nao_compro") is not None:
         return own_price_tools.not_bought_here(a, cfg, network, label)
+    if contact_tools.asked(a):
+        return contact_tools.change_contact(a, cfg, of, network, label)
     if is_tracking(network) == wants:
         return f'{label} já {"é acompanhada" if wants else "está inativa"}.', None
     mkt = names.mkt_id(info[network]["nome"]) if info[network]["cat"] == "online" else None
@@ -144,7 +148,7 @@ def _tool_trip(a, cfg, of):
         plan = shopping_account.itinerary(book, **trip)
     if not plan:
         return "Nenhum item desta ida tem preço. Para buscar os preços, use economia_buscar_agora."
-    rows = plan_rows(plan, book.info)
+    rows = plan_rows(plan, book.info) + contact_tools.hours_rows(cfg, of, book.info, plan["lojas"])
     if trip["via"]:
         only = plan["so_la"]
         rows.append(f'Só por onde já passa: {money.br_price(only["total"])}, com {len(only["linhas"])} de {len(plan["linhas"])} itens.')
@@ -176,7 +180,7 @@ def _tool_itinerary(a, cfg, of):
         rows.append("A lista de compras está vazia." if not all_items else "Tudo comprado." if not n else
                       "Nenhum item da lista tem preço nas lojas físicas. Para buscar os preços, use economia_buscar_agora.")
         return "\n".join(rows)
-    rows += plan_rows(plan, info)
+    rows += plan_rows(plan, info) + contact_tools.hours_rows(cfg, of, info, plan["lojas"])
     discounts = [f'{info[r]["nome"]} {str(money.discount_pct(cfg, r, info[r]["nome"])).replace(".", ",").removesuffix(",0")}%' for r in info if is_tracking(r) and money.discount_pct(cfg, r, info[r]["nome"])]
     rows.append(f"Total {'do que falta comprar' if n < all_items else 'da lista'} em cada loja física (de {n} {'item' if n == 1 else 'itens'}"
                   + (f"; {all_items - n} já {'comprado' if all_items - n == 1 else 'comprados'} fora da conta" if n < all_items else "")

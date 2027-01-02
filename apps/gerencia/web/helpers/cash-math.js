@@ -34,7 +34,7 @@ export function dateInMonth(ym, day) {
 }
 export const sumMonths = (data, n) => dateInMonth(addYm(ymFrom(data), n), +String(data).slice(8, 10));
 // Os feriados nacionais. O servidor manda os da BrasilAPI (HOLIDAYS_API, por ano); o ano que não veio é calculado aqui, com as datas da tabela: as
-// fixas e as contadas da Páscoa. A mesma conta do services/holidays.py.
+// fixas e as contadas da Páscoa. A mesma conta do shared/holidays.py.
 let holidayRules = bundledHolidays.data;
 let HOLIDAYS_API = {};
 const HOL_CALC = new Map();

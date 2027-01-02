@@ -2,6 +2,7 @@
 import { STOCK_ID, daysEach, otherStock } from "../helpers/due-dates.js";
 import { cardsChart } from "../shared/card-order.js";
 import { readPeople } from "../helpers/food.js";
+import { checkedHours } from "../helpers/opening-hours.js";
 import { qtyOf } from "../helpers/quantity.js";
 import { html } from "../shared/lit.js";
 import flyers from "../../app/tables/flyer-sites.json";
@@ -158,6 +159,17 @@ function notHereOf(o){
   Object.keys(o && typeof o === 'object' ? o : {}).forEach(function(id){ var l = arr(o[id]).map(function(t){ return cuts(String(t || '').trim(), NAME); }).filter(Boolean); if (l.length) out[id] = l; });
   return out;
 }
+// {loja: {fone?, zap?, horas?}}, o que a casa escreveu no lugar do que veio do mapa
+function contactsOf(o){
+  var out = {};
+  Object.keys(o && typeof o === 'object' ? o : {}).forEach(function(id){
+    var r = o[id] || {}, h = checkedHours(r.horas), row = {};
+    ['fone', 'zap'].forEach(function(k){ var t = cuts(String(r[k] || '').trim(), 40); if (t) row[k] = t; });
+    if (Object.keys(h).length) row.horas = h;
+    if (Object.keys(row).length) out[id] = row;
+  });
+  return out;
+}
 export function normalizes(c){
   c = c && typeof c === 'object' ? structuredClone(c) : {};
   var p = c.perfil || {}, r = c.cotidiano || {}, l = c.lojas || {}, sy = c.sync || {}, on = c.online || null, ro = c.roteiro || {};
@@ -186,7 +198,7 @@ export function normalizes(c){
     // Com todas desmarcadas (a lista vazia), nenhuma; o Mercado Livre e a Amazon são só de quem não escolheu
     online: {marketplaces: Array.isArray(on.marketplaces) ? on.marketplaces : ['mercadolivre', 'amazon'], assinaturas: arr(on.assinaturas), mercados_entrega: on.mercados_entrega !== false,
       entrega_km: Number(on.entrega_km) || null, entrega_sim: arr(on.entrega_sim).filter(function(x){ return typeof x === 'string' && x; })},
-    lojas: {nao_compro: notHereOf(l.nao_compro), ignorar: arr(l.ignorar), manter: arr(l.manter), adicionar: arr(l.adicionar), folhetos: arr(l.folhetos).filter(function(f){ return f && f.nome; }).map(function(f){ return {nome:String(f.nome), categoria:f.categoria || 'mercados'}; })},
+    lojas: {nao_compro: notHereOf(l.nao_compro), contato: contactsOf(l.contato), ignorar: arr(l.ignorar), manter: arr(l.manter), adicionar: arr(l.adicionar), folhetos: arr(l.folhetos).filter(function(f){ return f && f.nome; }).map(function(f){ return {nome:String(f.nome), categoria:f.categoria || 'mercados'}; })},
     lista: arr(c.lista).map(function(i){ return typeof i === 'string' ? {produto:i, compras:[]} : {produto:String(i.produto || ''), compras:arr(i.compras), origem:i.origem === 'ha' || i.origem === 'auto' ? i.origem : undefined,
       similares:i.similares ? true : undefined, ean:/^\d{8,14}$/.test(String(i.ean || '')) ? String(i.ean) : undefined, foto:/^[0-9a-f]{16}$/.test(String(i.foto || '')) ? String(i.foto) : undefined, qtd:qtyOf(i) > 1 ? qtyOf(i) : undefined, setor:DEPARTMENTS[i.setor] || i.setor === FAIR ? i.setor : undefined,
       ...waitFields(i), ...priceFields(i),

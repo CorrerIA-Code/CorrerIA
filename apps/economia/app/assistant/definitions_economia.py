@@ -278,14 +278,17 @@ CORRERIA_TOOLS = [
                       "uma_vez": {"type": "boolean", "description": "false: vale mais de uma vez (padrão: uma vez só)."}}, ["loja", "beneficio"])},
     # As lojas de Mais › Lojas e o Buscar da tela
     {"nome": "lojas", "titulo": "Lojas", "grava": False, "apaga": False,
-     "descricao": "As lojas da última busca, por tipo: as que a casa acompanha (com a distância e desde quando não respondem, se for o "
+     "descricao": "As lojas da última busca, por tipo: as que a casa acompanha (com a distância, se está aberta agora, o telefone e desde quando não respondem, se for o "
                   "caso: os preços delas são os de antes) e as inativas.",
      "entrada": schema._obj({"categoria": {"type": "string", "enum": list(schema.CORRERIA_CATS), "description": "O tipo de loja."}})},
     {"nome": "mudar_loja", "titulo": "Acompanhar ou deixar uma loja", "grava": True, "apaga": False,
      "descricao": "Deixa de acompanhar uma loja (as ofertas e os preços dela saem) ou volta a acompanhar uma inativa, como em "
-                  "Mais › Lojas; ou diz o que a casa não compra nela (nao_compro). O nome é o de economia_lojas.",
+                  "Mais › Lojas; ou diz o que a casa não compra nela (nao_compro), o telefone e o horário dela. O nome é o de economia_lojas.",
      "entrada": schema._obj({"loja": {"type": "string", "description": "O nome da loja ou parte dele."}, "categoria": schema.STORE_CAT, "acompanhar": {"type": "boolean"},
-                      "nao_compro": {"type": "array", "maxItems": 20, "items": {"type": "string"}, "description": "O que a casa não compra nesta loja: carne, hortifrúti, padaria, remédio ou um produto. Toma o lugar da lista de antes; vazia, tudo vale ali."}}, ["loja"])},
+                      "nao_compro": {"type": "array", "maxItems": 20, "items": {"type": "string"}, "description": "O que a casa não compra nesta loja: carne, hortifrúti, padaria, remédio ou um produto. Toma o lugar da lista de antes; vazia, tudo vale ali."},
+                      "telefone": {"type": "string", "description": "O telefone da loja, com o DDD; vazio, volta o do mapa."}, "whatsapp": {"type": "string", "description": "O WhatsApp dela, se for outro número."},
+                      "horario_semana": {"type": "string", "description": "De segunda a sexta: «8h às 20h», «8h às 12h e 13h30 às 18h», «fechada» ou «24 horas»; vazio, volta o do mapa."},
+                      "horario_sabado": {"type": "string"}, "horario_domingo": {"type": "string"}, "horario_feriado": {"type": "string"}}, ["loja"])},
     {"nome": "buscar_agora", "titulo": "Buscar preços agora", "grava": True, "apaga": False,
      "descricao": "Começa a busca de ofertas e de preços da lista, como o Buscar da tela; leva alguns minutos e roda sozinha. Com "
                   "itens (até 8, da lista), busca só esses. O resultado vem depois em economia_lista e economia_preco.",

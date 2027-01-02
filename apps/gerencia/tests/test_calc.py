@@ -3,8 +3,9 @@ import unittest
 from datetime import date, timedelta
 
 from tests.base import INDICES
+from shared import holidays
 from shared.live_tables import bundled
-from services import account_spending, accounts, app_color, calc, holidays, month_dates, savings_rule
+from services import account_spending, accounts, app_color, calc, month_dates, savings_rule
 
 
 class TestDates(unittest.TestCase):

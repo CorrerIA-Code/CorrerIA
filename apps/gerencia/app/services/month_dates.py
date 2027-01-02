@@ -3,7 +3,7 @@ import calendar
 import re
 from datetime import date, timedelta
 
-from services import holidays
+from shared import holidays
 from services.number_text import parse_data
 
 
@@ -36,7 +36,7 @@ def _month_date(a, m, day):
 
 
 # Os feriados nacionais. A lista vem da BrasilAPI (o brasilapi.py guarda por ano e põe em HOLIDAYS); o ano que não veio é calculado, com as datas da
-# tabela (services/holidays.py). O app nunca depende da internet para isso.
+# tabela (shared/holidays.py). O app nunca depende da internet para isso.
 HOLIDAYS = {}  # {ano: {AAAA-MM-DD: nome}}: os da BrasilAPI
 
 

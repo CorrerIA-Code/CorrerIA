@@ -94,7 +94,7 @@ from services import (
     person_view, spending, tastes, what_changed,
 )
 import state
-from stores import benefits, cart, direct as stores_direct, find, map as map_mod, offers_page, price_test, site_age, sites
+from stores import benefits, cart, direct as stores_direct, find, map as map_mod, offers_page, price_test, site_age, sites, store_contact
 from assistant import schema
 from shared import ws_ha
 import contextlib
@@ -295,6 +295,7 @@ class Panel(Request):
                 "tabelas": official_tables.for_screen(), "nomes_dos_clubes": official_tables.club_names(), "lojas_online": official_tables.TABLES.data(official_tables.STORES), "folhetos": {"sites": flyer_sites.for_screen(), "sem_desde": weekly.none_since(cfg_e or {})},  # Dados › Tabelas, o Sou do clube e a aba Online
                 "farmacia_popular": popular_pharmacy.free_screen(cfg_e, of_e),  # O que sai de graça lá
                 "carrinho": sorted(v["nome"] for v in stores_direct.all_direct().values() if v.get("nome")),  # As lojas com o Simular carrinho
+                "feriados": store_contact.holidays_ahead(), "ddi": store_contact.dial(),  # O horário das lojas e o WhatsApp delas
                 "usuario": self.who_uses() or None,
                 "busca": state.SEARCH,
                 "uso_ia": usage.usage_summary(),

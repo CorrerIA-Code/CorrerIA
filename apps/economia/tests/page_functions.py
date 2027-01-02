@@ -9,7 +9,7 @@ HAS_NODE = bool(shutil.which("node"))
 
 
 def on_screen(*houses):
-    """Cada casa é {"cfg", "of"?, "similar"?, "run": a expressão}; devolve o que cada uma dá."""
+    """Cada casa é {"cfg", "of"?, "similar"?, "api"?: o que o /api/estado traz, "run": a expressão}; devolve o que cada uma dá."""
     r = subprocess.run(["node", os.path.join(HERE, "page-run.mjs")], input=json.dumps(houses), capture_output=True, text=True, encoding="utf-8", timeout=90)
     if r.returncode:
         raise AssertionError(r.stderr[-2000:])

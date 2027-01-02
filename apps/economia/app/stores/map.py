@@ -11,7 +11,7 @@ from integrations import google_quota, home_assistant, keys, overpass, web
 from services import official_tables
 import settings
 from shared import api_versions, home_country, key_domains
-from stores import direct as stores_direct, names, store_list, turns
+from stores import direct as stores_direct, names, store_contact, store_list, turns
 
 # As lojas do raio pelo mapa: a casa do Home Assistant + OpenStreetMap (e Google Places, com chave). A IA não tem mapa: ela acha as lojas
 # que aparecem na busca e estima a distância. O mapa diz quais existem no raio, com endereço e distância de verdade (para rede, a filial
@@ -60,7 +60,8 @@ def osm_stores(lat, lon, radius_m, cats, kinds=None):
                     "distancia_km": km, "fonte": "OpenStreetMap",
                     "lat": round(float(la), 6), "lon": round(float(lo), 6),
                     "site": next((u for u in (t.get("website"), t.get("contact:website"), t.get("brand:website")) if names.site_store(u)), None),
-                    "social": next((u for u in (t.get("website"), t.get("contact:website"), t.get("contact:instagram")) if names.social_store(u)), None)})
+                    "social": next((u for u in (t.get("website"), t.get("contact:website"), t.get("contact:instagram")) if names.social_store(u)), None),
+                    **store_contact.from_map(t)})
     return out
 
 
@@ -109,7 +110,7 @@ def google_post(url, body, key, fields, timeout=25, refused=REQUEST_REFUSED):
 
 
 PLACE_FIELDS = ("places.id,places.displayName,places.shortFormattedAddress,places.formattedAddress,places.location,"
-                "places.businessStatus,places.websiteUri,places.types,places.primaryType")
+                "places.businessStatus,places.websiteUri,places.types,places.primaryType,places.internationalPhoneNumber,places.regularOpeningHours")  # o telefone e o horário custam o mesmo que o site
 
 
 def _place_row(pl, cat, lat, lon, radius_m=None):
@@ -128,7 +129,7 @@ def _place_row(pl, cat, lat, lon, radius_m=None):
             return None
     return {"nome": name, "categoria": cat, "endereco": text.clipped_text(pl.get("shortFormattedAddress") or pl.get("formattedAddress"), 90),
             "distancia_km": km, "fonte": "Google", "lat": round(float(loc["latitude"]), 6), "lon": round(float(loc["longitude"]), 6),
-            "place_id": text.clipped_text(pl.get("id"), 200), "site": names.site_store(pl.get("websiteUri")), "social": names.social_store(pl.get("websiteUri"))}
+            "place_id": text.clipped_text(pl.get("id"), 200), "site": names.site_store(pl.get("websiteUri")), "social": names.social_store(pl.get("websiteUri")), **store_contact.from_google(pl)}
 
 
 def google_markets(lat, lon, radius_m, key):
@@ -199,6 +200,7 @@ def silent_notice(cfg, cats, stores):
     return ["O mapa não respondeu. As lojas perto de casa continuam as de antes." if any(stores.values()) else "O mapa não respondeu: faltam as lojas perto de casa. Busque de novo mais tarde."]
 
 
+SAME_DOOR_KM = 0.15
 SITES_A_TURN = 30  # perguntas ao Google por leitura do mapa: cada uma gasta a chave da casa
 
 
@@ -273,8 +275,10 @@ def map_stores(cfg, cats, force=False):
             for k in ("site", "social"):
                 if not is_equal.get(k) and l.get(k):
                     is_equal[k] = l[k]
+            if names.km_between(is_equal["lat"], is_equal["lon"], l["lat"], l["lon"]) <= SAME_DOOR_KM:  # o de outra filial não serve
+                is_equal.update({k: l[k] for k in store_contact.FIELDS if l.get(k) and not is_equal.get(k)})
         if is_equal is not None and l["distancia_km"] < is_equal["distancia_km"] - 0.05:  # a filial mais perto da mesma rede
-            is_equal.update({k: l.get(k) for k in ("endereco", "distancia_km", "lat", "lon", "place_id")})
+            is_equal.update({k: l.get(k) for k in ("endereco", "distancia_km", "lat", "lon", "place_id", *store_contact.FIELDS)})
     for c in stores:
         stores[c].sort(key=lambda x: x["distancia_km"])
     month = (datetime.now(timezone.utc) - timedelta(days=30)).isoformat(timespec="seconds")

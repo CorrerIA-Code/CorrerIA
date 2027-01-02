@@ -143,9 +143,9 @@ class CityMap(MapBase):
     def test_google_recusa(self):
         S = self.S
         S.write_secrets({"google": {"key": "errada"}})
-        with self.assertRaisesRegex(S.SearchError, r"^O Google recusou a chave. Confira em Mais › Configurações › Integrações › Mais fontes de preço.$"):
+        with self.assertRaisesRegex(S.SearchError, r"^O Google recusou a chave. Confira em Mais › Configurações › Integrações › Mapas e trânsito.$"):
             S.google_stores(LAT, LON, 1000, ["farmacias"], "errada")
-        self.assertEqual(S.testar_google(), {"ok": False, "msg": "O Google recusou a chave. Confira em Mais › Configurações › Integrações › Mais fontes de preço."})
+        self.assertEqual(S.testar_google(), {"ok": False, "msg": "O Google recusou a chave. Confira em Mais › Configurações › Integrações › Mapas e trânsito."})
         self.assertTrue(any("(403: API key not valid)" in str(m) for m in self.log), "1.144.0: o código e o texto do Google só no Registro")
         with self.assertRaisesRegex(S.SearchError, r"^O Google recusou o pedido. Veja o motivo no Registro do EconomIA.$"):
             S.google_post(self.stores.base + "/google/nao-existe", {}, "k", "places.id")
@@ -458,6 +458,22 @@ class MergeSources(MapBase):
         l = m["farmacias"][0]
         self.assertEqual((l["distancia_km"], l["endereco"], l["site"]), (0.4, "Rua OpenStreetMap, 0.4", "https://margarida.com.br"),
                          "fica a filial mais perto, com o site que só uma fonte tinha")
+
+    def test_o_telefone_e_o_horario_sao_da_filial_mais_perto(self):
+        S = self.S
+        self.with_google()
+        near = dict(self.store("Drogaria Margarida", 0.4, "OpenStreetMap"), horas={"seg": "08:00-20:00"})
+        S.osm_stores = lambda *a: [near]
+        S.google_stores = lambda *a: [dict(self.store("Drogaria Margarida", 1.6, "Google"), fone="(11) 5555-0199", horas={"seg": "00:00-24:00"})]
+        S.google_scan = lambda *a: []
+        row = S.map_stores(self.config(), ["farmacias"], force=True)["farmacias"][0]
+        self.assertEqual((row["horas"], row.get("fone")), ({"seg": "08:00-20:00"}, None), "o telefone da filial de longe não serve")
+        S.google_stores = lambda *a: [dict(self.store("Drogaria Margarida", 0.4, "Google"), fone="(11) 5555-0101")]
+        row = S.map_stores(self.config(), ["farmacias"], force=True)["farmacias"][0]
+        self.assertEqual((row["fone"], row["horas"]), ("(11) 5555-0101", {"seg": "08:00-20:00"}), "no mesmo lugar, um completa o outro")
+        cats = [category("farmacias", [("farm-drogaria-margarida", "Drogaria Margarida", None, {"fontes": ["Site"]})])]
+        S.apply_map(cats, {"farmacias": [row]}, self.config())
+        self.assertEqual(cats[0]["lojas"][0]["fone"], "(11) 5555-0101")
 
 
 class CepCity(Scenario):

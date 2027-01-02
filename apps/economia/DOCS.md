@@ -395,6 +395,8 @@ O EconomIA testa as combinações e mostra:
 O total é o dos produtos, sem o combustível.
 
 - **Mandar**, em cada loja, manda só os itens dela, com o endereço e o total. **Mandar tudo** manda as paradas todas.
+- **Ligar** e **Pedir pelo WhatsApp**, na loja com telefone. O pedido abre a conversa com os itens daquela parada e as quantidades já escritos, e quem aperta o enviar é você. O preço se combina lá: depois, guarde em **Quanto pagou?**. Falta o telefone? Escreva em **Mais › Lojas**, nas Ações da loja.
+- **Quem fecha primeiro**: se uma loja fecha em até uma hora e meia, o alto do Roteiro diz para começar por ela. Diz também qual está fechada agora. Na véspera de um feriado nacional, lembra de ligar antes.
 - **Pôr na agenda**, com o CronologIA, abre a janela de compromisso de lá com o nome, o endereço da primeira loja e o tempo de carro.
 
 ### Comprar agora
@@ -440,6 +442,8 @@ Em **Mais › Lojas**, em abas: **Farmácias**, **Mercados**, **Pet shops** e **
 - **Sem resposta desde** aparece quando a loja não respondeu em duas buscas seguidas. Os preços de antes continuam, com o dia.
 - **Inativas**: desmarque a que não quer acompanhar. Ela sai das ofertas e do roteiro, e o EconomIA para de ler o site, o folheto e o Instagram dela. Dá para marcar de novo.
 - **O mesmo nome escrito de outro jeito** («Mar Supermercados» e «Supermercado Mar») é a mesma loja: a marca de inativa, o desconto, o clube e os cupons continuam nela.
+- **Está aberta?** Cada loja diz «Aberta, fecha às 20h» ou «Fechada, abre às 8h». O horário vem do mapa, que às vezes está velho: por isso vem com «(confira)». Muita loja não tem horário lá.
+- **Telefone e horário**, nas Ações: corrija ou escreva os dois, e o que você escrever vale no lugar do mapa. O telefone vira o **Ligar** e o **WhatsApp** da loja. Serve também para a loja que você pôs à mão.
 - **Loja que não apareceu**: no fim da lista, escreva o nome, o tipo e, se quiser, o CEP, o endereço e o site. Sem endereço, ela fica em Online.
 - **Manter as lojas em dia**, em **Configurações › Opções › Lojas** (ligado de início): uma vez por mês, o EconomIA procura as lojas novas de perto, testa as que não deram preço e confere os benefícios dos clubes, até 20 lojas por dia. Um aviso só conta o que mudou. De quantos em quantos dias cada coisa roda fica em **Mais opções**.
 

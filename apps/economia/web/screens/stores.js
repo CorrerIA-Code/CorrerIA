@@ -15,6 +15,8 @@ import { SUBS, D, FLYERS, G, MKT, MODE, state, indexes, setD, setSample, ui, iaO
 import { saveUI } from "../core/theme.js";
 import { cuts, brDate, km, norm, hasAll, storeKey } from "../helpers/format.js";
 import { marketBrand, setFollows } from "../helpers/offers.js";
+import { contactButton, phoneChips } from "../components/store-calls.js";
+import { openTxt } from "../helpers/store-contact.js";
 import { hasNotHere, notHereButton, openNotHere } from "./not-here.js";
 import { DISCOUNT_NAME, discountKey, discountOf, discountName, pctTxt } from "../helpers/price-math.js";
 import { mktOf, regional, simDelivery, isTracking, radiusOf } from "../helpers/stores.js";
@@ -189,14 +191,14 @@ export function renderStores(){
       if (mi >= 0) used[mi] = true;
       noF.push(noSource(c, l, web)); nameOk.push(!STORE_TERM || hasAll(norm(G[l.rede].nome), STORE_TERM));
       // Desmarcada, a loja não diz nada; a caixa já diz
-      var txt = far ? (on ? 'Mais longe, mas você acompanha' : 'Mais longe que ' + comma(radiusOf(l.rede)) + ' km') : (on ? scheduleOf(l) : '');
+      var txt = far ? (on ? 'Mais longe, mas você acompanha' : 'Mais longe que ' + comma(radiusOf(l.rede)) + ' km') : (on ? (!web && openTxt(l.rede)) || scheduleOf(l) : '');
       return keyedRow(l.rede, html`<li class="row has-track${on ? '' : ' out'}"><label
         class="track"><input type="checkbox" class="circle" data-rede="${l.rede}" .checked=${live(!!on)}><span class="r-name">${G[l.rede].nome}</span></label><span
         class="r-val num">${web ? '' : km(l.distancia_km)}</span><span
         class="r-sub">${
         // Em ordem: o horário e o endereço, os links, de onde vem o preço, o clube, os recolhidos e os botões
         txt ? html`<span class="r-l">${txt}</span>` : ''}${l.endereco ? html`<span class="r-l">${l.endereco}</span>` : ''}<span
-        class="r-links">${web ? '' : mapChip(l, G[l.rede].nome)}${siteChip(l)}${instaChip(l)}${arr(l.fontes).filter(function(f){ return f !== 'Mapa' && f !== 'Clube' && !(f === 'Site' && siteOf(l)) && !(f === 'Instagram' && instaOf(l)); }).map(function(f){ return html`<span class="src">${f}</span>`; })}${
+        class="r-links">${web ? '' : mapChip(l, G[l.rede].nome)}${siteChip(l)}${instaChip(l)}${web ? '' : phoneChips(l.rede, G[l.rede].nome, l)}${arr(l.fontes).filter(function(f){ return f !== 'Mapa' && f !== 'Clube' && !(f === 'Site' && siteOf(l)) && !(f === 'Instagram' && instaOf(l)); }).map(function(f){ return html`<span class="src">${f}</span>`; })}${
         l.instagram ? html`<a class="linkbtn" href="${l.instagram}" target="_blank" rel="noopener">Encarte do Instagram${l.instagram_ate ? ' até ' + brDate(l.instagram_ate) : ''}</a>` : ''}</span>${
         c.id === 'online' && regional(l.rede) ? deliveryHtml(l) : ''}${
         l.encarte_auto ? html`<span class="r-l">Encarte lido do site ${host(l.site)}${l.encarte_mais ? ' · há mais páginas que as lidas' : ''}</span>` : ''}${l.folheto ? html`<span class="r-l">Folheto da semana${l.folheto_ate ? ' até ' + brDate(l.folheto_ate) : ''}${l.folheto_lidas ? ' · ' + l.folheto_lidas[0] + ' de ' + l.folheto_lidas[1] + ' páginas lidas' : ''}</span>` : ''}${on ? flyerNotice(G[l.rede].nome) : ''}<span
@@ -211,8 +213,8 @@ export function renderStores(){
     state.lojas.adicionar.forEach(function(a, i){  // cadastrada e ainda sem dados: também sem localização
       if (a.categoria !== c.id || used[i] || mode !== 'semLocal' && phys || (STORE_TERM && !hasAll(norm(a.nome), STORE_TERM))) return;
       // a loja adicionada à mão (e o encarte do site dela) só entra na busca com IA
-      manuals.push(keyedRow('add:' + a.nome, html`<li class="row"><span class="r-name">${a.nome}</span><span class="r-sub">${a.endereco ? html`<span>${a.endereco}</span>` : ''}<span>Adicionada por você${!iaOn() ? '' : a.site ? ' · o encarte de ' + asText(host(a.site)) + ' é lido a cada busca' : ' · entra na próxima busca'}</span><span
-        class="store-buttons">${discountOfButton(discountKey(a.nome), a.nome)}${removeButton(i)}</span></span></li>`));  // O Desconto também aqui
+      manuals.push(keyedRow('add:' + a.nome, html`<li class="row"><span class="r-name">${a.nome}</span><span class="r-sub">${a.endereco ? html`<span>${a.endereco}</span>` : ''}<span class="r-links">${phoneChips(discountKey(a.nome), a.nome)}</span><span>Adicionada por você${!iaOn() ? '' : a.site ? ' · o encarte de ' + asText(host(a.site)) + ' é lido a cada busca' : ' · entra na próxima busca'}</span><span
+        class="store-buttons">${contactButton(discountKey(a.nome), a.nome)}${discountOfButton(discountKey(a.nome), a.nome)}${removeButton(i)}</span></span></li>`));  // O Desconto também aqui
     });
     var mktOn = [], mktOff = [];
     if (c.id === 'online' && mode !== 'semLocal'){
@@ -281,7 +283,7 @@ function storeButtons(c, l, cid, mi){
   var bs = [c && c.id !== 'online' ? clubHtml(c, l) : subscriptionHtml(storeName(l.rede)), hasDiscount ? desc : '', c && c.id === 'online' && regional(l.rede) ? deliveryButton(l) : '', site].filter(full);
   var notHere = G[l.rede] ? notHereButton(l.rede) : '', hasNone = hasNotHere(l.rede);
   if (hasNone) bs.push(notHere);
-  var rest = [hasDiscount ? '' : desc, hasNone ? '' : notHere, ben, testButton(l, cid), rm].filter(full), opened = STORE_ACTIONS[l.rede];
+  var rest = [hasDiscount ? '' : desc, hasNone ? '' : notHere, c && c.id !== 'online' && G[l.rede] ? contactButton(l.rede, G[l.rede].nome, l) : '', ben, testButton(l, cid), rm].filter(full), opened = STORE_ACTIONS[l.rede];
   if (rest.length) bs.push(actionsButton('store-btn', l.rede, opened));
   return chunks([bs.length ? html`<span class="store-buttons" data-choice-grid>${bs}</span>` : '', opened && rest.length ? html`<span class="store-buttons" data-choice-grid>${rest}</span>` : '']);
 }

@@ -11,7 +11,9 @@ import * as icons from "../shared/icon-set.js";
 import { desenhoSvg, html, nothing } from "../shared/lit.js";
 import { trip, wayNow } from "./route-prep.js";
 import { cartButton, packRow, purchaseButton, renderItinerary, stoppedHint, stopSum } from "./route.js";
-import { sendButton } from "./send-list.js";
+import { orderText, sendButton } from "./send-list.js";
+import { callButtons } from "../components/store-calls.js";
+import { openTxt } from "../helpers/store-contact.js";
 
 function isOpen(id){ return !!(ui.paradas && ui.paradas[id]); }
 function shipping(y, noFrete){ return y.carrinho ? ' + frete' : noFrete ? ' no mesmo frete' : y.frete ? ' c/ frete' : ''; }
@@ -25,8 +27,8 @@ export function stopCard(pl, id, at, its, said){
   var open = isOpen(id);
   return html`<li class="stop${open ? '' : ' is-shut'}"><div class="stop-h">${at ? html`<span class="stop-n">${at}</span>` : nothing}<b>${G[id].nome}</b><span class="chip">${at ? G[id].singular : 'Online'}</span><b
     class="stop-sum num">${brl.format(stopSum(pl, id, its))}</b></div><button type="button" class="stop-fold num" data-stop="${id}" aria-expanded="${open}"><span>${
-    [its.length === 1 ? '1 item' : its.length + ' itens'].concat(arr(said)).filter(Boolean).join(' · ')}</span><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.CHEVRON_RIGHT)}</svg></button>${
-    at ? html`<div class="row-form stop-buy">${purchaseButton(id)}</div>` : nothing}<div class="stop-in"><ul>${its.map(function(z){ return stopItem(z, id); })}</ul>${couponRows(id, its, pl.cupons[id])}<div class="row-form cart-row">${cartButton(id, its)}${sendButton(id)}</div></div></li>`;
+    [its.length === 1 ? '1 item' : its.length + ' itens'].concat(arr(said), at ? openTxt(id) : '').filter(Boolean).join(' · ')}</span><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.CHEVRON_RIGHT)}</svg></button>${
+    at ? html`<div class="row-form stop-buy">${purchaseButton(id)}</div>` : nothing}<div class="stop-in"><ul>${its.map(function(z){ return stopItem(z, id); })}</ul>${couponRows(id, its, pl.cupons[id])}<div class="row-form cart-row">${cartButton(id, its)}${sendButton(id)}${at ? callButtons(id, orderText(id)) : ''}</div></div></li>`;
 }
 /* «Só no Mercado Sol, R$ 212,00. Com mais 1 parada, R$ 189,00.»: quem já vai passar numa loja vê se outra compensa */
 export function viaHtml(c, view){

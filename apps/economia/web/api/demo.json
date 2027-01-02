@@ -28,12 +28,12 @@
         {"id": "indep", "nome": "Drogaria independente", "curto": "Independente", "nota": "Não tem loja online. As ofertas vêm do encarte que ela publica no Instagram."}
       ],
       "lojas": [
-        {"rede": "indep", "distancia_km": 0.4, "horario": "Aberta até 20h", "fontes": ["Instagram"]},
-        {"rede": "azul", "distancia_km": 0.6, "horario": "Aberta 24 horas", "fontes": ["Site", "App", "Clube"]},
-        {"rede": "flor", "distancia_km": 0.9, "horario": "Aberta até 22h", "fontes": ["Site", "Encarte", "Clube"]},
-        {"rede": "praca", "distancia_km": 1.1, "horario": "Aberta até 22h", "fontes": ["Site", "Encarte"]},
-        {"rede": "drogalua", "distancia_km": 1.4, "horario": "Aberta até 23h", "fontes": ["Site", "App", "Clube"]},
-        {"rede": "verde", "distancia_km": 1.8, "horario": "Aberta até 21h", "fontes": ["Site", "Encarte", "Clube"]}
+        {"rede": "indep", "distancia_km": 0.4, "horario": "Aberta até 20h", "fone": "(11) 5555-0101", "horas": {"dom": "09:00-18:00", "seg": "08:00-20:00", "ter": "08:00-20:00", "qua": "08:00-20:00", "qui": "08:00-20:00", "sex": "08:00-20:00", "sab": "08:00-20:00"}, "fontes": ["Instagram"]},
+        {"rede": "azul", "distancia_km": 0.6, "horario": "Aberta 24 horas", "fone": "(11) 5555-0102", "horas": {"dom": "00:00-24:00", "seg": "00:00-24:00", "ter": "00:00-24:00", "qua": "00:00-24:00", "qui": "00:00-24:00", "sex": "00:00-24:00", "sab": "00:00-24:00", "fer": "00:00-24:00"}, "fontes": ["Site", "App", "Clube"]},
+        {"rede": "flor", "distancia_km": 0.9, "horario": "Aberta até 22h", "fone": "(11) 5555-0103", "horas": {"dom": "09:00-18:00", "seg": "08:00-22:00", "ter": "08:00-22:00", "qua": "08:00-22:00", "qui": "08:00-22:00", "sex": "08:00-22:00", "sab": "08:00-22:00"}, "fontes": ["Site", "Encarte", "Clube"]},
+        {"rede": "praca", "distancia_km": 1.1, "horario": "Aberta até 22h", "fone": "(11) 5555-0104", "horas": {"dom": "09:00-18:00", "seg": "08:00-22:00", "ter": "08:00-22:00", "qua": "08:00-22:00", "qui": "08:00-22:00", "sex": "08:00-22:00", "sab": "08:00-22:00"}, "fontes": ["Site", "Encarte"]},
+        {"rede": "drogalua", "distancia_km": 1.4, "horario": "Aberta até 23h", "fone": "(11) 5555-0105", "horas": {"dom": "09:00-18:00", "seg": "08:00-23:00", "ter": "08:00-23:00", "qua": "08:00-23:00", "qui": "08:00-23:00", "sex": "08:00-23:00", "sab": "08:00-23:00"}, "fontes": ["Site", "App", "Clube"]},
+        {"rede": "verde", "distancia_km": 1.8, "horario": "Aberta até 21h", "fone": "(11) 5555-0106", "horas": {"dom": "09:00-18:00", "seg": "08:00-21:00", "ter": "08:00-21:00", "qua": "08:00-21:00", "qui": "08:00-21:00", "sex": "08:00-21:00", "sab": "08:00-21:00"}, "fontes": ["Site", "Encarte", "Clube"]}
       ],
       "cupons": [
         {"rede": "flor", "codigo": "FLOR40", "valor": 40, "beneficio": "R$ 40 de desconto", "condicao": "Pedidos acima de R$ 439,90", "valido_ate": "2026-10-26", "status": "confirmado"},
@@ -82,13 +82,13 @@
         {"id": "mercadinho", "nome": "Mercadinho do bairro", "curto": "Mercadinho"}
       ],
       "lojas": [
-        {"rede": "sol", "distancia_km": 0.8, "horario": "Aberto até 22h", "fontes": ["Site", "Encarte", "App"]},
-        {"rede": "serra", "distancia_km": 1.2, "horario": "Aberto até 22h", "fontes": ["Encarte", "Clube"]},
-        {"rede": "lua", "distancia_km": 1.5, "horario": "Aberto até 22h", "fontes": ["Site", "Encarte"]},
-        {"rede": "rio", "distancia_km": 1.7, "horario": "Aberto até 21h", "fontes": ["Encarte", "Clube"]},
-        {"rede": "estrela", "distancia_km": 1.9, "horario": "Aberto até 22h", "fontes": ["Tiendeo", "App"]},
-        {"rede": "vale", "distancia_km": 3.6, "horario": "Aberto até 22h", "fontes": ["Encarte", "Clube"]},
-        {"rede": "mercadinho", "distancia_km": 0.3, "horario": "Aberto até 20h", "fontes": ["Instagram"]}
+        {"rede": "sol", "distancia_km": 0.8, "horario": "Aberto até 22h", "fone": "(11) 5555-0107", "horas": {"dom": "09:00-18:00", "seg": "08:00-22:00", "ter": "08:00-22:00", "qua": "08:00-22:00", "qui": "08:00-22:00", "sex": "08:00-22:00", "sab": "08:00-22:00"}, "fontes": ["Site", "Encarte", "App"]},
+        {"rede": "serra", "distancia_km": 1.2, "horario": "Aberto até 22h", "fone": "(11) 5555-0108", "horas": {"dom": "09:00-18:00", "seg": "08:00-22:00", "ter": "08:00-22:00", "qua": "08:00-22:00", "qui": "08:00-22:00", "sex": "08:00-22:00", "sab": "08:00-22:00"}, "fontes": ["Encarte", "Clube"]},
+        {"rede": "lua", "distancia_km": 1.5, "horario": "Aberto até 22h", "fone": "(11) 5555-0109", "horas": {"dom": "09:00-18:00", "seg": "08:00-22:00", "ter": "08:00-22:00", "qua": "08:00-22:00", "qui": "08:00-22:00", "sex": "08:00-22:00", "sab": "08:00-22:00"}, "fontes": ["Site", "Encarte"]},
+        {"rede": "rio", "distancia_km": 1.7, "horario": "Aberto até 21h", "fone": "(11) 5555-0110", "horas": {"dom": "09:00-18:00", "seg": "08:00-21:00", "ter": "08:00-21:00", "qua": "08:00-21:00", "qui": "08:00-21:00", "sex": "08:00-21:00", "sab": "08:00-21:00"}, "fontes": ["Encarte", "Clube"]},
+        {"rede": "estrela", "distancia_km": 1.9, "horario": "Aberto até 22h", "fone": "(11) 5555-0111", "horas": {"dom": "09:00-18:00", "seg": "08:00-22:00", "ter": "08:00-22:00", "qua": "08:00-22:00", "qui": "08:00-22:00", "sex": "08:00-22:00", "sab": "08:00-22:00"}, "fontes": ["Tiendeo", "App"]},
+        {"rede": "vale", "distancia_km": 3.6, "horario": "Aberto até 22h", "fone": "(11) 5555-0112", "horas": {"dom": "09:00-18:00", "seg": "08:00-22:00", "ter": "08:00-22:00", "qua": "08:00-22:00", "qui": "08:00-22:00", "sex": "08:00-22:00", "sab": "08:00-22:00"}, "fontes": ["Encarte", "Clube"]},
+        {"rede": "mercadinho", "distancia_km": 0.3, "horario": "Aberto até 20h", "fone": "(11) 5555-0113", "horas": {"dom": "09:00-18:00", "seg": "08:00-20:00", "ter": "08:00-20:00", "qua": "08:00-20:00", "qui": "08:00-20:00", "sex": "08:00-20:00", "sab": "08:00-20:00"}, "fontes": ["Instagram"]}
       ],
       "cupons": [
         {"rede": "serra", "codigo": null, "beneficio": "Ofertas do Clube Serra", "valido_ate": null, "status": "login"},
@@ -125,9 +125,9 @@
         {"id": "petlua", "nome": "Pet Lua", "curto": "Pet Lua"}
       ],
       "lojas": [
-        {"rede": "petbairro", "distancia_km": 0.5, "horario": "Aberto até 19h", "fontes": ["Instagram", "WhatsApp"]},
-        {"rede": "petsol", "distancia_km": 1.6, "horario": "Aberto até 22h", "fontes": ["Site", "App", "Clube"]},
-        {"rede": "petlua", "distancia_km": 3.1, "horario": "Aberto até 22h", "fontes": ["Site", "App", "Clube"]}
+        {"rede": "petbairro", "distancia_km": 0.5, "horario": "Aberto até 19h", "fone": "(11) 5555-0114", "horas": {"dom": "09:00-18:00", "seg": "08:00-19:00", "ter": "08:00-19:00", "qua": "08:00-19:00", "qui": "08:00-19:00", "sex": "08:00-19:00", "sab": "08:00-19:00"}, "fontes": ["Instagram", "WhatsApp"]},
+        {"rede": "petsol", "distancia_km": 1.6, "horario": "Aberto até 22h", "fone": "(11) 5555-0115", "horas": {"dom": "09:00-18:00", "seg": "08:00-22:00", "ter": "08:00-22:00", "qua": "08:00-22:00", "qui": "08:00-22:00", "sex": "08:00-22:00", "sab": "08:00-22:00"}, "fontes": ["Site", "App", "Clube"]},
+        {"rede": "petlua", "distancia_km": 3.1, "horario": "Aberto até 22h", "fone": "(11) 5555-0116", "horas": {"dom": "09:00-18:00", "seg": "08:00-22:00", "ter": "08:00-22:00", "qua": "08:00-22:00", "qui": "08:00-22:00", "sex": "08:00-22:00", "sab": "08:00-22:00"}, "fontes": ["Site", "App", "Clube"]}
       ],
       "cupons": [
         {"rede": "petsol", "codigo": null, "beneficio": "Cupons da sua conta Pet Sol", "condicao": "Os cupons de cliente cadastrado entram aqui pelo print do app, em Mais › Lojas › Cupons do app.", "valido_ate": null, "status": "login"},

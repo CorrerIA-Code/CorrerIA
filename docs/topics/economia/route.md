@@ -27,6 +27,8 @@ O EconomIA testa as combinações e mostra:
 O total é o dos produtos, sem o combustível.
 
 - **Mandar**, em cada loja, manda só os itens dela, com o endereço e o total. **Mandar tudo** manda as paradas todas.
+- **Ligar** e **Pedir pelo WhatsApp**, na loja com telefone. O pedido abre a conversa com os itens daquela parada e as quantidades já escritos, e quem aperta o enviar é você. O preço se combina lá: depois, guarde em **Quanto pagou?**. Falta o telefone? Escreva em **Mais › Lojas**, nas Ações da loja.
+- **Quem fecha primeiro**: se uma loja fecha em até uma hora e meia, o alto do Roteiro diz para começar por ela. Diz também qual está fechada agora. Na véspera de um feriado nacional, lembra de ligar antes.
 - **Pôr na agenda**, com o CronologIA, abre a janela de compromisso de lá com o nome, o endereço da primeira loja e o tempo de carro.
 
 ### Comprar agora

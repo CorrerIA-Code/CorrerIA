@@ -333,3 +333,7 @@ html:not(.no-ai) .only-no-ai{display:none!important}
 .window.of-app.is-ready .app-frame{opacity:1}
 .window.of-app .app-waiting{position:absolute;inset:0;display:grid;place-items:center}
 .window.of-app.is-ready .app-waiting{display:none}
+.hours-rows{display:flex;flex-direction:column;gap:8px}
+.hours-rows ~ .link{align-self:flex-start}
+.hours-row{display:grid;grid-template-columns:8.5em minmax(0,1fr);align-items:center;gap:8px}
+.hours-row > label{font-size:14px;color:var(--ink-2)}
