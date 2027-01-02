@@ -2,6 +2,8 @@
 # 8 apps e um Home Assistant de mentira).
 name: CorrerIA - Site
 
+run-name: ${{ (inputs.time || inputs.browser) && format('CorrerIA - Site {0} {1}{2}{3}', inputs.browser, inputs.time, inputs.time && inputs.zone, inputs.each && ', each' || '') || '' }}
+
 on:
   push:
     branches: [main]
