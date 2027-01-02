@@ -120,7 +120,8 @@ Escreva como na embalagem: tipo, marca e tamanho. O tipo e a marca precisam esta
 - **Saco de lixo**, **copo** e **comprimido** se comparam por unidade. O saco de 50 litros só se compara com outro de 50 litros.
 - **Papel higiênico** com os rolos no nome («12 rolos») procura primeiro o pacote com os mesmos rolos. Depois, compara por metro.
 - Item contado em unidades que a loja só vende por quilo, como «Banana 6 unidades», mostra o preço da loja com a medida dela: «R$ 5,99 o quilo».
-- A economia compara só o mesmo tamanho. Ficam à parte o preço **sem tamanho**, o **fora do comum** (mais de 3 vezes o dos outros) e o **baixo demais** (menos de um terço).
+- A economia compara só o mesmo tamanho. Ficam à parte o preço **sem tamanho**, o **fora do comum** (mais de 3 vezes o dos outros) e o **baixo demais** (menos de um terço dos outros; com uma loja só, menos de um terço do que o item costuma custar, quando foi a IA que leu). Nenhum deles vira o mais barato, aviso no celular ou menor preço do histórico.
+- O preço de um encarte ou folheto sai da lista no dia em que ele vence, junto com a oferta.
 - **Procurado em**, embaixo do item, diz onde o EconomIA procurou e quem não respondeu.
 - **A última busca não achou**, com o nome de uma loja, de um site ou da IA que não respondeu: o preço pode estar lá. Busque de novo mais tarde. No fim da busca, um aviso diz os mesmos nomes.
 

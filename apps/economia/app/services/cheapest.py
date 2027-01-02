@@ -5,7 +5,7 @@ from collections import Counter
 from data import config, export, files as data_files
 from helpers import dates, money, text_economia as text
 from matching import loose
-from search import results
+from search import flyer_prices, results
 from services import offers, tastes
 import settings
 import state
@@ -16,7 +16,7 @@ class Prices:
     conta à parte já disse uma loja diferente da que está na tela. O `tests/test_same_bill.py` compara as duas."""
 
     def __init__(self, cfg, of):
-        self.cfg, self.of = cfg or {}, of or {}
+        self.cfg, self.of = cfg or {}, flyer_prices.without_expired(of or {})
         self.info, is_tracking = export.followed_networks(self.cfg, self.of)
         self.is_tracking = functools.cache(is_tracking)  # a mesma loja é perguntada em cada item
         self.partners = set(self.cfg.get("clubes") or [])

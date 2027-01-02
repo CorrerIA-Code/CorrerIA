@@ -244,7 +244,7 @@ def read_pages(store, f, imgs, cfg, part=0):
 
 def flyer_result(store, f, r, cfg):
     name_list = shopping_list.list_names(cfg)
-    r = dict(r)
+    r = dict(r, validade=f.get("ate") or r.get("validade"))
     already = {shopping_list.match_item(it, name_list) for it in r.get("lista") or [] if isinstance(it, dict)}
     r["lista"] = list(r.get("lista") or []) + prices_by_offer(r.get("ofertas") or [], name_list, already)
     cat, partial = results.normalize(store["categoria"], store_site.flyer_raw({"nome": store["nome"], "site": f["url"], "categoria": store["categoria"]}, r), cfg)

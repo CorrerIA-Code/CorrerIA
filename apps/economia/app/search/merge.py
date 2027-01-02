@@ -5,7 +5,7 @@ import threading
 from data import files as data_files
 from helpers import dates, text_economia as text
 from matching import vocabulary
-from search import focused, results, silent_stores
+from search import flyer_prices, focused, results, silent_stores
 from services import shopping_list
 import settings
 import state
@@ -16,8 +16,8 @@ _BLENDS_IN_SEARCH = []  # o que foi juntado de fora (o encarte por foto) enquant
 
 
 def _prices_of(previous):
-    """{produto: preços, tamanhos, links…} do ofertas.json, do jeito que o merge_categories recebe."""
-    base = {}
+    """{produto: preços, tamanhos, links…} do ofertas.json, do jeito que o merge_categories recebe; sem os dos encartes vencidos."""
+    base, previous = {}, flyer_prices.without_expired(previous)
     for i in previous.get("lista") or []:
         if isinstance(i, dict) and i.get("produto"):
             base[i["produto"]] = {"precos": dict(i.get("precos") or {}), "base": i.get("base"), "vistos": dict(i.get("vistos") or {}),

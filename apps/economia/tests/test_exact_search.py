@@ -104,9 +104,10 @@ class TheParts(Scenario):
         self.assertEqual(f({"merc-a": 9.99, "merc-b": 39.9}, usual=38.0), {"merc-a": "baixo"})
         self.assertEqual(f({"merc-a": 4.49, "merc-b": 53.9}, usual=4.6), {"merc-b": "kit"})
         self.assertEqual(f({"merc-a": 4.49, "merc-b": 53.9, "merc-c": 52.0}, usual=4.6).get("merc-a"), None)
-        # todos fogem do de costume (o item mudou): ninguém fica à parte
-        ent = {"base": {"quantidade": 0.5, "unidade": "L"}, "precos": {"merc-a": 9.0}, "tamanhos": [], "links": {}, "vistos": {}}
+        # todos fogem do de costume: o que o site disse fica (o item mudou); o que a IA leu, não (a vírgula no lugar errado)
+        ent = {"base": {"quantidade": 0.5, "unidade": "L"}, "precos": {"merc-a": 9.0}, "tamanhos": [], "links": {}, "vistos": {"merc-a": {"via": "site"}}}
         self.assertNotIn("a_parte", S.item_offers("Azeite", ent, {"azeite": 90.0}))
+        self.assertEqual(S.item_offers("Azeite", {**ent, "vistos": {"merc-a": {"via": "web"}}}, {"azeite": 90.0})["a_parte"], {"merc-a": "baixo"})
 
     def test_o_preco_de_costume_vem_do_historico(self):
         S = self.S

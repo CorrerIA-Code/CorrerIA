@@ -171,9 +171,7 @@ def mark_new_sites(of):
             continue
         usual = results.usual_prices() if usual is None else usual
         rest = dict(i, precos={r: v for r, v in price_values.items() if r not in mine_list}, tamanhos=[t for t in i.get("tamanhos") or [] if t not in size_list])
-        ap = {r: v for r, v in (i.get("a_parte") or {}).items() if r in rest["precos"] and v == "tamanho"}
-        ap.update(results.unusual(rest, ap, usual.get(text.norm(i.get("produto")))))
-        i["a_parte"] = dict(ap if len(ap) < len(rest["precos"]) else {}, **dict.fromkeys(mine_list, "novo"))
+        i["a_parte"] = dict(results.set_aside(rest, usual.get(text.norm(i.get("produto")))), **dict.fromkeys(mine_list, "novo"))
         i["sites_novos"] = mine_list
     for c in of.get("categorias") or []:
         if isinstance(c, dict):

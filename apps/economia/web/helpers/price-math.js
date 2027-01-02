@@ -73,8 +73,15 @@ function sinceOf(product){
   var k = norm(product), it = state.lista.filter(function(i){ return norm(i.produto) === k; })[0];
   return it && it.desde ? Date.parse(it.desde) || 0 : 0;
 }
+// O preço do encarte sai com ele, como a oferta: o servidor já tira, e a página que ficou aberta na virada do dia também
+function withoutExpired(item){
+  var seen = (item && item.vistos) || {}, gone = function(v){ return !!v && !!v.ate && daysUntil(v.ate) < 0; }, ids = Object.keys((item && item.precos) || {}), stay = ids.filter(function(id){ return !gone(seen[id]); });
+  var sizes = arr(item && item.tamanhos), good = sizes.filter(function(t){ return !gone(t); });
+  return stay.length === ids.length && good.length === sizes.length ? item
+    : Object.assign({}, item, {precos:Object.fromEntries(stay.map(function(id){ return [id, item.precos[id]]; })), tamanhos:good});
+}
 function rawItem(product){
-  var k = norm(product), uncooked = arr(D.lista).filter(function(i){ return norm(i.produto) === k; })[0], d = sinceOf(product);
+  var k = norm(product), uncooked = withoutExpired(arr(D.lista).filter(function(i){ return norm(i.produto) === k; })[0]), d = sinceOf(product);
   if (!uncooked || !d) return uncooked;
   var seenItems = uncooked.vistos || {}, priceValues = {}, now = function(id){ return !!seenItems[id] && Date.parse(seenItems[id].em) > d; };
   Object.keys(uncooked.precos || {}).forEach(function(id){ if (now(id)) priceValues[id] = uncooked.precos[id]; });

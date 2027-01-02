@@ -146,7 +146,7 @@ def flyer_raw(store, r):
     name, url, val = store["nome"], store.get("site"), dates.data_ok(r.get("validade"))
     chain_brand = lambda x: dict(x, rede=name, fonte=url)  # noqa: E731
     raw = {
-        "_via": "encarte",
+        "_via": "encarte", "_ate": val,
         "lojas": [{"rede": name, "endereco": None, "distancia_km": None, "fontes": ["Site", "Encarte"] if url else ["Encarte"]}],
         "cupons": [],
         "ofertas": [dict(o, rede=name, preco_oferta=o.get("preco"), fonte=url, encarte=True, valido_ate=val)

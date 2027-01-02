@@ -519,6 +519,8 @@ O `leitor` `catalogosofertas` da tabela `flyer-sites` (`flyers/flyer_sites.py`: 
 
 Lojas com Instagram (`instagram_stores`): `lojas.adicionar` com site do Instagram ou `@usuario` (a página converte para URL) e lojas das categorias com `social` do Instagram (`insta_handle`), dentro da distância ou mantidas. `insta_posts` pede `business_discovery.username(x){media.limit(12){id,caption,media_type,media_url,permalink,timestamp,children{media_type,media_url}}}` e guarda 12 horas em `instagram.json › contas`. `flyer_posts`: imagem ou carrossel dos últimos `INSTA_DAYS` (8) com legenda de oferta (`OFFER_CAPTION`), com todas as imagens. `search_instagram` (no fim de `search_scripts`, pula lojas que já têm preço pelo site) usa o que já foi lido e, com IA e `ler`, lê até `MAX_NEW_INSTA` (3) posts novos por busca com `flyer_instructions` + a legenda; guarda em `instagram.json › lidos[id]` com `ate` (validade do encarte, ou 7 dias depois do post), `r` nulo quando não tinha ofertas ou já venceu. O resultado passa por `flyer_result` e a loja ganha `fontes: ["Instagram"]`, `instagram` (link do post) e `instagram_ate`.
 
+Preço do encarte: o `vistos[loja]` e o outro tamanho levam o `ate`, e o `search/flyer_prices.py` tira o que passou em toda leitura (`without_disliked`, `Prices`, `_prices_of`; na página, o `withoutExpired`); o guardado sem o dia usa o `folheto_ate` ou o `instagram_ate` da loja.
+
 Encarte vencido: `read_flyer` recusa quando a validade lida já passou; `read_offers_page` descarta as ofertas quando o texto da página diz "válidas … dd/mm/aa" e todas as datas já passaram. `mark_sources` troca `folheto_novo`/`instagram_novo` por `folheto`/`instagram` quando a busca já leu.
 
 ## <img src="icons/clipboard-check.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Testar agora (uma loja)
@@ -1173,7 +1175,7 @@ sem nenhuma palavra de `PERSONAL`. A busca solta exige `kind_words(item)`: as do
 
 Preço à parte: `merge_item` anota em `dest["a_parte"]` ("tamanho") o preço de uma entrada sem base, ou de outra medida,
 quando o item tem base; o `blend_result` guarda esse "tamanho" na próxima busca e a loja buscada de novo com tamanho
-sai dele. `item_offers` junta o "kit" de `unusual` e só manda o `a_parte` quando sobra algum preço comparável. Na
+sai dele. `item_offers` junta o "kit" de `unusual` e só manda o `a_parte` quando sobra algum preço comparável (`set_aside`); o "baixo" vai sempre, também sozinho, quando a IA leu e o histórico desmente. Na
 página, `pricesOf` deixa de fora o `a_parte` e põe o parecido (`SIMILAR`) depois; tudo o que o cartão calcula sai dela.
 
 ### O que a simulação achou
