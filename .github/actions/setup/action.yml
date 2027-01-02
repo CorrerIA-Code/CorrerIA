@@ -35,6 +35,10 @@ runs:
         if [ -n "$PIP" ]; then pip install -q $PIP; fi
         # o npm ci traz o axe-core, com que os visuais conferem o que o leitor de tela encontra
         if [ "$BROWSER" != false ]; then npm ci --no-audit --no-fund && pip install -q playwright && python -m playwright install --with-deps "${BROWSER/true/chromium}"; fi
+    - name: A sound card for Firefox # sem uma placa de som, o áudio dele nunca começa, e o Falar fica esperando
+      if: inputs.browser == 'firefox'
+      shell: bash
+      run: sudo apt-get install -y -qq pulseaudio && pulseaudio --start --exit-idle-time=-1 && pactl load-module module-null-sink
     - name: Build the module
       shell: bash
       env:
