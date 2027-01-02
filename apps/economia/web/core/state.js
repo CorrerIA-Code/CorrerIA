@@ -118,6 +118,7 @@ export var COMB_KINDS = [['gasolina', 'Gasolina'], ['gasolina aditivada', 'Gasol
 // de quanto a pessoa quer saber que um item baixou, em % da média; o de início não fica guardado
 export var DROP_PCT = 5;
 // quantos folhetos, páginas e encartes a IA lê, de início (0: sem limite); o services/options.py tem os mesmos
+export var STORES_EVERY = 30;
 export var READ_LIMITS = {folheto_paginas:12, folhetos_busca:3, encartes_busca:2};
 function readLimit(o, k){ var v = (o || {})[k]; return Number.isInteger(v) && v >= 0 && v <= 200 && v !== READ_LIMITS[k] ? v : undefined; }
 // a loja e o tamanho que a pessoa escolheu para o item; q_base: o tamanho de sempre dele quando escolheu
@@ -216,8 +217,9 @@ export function normalizes(c){
     // {id, dia, combustivel, litros, valor, km?, parcial?, posto?, rua?, carro?} e o nome de cada carro, quando a casa tem mais de um
     abastecimentos: readRefuels(c.abastecimentos), carros: readCars(c.carros),
     // O Encontrar lojas a cada e o Procurar os benefícios a cada (dias; 0: Nunca), com o Avisar no celular e o Quem recebe
-    lojas_cada: daysEach(c.lojas_cada), lojas_aviso: c.lojas_aviso === true, lojas_para: peopleOf(c.lojas_para),
-    ben_cada: daysEach(c.ben_cada), ben_aviso: c.ben_aviso === true, ben_para: peopleOf(c.ben_para),
+    // as duas numa chave só, ligada de início: uma vez por mês, ou nos dias que a casa pôs em Mais opções
+    lojas_em_dia: c.lojas_em_dia !== false, lojas_cada: daysEach(c.lojas_cada) || STORES_EVERY, lojas_aviso: c.lojas_aviso === true || c.ben_aviso === true, lojas_para: peopleOf(arr(c.lojas_para).length ? c.lojas_para : c.ben_para),
+    ben_cada: daysEach(c.ben_cada) || STORES_EVERY, ben_aviso: c.lojas_aviso === true || c.ben_aviso === true, ben_para: peopleOf(arr(c.lojas_para).length ? c.lojas_para : c.ben_para),
     baixou_aviso: c.baixou_aviso === true, baixou_para: peopleOf(c.baixou_para),  // O Item da lista baixou de preço
     // {rede: {pct de 0,5 a 50, como?}}, o cartão da loja ou o cashback
     descontos: (function(d){ var o = {}; Object.keys(d && typeof d === 'object' ? d : {}).forEach(function(id){ var x = d[id] || {}, n = Math.round(Number(x.pct) * 10) / 10; if (n >= 0.5 && n <= 50) o[id] = {pct:n, como:cuts(String(x.como || '').trim(), 40)}; }); return o; })(c.descontos),
@@ -236,8 +238,8 @@ export function normalizes(c){
     cor_dia: typeof c.cor_dia === 'boolean' ? c.cor_dia : null,
     usar_ia: c.usar_ia !== false,
     sensores: c.sensores === true,
-    correria: c.correria === true,
-    opcoes: {itens_sem_preco:(c.opcoes || {}).itens_sem_preco !== false, encartes_auto:(c.opcoes || {}).encartes_auto !== false, lojas_diretas:(c.opcoes || {}).lojas_diretas !== false, folhetos:(c.opcoes || {}).folhetos !== false,
+    correria: typeof c.correria === 'boolean' ? c.correria : undefined,  // sem escolha, ligado quando a casa tem o CorrerIA (o servidor diz)
+    opcoes: {itens_sem_preco:(c.opcoes || {}).itens_sem_preco !== false, encartes_auto:(c.opcoes || {}).encartes_auto !== false, lojas_diretas:true, folhetos:(c.opcoes || {}).folhetos !== false,
       folheto_paginas:readLimit(c.opcoes, 'folheto_paginas'), folhetos_busca:readLimit(c.opcoes, 'folhetos_busca'), encartes_busca:readLimit(c.opcoes, 'encartes_busca'),
       baixou_pct:(function(v){ return Number.isInteger(v) && v >= 1 && v <= 90 && v !== DROP_PCT ? v : undefined; })((c.opcoes || {}).baixou_pct),
       listas:allLists.length > 0 || undefined, backup_auto:(c.opcoes || {}).backup_auto === false ? false : undefined,
@@ -262,7 +264,7 @@ export function normalizes(c){
     }),
     repor: {entra:(c.repor || {}).entra === true, cronologia:(c.repor || {}).cronologia === true, inventario:(c.repor || {}).inventario === true, memoria:(c.repor || {}).memoria === true, sair:(c.repor || {}).sair === true,
       limite:(c.repor || {}).limite === true, limite_cat:String((c.repor || {}).limite_cat || '').slice(0, NAME),
-      casa:(c.repor || {}).casa === true, alergia:(c.repor || {}).alergia === true, sem_alergia:(c.repor || {}).sem_alergia === true, generico:(c.repor || {}).generico === true, fotos:(c.repor || {}).fotos === true,
+      casa:(c.repor || {}).casa === true, sem_casa:(c.repor || {}).sem_casa === true, sem_generico:(c.repor || {}).sem_generico === true, alergia:(c.repor || {}).alergia === true, sem_alergia:(c.repor || {}).sem_alergia === true, generico:(c.repor || {}).generico === true, fotos:(c.repor || {}).fotos === true,
       icms:/^\d{1,2}(\.\d)?$/.test(String((c.repor || {}).icms || '')) ? String(c.repor.icms) : undefined},  // o do remédio, no lugar do da tabela
     // A escolha do Comparar pelo sentido (gravada pelo servidor, em Integrações) vai junto no Salvar (só Pelo CorrerIA ou desligado; a chave própria
     // saiu)

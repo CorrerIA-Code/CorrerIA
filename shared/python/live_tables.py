@@ -121,6 +121,10 @@ class LiveTables:
                 tried, ok = os.path.getmtime(os.path.join(self.saved, f"{name}.json")), True
         return self.clock() - tried >= (self.every if ok else RETRY)
 
+    def did_not_come(self, name):
+        """A última tentativa de baixar esta tabela falhou: vale a que já estava aqui."""
+        return self._tried.get(name, (0, True))[1] is False
+
     def refresh(self, force=False):
         """Baixa as que estão na hora (force: todas); devolve {"changed", "failed"}: os nomes das que mudaram e das que não vieram."""
         out = {"changed": [], "failed": []}

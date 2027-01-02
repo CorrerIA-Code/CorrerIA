@@ -5,13 +5,21 @@ from datetime import datetime, timedelta
 from data import config
 from helpers import dates, text_economia as text
 from integrations import inventory, purchases
-from services import item_wait, running_out, shopping_list
+from services import item_wait, medicine_names, running_out, shopping_list
+
+
+SHOWS = {"casa": lambda cfg: inventory._integration_of("inventario") is not None,
+         "generico": lambda cfg: any(medicine_names.has_dose(config.name_of_item(i)) for i in (cfg or {}).get("lista") or [])}
 
 
 def restock_enabled(cfg, app):
-    """Mais › Configurações › Opções › Reposição: cada app com a sua chave, desligada de início."""
+    """Mais › Configurações › Opções: cada recurso com a sua chave. O Já tem em casa e O mesmo remédio ligam sozinhos quando há o que mostrar, e o
+    desligado à mão (sem_casa, sem_generico) fica desligado; os outros começam desligados."""
     r = (cfg or {}).get("repor")
-    return isinstance(r, dict) and r.get(app) is True
+    r = r if isinstance(r, dict) else {}
+    if app in SHOWS and r.get("sem_" + app) is not True and r.get(app) is not True:
+        return SHOWS[app](cfg)
+    return r.get(app) is True and r.get("sem_" + app) is not True
 
 
 # ---------- a Reposição pelas ferramentas: a mesma conta da página (restock_upcoming) ----------

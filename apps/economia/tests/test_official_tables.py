@@ -136,7 +136,7 @@ class Refresh(RouteList):
         self.assertIn({"redes": ["pague menos"], "nome": "Cliente Ouro"}, self.asks("GET", "/api/estado")[1]["nomes_dos_clubes"])
         self.assertEqual([t["nome"] for t in shown], ["ICMS dos remédios por estado", "Lista da Farmácia Popular", "Alimentos das alergias", "Limites do Google", "Lojas da internet", "Sites de folhetos", "Clubes das lojas", "Códigos de erro das lojas", "Limites do TomTom"])
         self.assertTrue(all(t["fonte"].startswith("https://www.gov.br/") for t in shown[:3]))
-        self.assertEqual(self.asks("POST", "/api/tabelas", {}), (200, {"changed": [], "failed": len(S.TABLES.valid), "de": len(S.TABLES.valid), "tables": shown}), "sem internet, fica a que estava")
+        self.assertEqual(self.asks("POST", "/api/tabelas", {}), (200, {"changed": [], "failed": len(S.TABLES.valid), "de": len(S.TABLES.valid), "tables": [dict(t, falhou=True) for t in shown[:-1]] + shown[-1:]}), "sem internet, fica a que estava, e a tela diz")
         self.assertTrue(S.checks("Losartana 50 mg"))
         for name in S.TABLES.valid:
             self.site.tables[name] = bundled(name)

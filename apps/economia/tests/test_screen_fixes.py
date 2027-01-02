@@ -1,4 +1,5 @@
 """Erros de tela que as funções da página mostram sem navegador: a pergunta de cada comprado, quem recebe o aviso, o endereço dos Gráficos. Casa inventada."""
+import json
 import unittest
 
 from page_functions import HAS_NODE, on_screen
@@ -12,17 +13,18 @@ class Screen(unittest.TestCase):
         return on_screen({"cfg": cfg, "run": f"(function(){{ {run} }})()", **more})[0]
 
     def test_cada_comprado_tem_a_sua_pergunta(self):
-        """Três marcados de uma vez: a pergunta passa de um para o outro, e diz os que vêm depois."""
+        """Três consumíveis na primeira compra, marcados de uma vez: a pergunta passa de um para o outro, e diz os que vêm depois."""
         names = ["Sabão", "Filtro", "Ração"]
-        cfg = {"lista": [{"produto": n} for n in names + ["Sal"]], "reposicao": [{"id": f"r{i}", "nome": n, "cada": 10, "unidade": "dia", "desde": "2026-10-01"} for i, n in enumerate(names)]}
+        cfg = {"lista": [{"produto": n} for n in names + ["Sal"]], "repor": {"inventario": True}}
         got = self.says(cfg, """
+            setMODE('addon'); RESTOCK_F = {cronologia:{itens:[]}, inventario:{tem:true, itens:%s.map(function(n){ return {nome:n}; })}};
             var seen = []; purchaseToday(state.lista.slice());
             seen.push([RESTOCK_COMP.produto, RESTOCK_NEXT.map(function(x){ return x.produto; })]);
             restockChooseDur(20, 'dia'); seen.push(RESTOCK_COMP.produto);
             nextBought(); seen.push(RESTOCK_COMP.produto);
             nextBought(); seen.push(RESTOCK_COMP);
-            return [seen, state.reposicao.map(function(r){ return r.cada; })];""")
-        self.assertEqual(got, [[["Sabão", ["Filtro", "Ração"]], "Filtro", "Ração", None], [20, 10, 10]])
+            return [seen, state.reposicao.map(function(r){ return [r.nome, r.cada]; })];""" % json.dumps(names))
+        self.assertEqual(got, [[["Sabão", ["Filtro", "Ração"]], "Filtro", "Ração", None], [["Sabão", 20]]])
 
     def test_ligar_o_aviso_marca_quem_ligou(self):
         for me, before, who in (("true", [], ["person.ana"]), ("false", [], ["person.ana"]), ("true", ["person.beto"], ["person.beto"])):

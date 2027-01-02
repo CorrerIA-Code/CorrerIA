@@ -28,7 +28,7 @@ CORRERIA_INSTRUCTIONS = (
 
 
 def correria_is_enabled(cfg=None):
-    return (config.load_config() if cfg is None else cfg).get("correria") is True
+    return config.uses_correria(config.load_config() if cfg is None else cfg)
 
 
 def correria_key():

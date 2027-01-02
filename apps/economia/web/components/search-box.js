@@ -12,15 +12,15 @@ import { appliesFolds } from "./folds.js";
 
 // Procurando um serviço do Mais fontes de preço, o cartão aparece aberto só com as linhas achadas; a que for a única, aberta também. Ao limpar, tudo
 // volta a como estava
-var SOURCES = $('sources').closest('.panel'), FOUND_SOURCE = null;
-function searchSources(q){
-  var ls = [].filter.call($('sources').children, function(l){ return !l.hidden; }), topEdge = foldTxt(SOURCES.firstElementChild.textContent);
+var SOURCES = ['sources', 'map-sources'].map(function(id){ return $(id).closest('.panel'); }), FOUND_SOURCE = null;
+function searchSources(card, q){
+  var ls = [].filter.call(card.querySelector('.sources').children, function(l){ return !l.hidden; }), topEdge = foldTxt(card.firstElementChild.textContent);
   var everyOne = !q || hasAll(topEdge, q), didFind = everyOne ? [] : ls.filter(function(l){ return hasAll(topEdge + ' ' + foldTxt(l.textContent), q); });
   ls.forEach(function(l){ l.classList.toggle('search-outside', !everyOne && didFind.indexOf(l) < 0); });
   var so = didFind.length === 1 ? didFind[0] : null, someOne = didFind.length > 0;
-  if (FOUND_SOURCE && FOUND_SOURCE.l !== so){ openSource(FOUND_SOURCE.l, FOUND_SOURCE.aberta); FOUND_SOURCE = null; }
+  if (FOUND_SOURCE && FOUND_SOURCE.l !== so && card.contains(FOUND_SOURCE.l)){ openSource(FOUND_SOURCE.l, FOUND_SOURCE.aberta); FOUND_SOURCE = null; }
   if (so && !FOUND_SOURCE){ FOUND_SOURCE = {l:so, aberta:!so.classList.contains('is-closed')}; openSource(so, true); }
-  if (SOURCES.classList.contains('searching') !== someOne){ SOURCES.classList.toggle('searching', someOne); appliesFolds(); }
+  if (card.classList.contains('searching') !== someOne){ card.classList.toggle('searching', someOne); appliesFolds(); }
   return everyOne || someOne;
 }
 export var CFG_Q = '';
@@ -36,7 +36,7 @@ export function applySearchCfg(){
     if (na) mp.hidden = q ? false : x !== ui.maisAba;
     mp.classList.toggle('findings', !!q);
     [].forEach.call(mp.querySelectorAll('section.panel'), function(sec){
-      var ok = sec === SOURCES ? searchSources(q) : !q || hasAll(foldTxt(sec.textContent), q);
+      var ok = SOURCES.indexOf(sec) >= 0 ? searchSources(sec, q) : !q || hasAll(foldTxt(sec.textContent), q);
       sec.classList.toggle('search-outside', !ok);
       if (ok && q && sec.offsetParent !== null) here = true;
     });

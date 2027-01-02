@@ -28,9 +28,16 @@ var EXAMPLE = [{nome:'ICMS dos remédios por estado', conferida:icms.updated, fo
   {nome:'Códigos de erro das lojas', conferida:storeErrors.updated, fonte:'https://github.com/CorrerIA-Code/.github/blob/main/tables/' + storeErrors.name + '.json'},
   {nome:'Limites do TomTom', conferida:TOMTOM.lido, fonte:TOMTOM.fonte}];
 
+// uma linha para todas, que abre no toque; a que não veio aparece dita, com a de antes valendo
+export function tablesLine(all){
+  var bad = all.filter(function(t){ return t.falhou; }), n = all.length;
+  return !bad.length ? n === 1 ? 'A tabela está em dia' : 'As ' + n + ' estão em dia' : (bad.length === 1 ? bad[0].nome + ' não veio' : bad.length + ' de ' + n + ' não vieram') + ': continua valendo a de antes';
+}
 export function renderTables(tables){
-  draw(html`${arr(tables || EXAMPLE).map(function(t){
-    return html`<li><div class="ot"><b>${svgT('sheet')}${t.nome}</b><span>Conferida em ${yearDate(t.conferida)}. <a class="site" href=${t.fonte} target="_blank" rel="noopener noreferrer" aria-label=${'Ver a fonte: ' + t.nome}>Ver a fonte</a></span></div></li>`;
+  var all = arr(tables || EXAMPLE);
+  $('tables-line').textContent = tablesLine(all); $('tables-line').classList.toggle('error', all.some(function(t){ return t.falhou; }));
+  draw(html`${all.map(function(t){
+    return html`<li><div class="ot"><b>${svgT('sheet')}${t.nome}</b><span>${t.falhou ? 'Não veio na última vez. ' : ''}Conferida em ${yearDate(t.conferida)}. <a class="site" href=${t.fonte} target="_blank" rel="noopener noreferrer" aria-label=${'Ver a fonte: ' + t.nome}>Ver a fonte</a></span></div></li>`;
   })}`, $('tablesList'));
 }
 // O que mudou e quantas não vieram: uma que falha não esconde as outras

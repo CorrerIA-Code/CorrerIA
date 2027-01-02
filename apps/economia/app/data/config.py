@@ -111,13 +111,19 @@ def home_cep():
     return _CEP["cep"] if stamp is not None and stamp == _CEP["carimbo"] else raw_config().get("cep")
 
 
+def uses_correria(cfg):
+    """Usar com o CorrerIA: o que a casa escolheu ou, sem escolha, ligado quando há um CorrerIA na casa."""
+    chosen = (cfg or {}).get("correria")
+    return chosen if isinstance(chosen, bool) else os.path.exists(os.path.join(settings.SHARE_HOME, "correria", "central.json"))
+
+
 def glance():
     """(a revisão, o CorrerIA ligado), sem ler o config quando o banco é o mesmo da última vez. O que mudou é lido inteiro, e é assim que a tela fica
     sabendo que ele não abriu."""
     stamp, last = documents.DATABASE.stamp(), _GLANCE["last"]  # antes de ler: o que mudar no meio é lido de novo
     if stamp is None or stamp != last[0] or DID_NOT_OPEN:
         cfg = raw_config()
-        last = _GLANCE["last"] = (None if DID_NOT_OPEN else stamp, int(cfg.get("rev") or 0), cfg.get("correria") is True)
+        last = _GLANCE["last"] = (None if DID_NOT_OPEN else stamp, int(cfg.get("rev") or 0), uses_correria(cfg))
     return last[1:]
 
 

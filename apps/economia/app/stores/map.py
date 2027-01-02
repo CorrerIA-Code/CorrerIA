@@ -67,7 +67,7 @@ def osm_stores(lat, lon, radius_m, cats, kinds=None):
 GOOGLE_MUTED = "O Google não respondeu. Tente de novo."
 
 
-KEY_REFUSED = "O Google recusou a chave. Confira em Mais › Configurações › Integrações › Mais fontes de preço."
+KEY_REFUSED = "O Google recusou a chave. Confira em Mais › Configurações › Integrações › Mapas e trânsito."
 REQUEST_REFUSED = "O Google recusou o pedido. Veja o motivo no Registro do EconomIA."
 
 

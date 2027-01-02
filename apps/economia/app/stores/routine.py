@@ -22,9 +22,17 @@ def _each(cfg, key):
     return v if 0 <= v <= money.EVERY_LIMIT else 0
 
 
+EVERY = 30
+
+
+def up_to_date(cfg, key):
+    """Os dias de uma busca das lojas, com a chave Manter as lojas em dia, ligada de início; 0 com ela desligada."""
+    return 0 if (cfg or {}).get("lojas_em_dia") is False else _each(cfg, key) or EVERY
+
+
 def each_store(cfg):
-    """De quantos em quantos dias o app encontra as lojas sozinho (0: Nunca, o de início; o botão Encontrar lojas)."""
-    return _each(cfg, "lojas_cada")
+    """De quantos em quantos dias o app encontra as lojas sozinho: uma vez por mês, ou o que a casa pôs em Mais opções (0: só pelo botão)."""
+    return up_to_date(cfg, "lojas_cada")
 
 
 def _stale(at, days, now_):

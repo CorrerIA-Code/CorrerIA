@@ -26,7 +26,7 @@ Em cada item da lista:
 - **Comprei hoje**: com **Desfazer** e **Quanto pagou?**. Comprou antes? **Foi outro dia**, em **Mais ações**, no **Selecionar** e no fim do **Comprar agora**, pergunta o dia, e o gasto e a conta de quando acaba contam dele.
 - **Da última vez**: quanto se pagou pelo item, onde e em que dia. Aparece também no **Comprar agora**.
 - **Compras**: as que já foram feitas, com o dia, a loja e o preço. Toque em uma para corrigir o dia, o preço, quantos vieram ou a loja, ou para apagar a que não houve. O gasto do mês e a **Reposição** são refeitos, e o aviso tem o **Desfazer**.
-- **Buscar item**, no que ficou sem preço, ou **Buscar de novo**. Dá para tocar em vários: o que não começa na hora fica **Na fila**. No **Buscar ofertas**, a IA procura 8 dos itens sem preço, e o aviso do fim diz quantos ficaram de fora.
+- **Achar o preço**, no que ficou sem preço, ou **Buscar de novo**. Dá para tocar em vários: o que não começa na hora fica **Na fila**. No **Buscar ofertas**, a IA procura 8 dos itens sem preço, e o aviso do fim diz quantos ficaram de fora.
 - **Tirar da lista** põe o item no **Histórico**, com as compras; um toque ali traz de volta. **Limpar lista**, no fim, tira todos, com **Desfazer**. O item que volta fica **Sem preço** até uma busca nova. O **X** ao lado do preço limpa os preços daquele item em todas as lojas, e o **X** de um item do **Histórico** apaga as compras dele: os dois com **Desfazer**. Nada sai do **Histórico** sozinho: para achar um item antigo, escreva o nome em **Item**.
 
 **Quanto pagou?** vem com a loja e o preço que a lista mostra e as lojas em botões. Com 2 ou mais, o preço é o de cada um. Ele vai para o **Histórico de preços** e para os gastos. A loja pode ficar em branco. Sem conexão, ele espera no aparelho e conta uma vez só, mesmo que a resposta se perca no caminho. O mesmo item em duas lojas no mesmo dia são duas compras.
@@ -70,12 +70,12 @@ A partir de 2 letras: primeiro o que já esteve na sua lista, depois os nomes qu
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/listas.webp" width="260" alt="As listas prontas"></p>
 
-Ligue em **Mais › Configurações › Opções › Listas** (vem desligado). No alto do Agora aparece uma barra com cada lista e **+ Nova**: por exemplo, **Compra semanal** e **Compra mensal**. A tela segue a lista aberta, que fica no aparelho. Um item pode estar em mais de uma.
+No alto do Agora, **Nova lista** cria quantas você quiser: por exemplo, **Compra semanal** e **Compra mensal**. Com a primeira criada, aparece ali uma barra com cada lista, e os itens que já estavam ali vão para a lista **Compras**. A tela segue a lista aberta, que fica no aparelho. Um item pode estar em mais de uma.
 
 - A lista serve para toda compra: **Comprei hoje** leva o item para **Em casa**. **Acabou** devolve um, e **Começar de novo**, todos.
-- Todo item fica numa lista. **Nenhuma** só aparece enquanto há item sem lista. **Tirar desta lista** tira só dela; sem outra lista, o item vai para o Histórico.
+- Todo item fica numa lista. **Tirar desta lista** tira só dela; sem outra lista, o item vai para o Histórico.
 - **Mover itens** leva os marcados para outra lista. **Editar** troca o nome e o ícone. A **Lista padrão** recebe os itens quando ninguém diz a lista. **Apagar lista** não apaga os itens.
-- No **Roteiro**, em **Lista**, escolha qual entra. Desligar a opção esconde as listas, sem apagar.
+- No **Roteiro**, em **Lista**, escolha quais entram. Dá para marcar mais de uma.
 
 **Mandar a lista** monta um texto com o que falta, separado por loja, com os preços e o total. No celular, abre o compartilhar; no computador, copia. **Imprimir**, ao lado, baixa uma folha de letra grande para riscar, com um quadradinho em cada item, por loja, em duas colunas.
 
@@ -95,7 +95,7 @@ Em **Mais › Configurações › Integrações › Lista do Home Assistant**, e
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/lista-opcoes.webp" width="260" alt="As opções da lista"></p>
 
-Ligue em **Mais › Configurações › Opções › Lista de compras** (desligado de início). O item que já existe no InventarIA diz quantos há e em que cômodo («Tem 2, no Escritório»), com o **Tirar da lista** ao lado. O nome tem de começar pela mesma palavra: «Café» não acha o «Moedor de café». Dos consumíveis, contam os que duram mais de uma semana. Se acabou e ninguém tirou do InventarIA, a linha aparece do mesmo jeito.
+Liga sozinho quando o InventarIA está ligado ao EconomIA, e desliga em **Mais › Configurações › Opções › Lista de compras**. O item que já existe no InventarIA diz quantos há e em que cômodo («Tem 2, no Escritório»), com o **Tirar da lista** ao lado. O nome tem de começar pela mesma palavra: «Café» não acha o «Moedor de café». Dos consumíveis, contam os que duram mais de uma semana. Se acabou e ninguém tirou do InventarIA, a linha aparece do mesmo jeito.
 
 ### O que cada um não pode comer
 

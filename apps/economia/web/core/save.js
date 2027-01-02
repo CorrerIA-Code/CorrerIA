@@ -100,7 +100,7 @@ export function renderData(d){
   $('data-got-it').hidden = no; $('data-see').hidden = no || !owner;
   $('data-backups').hidden = !no || !owner; $('dadosNao').hidden = !no; $('semBanco').hidden = no || !NO_BANK;
   $('data-got-it').parentNode.hidden = no && !owner;
-  ['export-xlsx', 'export-json', 'export-of', 'export-bank'].forEach(function(id){
+  ['export-xlsx', 'export-json', 'export-bank'].forEach(function(id){
     var a = $(id);
     if (!a.dataset.href) a.dataset.href = a.getAttribute('href');
     if (no){ a.removeAttribute('href'); a.setAttribute('aria-disabled', 'true'); }

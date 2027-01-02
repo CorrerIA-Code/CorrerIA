@@ -132,6 +132,9 @@
    "Tarefas",
    "Tarefas do ResolvIA"
   ],
+  "map": [
+   "Mapas e trânsito (opcional)"
+  ],
   "map-pin": [
    "Roteiro de compras"
   ],

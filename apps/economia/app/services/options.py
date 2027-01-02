@@ -14,7 +14,25 @@ def is_ai_enabled(cfg=None):
     return (cfg if cfg is not None else config.load_config()).get("usar_ia") is not False
 
 
+ALWAYS = {"lojas_diretas"}  # é de onde vem o preço mais certo: a chave saiu, e a loja que a casa não quer fica inativa
+# quanto a IA lê em cada busca, numa pergunta só: os folhetos, os encartes do site, o que ficou sem preço e os números deles (o READING da tela)
+_READS = {"folhetos": True, "encartes_auto": True, "itens_sem_preco": True}
+READING = {"nada": {"folhetos": False, "encartes_auto": False, "itens_sem_preco": False},
+           "pouco": {**_READS, "itens_sem_preco": False, "folheto_paginas": 12, "folhetos_busca": 3, "encartes_busca": 2},
+           "normal": {**_READS, "folheto_paginas": 12, "folhetos_busca": 3, "encartes_busca": 2},
+           "tudo": {**_READS, "folheto_paginas": 0, "folhetos_busca": 0, "encartes_busca": 0}}
+
+
+def reading_level(cfg=None):
+    """O nível das escolhas guardadas; «seu» quando elas não são de nenhum: o que a casa pôs antes, número por número, continua valendo."""
+    cfg = cfg if cfg is not None else config.load_config()
+    now = {**{k: option(k, cfg) for k in _READS}, **{k: read_limit(k, cfg) for k in READ_LIMITS}}
+    return next((name for name, want in READING.items() if all(now[k] == v for k, v in want.items())), "seu")
+
+
 def option(name, cfg=None):
+    if name in ALWAYS:
+        return True
     v = ((cfg if cfg is not None else config.load_config()).get("opcoes") or {}).get(name)
     return DEFAULT_OPTIONS.get(name, True) if v is None else v is True
 

@@ -90,32 +90,9 @@
       <p class="ai-st" id="sources-st" hidden></p>
       <p class="hint" id="sources-adm" hidden>Só quem administra muda as chaves e as contas da casa.</p>
       <div class="sources" id="sources">
-        <div class="grouping source is-closed" role="group" aria-labelledby="h-shopee" data-fonte="shopee">
-          <button type="button" class="grouping-l" tabindex="-1" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon shopee}}</svg><span id="h-shopee">Shopee</span><span class="grouping-val"></span></button>
-          <div class="source-c">
-            <p class="sec-meta">Os preços da Shopee entram nas buscas. O App ID e a senha ficam em <a class="site" href="https://affiliate.shopee.com.br/" target="_blank" rel="noopener noreferrer">affiliate.shopee.com.br</a> › Open API.</p>
-            <p class="ai-st" id="shSt"></p>
-            <div class="sh-row">
-              <label for="sh-app">App ID<input class="field" id="sh-app" inputmode="numeric" autocomplete="off" spellcheck="false"></label>
-              <label for="sh-password"><span>Senha (Secret) <span class="chip seal" id="sh-password-ok" hidden>Guardada</span></span><input class="field" id="sh-password" type="password" autocomplete="new-password" spellcheck="false"></label>
-            </div>
-            <div class="row-form"><button type="button" class="btn" id="sh-save">Salvar e testar</button><button type="button" class="ghost big" id="sh-test">Testar</button><button type="button" class="ghost big risk" id="sh-delete" hidden>Apagar</button></div>
-          </div>
-        </div>
-        <div class="grouping source is-closed" role="group" aria-labelledby="h-there" data-fonte="ali">
-          <button type="button" class="grouping-l" tabindex="-1" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon globe}}</svg><span id="h-there">AliExpress</span><span class="grouping-val"></span></button>
-          <div class="source-c">
-            <p class="sec-meta">Os preços do AliExpress entram nas buscas. O App Key e o App Secret ficam em <a class="site" href="https://openservice.aliexpress.com/" target="_blank" rel="noopener noreferrer">openservice.aliexpress.com</a>, com a conta de afiliado de <a class="site" href="https://portals.aliexpress.com/" target="_blank" rel="noopener noreferrer">portals.aliexpress.com</a>.</p>
-            <p class="ai-st" id="alSt"></p>
-            <div class="sh-row">
-              <label for="al-app">App Key<input class="field" id="al-app" inputmode="numeric" autocomplete="off" spellcheck="false"></label>
-              <label for="al-password"><span>App Secret <span class="chip seal" id="al-password-ok" hidden>Guardada</span></span><input class="field" id="al-password" type="password" autocomplete="new-password" spellcheck="false"></label>
-            </div>
-            <div class="row-form"><button type="button" class="btn" id="al-save">Salvar e testar</button><button type="button" class="ghost big" id="al-test">Testar</button><button type="button" class="ghost big risk" id="al-delete" hidden>Apagar</button></div>
-          </div>
-        </div>
         <div class="grouping source is-closed" role="group" aria-labelledby="h-serp" data-fonte="serp">
           <button type="button" class="grouping-l" tabindex="-1" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon zoom-in}}</svg><span id="h-serp">SerpApi</span><span class="grouping-val"></span></button>
+          <p class="source-says">Amazon, Google Shopping e Mercado Livre, e a nota no Reclame Aqui. Grátis, até o limite do mês.</p>
           <div class="source-c">
             <p class="sec-meta">Traz os preços da Amazon, do Google Shopping e do Mercado Livre, e a nota das lojas no Reclame Aqui. A chave grátis fica em <a class="site" href="https://serpapi.com/users/sign_up?plan=free" target="_blank" rel="noopener noreferrer">serpapi.com</a>.</p>
             <p class="ai-st" id="spSt"></p>
@@ -139,56 +116,46 @@
             <div class="row-form"><button type="button" class="btn" id="sp-save">Salvar e testar</button><button type="button" class="ghost big" id="sp-test">Testar</button><button type="button" class="ghost big risk" id="sp-delete" hidden>Apagar</button></div>
           </div>
         </div>
-        <!-- O caminho de carro com o trânsito sem o Google: a Hora de sair do CronologIA e a ordem do Roteiro -->
-        <div class="grouping source is-closed" role="group" aria-labelledby="h-tomtom" data-fonte="tomtom">
-          <button type="button" class="grouping-l" tabindex="-1" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon car-front}}</svg><span id="h-tomtom">TomTom</span><span class="grouping-val"></span></button>
+        <div class="grouping source is-closed" role="group" aria-labelledby="h-shopee" data-fonte="shopee">
+          <button type="button" class="grouping-l" tabindex="-1" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon shopee}}</svg><span id="h-shopee">Shopee</span><span class="grouping-val"></span></button>
+          <p class="source-says">Os preços da Shopee. Com uma conta de afiliado.</p>
           <div class="source-c">
-            <p class="sec-meta">O tempo de carro com o trânsito, sem o Google e sem cartão: a hora de sair do CronologIA e a melhor ordem do Roteiro.</p>
-            <p class="ai-st" id="tSt"></p>
-            <div class="sh-row"><label for="t-key"><span>Chave <span class="chip seal" id="t-key-ok" hidden>Guardada</span></span><input class="field" id="t-key" type="password" autocomplete="off" spellcheck="false"></label></div>
-            <div class="row-form"><button type="button" class="btn" id="t-save">Salvar e testar</button><button type="button" class="ghost big" id="t-test">Testar</button><button type="button" class="ghost big risk" id="t-delete" hidden>Apagar</button></div>
-            <div class="set-row" id="t-leave" hidden>
-              <div><h3 class="set-t"><label for="option-leave-t">Hora de sair do CronologIA</label></h3><p class="sec-meta">O CronologIA avisa a hora de sair, com o trânsito. O EconomIA para antes do limite grátis do mês.</p></div>
-              <input type="checkbox" class="switch" role="switch" id="option-leave-t">
+            <p class="sec-meta">Os preços da Shopee entram nas buscas. O App ID e a senha ficam em <a class="site" href="https://affiliate.shopee.com.br/" target="_blank" rel="noopener noreferrer">affiliate.shopee.com.br</a> › Open API.</p>
+            <p class="ai-st" id="shSt"></p>
+            <div class="sh-row">
+              <label for="sh-app">App ID<input class="field" id="sh-app" inputmode="numeric" autocomplete="off" spellcheck="false"></label>
+              <label for="sh-password"><span>Senha (Secret) <span class="chip seal" id="sh-password-ok" hidden>Guardada</span></span><input class="field" id="sh-password" type="password" autocomplete="new-password" spellcheck="false"></label>
             </div>
-            <div id="tLimits" hidden></div>
-            <details class="ml-how-to" id="t-how-to"><summary><svg class="t-ic last-ic" viewBox="0 0 24 24" aria-hidden="true">{{icon chevron-right}}</svg><svg class="t-ic last-ic" viewBox="0 0 24 24" aria-hidden="true">{{icon key}}</svg>Como conseguir a chave do TomTom</summary>
-              <ol class="instructions">
-                <li>Crie uma conta grátis em <b><a class="site" href="https://developer.tomtom.com/" target="_blank" rel="noopener noreferrer">developer.tomtom.com</a></b>.</li>
-                <li>Abra o painel da conta e copie a chave.</li>
-                <li>Cole aqui e toque em <b>Salvar e testar</b>.</li>
-              </ol>
-            </details>
+            <div class="row-form"><button type="button" class="btn" id="sh-save">Salvar e testar</button><button type="button" class="ghost big" id="sh-test">Testar</button><button type="button" class="ghost big risk" id="sh-delete" hidden>Apagar</button></div>
           </div>
         </div>
-        <div class="grouping source is-closed" role="group" aria-labelledby="h-google" data-fonte="google">
-          <button type="button" class="grouping-l" tabindex="-1" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon map-pin}}</svg><span id="h-google">Google Places</span><span class="grouping-val"></span></button>
+        <div class="grouping source is-closed" role="group" aria-labelledby="h-there" data-fonte="ali">
+          <button type="button" class="grouping-l" tabindex="-1" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon globe}}</svg><span id="h-there">AliExpress</span><span class="grouping-val"></span></button>
+          <p class="source-says">Os preços do AliExpress. Grátis, com uma conta de afiliado.</p>
           <div class="source-c">
-            <p class="sec-meta">Acha as lojas pequenas que o <a class="site" href="https://www.openstreetmap.org/" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> não tem. A chave da Places API (New) fica em <a class="site" href="https://console.cloud.google.com/" target="_blank" rel="noopener noreferrer">console.cloud.google.com</a>.</p>
-            <p class="ai-st" id="gSt"></p>
-            <p class="ai-st error" id="g-routes-st" hidden></p>
-            <div class="sh-row"><label for="g-key"><span>Chave <span class="chip seal" id="g-key-ok" hidden>Guardada</span></span><input class="field" id="g-key" type="password" autocomplete="off" spellcheck="false"></label></div>
-            <div class="row-form"><button type="button" class="btn" id="g-save">Salvar e testar</button><button type="button" class="ghost big" id="g-test">Testar</button><button type="button" class="ghost big risk" id="g-delete" hidden>Apagar</button></div>
-            <!-- O CronologIA pede o trânsito até um compromisso, com esta chave -->
-            <div class="set-row" id="g-leave" hidden>
-              <div><h3 class="set-t"><label for="option-leave">Hora de sair do CronologIA</label></h3><p class="sec-meta">O CronologIA avisa a hora de sair, com o trânsito do Google. O EconomIA para antes de o Google cobrar.</p></div>
-              <input type="checkbox" class="switch" role="switch" id="option-leave">
+            <p class="sec-meta">Os preços do AliExpress entram nas buscas. O App Key e o App Secret ficam em <a class="site" href="https://openservice.aliexpress.com/" target="_blank" rel="noopener noreferrer">openservice.aliexpress.com</a>, com a conta de afiliado de <a class="site" href="https://portals.aliexpress.com/" target="_blank" rel="noopener noreferrer">portals.aliexpress.com</a>.</p>
+            <p class="ai-st" id="alSt"></p>
+            <div class="sh-row">
+              <label for="al-app">App Key<input class="field" id="al-app" inputmode="numeric" autocomplete="off" spellcheck="false"></label>
+              <label for="al-password"><span>App Secret <span class="chip seal" id="al-password-ok" hidden>Guardada</span></span><input class="field" id="al-password" type="password" autocomplete="new-password" spellcheck="false"></label>
             </div>
-            <div id="gLimits" hidden></div>
-            <!-- A mesma chave dá os km e o tempo de carro e a melhor ordem do Roteiro, pelo Routes do Google -->
-            <details class="ml-how-to" id="g-how-to"><summary><svg class="t-ic last-ic" viewBox="0 0 24 24" aria-hidden="true">{{icon chevron-right}}</svg><svg class="t-ic last-ic" viewBox="0 0 24 24" aria-hidden="true">{{icon key}}</svg>Como conseguir a chave do Google</summary>
-              <ol class="instructions">
-                <li>Abra <b><a class="site" href="https://console.cloud.google.com/" target="_blank" rel="noopener noreferrer">console.cloud.google.com</a></b>, escolha um projeto (ou crie um) e cadastre o cartão no faturamento.</li>
-                <li>Em <b>APIs e serviços › Biblioteca</b>, ative a <b>Places API (New)</b>.</li>
-                <li>Ative também a <b>Routes API</b> e inclua na restrição da chave. O Roteiro mostra a distância pelas ruas, o tempo de carro e a melhor ordem das lojas.</li>
-                <li>Em <b>Credenciais</b>, crie uma chave de API, cole aqui e toque em <b>Salvar e testar</b>.</li>
-                <li>Para travar dentro do Google, baixe a cota por dia da Places API (New) e da Routes API em <b>IAM e administrador › Cotas</b>. <span id="g-day-cap" hidden></span>O alerta de orçamento só avisa por e-mail: ele não trava nada.</li>
-              </ol>
-            </details>
+            <div class="row-form"><button type="button" class="btn" id="al-save">Salvar e testar</button><button type="button" class="ghost big" id="al-test">Testar</button><button type="button" class="ghost big risk" id="al-delete" hidden>Apagar</button></div>
+          </div>
+        </div>
+        <div class="grouping source is-closed" role="group" aria-labelledby="h-insta" data-fonte="insta">
+          <button type="button" class="grouping-l" tabindex="-1" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon instagram}}</svg><span id="h-insta">Instagram</span><span class="grouping-val"></span></button>
+          <p class="source-says">Os encartes que as lojas postam. Com uma conta profissional.</p>
+          <div class="source-c">
+            <p class="sec-meta">Lê os encartes que as lojas postam no Instagram. Você precisa de uma conta profissional do Instagram ligada a uma página do Facebook. A chave de acesso fica em <a class="site" href="https://developers.facebook.com/tools/explorer" target="_blank" rel="noopener noreferrer">developers.facebook.com</a> › Explorador da Graph API.</p>
+            <p class="ai-st" id="iSt"></p>
+            <div class="sh-row"><label for="i-key"><span>Chave de acesso <span class="chip seal" id="i-key-ok" hidden>Guardada</span></span><input class="field" id="i-key" type="password" autocomplete="off" spellcheck="false"></label></div>
+            <div class="row-form"><button type="button" class="btn" id="i-save">Salvar e testar</button><button type="button" class="ghost big" id="i-test">Testar</button><button type="button" class="ghost big risk" id="i-delete" hidden>Apagar</button></div>
+            <p class="hint">O @ da loja vem do mapa, ou escreva em Adicionar site, na loja.</p>
           </div>
         </div>
         <div class="grouping source is-closed" role="group" aria-labelledby="h-brave" data-fonte="brave">
           <button type="button" class="grouping-l" tabindex="-1" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon search}}</svg><span id="h-brave">Brave Search</span><span class="grouping-val"></span></button>
+          <p class="source-says">O site das lojas que o mapa não traz. Pede cartão.</p>
           <div class="source-c">
             <p class="sec-meta">Acha o site das lojas que o mapa não traz. A chave fica em <a class="site" href="https://api-dashboard.search.brave.com/" target="_blank" rel="noopener noreferrer">api-dashboard.search.brave.com</a>. O Brave pede um cartão e dá um crédito por mês: quanto é e quanto resta, o site do Brave mostra.</p>
             <p class="ai-st" id="bSt"></p>
@@ -199,6 +166,7 @@
         </div>
         <div class="grouping source is-closed" role="group" aria-labelledby="h-ml" data-fonte="ml" hidden>
           <button type="button" class="grouping-l" tabindex="-1" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon tag}}</svg><span id="h-ml">Mercado Livre</span><span class="grouping-val"></span></button>
+          <p class="source-says">Acerta qual produto é o item da lista. Grátis, com um app seu.</p>
           <div class="source-c">
             <p class="sec-meta">Acerta mais qual produto é o item da lista: carne moída não é hambúrguer. Grátis, com um app seu de desenvolvedor.</p>
             <p class="ai-st" id="mlSt"></p>
@@ -224,14 +192,59 @@
             </details>
           </div>
         </div>
-        <div class="grouping source is-closed" role="group" aria-labelledby="h-insta" data-fonte="insta">
-          <button type="button" class="grouping-l" tabindex="-1" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon instagram}}</svg><span id="h-insta">Instagram</span><span class="grouping-val"></span></button>
+      </div>
+    </section>
+    <section class="panel settings" aria-labelledby="h-maps" data-inicio-fechado>
+      <div class="set-head"><h2 id="h-maps"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon map}}</svg></span>Mapas e trânsito</h2><p class="sec-meta">Para o Roteiro e para a hora de sair do CronologIA. Cada um usa uma chave sua.</p></div>
+      <p class="hint" id="maps-adm" hidden>Só quem administra muda as chaves e as contas da casa.</p>
+      <div class="sources" id="map-sources">
+        <div class="grouping source is-closed" role="group" aria-labelledby="h-tomtom" data-fonte="tomtom">
+          <button type="button" class="grouping-l" tabindex="-1" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon car-front}}</svg><span id="h-tomtom">TomTom</span><span class="grouping-val"></span></button>
+          <p class="source-says">O tempo de carro com o trânsito. Grátis, sem cartão.</p>
           <div class="source-c">
-            <p class="sec-meta">Lê os encartes que as lojas postam no Instagram. Você precisa de uma conta profissional do Instagram ligada a uma página do Facebook. A chave de acesso fica em <a class="site" href="https://developers.facebook.com/tools/explorer" target="_blank" rel="noopener noreferrer">developers.facebook.com</a> › Explorador da Graph API.</p>
-            <p class="ai-st" id="iSt"></p>
-            <div class="sh-row"><label for="i-key"><span>Chave de acesso <span class="chip seal" id="i-key-ok" hidden>Guardada</span></span><input class="field" id="i-key" type="password" autocomplete="off" spellcheck="false"></label></div>
-            <div class="row-form"><button type="button" class="btn" id="i-save">Salvar e testar</button><button type="button" class="ghost big" id="i-test">Testar</button><button type="button" class="ghost big risk" id="i-delete" hidden>Apagar</button></div>
-            <p class="hint">O @ da loja vem do mapa, ou escreva em Adicionar site, na loja.</p>
+            <p class="sec-meta">O tempo de carro com o trânsito, sem o Google e sem cartão: a hora de sair do CronologIA e a melhor ordem do Roteiro.</p>
+            <p class="ai-st" id="tSt"></p>
+            <div class="sh-row"><label for="t-key"><span>Chave <span class="chip seal" id="t-key-ok" hidden>Guardada</span></span><input class="field" id="t-key" type="password" autocomplete="off" spellcheck="false"></label></div>
+            <div class="row-form"><button type="button" class="btn" id="t-save">Salvar e testar</button><button type="button" class="ghost big" id="t-test">Testar</button><button type="button" class="ghost big risk" id="t-delete" hidden>Apagar</button></div>
+            <div class="set-row" id="t-leave" hidden>
+              <div><h3 class="set-t"><label for="option-leave-t">Hora de sair do CronologIA</label></h3><p class="sec-meta">O CronologIA avisa a hora de sair, com o trânsito. O EconomIA para antes do limite grátis do mês.</p></div>
+              <input type="checkbox" class="switch" role="switch" id="option-leave-t">
+            </div>
+            <div id="tLimits" hidden></div>
+            <details class="ml-how-to" id="t-how-to"><summary><svg class="t-ic last-ic" viewBox="0 0 24 24" aria-hidden="true">{{icon chevron-right}}</svg><svg class="t-ic last-ic" viewBox="0 0 24 24" aria-hidden="true">{{icon key}}</svg>Como conseguir a chave do TomTom</summary>
+              <ol class="instructions">
+                <li>Crie uma conta grátis em <b><a class="site" href="https://developer.tomtom.com/" target="_blank" rel="noopener noreferrer">developer.tomtom.com</a></b>.</li>
+                <li>Abra o painel da conta e copie a chave.</li>
+                <li>Cole aqui e toque em <b>Salvar e testar</b>.</li>
+              </ol>
+            </details>
+          </div>
+        </div>
+        <div class="grouping source is-closed" role="group" aria-labelledby="h-google" data-fonte="google">
+          <button type="button" class="grouping-l" tabindex="-1" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon map-pin}}</svg><span id="h-google">Google Places</span><span class="grouping-val"></span></button>
+          <p class="source-says">As lojas pequenas do bairro e o tempo de carro. Pede cartão, com uma parte grátis por mês.</p>
+          <div class="source-c">
+            <p class="sec-meta">Acha as lojas pequenas que o <a class="site" href="https://www.openstreetmap.org/" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> não tem. A chave da Places API (New) fica em <a class="site" href="https://console.cloud.google.com/" target="_blank" rel="noopener noreferrer">console.cloud.google.com</a>.</p>
+            <p class="ai-st" id="gSt"></p>
+            <p class="ai-st error" id="g-routes-st" hidden></p>
+            <div class="sh-row"><label for="g-key"><span>Chave <span class="chip seal" id="g-key-ok" hidden>Guardada</span></span><input class="field" id="g-key" type="password" autocomplete="off" spellcheck="false"></label></div>
+            <div class="row-form"><button type="button" class="btn" id="g-save">Salvar e testar</button><button type="button" class="ghost big" id="g-test">Testar</button><button type="button" class="ghost big risk" id="g-delete" hidden>Apagar</button></div>
+            <!-- O CronologIA pede o trânsito até um compromisso, com esta chave -->
+            <div class="set-row" id="g-leave" hidden>
+              <div><h3 class="set-t"><label for="option-leave">Hora de sair do CronologIA</label></h3><p class="sec-meta">O CronologIA avisa a hora de sair, com o trânsito do Google. O EconomIA para antes de o Google cobrar.</p></div>
+              <input type="checkbox" class="switch" role="switch" id="option-leave">
+            </div>
+            <div id="gLimits" hidden></div>
+            <!-- A mesma chave dá os km e o tempo de carro e a melhor ordem do Roteiro, pelo Routes do Google -->
+            <details class="ml-how-to" id="g-how-to"><summary><svg class="t-ic last-ic" viewBox="0 0 24 24" aria-hidden="true">{{icon chevron-right}}</svg><svg class="t-ic last-ic" viewBox="0 0 24 24" aria-hidden="true">{{icon key}}</svg>Como conseguir a chave do Google</summary>
+              <ol class="instructions">
+                <li>Abra <b><a class="site" href="https://console.cloud.google.com/" target="_blank" rel="noopener noreferrer">console.cloud.google.com</a></b>, escolha um projeto (ou crie um) e cadastre o cartão no faturamento.</li>
+                <li>Em <b>APIs e serviços › Biblioteca</b>, ative a <b>Places API (New)</b>.</li>
+                <li>Ative também a <b>Routes API</b> e inclua na restrição da chave. O Roteiro mostra a distância pelas ruas, o tempo de carro e a melhor ordem das lojas.</li>
+                <li>Em <b>Credenciais</b>, crie uma chave de API, cole aqui e toque em <b>Salvar e testar</b>.</li>
+                <li>Para travar dentro do Google, baixe a cota por dia da Places API (New) e da Routes API em <b>IAM e administrador › Cotas</b>. <span id="g-day-cap" hidden></span>O alerta de orçamento só avisa por e-mail: ele não trava nada.</li>
+              </ol>
+            </details>
           </div>
         </div>
       </div>

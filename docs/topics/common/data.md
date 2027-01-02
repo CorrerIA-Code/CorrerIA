@@ -42,7 +42,6 @@ As chaves das Integrações não vão junto: em outro Home Assistant, cole cada 
 ###### Só: EconomIA
 - **Planilha (Excel)**: a lista e o preço em cada loja.
 - **Lista e perfil (JSON)**: leva também as listas prontas, a Reposição, os cupons e o Histórico.
-- **Ofertas da última busca (JSON)**.
 
 As chaves das Integrações não vão junto.
 ###### Só: OdisseIA

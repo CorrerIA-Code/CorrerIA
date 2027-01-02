@@ -15,7 +15,7 @@ A mesma janela abre dentro de cada item da lista, na linha **Volta a cada**: o i
 - **Já tenho** pergunta por mais quanto tempo: **Mais uma semana** e **Mais um mês** deixam o item quieto até o dia, e **Está cheio** começa a conta de novo, a partir de hoje.
 - **Acabando quer dizer a mesma coisa em todo lugar**: no Para repor, nas Oportunidades, no Roteiro com **Acabando**, nos sensores e no que a IA responde. Vale o **A cada** da Reposição ou o **Dura até** do InventarIA, o que acabar antes; sem nenhum dos dois, o ritmo das suas compras.
 - Toque num item para mudar os dias ou apagar, com **Desfazer**. **Selecionar** marca vários, para **Pôr na lista**, **Mudar os dias** ou **Apagar**.
-- **Comprei hoje** de um item que está aqui recomeça a contagem e pergunta **Dura quanto tempo?**. A resposta vira o **A cada**. Quem leva três no lugar de um espera três vezes o tempo.
+- **Comprei hoje** de um item que está aqui recomeça a contagem. Na primeira vez, pergunta **Dura quanto tempo?**, e a resposta vira o **A cada**. Nas outras, o aviso só diz quando ele volta («Volta em 12/08»), com o **Mudar**. Quem leva três no lugar de um espera três vezes o tempo.
 
 ### Com os outros módulos
 

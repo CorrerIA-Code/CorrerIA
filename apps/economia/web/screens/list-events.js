@@ -103,7 +103,7 @@ $('wish').addEventListener('click', function(e){
   if (b.dataset.limparPreco != null){ var il = state.lista[Number(b.dataset.limparPreco)]; if (il) clearsPrices(il.produto); return; }
   if (b.dataset.verFoto){ openPhotoLb(b.dataset.verFoto, b.dataset.verTit || '', b.dataset.verSub); return; }
   if (b.dataset.buscapreco != null){ searchPrice(state.lista[Number(b.dataset.buscapreco)].produto); return; }
-  if (b.dataset.buscaitem != null){ searchItem(state.lista[Number(b.dataset.buscaitem)].produto); return; }
+  if (b.dataset.findprice != null){ searchItem(state.lista[Number(b.dataset.buscaitem)].produto); return; }
   if (b.dataset.comprei != null){
     var it = state.lista[Number(b.dataset.comprei)], lo = listObj(currentList());
     changeList(function(){ purchaseToday([it], lo); return 'Comprado: ' + it.produto; }, morePaid(itemPaid(it)));

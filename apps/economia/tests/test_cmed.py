@@ -240,7 +240,7 @@ class InList(RouteList):
 
     def turns_on(self, item_list, is_enabled=True, **more):
         cfg = self.S.load_config()
-        cfg.update({"cep": "01001-000", "categorias": ["farmacias"], "lista": item_list, "repor": {"generico": is_enabled}, **more})
+        cfg.update({"cep": "01001-000", "categorias": ["farmacias"], "lista": item_list, "repor": {"generico": is_enabled, "sem_generico": not is_enabled}, **more})
         return self.S.write_config(cfg)
 
     def lowers(self, **more):

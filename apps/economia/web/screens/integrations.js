@@ -31,7 +31,8 @@ function kept(id, yes){
 }
 // o que a pessoa escreveu e ainda não salvou: ler as chaves de novo (ao voltar à aba, ao apagar a de outro serviço) não tira
 var TYPED = {};
-$('sources').addEventListener('input', function(e){ if (e.target.classList.contains('field')) TYPED[e.target.id] = true; });
+export var SOURCE_BOXES = ['sources', 'map-sources'];
+SOURCE_BOXES.forEach(function(id){ $(id).addEventListener('input', function(e){ if (e.target.classList.contains('field')) TYPED[e.target.id] = true; }); });
 function isTyped(id){ return !!(TYPED[id] && $(id).value && $(id).value !== HIDDEN); }
 function forgetTyped(ids){ ids.forEach(function(id){ delete TYPED[id]; }); }
 function readKey(id, yes){ if (isTyped(id)) $(id + '-ok').hidden = !yes; else kept(id, yes); }
@@ -41,28 +42,32 @@ function readField(id, v){ if (!isTyped(id)) $(id).value = v || ''; }
   $(id).addEventListener('blur', function(){ if (!this.value && !$(id + '-ok').hidden) this.value = HIDDEN; });
 });
 // ----- O Mais fontes de preço: uma linha por serviço, com o estado em cinza, pela chave guardada -----
-var KEY_SOURCE = {shopee:'sh-password', ali:'al-password', serp:'sp-key', tomtom:'t-key', google:'g-key', brave:'b-key', ml:'ml-password', insta:'i-key'}, READ_SOURCES = false;
+// a que traz mais preços primeiro; as de mapa, no cartão delas
+var KEY_SOURCE = {serp:'sp-key', shopee:'sh-password', ali:'al-password', insta:'i-key', brave:'b-key', ml:'ml-password', tomtom:'t-key', google:'g-key'}, READ_SOURCES = false;
 function sourceEnabled(l){ return !$(KEY_SOURCE[l.dataset.fonte] + '-ok').hidden; }
+function eachSource(fn){ SOURCE_BOXES.forEach(function(id){ [].forEach.call($(id).children, fn); }); }
 function renderSources(){
-  [].forEach.call($('sources').children, function(l){
+  eachSource(function(l){
     l.querySelector('.grouping-val').textContent = !READ_SOURCES ? '' : !sourceEnabled(l) ? '· Desligado' : l.querySelector('.ai-st').classList.contains('error') ? '· Com erro' : '· Ligado';
   });
 }
 // quem já está ligada fica no alto. Só ao ler as chaves e com todas as linhas fechadas: nada muda de lugar debaixo do dedo
-function sortSources(){
-  var cx = $('sources'), ls = [].slice.call(cx.children), order = Object.keys(KEY_SOURCE);
+function sortSources(){ SOURCE_BOXES.forEach(function(id){ sortsOf($(id)); }); }
+function sortsOf(cx){
+  var ls = [].slice.call(cx.children), order = Object.keys(KEY_SOURCE);
   if (ls.some(function(l){ return !l.classList.contains('is-closed'); })) return;
   function place(l){ return (sourceEnabled(l) ? 0 : order.length) + order.indexOf(l.dataset.fonte); }
   var newOne = ls.slice().sort(function(a, b){ return place(a) - place(b); });
   if (newOne.some(function(l, i){ return l !== ls[i]; })) newOne.forEach(function(l){ cx.appendChild(l); });
 }
 export function openSource(l, open){ l.classList.toggle('is-closed', !open); l.firstElementChild.setAttribute('aria-expanded', String(!!open)); }
-$('sources').addEventListener('click', function(e){
+SOURCE_BOXES.forEach(function(id){ $(id).addEventListener('click', togglesSource); });
+function togglesSource(e){
   var b = e.target.closest('.grouping-l'); if (!b) return;
   window.semPular.segurar(b);
   openSource(b.parentNode, b.parentNode.classList.contains('is-closed'));
   window.semPular.acertar();
-});
+}
 /* As chaves e as contas da casa também são de quem administra. Para os outros, cada linha mostra o estado, o Testar da chave guardada e as opções;
    os campos, os passos e os botões de mexer não aparecem, e a dica diz por quê */
 function renderWhoTouches(j){
@@ -71,8 +76,8 @@ function renderWhoTouches(j){
   Object.keys(has).forEach(function(p){
     $(p + '-save').hidden = !owner; $(p + '-delete').hidden = !owner || !has[p]; $(p + '-test').hidden = !owner && !has[p];
   });
-  document.querySelectorAll('#sources .sh-row, #t-how-to, #g-how-to, #ml-how-to').forEach(function(e){ e.hidden = !owner; });
-  $('sources-adm').hidden = owner;
+  document.querySelectorAll('.sources .sh-row, #t-how-to, #g-how-to, #ml-how-to').forEach(function(e){ e.hidden = !owner; });
+  $('sources-adm').hidden = $('maps-adm').hidden = owner;
 }
 // o estado de um serviço: o texto dentro da linha e o cinza ao lado do nome
 function sourceSt(id, msg, ok){

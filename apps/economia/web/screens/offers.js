@@ -271,8 +271,9 @@ function offerRow(o, oc){
     var tp = mainTag(o), pal = wordOf(o.produto);
     menu = html`<div class="hide-menu"><span>Esconder</span><button
       type="button" class="ghost big" data-act="esconder" data-id="${id}">Só esta oferta</button>${
-      pal ? html`<button type="button" class="ghost big" data-act="termo" data-id="${id}">Nunca “${pal}”</button>` : ''}${
-      tp ? html`<button type="button" class="ghost big" data-act="nunca" data-tag="${tp}">Nada de ${LABEL_TAG[tp]}</button>` : ''}<button
+      // um botão só quando a palavra e o tipo escondem a mesma coisa
+      tp && norm(pal) === norm(LABEL_TAG[tp]) ? html`<button type="button" class="ghost big" data-act="nunca" data-tag="${tp}" data-also="${pal}">Tudo de ${LABEL_TAG[tp]}</button>` : html`${pal ? html`<button type="button" class="ghost big" data-act="termo" data-id="${id}">Nunca “${pal}”</button>` : ''}${
+      tp ? html`<button type="button" class="ghost big" data-act="nunca" data-tag="${tp}">Nada de ${LABEL_TAG[tp]}</button>` : ''}`}<button
       type="button" class="ghost big" data-act="fechar">Cancelar</button></div>`;
   }
   return html`<li class="deal${oc ? ' muted' : ''}" data-oferta="${id}"><div
@@ -419,7 +420,7 @@ function offerAction(e){
   if (act === 'precobom'){ goodPrice(b.dataset.id); return; }
   if (act === 'avaliar'){ var oa = tabOffers().filter(function(o){ return idOf(o) === b.dataset.id; })[0]; if (oa) ratesOffer(oa); return; }
   if (act === 'esconder'){ state.ocultas.push(b.dataset.id); setMenuOpen(null); save('Oferta escondida'); }
-  if (act === 'nunca'){ if (state.perfil.nunca.indexOf(b.dataset.tag) < 0) state.perfil.nunca.push(b.dataset.tag); setMenuOpen(null); save('Você não vai mais ver ' + LABEL_TAG[b.dataset.tag]); }
+  if (act === 'nunca'){ if (b.dataset.also) neverProduct(b.dataset.also); if (state.perfil.nunca.indexOf(b.dataset.tag) < 0) state.perfil.nunca.push(b.dataset.tag); setMenuOpen(null); save('Você não vai mais ver ' + LABEL_TAG[b.dataset.tag]); }
   if (act === 'mostrar'){ if (b.dataset.termo) removeNever(b.dataset.termo); else if (b.dataset.tag) strip(state.perfil.nunca, b.dataset.tag); else strip(state.ocultas, b.dataset.id); save('Volta a aparecer'); }
   renderScreenOffers(); renderProfile();
 }

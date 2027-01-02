@@ -13,7 +13,7 @@ import { renderSettings } from "./settings-options.js";
 import { NAME } from "../shared/text-sizes.js";
 
 // exportar e importar a lista
-['export-xlsx', 'export-json', 'export-of', 'export-bank'].forEach(function(id){
+['export-xlsx', 'export-json', 'export-bank'].forEach(function(id){
   $(id).addEventListener('click', function(e){
     if (MODE !== 'addon'){ e.preventDefault(); toast('No Home Assistant, este botão baixa o arquivo da sua lista.'); }
   });

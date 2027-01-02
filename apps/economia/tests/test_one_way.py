@@ -24,6 +24,8 @@ class OneWay(Scenario):
         for name, kind in ((k, v["type"]) for k, v in fields.items()):
             if kind == "boolean":
                 new = not told[name]
+                if name in ("lojas_diretas", "listas_prontas"):  # não há mais o que desligar: as chaves saíram
+                    continue
                 S.use_tool("mudar_opcoes", {name: new}, "Claude")
                 self.assertEqual(json.loads(S.use_tool("opcoes", {}, "Claude"))[name], new, name)
 

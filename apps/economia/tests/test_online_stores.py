@@ -584,7 +584,7 @@ class ScriptsOrder(Base):
         self.assertEqual(self.ha.ai_calls, [], "nenhuma chamada de IA")
         self.config(categorias=["mercados"], lista=cfg["lista"], opcoes={"lojas_diretas": False})
         _res, rel, already = S.search_scripts(S.load_config(), ["mercados"])
-        self.assertNotIn("diretas", rel, "lojas diretas desligado: sem sites")
+        self.assertEqual(rel["diretas"], ["Angeloni", "Giassi"], "a chave saiu: o desligado de antes não deixa a casa sem preço")
 
     def test_uma_fonte_que_quebra_nao_para_as_outras(self):
         S = self.S

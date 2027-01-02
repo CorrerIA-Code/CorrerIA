@@ -394,7 +394,7 @@ class ReadFlyers(Base):
             with self.assertRaisesRegex(S.ToolError, "ou 0 para sem limite"):
                 S._tool_change_options({"paginas_por_folheto": wrong}, cfg, {})
         page = read_screen()
-        self.assertIn(f"Cada {S.PAGES_A_REQUEST} páginas gastam um pedido à IA.", page)
+        self.assertIn("Até 3 folhetos e 2 encartes por busca, com até 12 páginas cada.", page)
         self.assertIn("READ_LIMITS = {" + ", ".join(f"{k}:{v}" for k, v in S.READ_LIMITS.items()) + "}", page)
 
     def test_two_weeks_without_a_flyer(self):

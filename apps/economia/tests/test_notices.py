@@ -117,12 +117,12 @@ class Texts(Base):
 class DueDates(Base):
     def test_a_cada(self):
         S = self.S
-        self.assertEqual((S.each_store({}), S.ben_each({})), (0, 0), "de início, Nunca")
+        self.assertEqual((S.each_store({}), S.ben_each({})), (30, 30), "de início, uma vez por mês")
         self.assertEqual((S.each_store({"lojas_cada": 15}), S.ben_each({"ben_cada": 60})), (15, 60))
         # Qualquer número de 1 a 365
         self.assertEqual((S.each_store({"lojas_cada": 10}), S.each_store({"lojas_cada": 1}), S.ben_each({"ben_cada": 365})), (10, 1, 365), "o do Outro")
         self.assertEqual((S.each_store({"lojas_cada": 366}), S.each_store({"lojas_cada": -7}), S.each_store({"lojas_cada": True}), S.ben_each({"ben_cada": "x"}), S.each_store(None)),
-                         (0, 0, 0, 0, 0), "fora da faixa, Nunca")
+                         (30, 30, 30, 30, 30), "fora da faixa, o de início")
 
     def test_as_lojas_dos_beneficios(self):
         S = self.S
@@ -162,8 +162,8 @@ class StoresAlone(Base):
             t.join(5)
         return t
 
-    def test_nunca_nao_roda(self):
-        self.cfg()
+    def test_desligado_nao_roda(self):
+        self.cfg(lojas_em_dia=False)
         self.assertIsNone(self.runs())
         self.assertEqual(self.map_data, [])
 
@@ -280,8 +280,8 @@ class AutoBenefits(Base):
         S = self.S
         self.cfg(ben_cada=30, usar_ia=False)
         self.assertIsNone(self.runs(), "a IA desligada")
-        self.cfg(ben_cada=0)
-        self.assertIsNone(self.runs(), "Nunca")
+        self.cfg(lojas_em_dia=False, ben_cada=30)
+        self.assertIsNone(self.runs(), "o Manter as lojas em dia desligado")
         self.cfg(ben_cada=30, ben_aviso=True, ben_para=["person.ana"])
         self.resp = {"Mercado Azul Exemplo": {"clube": "Clube Azul", "beneficios": [{"titulo": "Preço de clube", "detalhe": ""}]}}
         self.assertIsNotNone(self.runs())
@@ -456,10 +456,10 @@ class Tools(Base):
         self.cfg()
         uses = lambda name, **a: S.use_tool(name, a, "Claude")  # noqa: E731
         t = uses("mudar_opcoes", encontrar_lojas_a_cada_dias=15, beneficios_a_cada_dias=90, avisar_lojas_novas=True, avisar_beneficios_novos=False)
-        self.assertEqual(t, "Opções mudadas: encontrar lojas a cada 15 dias; procurar os benefícios a cada 90 dias; avisa as lojas novas no celular; não avisa os benefícios novos no celular.")
+        self.assertEqual(t, "Opções mudadas: avisa as lojas novas no celular; não avisa os benefícios novos no celular; encontrar lojas a cada 15 dias; procurar os benefícios a cada 90 dias.")
         op = json.loads(uses("opcoes"))
         self.assertEqual((op["encontrar_lojas_a_cada_dias"], op["beneficios_a_cada_dias"], op["avisar_lojas_novas"], op["avisar_beneficios_novos"]), (15, 90, True, False))
-        self.assertIn("encontrar lojas só quando pedido", uses("mudar_opcoes", encontrar_lojas_a_cada_dias=0))
+        self.assertIn("as lojas e os benefícios só quando pedido", uses("mudar_opcoes", encontrar_lojas_a_cada_dias=0))
         self.assertIn("encontrar lojas a cada 10 dias; procurar os benefícios a cada 1 dia", uses("mudar_opcoes", encontrar_lojas_a_cada_dias=10, beneficios_a_cada_dias=1))
         self.assertEqual(json.loads(uses("opcoes"))["encontrar_lojas_a_cada_dias"], 10, "o número livre, como o Outro da tela")
         for args, error in ((dict(encontrar_lojas_a_cada_dias=366), "encontrar_lojas_a_cada_dias: de 1 a 365 dias, ou 0"), (dict(beneficios_a_cada_dias=True), "de 1 a 365 dias"),

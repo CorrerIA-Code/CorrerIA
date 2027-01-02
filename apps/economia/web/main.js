@@ -76,6 +76,7 @@ import "./screens/refuel-form.js";
 import "./screens/charts.js";
 import "./screens/report.js";
 import "./screens/settings-options.js";
+import "./screens/ai-reading.js";
 import "./screens/only-asks.js";
 import "./screens/speak.js";
 import "./screens/chat.js";

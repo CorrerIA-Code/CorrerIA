@@ -14,7 +14,7 @@ from integrations import postal_code
 from services.number_options import NUMBERS
 from shared import house_numbers
 from shared.text_sizes import NAME
-from services import ethanol, food_rules, fuel, generics, offers, options, refuels
+from services import ethanol, food_rules, fuel, generics, offers, options, refuels, restock
 from stores import benefits, names, region, routine
 from assistant import schema
 
@@ -85,24 +85,24 @@ def _notice(name, key, label):
 PEOPLE = (_person("adultos", "adultos"), _person("criancas", "criancas"), _person("bebes", "bebes"), _person("cachorros", "pets", "cachorro"), _person("gatos", "pets", "gato"))
 HOUSE = (
     _house_option("itens_sem_preco", "itens_sem_preco"), _house_option("encartes", "encartes_auto"),
-    _house_option("lojas_diretas", "lojas_diretas"), _house_option("folhetos", "folhetos"),
+    _house_option("folhetos", "folhetos"),
     _read_limit("paginas_por_folheto", "folheto_paginas"), _read_limit("folhetos_por_busca", "folhetos_busca"), _read_limit("encartes_por_busca", "encartes_busca"),
     _number("avisar_quando_baixar_pct", "opcoes", "baixou_pct", low=options.DROP_SPAN[0], high=options.DROP_SPAN[1], start=options.DROP_PCT,
             say=lambda v: f"avisar quando baixar {v}%", read=options.drop_pct),
     _house_option("backup_sozinho", "backup_auto", start=True))
 RESTOCKING = (
     _switch("remedios_do_cronologia", "repor", "cronologia"), _switch("consumiveis_do_inventario", "repor", "inventario"), _switch("reposicao_entra_sozinha", "repor", "entra"),
-    _switch("receitas_do_memoria", "repor", "memoria"), _switch("limite_do_mercado", "repor", "limite"), _switch("ja_tem_em_casa", "repor", "casa"),
-    _switch("alergias_da_familia", "repor", "alergia", read=food_rules.switched), _switch("remedio_mais_barato", "repor", "generico"),
+    _switch("receitas_do_memoria", "repor", "memoria"), _switch("limite_do_mercado", "repor", "limite"), _switch("ja_tem_em_casa", "repor", "casa", read=lambda cfg: restock.restock_enabled(cfg, "casa")),
+    _switch("alergias_da_familia", "repor", "alergia", read=food_rules.switched), _switch("remedio_mais_barato", "repor", "generico", read=lambda cfg: restock.restock_enabled(cfg, "generico")),
     _switch("foto_do_que_compram", "repor", "fotos"), _switch("hora_de_sair_do_cronologia", "repor", "sair"))
 OUTSIDE = (
+    _switch("manter_lojas_em_dia", "lojas_em_dia", read=lambda cfg: cfg.get("lojas_em_dia") is not False, on="as lojas e os benefícios ficam em dia sozinhos",
+            off="as lojas e os benefícios só quando pedido"),
     _switch("sensores", "sensores", on="sensores ligados", off="sensores desligados"),
     _number("etanol_compensa_ate_pct", "etanol_ate", low=ethanol.ETHANOL_RANGE[0], high=ethanol.ETHANOL_RANGE[1], read=ethanol.ethanol_limit,
             accepts="de %d a %d, em %% do preço da gasolina" % ethanol.ETHANOL_RANGE, say=lambda v: f"o etanol compensa até {v}% da gasolina"),
     _switch("postos", "postos", read=fuel.gas_stations_on, on="postos de combustível ligados", off="postos de combustível desligados"),
     _every("buscar_preco_a_cada_dias", "comb_cada", "o preço do combustível", fuel.comb_each),
-    _every("encontrar_lojas_a_cada_dias", "lojas_cada", "encontrar lojas", routine.each_store),
-    _every("beneficios_a_cada_dias", "ben_cada", "procurar os benefícios", benefits.ben_each),
     _notice("avisar_lojas_novas", "lojas_aviso", "as lojas novas"), _notice("avisar_beneficios_novos", "ben_aviso", "os benefícios novos"),
     _notice("avisar_item_que_baixou", "baixou_aviso", "os itens da lista que baixaram de preço"),
     _switch("mercados_que_entregam", "online", "mercados_entrega", read=search_prompts.delivery_enabled,
@@ -124,6 +124,7 @@ def _tool_options(a, cfg, of):
         "etanol_pelos_abastecimentos_pct": refuels.measured_limit(cfg), "carros": refuels.car_names(cfg),
         **{o.name: o.read(cfg) for o in OUTSIDE}, "usar_ia": options.is_ai_enabled(cfg), "distancia_entrega_km": region.delivery_km(cfg),
         **{f"dias_de_{key}": [WEEK[d] for d in (cfg.get("cotidiano") or {}).get(key) or [] if d in WEEK] for key in ("mercado", "feira")},
+        "leitura_da_ia": options.reading_level(cfg), **{name: read(cfg) for name, (_, _, read) in STORE_DAYS.items()}, "lojas_diretas": True,
         "listas_prontas": config.default_list(cfg) is not None, "quem_so_pede": [n for n in cfg.get("so_pedem") or [] if isinstance(n, str)]}, ensure_ascii=False)
 
 
@@ -169,9 +170,12 @@ def _change_house_number(key, value, cfg):
     return sentence
 
 
-def _change_allergies(option, value, cfg):
+ALONE = {"alergias_da_familia": "sem_alergia", "ja_tem_em_casa": "sem_casa", "remedio_mais_barato": "sem_generico"}
+
+
+def _change_alone(option, value, cfg):
     said = option.change(value, cfg)
-    cfg["repor"]["sem_alergia"] = not value  # o desligado à mão não liga de novo sozinho
+    cfg["repor"][ALONE[option.name]] = not value  # o desligado à mão não liga de novo sozinho
     return said
 
 
@@ -230,6 +234,32 @@ def _change_ready_lists(value, cfg):
     return f'lista padrão: {config.default_list(cfg)["nome"]}'
 
 
+STORE_DAYS = {"encontrar_lojas_a_cada_dias": ("lojas_cada", "encontrar lojas", routine.each_store), "beneficios_a_cada_dias": ("ben_cada", "procurar os benefícios", benefits.ben_each)}
+
+
+def _change_store_days(name, value, cfg):
+    """Os dias de cada busca das lojas, em Mais opções; 0 desliga o Manter as lojas em dia, que vale para as duas."""
+    key, label, _ = STORE_DAYS[name]
+    said = _every(name, key, label, None).change(value, cfg)
+    cfg["lojas_em_dia"] = bool(value)
+    return said if value else "as lojas e os benefícios só quando pedido"
+
+
+def _change_always_direct(value, cfg):
+    if value is not True:
+        raise schema.ToolError("lojas_diretas: a busca direta vale sempre. Para não ver uma loja, economia_mudar_loja com ativa false.")
+    return "a busca direta nas lojas vale sempre"
+
+
+def _change_reading(value, cfg):
+    level = text.norm(value)
+    if level not in options.READING:
+        raise schema.ToolError("leitura_da_ia: nada, pouco, normal ou tudo.")
+    want = {k: v for k, v in options.READING[level].items() if v != options.READ_LIMITS.get(k)}
+    cfg["opcoes"] = {**{k: v for k, v in (cfg.get("opcoes") or {}).items() if k not in options.READ_LIMITS}, **want}
+    return f"a IA lê {level} em cada busca"
+
+
 def _change_who_asks(value, cfg):
     names = [str(n).strip()[:NAME] for n in value if str(n).strip()] if isinstance(value, list) else []
     cfg["so_pedem"] = names
@@ -242,10 +272,11 @@ def _changes(table):
 
 # quem muda cada opção, na ordem em que a resposta conta. O carro do Roteiro saiu; o guardado fica (o campo de antes é recusado: check_arguments)
 CHANGES = {"cep": _change_cep, "raio_km": _change_radius, "tipos": _change_kinds, **_changes(PEOPLE), **_changes(HOUSE), **{key: partial(_change_house_number, key) for key in NUMBERS},
-           **_changes(RESTOCKING), "alergias_da_familia": partial(_change_allergies, next(o for o in RESTOCKING if o.name == "alergias_da_familia")),
+           **_changes(RESTOCKING), **{o.name: partial(_change_alone, o) for o in RESTOCKING if o.name in ALONE},
            "icms_do_remedio": _change_medicine_tax, **_changes(OUTSIDE[:1]), "combustiveis": _change_fuels, "carros": _change_cars, **_changes(OUTSIDE[1:]),
            "distancia_entrega_km": _change_delivery_distance, "dias_de_mercado": partial(_change_days, "mercado"), "dias_de_feira": partial(_change_days, "feira"),
-           "quem_so_pede": _change_who_asks, "listas_prontas": _change_ready_lists}
+           "quem_so_pede": _change_who_asks, "listas_prontas": _change_ready_lists, "lojas_diretas": _change_always_direct,
+           "leitura_da_ia": _change_reading, **{name: partial(_change_store_days, name) for name in STORE_DAYS}}
 
 
 def _tool_change_options(a, cfg, of):

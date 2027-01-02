@@ -227,7 +227,7 @@ def itinerary_route(cfg, of, ids):
 # até ele, com o trânsito (computeRoutes, TRAFFIC_AWARE). Quem conta e para antes de o Google cobrar é o google_quota.py.
 PLACES_FILE = os.path.join(settings.DATA, "lugares.json")  # {local: {nome, endereco, lat, lon, em}}, por 30 dias (600)
 MAX_PLACES = 200
-LEAVE_WHERE = "Mais › Configurações › Integrações › Mais fontes de preço › TomTom › Hora de sair do CronologIA"
+LEAVE_WHERE = "Mais › Configurações › Integrações › Mapas e trânsito › TomTom › Hora de sair do CronologIA"
 LEAVE_FULL = "As consultas do Google chegaram ao limite do mês. A Hora de sair volta no dia 1º."
 
 

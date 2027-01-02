@@ -12,7 +12,7 @@ A sua lista de compras com o melhor preço nas farmácias, mercados e pet shops 
 
 <p align="center"><a href="https://github.com/CorrerIA-Code/CorrerIA/blob/main/apps/correria/DOCS.md"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/correria/icon.png" width="32" alt="CorrerIA" title="CorrerIA"></a>&nbsp;&nbsp;<a href="https://github.com/CorrerIA-Code/CorrerIA/blob/main/apps/resolvia/DOCS.md"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/resolvia/icon.png" width="32" alt="ResolvIA" title="ResolvIA"></a>&nbsp;&nbsp;<a href="https://github.com/CorrerIA-Code/CorrerIA/blob/main/apps/cronologia/DOCS.md"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/cronologia/icon.png" width="32" alt="CronologIA" title="CronologIA"></a>&nbsp;&nbsp;<a href="https://github.com/CorrerIA-Code/CorrerIA/blob/main/apps/memoria/DOCS.md"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/memoria/icon.png" width="32" alt="MemorIA" title="MemorIA"></a>&nbsp;&nbsp;<a href="https://github.com/CorrerIA-Code/CorrerIA/blob/main/apps/gerencia/DOCS.md"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/gerencia/icon.png" width="32" alt="GerencIA" title="GerencIA"></a>&nbsp;&nbsp;<a href="https://github.com/CorrerIA-Code/CorrerIA/blob/main/apps/inventaria/DOCS.md"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/inventaria/icon.png" width="32" alt="InventarIA" title="InventarIA"></a>&nbsp;&nbsp;<img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/icon.png" width="44" alt="EconomIA" title="EconomIA">&nbsp;&nbsp;<a href="https://github.com/CorrerIA-Code/CorrerIA/blob/main/apps/odisseia/DOCS.md"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/odisseia/icon.png" width="32" alt="OdisseIA" title="OdisseIA"></a></p>
 
-<table><tr><th colspan="3">Nesta página</th></tr><tr><td width="300" valign="top"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/flag.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#primeiros-passos">Primeiros passos</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/shopping-cart.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#a-lista-de-compras">A lista de compras</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/camera.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#foto-do-que-vocês-compram">Foto do que vocês compram</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/heart.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#amados-e-odiados">Amados e odiados</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/scan-text.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#trazer-de-mensagem-ou-foto">Trazer de mensagem ou foto</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/rotate-cw.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#reposição">Reposição</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/percent.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#ofertas">Ofertas</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/map-pin.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#roteiro-de-compras">Roteiro de compras</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/store.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#lojas">Lojas</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/database.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#mais-fontes-de-preço-opcional">Mais fontes de preço (opcional)</a></td><td width="300" valign="top"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/fuel.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#combustível">Combustível</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/chart-column.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#gráficos">Gráficos</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/clipboard-list.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#relatório">Relatório</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/mic.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#falar">Falar</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/message-circle.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#conversa-com-a-ia">Conversa com a IA</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/sparkles.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#ia">IA</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/sparkles.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#memória-da-ia">Memória da IA</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/gauge.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#uso-da-ia">Uso da IA</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/zap.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#correria">CorrerIA</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/activity.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#sensores-no-home-assistant">Sensores no Home Assistant</a></td><td width="300" valign="top"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/database.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#dados">Dados</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/users.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#quem-abre-este-módulo">Quem abre este módulo</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/keyboard.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#teclas-toques-e-janelas">Teclas, toques e janelas</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/palette.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#aparência">Aparência</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/smartphone.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#atalho-no-celular">Atalho no celular</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/globe.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#sem-o-home-assistant">Sem o Home Assistant</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/info.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#sobre">Sobre</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/shield.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#segurança">Segurança</a></td></tr></table>
+<table><tr><th colspan="3">Nesta página</th></tr><tr><td width="300" valign="top"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/flag.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#primeiros-passos">Primeiros passos</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/shopping-cart.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#a-lista-de-compras">A lista de compras</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/camera.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#foto-do-que-vocês-compram">Foto do que vocês compram</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/heart.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#amados-e-odiados">Amados e odiados</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/scan-text.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#trazer-de-mensagem-ou-foto">Trazer de mensagem ou foto</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/rotate-cw.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#reposição">Reposição</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/percent.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#ofertas">Ofertas</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/map-pin.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#roteiro-de-compras">Roteiro de compras</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/store.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#lojas">Lojas</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/database.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#mais-fontes-de-preço-opcional">Mais fontes de preço (opcional)</a></td><td width="300" valign="top"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/map.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#mapas-e-trânsito-opcional">Mapas e trânsito (opcional)</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/fuel.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#combustível">Combustível</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/chart-column.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#gráficos">Gráficos</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/clipboard-list.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#relatório">Relatório</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/mic.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#falar">Falar</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/message-circle.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#conversa-com-a-ia">Conversa com a IA</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/sparkles.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#ia">IA</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/sparkles.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#memória-da-ia">Memória da IA</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/gauge.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#uso-da-ia">Uso da IA</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/zap.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#correria">CorrerIA</a></td><td width="300" valign="top"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/activity.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#sensores-no-home-assistant">Sensores no Home Assistant</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/database.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#dados">Dados</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/users.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#quem-abre-este-módulo">Quem abre este módulo</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/keyboard.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#teclas-toques-e-janelas">Teclas, toques e janelas</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/palette.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#aparência">Aparência</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/smartphone.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#atalho-no-celular">Atalho no celular</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/globe.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#sem-o-home-assistant">Sem o Home Assistant</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/info.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#sobre">Sobre</a><br><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/shield.svg" width="16" height="16" align="absmiddle" alt="">&nbsp; <a href="#segurança">Segurança</a></td></tr></table>
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/flag.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Primeiros passos
 
@@ -67,7 +67,7 @@ Em cada item da lista:
 - **Comprei hoje**: com **Desfazer** e **Quanto pagou?**. Comprou antes? **Foi outro dia**, em **Mais ações**, no **Selecionar** e no fim do **Comprar agora**, pergunta o dia, e o gasto e a conta de quando acaba contam dele.
 - **Da última vez**: quanto se pagou pelo item, onde e em que dia. Aparece também no **Comprar agora**.
 - **Compras**: as que já foram feitas, com o dia, a loja e o preço. Toque em uma para corrigir o dia, o preço, quantos vieram ou a loja, ou para apagar a que não houve. O gasto do mês e a **Reposição** são refeitos, e o aviso tem o **Desfazer**.
-- **Buscar item**, no que ficou sem preço, ou **Buscar de novo**. Dá para tocar em vários: o que não começa na hora fica **Na fila**. No **Buscar ofertas**, a IA procura 8 dos itens sem preço, e o aviso do fim diz quantos ficaram de fora.
+- **Achar o preço**, no que ficou sem preço, ou **Buscar de novo**. Dá para tocar em vários: o que não começa na hora fica **Na fila**. No **Buscar ofertas**, a IA procura 8 dos itens sem preço, e o aviso do fim diz quantos ficaram de fora.
 - **Tirar da lista** põe o item no **Histórico**, com as compras; um toque ali traz de volta. **Limpar lista**, no fim, tira todos, com **Desfazer**. O item que volta fica **Sem preço** até uma busca nova. O **X** ao lado do preço limpa os preços daquele item em todas as lojas, e o **X** de um item do **Histórico** apaga as compras dele: os dois com **Desfazer**. Nada sai do **Histórico** sozinho: para achar um item antigo, escreva o nome em **Item**.
 
 **Quanto pagou?** vem com a loja e o preço que a lista mostra e as lojas em botões. Com 2 ou mais, o preço é o de cada um. Ele vai para o **Histórico de preços** e para os gastos. A loja pode ficar em branco. Sem conexão, ele espera no aparelho e conta uma vez só, mesmo que a resposta se perca no caminho. O mesmo item em duas lojas no mesmo dia são duas compras.
@@ -111,12 +111,12 @@ A partir de 2 letras: primeiro o que já esteve na sua lista, depois os nomes qu
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/listas.webp" width="260" alt="As listas prontas"></p>
 
-Ligue em **Mais › Configurações › Opções › Listas** (vem desligado). No alto do Agora aparece uma barra com cada lista e **+ Nova**: por exemplo, **Compra semanal** e **Compra mensal**. A tela segue a lista aberta, que fica no aparelho. Um item pode estar em mais de uma.
+No alto do Agora, **Nova lista** cria quantas você quiser: por exemplo, **Compra semanal** e **Compra mensal**. Com a primeira criada, aparece ali uma barra com cada lista, e os itens que já estavam ali vão para a lista **Compras**. A tela segue a lista aberta, que fica no aparelho. Um item pode estar em mais de uma.
 
 - A lista serve para toda compra: **Comprei hoje** leva o item para **Em casa**. **Acabou** devolve um, e **Começar de novo**, todos.
-- Todo item fica numa lista. **Nenhuma** só aparece enquanto há item sem lista. **Tirar desta lista** tira só dela; sem outra lista, o item vai para o Histórico.
+- Todo item fica numa lista. **Tirar desta lista** tira só dela; sem outra lista, o item vai para o Histórico.
 - **Mover itens** leva os marcados para outra lista. **Editar** troca o nome e o ícone. A **Lista padrão** recebe os itens quando ninguém diz a lista. **Apagar lista** não apaga os itens.
-- No **Roteiro**, em **Lista**, escolha qual entra. Desligar a opção esconde as listas, sem apagar.
+- No **Roteiro**, em **Lista**, escolha quais entram. Dá para marcar mais de uma.
 
 **Mandar a lista** monta um texto com o que falta, separado por loja, com os preços e o total. No celular, abre o compartilhar; no computador, copia. **Imprimir**, ao lado, baixa uma folha de letra grande para riscar, com um quadradinho em cada item, por loja, em duas colunas.
 
@@ -136,7 +136,7 @@ Em **Mais › Configurações › Integrações › Lista do Home Assistant**, e
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/lista-opcoes.webp" width="260" alt="As opções da lista"></p>
 
-Ligue em **Mais › Configurações › Opções › Lista de compras** (desligado de início). O item que já existe no InventarIA diz quantos há e em que cômodo («Tem 2, no Escritório»), com o **Tirar da lista** ao lado. O nome tem de começar pela mesma palavra: «Café» não acha o «Moedor de café». Dos consumíveis, contam os que duram mais de uma semana. Se acabou e ninguém tirou do InventarIA, a linha aparece do mesmo jeito.
+Liga sozinho quando o InventarIA está ligado ao EconomIA, e desliga em **Mais › Configurações › Opções › Lista de compras**. O item que já existe no InventarIA diz quantos há e em que cômodo («Tem 2, no Escritório»), com o **Tirar da lista** ao lado. O nome tem de começar pela mesma palavra: «Café» não acha o «Moedor de café». Dos consumíveis, contam os que duram mais de uma semana. Se acabou e ninguém tirou do InventarIA, a linha aparece do mesmo jeito.
 
 ### O que cada um não pode comer
 
@@ -201,7 +201,7 @@ A mesma janela abre dentro de cada item da lista, na linha **Volta a cada**: o i
 - **Já tenho** pergunta por mais quanto tempo: **Mais uma semana** e **Mais um mês** deixam o item quieto até o dia, e **Está cheio** começa a conta de novo, a partir de hoje.
 - **Acabando quer dizer a mesma coisa em todo lugar**: no Para repor, nas Oportunidades, no Roteiro com **Acabando**, nos sensores e no que a IA responde. Vale o **A cada** da Reposição ou o **Dura até** do InventarIA, o que acabar antes; sem nenhum dos dois, o ritmo das suas compras.
 - Toque num item para mudar os dias ou apagar, com **Desfazer**. **Selecionar** marca vários, para **Pôr na lista**, **Mudar os dias** ou **Apagar**.
-- **Comprei hoje** de um item que está aqui recomeça a contagem e pergunta **Dura quanto tempo?**. A resposta vira o **A cada**. Quem leva três no lugar de um espera três vezes o tempo.
+- **Comprei hoje** de um item que está aqui recomeça a contagem. Na primeira vez, pergunta **Dura quanto tempo?**, e a resposta vira o **A cada**. Nas outras, o aviso só diz quando ele volta («Volta em 12/08»), com o **Mudar**. Quem leva três no lugar de um espera três vezes o tempo.
 
 ### Com os outros módulos
 
@@ -240,9 +240,9 @@ A busca é guardada por etapa. Se a cota da IA acabar no meio, ou o EconomIA rei
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/escolher-marca.webp" width="260" alt="A janela Escolher a marca"></p>
 
-Para o item sem marca, como «Leite», o **Buscar item** abre a janela **Escolher a marca**: cada produto das lojas com busca no site, com a foto, o preço e o preço por litro, quilo, metro ou unidade, do mais em conta para o mais caro. O pacote, como o «6x1L», também entra nessa conta. Toque num: ele entra no lugar do item, com **Desfazer**. A busca leva cerca de 1 minuto e fica guardada por algumas horas.
+Para o item sem marca, como «Leite», o **Achar o preço** abre a janela **Escolher a marca**: cada produto das lojas com busca no site, com a foto, o preço e o preço por litro, quilo, metro ou unidade, do mais em conta para o mais caro. O pacote, como o «6x1L», também entra nessa conta. Toque num: ele entra no lugar do item, com **Desfazer**. A busca leva cerca de 1 minuto e fica guardada por algumas horas.
 
-- Ela precisa da **Busca direta nas lojas**, em Mais › Configurações › Opções.
+- **Qualquer marca serve**, no alto da janela, procura o preço do item como ele está.
 - O item é sem marca quando tem de 1 a 3 palavras, nenhuma é uma marca conhecida, não veio do código de barras e não se compra a granel, como as frutas e o açougue.
 - Com o InventarIA, os amados ficam no alto e os odiados, no fim. O coração e o polegar marcam o produto lá.
 
@@ -330,7 +330,7 @@ A Farmácia Popular é o programa do Ministério da Saúde que dá remédios de 
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/remedio-mais-barato.webp" width="260" alt="A chave O mesmo remédio, mais barato e o ICMS"></p>
 
-Ligue em **Mais › Configurações › Opções › Lista de compras** (desligado de início). O remédio da lista ganha:
+Liga sozinho quando há um remédio com a dose na lista, e desliga em **Mais › Configurações › Opções › Lista de compras**. O remédio da lista ganha:
 
 - **Os genéricos**: quantos têm a mesma substância, dose, forma e quantidade, e o mais barato que o EconomIA já viu nas farmácias que você acompanha, já com o seu desconto na loja. **Procurar genéricos** mostra só os iguais; tocar num troca o item, com **Desfazer**.
 - **Preço máximo por lei**: o maior que a farmácia pode cobrar no seu estado. Acima dele, fica em vermelho. O frete não entra nessa conta. O remédio de preço livre não tem.
@@ -441,7 +441,7 @@ Em **Mais › Lojas**, em abas: **Farmácias**, **Mercados**, **Pet shops** e **
 - **Inativas**: desmarque a que não quer acompanhar. Ela sai das ofertas e do roteiro, e o EconomIA para de ler o site, o folheto e o Instagram dela. Dá para marcar de novo.
 - **O mesmo nome escrito de outro jeito** («Mar Supermercados» e «Supermercado Mar») é a mesma loja: a marca de inativa, o desconto, o clube e os cupons continuam nela.
 - **Loja que não apareceu**: no fim da lista, escreva o nome, o tipo e, se quiser, o CEP, o endereço e o site. Sem endereço, ela fica em Online.
-- **Lojas sozinho**, em **Configurações › Opções › Lojas**: **Encontrar lojas a cada** (Nunca, de início, 7, 15, 30 dias ou **Outro**, até 365) e **Procurar os benefícios a cada** (Nunca, 30, 60, 90 dias ou **Outro**; até 20 lojas por dia), cada um com **Avisar no celular**.
+- **Manter as lojas em dia**, em **Configurações › Opções › Lojas** (ligado de início): uma vez por mês, o EconomIA procura as lojas novas de perto, testa as que não deram preço e confere os benefícios dos clubes, até 20 lojas por dia. Um aviso só conta o que mudou. De quantos em quantos dias cada coisa roda fica em **Mais opções**.
 
 ### Mudou de casa?
 
@@ -466,8 +466,8 @@ Muitos mercados do bairro publicam as ofertas como imagem. O EconomIA acha o enc
 
 - Loja **Sem preços**: toque em **Adicionar site** e cole o endereço da página do encarte, como `mercado-exemplo.com.br/ofertas`. Ele passa a ser lido sempre.
 - Mercado sem site: nas Ofertas, em **Encarte ou print de preços**, escolha as fotos, diga de qual loja é e toque em **Ler com IA**. Uma loja que você já tem entra no tipo dela, com qualquer aba aberta. Encarte vencido não entra: a janela diz quando ele venceu. Muitas fotos são lidas em partes: se a IA parar no meio, as que faltaram ficam para o próximo toque.
-- **Folhetos**: as lojas sem preço no site têm o folheto da semana procurado sozinho nos sites que juntam folhetos. Quais são, a opção **Folhetos dos sites de encartes** mostra, em **Mais › Configurações › Opções**: a lista vem da tabela **Sites de folhetos** e muda sem atualizar o módulo. A IA lê cada um uma vez, e as ofertas valem até ele vencer. Desligue em Mais › Configurações › Opções.
-- **Quanto a IA lê**: embaixo dos **Folhetos dos sites de encartes** ficam **Páginas por folheto** e **Lojas com folheto novo por busca**. Mais páginas gastam mais pedidos à IA. Num folheto maior que o limite, **Mais › Lojas** diz quantas foram lidas; se você aumentar, a IA lê só as que faltavam. A página que não baixou é lida na próxima busca.
+- **Folhetos**: as lojas sem preço no site têm o folheto da semana procurado sozinho nos sites que juntam folhetos. Quais são, a tabela **Sites de folhetos** diz, e ela muda sem atualizar o módulo. A IA lê cada um uma vez, e as ofertas valem até ele vencer.
+- **Quanto a IA lê em cada busca**, em **Mais › Configurações › Opções**: **Nada**, só o preço dos sites e dos catálogos; **Pouco**, até 3 folhetos e 2 encartes do site das lojas; **Normal**, o mesmo, e procura de novo o que ficou sem preço; **Tudo**, todos, com todas as páginas. Mais leitura gasta mais pedidos à IA. Num folheto maior que o limite, **Mais › Lojas** diz quantas páginas foram lidas; se você aumentar, a IA lê só as que faltavam. A página que não baixou é lida na próxima busca.
 
 ### Compras online
 
@@ -513,53 +513,6 @@ O EconomIA respeita o robots.txt de cada site e não dribla bloqueio. Um endere�
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/fontes.webp" width="260" alt="As Mais fontes de preço"></p>
 
 O EconomIA já procura os preços sem nada disto. Quem quer mais liga um destes serviços em **Mais › Configurações › Integrações › Mais fontes de preço**, cada um com uma chave sua. Cada linha diz **Ligado**, **Desligado** ou **Com erro** (a chave foi recusada ou falta autorizar). Só quem administra troca as chaves, que ficam só no EconomIA; as outras pessoas veem, testam e mudam as opções.
-
-### TomTom
-
-<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/tomtom.webp" width="260" alt="O TomTom nas Mais fontes de preço"></p>
-
-O tempo de carro com o trânsito de agora, sem o Google e sem cartão. Serve para a **Hora de sair do CronologIA** e para a melhor ordem do Roteiro.
-
-1. Crie uma conta grátis em [developer.tomtom.com](https://developer.tomtom.com/).
-2. No painel da conta, copie a chave.
-3. Em **Mais › Configurações › Integrações › Mais fontes de preço › TomTom**, cole e toque em **Salvar e testar**.
-4. Para o aviso do CronologIA, ligue ali mesmo **Hora de sair do CronologIA**, desligada de início.
-
-- O plano grátis dá consultas todo mês, umas de endereço e outras de caminho. O EconomIA conta as suas. Quando um dos tipos se aproxima do fim, ele para de usar esse tipo até o dia 1º. O cartão mostra quantas faltam. Em **Mudar os limites do mês**, só para quem administra, escolha quanto usar do que é de graça ou ponha o seu número. Sem um número, vale o da tabela **Limites do TomTom**.
-- O TomTom procura endereços. Escreva o **Local** com a rua, o número e a cidade; só o nome do lugar pode não ser achado. Com a chave do Google também posta, o Google procura o que o TomTom não achou.
-- Os termos do TomTom não deixam guardar as respostas: o EconomIA pergunta de novo a cada vez.
-- Para fora vão só o texto do **Local**, onde fica a casa e, no Roteiro, onde ficam as lojas. Os dados são © TomTom.
-
-### Google Places
-
-<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/google-places.webp" width="260" alt="Os limites do mês, no Google Places"></p>
-
-Acha as lojas pequenas do bairro e o site delas. Crie uma chave da **Places API (New)** em console.cloud.google.com, em APIs e serviços. O Google pede cartão cadastrado e dá uma cota grátis por mês. O EconomIA para antes de ele cobrar.
-
-- **De carro, pelo Routes**: ative também a **Routes API** e inclua na restrição da chave. O Roteiro mostra os km, o tempo e a melhor ordem. A casa vai só como o ponto de partida.
-- **Hora de sair do CronologIA** (desligada de início): a mesma do TomTom, com o trânsito do Google. O EconomIA manda ao Google só o **Local** e o endereço da casa.
-
-**Os limites do mês.** O Google conta cada tipo de pedido à parte, e o cartão mostra quanto você já usou de cada um. O EconomIA para antes do fim do que é grátis e volta no dia 1º. Quanto usar, você escolhe em **Mudar os limites do mês**: se nenhum outro programa usa a chave, pode ir até 100%.
-
-- **Procurar lojas**, com o site delas.
-- **Achar endereços**, para a Hora de sair.
-- **Caminho de carro**: a melhor ordem e a Hora de sair.
-- **Distância até as lojas**: cada loja conta uma.
-
-Quando um para, e como mudar:
-
-- Parou o **Procurar lojas**: o OpenStreetMap continua achando, e as lojas que você já tem ficam.
-- Os números vêm da tabela **Limites do Google**, que o EconomIA busca todo dia. Veja o dia dela em **Tabelas**.
-- Em **Mudar os limites do mês**, escreva o seu, menor ou maior. Sem um número, vale o da tabela. Acima do grátis, o que passar vai para o seu cartão.
-- Se outro programa usa a mesma chave, o que ele gasta não aparece aqui.
-
-**Como travar dentro do Google**, que é o que protege o cartão também dos outros programas:
-
-1. No [console do Google Cloud](https://console.cloud.google.com/iam-admin/quotas), abra **IAM e administrador › Cotas** e escolha o projeto da chave.
-2. Ache a **Places API (New)** e a **Routes API** e baixe a cota **por dia** de cada pedido. Divida por 31 o grátis do mês, que está na fonte dos **Limites do Google**, em **Tabelas**.
-3. Passou da cota do dia, o Google recusa os pedidos até o outro dia. Uma busca de lojas grande pode parar no meio.
-
-O **alerta de orçamento**, em **Faturamento › Orçamentos e alertas**, só avisa por e-mail: ele não para nada. O orçamento que trava o gasto não vale para o Maps.
 
 ### SerpApi
 
@@ -611,6 +564,57 @@ Só para quem já tem a chave de desenvolvedor: o Mercado Livre recusa os cadast
 3. Em **Negócios**, marque **Mercado Livre**. Nas **Permissões**, **Leitura** em Usuários e **Sem acesso** nas outras. Os avisos, desmarcados.
 4. No cartão, abra o **Mercado Livre**, cole o App ID e a Chave secreta, com a mesma URL de retorno, e toque em **Salvar**.
 5. Toque em **Autorizar no Mercado Livre** e aceite. Copie o endereço inteiro da página que abrir (tem `code=TG-…`), cole e toque em **Conectar**. O código vale só alguns minutos.
+
+## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/map.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Mapas e trânsito (opcional)
+
+O tempo de carro no Roteiro, a hora de sair do CronologIA e as lojas pequenas do bairro. Ficam num cartão só deles, em **Mais › Configurações › Integrações › Mapas e trânsito**, cada um com uma chave sua.
+
+### TomTom
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/tomtom.webp" width="260" alt="O TomTom nas Mais fontes de preço"></p>
+
+O tempo de carro com o trânsito de agora, sem o Google e sem cartão. Serve para a **Hora de sair do CronologIA** e para a melhor ordem do Roteiro.
+
+1. Crie uma conta grátis em [developer.tomtom.com](https://developer.tomtom.com/).
+2. No painel da conta, copie a chave.
+3. Em **Mais › Configurações › Integrações › Mapas e trânsito › TomTom**, cole e toque em **Salvar e testar**.
+4. Para o aviso do CronologIA, ligue ali mesmo **Hora de sair do CronologIA**, desligada de início.
+
+- O plano grátis dá consultas todo mês, umas de endereço e outras de caminho. O EconomIA conta as suas. Quando um dos tipos se aproxima do fim, ele para de usar esse tipo até o dia 1º. O cartão mostra quantas faltam. Em **Mudar os limites do mês**, só para quem administra, escolha quanto usar do que é de graça ou ponha o seu número. Sem um número, vale o da tabela **Limites do TomTom**.
+- O TomTom procura endereços. Escreva o **Local** com a rua, o número e a cidade; só o nome do lugar pode não ser achado. Com a chave do Google também posta, o Google procura o que o TomTom não achou.
+- Os termos do TomTom não deixam guardar as respostas: o EconomIA pergunta de novo a cada vez.
+- Para fora vão só o texto do **Local**, onde fica a casa e, no Roteiro, onde ficam as lojas. Os dados são © TomTom.
+
+### Google Places
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/google-places.webp" width="260" alt="Os limites do mês, no Google Places"></p>
+
+Acha as lojas pequenas do bairro e o site delas. Crie uma chave da **Places API (New)** em console.cloud.google.com, em APIs e serviços. O Google pede cartão cadastrado e dá uma cota grátis por mês. O EconomIA para antes de ele cobrar.
+
+- **De carro, pelo Routes**: ative também a **Routes API** e inclua na restrição da chave. O Roteiro mostra os km, o tempo e a melhor ordem. A casa vai só como o ponto de partida.
+- **Hora de sair do CronologIA** (desligada de início): a mesma do TomTom, com o trânsito do Google. O EconomIA manda ao Google só o **Local** e o endereço da casa.
+
+**Os limites do mês.** O Google conta cada tipo de pedido à parte, e o cartão mostra quanto você já usou de cada um. O EconomIA para antes do fim do que é grátis e volta no dia 1º. Quanto usar, você escolhe em **Mudar os limites do mês**: se nenhum outro programa usa a chave, pode ir até 100%.
+
+- **Procurar lojas**, com o site delas.
+- **Achar endereços**, para a Hora de sair.
+- **Caminho de carro**: a melhor ordem e a Hora de sair.
+- **Distância até as lojas**: cada loja conta uma.
+
+Quando um para, e como mudar:
+
+- Parou o **Procurar lojas**: o OpenStreetMap continua achando, e as lojas que você já tem ficam.
+- Os números vêm da tabela **Limites do Google**, que o EconomIA busca todo dia. Veja o dia dela em **Tabelas**.
+- Em **Mudar os limites do mês**, escreva o seu, menor ou maior. Sem um número, vale o da tabela. Acima do grátis, o que passar vai para o seu cartão.
+- Se outro programa usa a mesma chave, o que ele gasta não aparece aqui.
+
+**Como travar dentro do Google**, que é o que protege o cartão também dos outros programas:
+
+1. No [console do Google Cloud](https://console.cloud.google.com/iam-admin/quotas), abra **IAM e administrador › Cotas** e escolha o projeto da chave.
+2. Ache a **Places API (New)** e a **Routes API** e baixe a cota **por dia** de cada pedido. Divida por 31 o grátis do mês, que está na fonte dos **Limites do Google**, em **Tabelas**.
+3. Passou da cota do dia, o Google recusa os pedidos até o outro dia. Uma busca de lojas grande pode parar no meio.
+
+O **alerta de orçamento**, em **Faturamento › Orçamentos e alertas**, só avisa por e-mail: ele não para nada. O orçamento que trava o gasto não vale para o Maps.
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/fuel.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Combustível
 
@@ -829,7 +833,7 @@ Para gastar menos do limite, desligue em **Mais › Configurações › Opções
 
 O **CorrerIA** junta os módulos na Conversa dele, no WhatsApp, no Telegram e em qualquer IA com MCP (o Claude, o ChatGPT, o Gemini e outras). Com ele, dá para usar o EconomIA sem abrir o EconomIA: «onde o café está mais barato?», «põe leite na lista», «comprei o arroz, deu 30 reais».
 
-1. Aqui, em **Mais › Configurações › Integrações › CorrerIA**, ligue **Usar com o CorrerIA**. Começa desligado e não depende do **Usar IA**: quem pensa é a IA do CorrerIA ou a IA conectada a ele.
+1. Aqui, em **Mais › Configurações › Integrações › CorrerIA**, **Usar com o CorrerIA** liga sozinho quando a casa tem o CorrerIA, e o que você escolher fica. Não depende do **Usar IA**: quem pensa é a IA do CorrerIA ou a IA conectada a ele.
 2. No CorrerIA, conecte o Telegram, o WhatsApp ou uma IA com MCP. O passo a passo está no manual dele. Ele acha o EconomIA sozinho.
 
 - As mudanças seguem as mesmas regras da tela e aparecem nela na hora. Mudar ou apagar o que já existe espera o seu **Sim**.
@@ -953,7 +957,6 @@ Tudo fica em **Mais › Configurações › Dados**. Exportar e criar backup sã
 
 - **Planilha (Excel)**: a lista e o preço em cada loja.
 - **Lista e perfil (JSON)**: leva também as listas prontas, a Reposição, os cupons e o Histórico.
-- **Ofertas da última busca (JSON)**.
 
 As chaves das Integrações não vão junto.
 

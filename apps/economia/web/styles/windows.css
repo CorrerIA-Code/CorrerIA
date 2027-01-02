@@ -303,7 +303,7 @@ h3{font-size:14px;font-weight:500}
 .no-ai .only-ai{display:none!important}
 html:not(.no-ai) .only-no-ai{display:none!important}
 /* etapa da busca desligada em Mais › Configurações › Opções: some da ordem da busca */
-.no-direct .only-direct,.no-leaflets .only-leaflets,.no-items .only-items{display:none!important}
+.no-leaflets .only-leaflets,.no-items .only-items{display:none!important}
 /* O Escolher fotos, o Colar mensagem, o Falar, o Histórico e o Código de barras são botões de ação como os outros, dois por linha; o que
    está aberto fica marcado, e um sozinho no fim ocupa a linha (o tidiesTiles) */
 .read-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}

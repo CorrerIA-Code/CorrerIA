@@ -12,7 +12,7 @@ Em **Mais › Lojas**, em abas: **Farmácias**, **Mercados**, **Pet shops** e **
 - **Inativas**: desmarque a que não quer acompanhar. Ela sai das ofertas e do roteiro, e o EconomIA para de ler o site, o folheto e o Instagram dela. Dá para marcar de novo.
 - **O mesmo nome escrito de outro jeito** («Mar Supermercados» e «Supermercado Mar») é a mesma loja: a marca de inativa, o desconto, o clube e os cupons continuam nela.
 - **Loja que não apareceu**: no fim da lista, escreva o nome, o tipo e, se quiser, o CEP, o endereço e o site. Sem endereço, ela fica em Online.
-- **Lojas sozinho**, em **Configurações › Opções › Lojas**: **Encontrar lojas a cada** (Nunca, de início, 7, 15, 30 dias ou **Outro**, até 365) e **Procurar os benefícios a cada** (Nunca, 30, 60, 90 dias ou **Outro**; até 20 lojas por dia), cada um com **Avisar no celular**.
+- **Manter as lojas em dia**, em **Configurações › Opções › Lojas** (ligado de início): uma vez por mês, o EconomIA procura as lojas novas de perto, testa as que não deram preço e confere os benefícios dos clubes, até 20 lojas por dia. Um aviso só conta o que mudou. De quantos em quantos dias cada coisa roda fica em **Mais opções**.
 
 ### Mudou de casa?
 
@@ -37,8 +37,8 @@ Muitos mercados do bairro publicam as ofertas como imagem. O EconomIA acha o enc
 
 - Loja **Sem preços**: toque em **Adicionar site** e cole o endereço da página do encarte, como `mercado-exemplo.com.br/ofertas`. Ele passa a ser lido sempre.
 - Mercado sem site: nas Ofertas, em **Encarte ou print de preços**, escolha as fotos, diga de qual loja é e toque em **Ler com IA**. Uma loja que você já tem entra no tipo dela, com qualquer aba aberta. Encarte vencido não entra: a janela diz quando ele venceu. Muitas fotos são lidas em partes: se a IA parar no meio, as que faltaram ficam para o próximo toque.
-- **Folhetos**: as lojas sem preço no site têm o folheto da semana procurado sozinho nos sites que juntam folhetos. Quais são, a opção **Folhetos dos sites de encartes** mostra, em **Mais › Configurações › Opções**: a lista vem da tabela **Sites de folhetos** e muda sem atualizar o módulo. A IA lê cada um uma vez, e as ofertas valem até ele vencer. Desligue em Mais › Configurações › Opções.
-- **Quanto a IA lê**: embaixo dos **Folhetos dos sites de encartes** ficam **Páginas por folheto** e **Lojas com folheto novo por busca**. Mais páginas gastam mais pedidos à IA. Num folheto maior que o limite, **Mais › Lojas** diz quantas foram lidas; se você aumentar, a IA lê só as que faltavam. A página que não baixou é lida na próxima busca.
+- **Folhetos**: as lojas sem preço no site têm o folheto da semana procurado sozinho nos sites que juntam folhetos. Quais são, a tabela **Sites de folhetos** diz, e ela muda sem atualizar o módulo. A IA lê cada um uma vez, e as ofertas valem até ele vencer.
+- **Quanto a IA lê em cada busca**, em **Mais › Configurações › Opções**: **Nada**, só o preço dos sites e dos catálogos; **Pouco**, até 3 folhetos e 2 encartes do site das lojas; **Normal**, o mesmo, e procura de novo o que ficou sem preço; **Tudo**, todos, com todas as páginas. Mais leitura gasta mais pedidos à IA. Num folheto maior que o limite, **Mais › Lojas** diz quantas páginas foram lidas; se você aumentar, a IA lê só as que faltavam. A página que não baixou é lida na próxima busca.
 
 ### Compras online
 

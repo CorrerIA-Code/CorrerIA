@@ -282,11 +282,12 @@ export function restockPhotoOf(r, photos){
 }
 // ----- O Comprei hoje e a Reposição (e o consumível do InventarIA) ----- O item comprado que está na Reposição, ou que é um consumível do
 // InventarIA (pelo nome, na regra do helpers/same-item.js), recomeça a contar de hoje; o
-// InventarIA é avisado (lá, o Dura até do consumível volta a contar de hoje) e a tela pergunta por quanto tempo vai ter: a resposta vira o A cada da
-// Reposição e a Duração estimada do consumível.
+// InventarIA é avisado (lá, o Dura até do consumível volta a contar de hoje). Só na primeira compra a tela pergunta por quanto tempo vai ter: a resposta
+// vira o A cada da Reposição e a Duração estimada do consumível. Depois, o aviso diz quando volta, com um Mudar ao lado.
 var RESTOCK_DUR = [[1, 'semana'], [15, 'dia'], [1, 'mes'], [2, 'mes'], [3, 'mes'], [6, 'mes'], [12, 'mes'], [24, 'mes']].map(function(d){ return {id:d[0] + d[1], n:d[0], un:d[1]}; });
 export var RESTOCK_COMP = null, RESTOCK_NEXT = [];  // o que se pergunta agora e, com vários comprados de uma vez, os que vêm depois
-export function setREPCOMP(v) { RESTOCK_NEXT = []; return (RESTOCK_COMP = v); }
+export var COMES_BACK = null; export function setREPSAID(){ COMES_BACK = null; }  // o item da Reposição que a compra de agora recomeçou, para o aviso
+export function setREPCOMP(v) { RESTOCK_NEXT = []; COMES_BACK = null; return (RESTOCK_COMP = v); }
 function nextBought(){ RESTOCK_COMP = RESTOCK_NEXT.shift() || null; if (DUE_DATES['restock-bought-op']) DUE_DATES['restock-bought-op'].aberto = false; }
 export function restockDays(r){ return r.cada * (r.unidade === 'mes' ? 30 : r.unidade === 'semana' ? 7 : 1); }
 // e o contrário, com a conta do servidor (_daysInEach): a duração de um consumível do InventarIA, em dias, no número e na
@@ -335,8 +336,9 @@ export function restockBought(product, times, day){
     if (MODE === 'addon') INV_BEFORE.push({nome:con.nome, dura_ate:con.dura_ate || '', em:todayISO()});  // para o Desfazer; Vazio, não tinha duração
     repAvisaInventaria(con.nome, 0, todayISO());
   }
-  var d = !rep && con ? Math.round(Number(con.dias)) || 0 : 0, c = d > 0 ? restockOfDays(d) : null;
-  RESTOCK_NEXT.push({produto:product, em:day, vezes:times, rep:rep ? rep.id : null, con:con ? con.nome : null, n:rep ? rep.cada : c ? c[0] : 0, un:rep ? rep.unidade : c ? c[1] : 'dia'});
+  if (rep){ COMES_BACK = COMES_BACK ? {many:true} : {id:rep.id}; renderRestockBought(); return; }
+  if (Number(con.dias) > 0){ renderRestockBought(); return; }  // o InventarIA já sabe quanto dura
+  RESTOCK_NEXT.push({produto:product, em:day, vezes:times, rep:null, con:con.nome, n:0, un:'dia'});
   if (!RESTOCK_COMP) nextBought();
   renderRestockBought();
 }

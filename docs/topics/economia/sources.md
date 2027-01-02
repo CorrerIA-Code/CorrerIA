@@ -4,53 +4,6 @@
 
 O EconomIA já procura os preços sem nada disto. Quem quer mais liga um destes serviços em **Mais › Configurações › Integrações › Mais fontes de preço**, cada um com uma chave sua. Cada linha diz **Ligado**, **Desligado** ou **Com erro** (a chave foi recusada ou falta autorizar). Só quem administra troca as chaves, que ficam só no EconomIA; as outras pessoas veem, testam e mudam as opções.
 
-### TomTom
-
-<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/tomtom.webp" width="260" alt="O TomTom nas Mais fontes de preço"></p>
-
-O tempo de carro com o trânsito de agora, sem o Google e sem cartão. Serve para a **Hora de sair do CronologIA** e para a melhor ordem do Roteiro.
-
-1. Crie uma conta grátis em [developer.tomtom.com](https://developer.tomtom.com/).
-2. No painel da conta, copie a chave.
-3. Em **Mais › Configurações › Integrações › Mais fontes de preço › TomTom**, cole e toque em **Salvar e testar**.
-4. Para o aviso do CronologIA, ligue ali mesmo **Hora de sair do CronologIA**, desligada de início.
-
-- O plano grátis dá consultas todo mês, umas de endereço e outras de caminho. O EconomIA conta as suas. Quando um dos tipos se aproxima do fim, ele para de usar esse tipo até o dia 1º. O cartão mostra quantas faltam. Em **Mudar os limites do mês**, só para quem administra, escolha quanto usar do que é de graça ou ponha o seu número. Sem um número, vale o da tabela **Limites do TomTom**.
-- O TomTom procura endereços. Escreva o **Local** com a rua, o número e a cidade; só o nome do lugar pode não ser achado. Com a chave do Google também posta, o Google procura o que o TomTom não achou.
-- Os termos do TomTom não deixam guardar as respostas: o EconomIA pergunta de novo a cada vez.
-- Para fora vão só o texto do **Local**, onde fica a casa e, no Roteiro, onde ficam as lojas. Os dados são © TomTom.
-
-### Google Places
-
-<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/google-places.webp" width="260" alt="Os limites do mês, no Google Places"></p>
-
-Acha as lojas pequenas do bairro e o site delas. Crie uma chave da **Places API (New)** em console.cloud.google.com, em APIs e serviços. O Google pede cartão cadastrado e dá uma cota grátis por mês. O EconomIA para antes de ele cobrar.
-
-- **De carro, pelo Routes**: ative também a **Routes API** e inclua na restrição da chave. O Roteiro mostra os km, o tempo e a melhor ordem. A casa vai só como o ponto de partida.
-- **Hora de sair do CronologIA** (desligada de início): a mesma do TomTom, com o trânsito do Google. O EconomIA manda ao Google só o **Local** e o endereço da casa.
-
-**Os limites do mês.** O Google conta cada tipo de pedido à parte, e o cartão mostra quanto você já usou de cada um. O EconomIA para antes do fim do que é grátis e volta no dia 1º. Quanto usar, você escolhe em **Mudar os limites do mês**: se nenhum outro programa usa a chave, pode ir até 100%.
-
-- **Procurar lojas**, com o site delas.
-- **Achar endereços**, para a Hora de sair.
-- **Caminho de carro**: a melhor ordem e a Hora de sair.
-- **Distância até as lojas**: cada loja conta uma.
-
-Quando um para, e como mudar:
-
-- Parou o **Procurar lojas**: o OpenStreetMap continua achando, e as lojas que você já tem ficam.
-- Os números vêm da tabela **Limites do Google**, que o EconomIA busca todo dia. Veja o dia dela em **Tabelas**.
-- Em **Mudar os limites do mês**, escreva o seu, menor ou maior. Sem um número, vale o da tabela. Acima do grátis, o que passar vai para o seu cartão.
-- Se outro programa usa a mesma chave, o que ele gasta não aparece aqui.
-
-**Como travar dentro do Google**, que é o que protege o cartão também dos outros programas:
-
-1. No [console do Google Cloud](https://console.cloud.google.com/iam-admin/quotas), abra **IAM e administrador › Cotas** e escolha o projeto da chave.
-2. Ache a **Places API (New)** e a **Routes API** e baixe a cota **por dia** de cada pedido. Divida por 31 o grátis do mês, que está na fonte dos **Limites do Google**, em **Tabelas**.
-3. Passou da cota do dia, o Google recusa os pedidos até o outro dia. Uma busca de lojas grande pode parar no meio.
-
-O **alerta de orçamento**, em **Faturamento › Orçamentos e alertas**, só avisa por e-mail: ele não para nada. O orçamento que trava o gasto não vale para o Maps.
-
 ### SerpApi
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/serpapi.webp" width="260" alt="A chave do SerpApi"></p>
@@ -101,3 +54,54 @@ Só para quem já tem a chave de desenvolvedor: o Mercado Livre recusa os cadast
 3. Em **Negócios**, marque **Mercado Livre**. Nas **Permissões**, **Leitura** em Usuários e **Sem acesso** nas outras. Os avisos, desmarcados.
 4. No cartão, abra o **Mercado Livre**, cole o App ID e a Chave secreta, com a mesma URL de retorno, e toque em **Salvar**.
 5. Toque em **Autorizar no Mercado Livre** e aceite. Copie o endereço inteiro da página que abrir (tem `code=TG-…`), cole e toque em **Conectar**. O código vale só alguns minutos.
+
+## <img src="../../../apps/economia/docs/icons/map.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Mapas e trânsito (opcional)
+
+O tempo de carro no Roteiro, a hora de sair do CronologIA e as lojas pequenas do bairro. Ficam num cartão só deles, em **Mais › Configurações › Integrações › Mapas e trânsito**, cada um com uma chave sua.
+
+### TomTom
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/tomtom.webp" width="260" alt="O TomTom nas Mais fontes de preço"></p>
+
+O tempo de carro com o trânsito de agora, sem o Google e sem cartão. Serve para a **Hora de sair do CronologIA** e para a melhor ordem do Roteiro.
+
+1. Crie uma conta grátis em [developer.tomtom.com](https://developer.tomtom.com/).
+2. No painel da conta, copie a chave.
+3. Em **Mais › Configurações › Integrações › Mapas e trânsito › TomTom**, cole e toque em **Salvar e testar**.
+4. Para o aviso do CronologIA, ligue ali mesmo **Hora de sair do CronologIA**, desligada de início.
+
+- O plano grátis dá consultas todo mês, umas de endereço e outras de caminho. O EconomIA conta as suas. Quando um dos tipos se aproxima do fim, ele para de usar esse tipo até o dia 1º. O cartão mostra quantas faltam. Em **Mudar os limites do mês**, só para quem administra, escolha quanto usar do que é de graça ou ponha o seu número. Sem um número, vale o da tabela **Limites do TomTom**.
+- O TomTom procura endereços. Escreva o **Local** com a rua, o número e a cidade; só o nome do lugar pode não ser achado. Com a chave do Google também posta, o Google procura o que o TomTom não achou.
+- Os termos do TomTom não deixam guardar as respostas: o EconomIA pergunta de novo a cada vez.
+- Para fora vão só o texto do **Local**, onde fica a casa e, no Roteiro, onde ficam as lojas. Os dados são © TomTom.
+
+### Google Places
+
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/google-places.webp" width="260" alt="Os limites do mês, no Google Places"></p>
+
+Acha as lojas pequenas do bairro e o site delas. Crie uma chave da **Places API (New)** em console.cloud.google.com, em APIs e serviços. O Google pede cartão cadastrado e dá uma cota grátis por mês. O EconomIA para antes de ele cobrar.
+
+- **De carro, pelo Routes**: ative também a **Routes API** e inclua na restrição da chave. O Roteiro mostra os km, o tempo e a melhor ordem. A casa vai só como o ponto de partida.
+- **Hora de sair do CronologIA** (desligada de início): a mesma do TomTom, com o trânsito do Google. O EconomIA manda ao Google só o **Local** e o endereço da casa.
+
+**Os limites do mês.** O Google conta cada tipo de pedido à parte, e o cartão mostra quanto você já usou de cada um. O EconomIA para antes do fim do que é grátis e volta no dia 1º. Quanto usar, você escolhe em **Mudar os limites do mês**: se nenhum outro programa usa a chave, pode ir até 100%.
+
+- **Procurar lojas**, com o site delas.
+- **Achar endereços**, para a Hora de sair.
+- **Caminho de carro**: a melhor ordem e a Hora de sair.
+- **Distância até as lojas**: cada loja conta uma.
+
+Quando um para, e como mudar:
+
+- Parou o **Procurar lojas**: o OpenStreetMap continua achando, e as lojas que você já tem ficam.
+- Os números vêm da tabela **Limites do Google**, que o EconomIA busca todo dia. Veja o dia dela em **Tabelas**.
+- Em **Mudar os limites do mês**, escreva o seu, menor ou maior. Sem um número, vale o da tabela. Acima do grátis, o que passar vai para o seu cartão.
+- Se outro programa usa a mesma chave, o que ele gasta não aparece aqui.
+
+**Como travar dentro do Google**, que é o que protege o cartão também dos outros programas:
+
+1. No [console do Google Cloud](https://console.cloud.google.com/iam-admin/quotas), abra **IAM e administrador › Cotas** e escolha o projeto da chave.
+2. Ache a **Places API (New)** e a **Routes API** e baixe a cota **por dia** de cada pedido. Divida por 31 o grátis do mês, que está na fonte dos **Limites do Google**, em **Tabelas**.
+3. Passou da cota do dia, o Google recusa os pedidos até o outro dia. Uma busca de lojas grande pode parar no meio.
+
+O **alerta de orçamento**, em **Faturamento › Orçamentos e alertas**, só avisa por e-mail: ele não para nada. O orçamento que trava o gasto não vale para o Maps.

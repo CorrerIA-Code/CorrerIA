@@ -6,6 +6,11 @@ from shared.text import fold_symbols
 NUMBER = r"(?:\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:[.,]\d+)?)"
 MICROGRAMS = {"mcg": 1, "ug": 1, "mg": 1000, "g": 1_000_000}
 # «50 mg», «(50 + 1000) mg», «250/25 mg», «500 mg/ml», «250 mg/5 ml», «100 mcg/dose»
+def has_dose(name):
+    """O nome traz uma dose de remédio: «Losartana 50 mg», «Vitamina D 1000 UI»."""
+    return re.search(r"\d\s*(?:mg|mcg|ug|ui)(?![a-z0-9])", str(name or "").lower()) is not None
+
+
 _DOSE = re.compile(rf"\(?((?:{NUMBER}\s*(?:mcg|ug|mg|g|ui)?\s*[+/]\s*)*)({NUMBER})\s*\)?\s*(mcg|ug|mg|g|ui)(?![a-z0-9])(?:\s*/\s*({NUMBER})?\s*(ml|l|g|dose|h)(?![a-z]))?")
 # o fim do nome de outros princípios ativos: com um deles sobrando, o item é uma combinação
 OTHER_MEDICINE = re.compile(r"\w*(?:sartana|pril|gliptina|gliflozina|statina|tiazida|dipino|olol|formina|glitazona|terol|sona|solona|mida|talidona|lorida|pirida|mibe|fibrato|dopa"

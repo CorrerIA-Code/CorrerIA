@@ -298,6 +298,13 @@ O servidor só aceita conexões do ingress (`172.30.32.2`). Para testar fora do 
 }
 ```
 
+O que liga sozinho, e o que a casa escolhe fica:
+
+- `opcoes.casa` e `opcoes.generico` (`SHOWS`, no `restock.py`): o primeiro, com o InventarIA ligado; o segundo, com um remédio com a dose na lista. Quem desliga grava `sem_casa` ou `sem_generico`.
+- `correria`: sem escolha gravada, liga quando existe o `share/correria/central.json` (`uses_correria`, no `config.py`). O `false` de antes continua desligado.
+- `opcoes.lojas_em_dia` (`up_to_date`, no `routine.py`): ligado de início, a cada 30 dias. O `lojas_cada` e o `ben_cada` só mudam os dias.
+- **Quanto a IA lê** não é um campo: é o conjunto de `folhetos`, `encartes_auto`, `itens_sem_preco` e dos três limites (`READING`, no `options.py`, igual ao `READ_LEVELS` da página). Números que não são de nenhum nível ficam como estão, e a tela diz «Do jeito que vocês escolheram antes». A busca direta nas lojas está sempre ligada.
+
 ## <img src="icons/store.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;A casa e as lojas dela
 
 - **A marca da casa** (`stores/home_mark.py`): o que uma busca trouxe (`OF_ONE_HOME`: as ofertas, o mapa, os sites testados, as marcas, o Comparar, os folhetos…) é gravado

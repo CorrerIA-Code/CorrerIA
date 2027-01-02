@@ -33,7 +33,6 @@ export function similarBlock(x, p){
   var info = itemOf(x.it.produto), b = info && info.base, best = p[0], k = 'sim|' + norm(x.it.produto);
   var allItems = similarTo(x.it);
   // os similares só vêm da busca direta nas lojas: desligada em Mais › Configurações › Opções, não há busca que os traga
-  if (!allItems.length && !state.opcoes.lojas_diretas) return html`<p class="i-sub yes-empty">Os similares vêm da busca direta nas lojas, desligada em Mais › Configurações › Opções.</p>`;
   if (!allItems.length) return html`<p class="i-sub yes-empty">${itSearching(x.it.produto) ? 'Buscando similares…' : 'Nenhum similar na última busca. Eles vêm da mesma seção das lojas com busca no próprio site.'}</p>`;
   var ref = best && b ? best.v / Number(b.quantidade) : null;
   var pu = function(s){ return withDiscount(s.rede, Number(s.preco)) / Number(s.quantidade); };

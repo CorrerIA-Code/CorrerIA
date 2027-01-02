@@ -135,6 +135,7 @@ TOMTOM, TOMTOM_TITLE = ("tomtom_rotas", "tomtom_lugares"), "Limites do TomTom"
 
 def for_screen():
     rows = [google_limits.row_for_screen(TABLES.table(name), *GOOGLE) if name == google_limits.TABLE else row for name, row in zip(TITLES, TABLES.list(TITLES), strict=True)]
+    rows = [dict(row, falhou=True) if TABLES.did_not_come(name) else row for name, row in zip(TITLES, rows, strict=True)]
     rows = [dict(row, fonte=ERRORS_SOURCE) if row["nome"] == TITLES[SERVICE_ERRORS] else row for row in rows]
     return [*rows, google_limits.row_for_screen(TABLES.table(google_limits.TABLE), *TOMTOM, title=TOMTOM_TITLE)]
 

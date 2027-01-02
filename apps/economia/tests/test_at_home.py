@@ -87,7 +87,7 @@ class DoInventaria(RouteList):
 
     def test_desligado_ou_sem_o_inventaria(self):
         self.writes()
-        self.assertEqual(self.S.at_home(["Fita crepe"], {"repor": {}}), {"tem": True, "ligado": False, "aviso": "", "total": 0, "itens": {}})
+        self.assertEqual(self.S.at_home(["Fita crepe"], {"repor": {"sem_casa": True}}), {"tem": True, "ligado": False, "aviso": "", "total": 0, "itens": {}})
         self.assertEqual(self.inv.requests, [])
         os.remove(os.path.join(self.S.SHARE_HOME, "inventario", "integracao.json"))
         self.assertEqual(self.S.at_home(["Fita crepe"], self.IS_ENABLED)["aviso"], "O InventarIA não está nesta casa.")
@@ -130,7 +130,7 @@ class DoInventaria(RouteList):
     def test_nas_ferramentas(self):
         self.writes()
         self.assertIn("a casa já tem 2, no Escritório", self.S._tool_list({}, dict(self.IS_ENABLED), {}))
-        self.assertNotIn("a casa já tem", self.S._tool_list({}, dict(self.IS_ENABLED, repor={}), {}))
+        self.assertNotIn("a casa já tem", self.S._tool_list({}, dict(self.IS_ENABLED, repor={"sem_casa": True}), {}))
         cfg = {"lista": [], "repor": {"casa": True}}
         self.assertIn(" Avise a pessoa: a casa já tem 2, no Escritório e na Garagem (Tesoura Lume e Tesoura de jardim).", self.S._tool_put({"produto": "Tesoura"}, cfg, {})[0])
         self.assertNotIn("Avise", self.S._tool_put({"produto": "Leite"}, cfg, {})[0])

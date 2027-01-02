@@ -1,5 +1,6 @@
 /* As marcas. */
-import { reloads } from "../api/search.js";
+import { bIc } from "../components/title-icons.js";
+import { reloads, searchPrice } from "../api/search.js";
 import { errorMsg, toast } from "../api/server.js";
 import { shortWhen } from "../components/ai-usage.js";
 import { TASTE_UNDO, ICO_LOVE, ICO_HATE, BRANDS_DLG, setTASTEUNDO } from "../components/nav.js";
@@ -102,7 +103,8 @@ export function htmlBrands(m){
     h = doMerge(h, html`<p class="hint">Não achei ${m.troca ? 'um genérico igual' : name} nas lojas com busca no site${arr(j.lojas).length ? ' (' + asText(j.lojas.join(', ')) + ')' : ''}.${m.troca ? '' : ' Tente com outro nome.'} ${didNotReply(j.sem_resposta)}</p>`);
   }
   h = doMerge(h, (j.em && (ls.length || !advances)) ? html`<p class="hint brand-info"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.INFO)}</svg><span>${arr(j.lojas).length ? 'Em ' + asText(j.lojas.join(', ')) + ' · ' : ''}busca de ${shortWhen(j.em)}.${ls.length ? ' ' + didNotReply(j.sem_resposta) : ''}</span></p>` : '');
-  return html`<div class="brand-body">${h}<div class="row-form window-actions"><button type="button" class="ghost big" data-marcas="de-novo" ?disabled=${advances}>Buscar de novo</button></div></div>`;
+  return html`<div class="brand-body">${h}<div class="row-form window-actions"><button type="button" class="ghost big" data-marcas="de-novo" ?disabled=${advances}>${bIc('refresh')}Buscar de novo</button>${
+    m.troca ? '' : html`<button type="button" class="btn" data-marcas="qualquer">${bIc('check')}Qualquer marca serve</button>`}</div></div>`;
 }
 function rowOf(m, key){ return arr(m.dado.linhas).filter(function(l){ return l.chave === key; })[0]; }
 export function marksClick(e){
@@ -114,6 +116,7 @@ export function marksClick(e){
   if ((b = e.target.closest('[data-gosto]'))){ brandTaste(rowOf(m, b.dataset.chave), b.dataset.gosto, b); return; }
   if ((b = e.target.closest('[data-marca-esc]'))){ chooseBrand(m, rowOf(m, b.dataset.marcaEsc), b); return; }
   if (!(b = e.target.closest('[data-marcas]')) || b.disabled) return;
+  if (b.dataset.marcas === 'qualquer'){ closeDialog(); searchPrice(m.item); return; }
   travar(b);
   fetch('api/marcas', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({item:m.item, de_novo:true, genericos_de:m.troca ? m.troca.produto : ''})})
     .then(function(r){ return r.json().then(function(j){ if (!r.ok) throw new Error(j.erro || 'Não consegui começar a busca. Tente de novo.'); return j; }); })

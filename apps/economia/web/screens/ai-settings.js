@@ -1,4 +1,5 @@
 /* A IA nas Configurações e o Esse preço está bom?. */
+import { correriaOn } from "./settings-options.js";
 import { errorMsg, read, noHA, toast } from "../api/server.js";
 import { AIS, IA_ST, loadsAIs, hubLeft, aiName, renderUsage } from "../components/ai-usage.js";
 import { renderVoice, setVOICEST } from "../components/voice.js";
@@ -29,7 +30,7 @@ var SENT_TXT = 'Acerta qual oferta é de cada item: «ovo» não traz «Ovomalti
 function sentSt(msg, ok){ var el = $('sentSt'); el.className = 'ai-st' + (ok === true ? ' ok' : ok === false ? ' error' : ''); el.textContent = msg || SENT_TXT; }
 export function renderSemantic(j){
   var s = (j && j.sentido) || {}, color = s.correria || {};
-  $('ai-direction-row').hidden = !(state && state.correria) || !$('ai-how-to').hidden;  // só o Gemini do CorrerIA faz isto: sem o Usar com o CorrerIA, nada a escolher
+  $('ai-direction-row').hidden = !correriaOn() || !$('ai-how-to').hidden;  // só o Gemini do CorrerIA faz isto: sem o Usar com o CorrerIA, nada a escolher
   $('ai-direction').value = s.modo ? 'correria' : 'desligado'; $('ai-direction').disabled = !color.ok;
   if (!color.ok) sentSt(color.msg || '', false);
   else sentSt(s.modo && s.erro ? s.erro : '', s.modo && s.erro ? false : null);
@@ -69,7 +70,7 @@ export function renderAI(){
   $('ai-conversation').value = ia.conversa || ''; $('ai-search').value = ia.busca; $('ai-photos').value = ia.fotos;
   var disappeared = AIS && !AIS.falhou ? [[ia.conversa, c], [ia.fotos, c], [ia.busca, cp]].filter(function(v){ return IA_CENTRAL[v[0]] && !v[1].some(function(x){ return x.id === v[0]; }); }).map(function(v){ return v[0]; })[0] : '';
   $('ai-how-to').hidden = ofHome().ha || !AIS || !!AIS.falhou || !!(t.length || c.length);  // sem o Home Assistant e sem o CorrerIA: os passos
-  [].forEach.call(document.querySelectorAll('#ai-detail .set-row'), function(el){ el.hidden = !$('ai-how-to').hidden || el.id === 'ai-direction-row' && !state.correria; });
+  [].forEach.call(document.querySelectorAll('#ai-detail .set-row'), function(el){ el.hidden = !$('ai-how-to').hidden || el.id === 'ai-direction-row' && !correriaOn(); });
   $('ai-reason').hidden = !disappeared; $('ai-reason').textContent = disappeared ? hubLeft(disappeared) : '';
   // A dica fixa do Gemini saiu, como nos outros apps; o que ligar no Home Assistant vem no aviso de quando a pesquisa falha (o como_busca)
   var photosC = IA_CENTRAL[ia.fotos || ia.conversa];

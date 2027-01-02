@@ -72,21 +72,21 @@ $('option-limit-cat').addEventListener('click', function(e){
    (at_home_rules.py) e guarda a resposta de lá por 5 minutos. ===== */
 export var HOME = null, HOME_T = 0, HOME_ASKING = false, HOME_NAMES = '', HOME_WAIT = false, HOME_SAID = {};
 export function homeOf(name){
-  if (!state.repor.casa) return null;
+  if (!atHomeOn()) return null;
   if (MODE !== 'addon') return norm(name) === 'detergente 500 ml' ? {txt:'Tem 2, na Lavanderia', quais:''} : null;  // o exemplo
   return HOME && HOME.itens[name] || null;
 }
 // A pergunta que não chegou: o que já se sabia fica, e a opção diz que não deu para perguntar, e não que a casa não tem nada
 function homeSilent(before){ return Object.assign({tem:true, total:0, itens:{}}, before, {aviso:'Não consegui perguntar ao InventarIA agora. Tento de novo em alguns minutos.'}); }
 export function asksHome(already){
-  if (MODE !== 'addon' || !state.repor.casa || HOME_ASKING) return;
+  if (MODE !== 'addon' || state.repor.sem_casa || HOME_ASKING) return;
   var names = state.lista.map(function(i){ return i.produto; }), k = JSON.stringify(names);
   if (!already && HOME && k === HOME_NAMES && Date.now() - HOME_T < 300000) return;
   HOME_ASKING = true;
   fetch('api/em-casa', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({nomes:names})}).then(function(r){ if (!r.ok) throw new Error(); return r.json(); }).then(function(j){
     var before = HOME && HOME.itens, staleList = HOME_NAMES ? JSON.parse(HOME_NAMES) : [];
     HOME_ASKING = false; HOME_T = Date.now(); HOME_NAMES = k;
-    HOME = {tem:!!(j && j.tem), aviso:j && j.aviso || '', total:j && j.total || 0, itens:j && j.itens && typeof j.itens === 'object' ? j.itens : {}};
+    HOME = {tem:!!(j && j.tem), ligado:!!(j && j.ligado), aviso:j && j.aviso || '', total:j && j.total || 0, itens:j && j.itens && typeof j.itens === 'object' ? j.itens : {}};
     renderHomeOp();
     if (JSON.stringify(before) !== JSON.stringify(HOME.itens)) renderList();
     // o que acabou de entrar na lista e já existe em casa: dito na hora
@@ -101,13 +101,13 @@ export function homeRow(x, opened){
   return !c ? '' : html`<p class="i-choice-note i-house">${c.txt + (c.quais ? ' (' + c.quais + ')' : '')}. <button type="button" class="link" data-rm="${x.i}">${opened ? 'Tirar desta lista' : 'Tirar da lista'}</button></p>`;
 }
 export function renderHomeOp(){
-  var on = state.repor.casa, c = MODE !== 'addon' ? {tem:true, aviso:'', total:128} : HOME, st = $('option-house-st');
+  var on = atHomeOn(), c = MODE !== 'addon' ? {tem:true, aviso:'', total:128} : HOME, st = $('option-house-st');
   $('option-house').checked = on;
   st.textContent = !on ? 'A lista mostra o que a casa já tem, pelo InventarIA.' : !c ? '' : c.aviso || (c.total ? c.total.toLocaleString('pt-BR') + (c.total > 1 ? ' itens' : ' item') + ' no InventarIA.' : 'Nenhum item no InventarIA.');
   st.className = 'ai-st' + (on && c ? (c.aviso ? ' error' : c.total ? ' ok' : '') : '');
 }
 $('option-house').addEventListener('change', function(){
-  state.repor.casa = this.checked; HOME = null; HOME_NAMES = ''; HOME_WAIT = this.checked;  // a pergunta, só depois de gravar a chave
+  state.repor.casa = this.checked; state.repor.sem_casa = !this.checked; HOME = null; HOME_NAMES = ''; HOME_WAIT = this.checked;  // a pergunta, só depois de gravar a chave
   var p = save('Já tem em casa' + (this.checked ? ': ligado' : ': desligado'));
   renderHomeOp(); renderList();
   if (this.checked && p && p.then) p.then(function(){ HOME_WAIT = false; asksHome(true); });
@@ -199,6 +199,9 @@ $('new-photo-view').addEventListener('click', function(e){ if (e.target.closest(
 /* =====: cada item que alguém da casa não pode comer, pelas Alergias da pessoa no CronologIA. O nome diz o que é («Leite»), e o código de barras, o
    que a base aberta sabe (allergy_rules.py). Sem saber: «Leia o rótulo». ===== */
 // Ligam sozinhos quando há alguém com algo marcado, aqui ou no CronologIA; o desligado à mão fica desligado
+// ligam sozinhos quando há o que mostrar (o servidor diz), como os avisos de alergia
+function atHomeOn(){ return !state.repor.sem_casa && (state.repor.casa || MODE === 'addon' && !!HOME && !!HOME.ligado); }
+function genericOn(){ return !state.repor.sem_generico && (state.repor.generico || MODE === 'addon' && !!GEN && !!GEN.ligado); }
 function allergyOn(){ return !state.repor.sem_alergia && (MODE !== 'addon' ? state.repor.alergia : !ALLERG || ALLERG.ligado); }
 export var ALLERG = null, ALLERG_T = 0, ALLERG_ASKING = false, ALLERG_K = '', ALLERG_WAIT = false, ALLERG_SAID = {};
 function allergyOf(name){
@@ -255,13 +258,13 @@ $('option-allergy').addEventListener('change', function(){
 export var GEN = null, GEN_T = 0, GEN_REQUESTING = false, GEN_K = '', GEN_WAIT = false, GEN_CLOCK = null;
 export var GEN_RECIPE = 'Com receita, a troca é com o farmacêutico ou o médico.';
 function genericOf(name){
-  if (!state.repor.generico) return null;
+  if (!genericOn()) return null;
   if (MODE !== 'addon') return /\d ?mg\b/.test(name) ? {genericos:6, receita:true, maximo:38.2, quantos:'', acima:[], acima_nomes:[], mais_barato:null, busca:name} : null;  // o exemplo
   return GEN && GEN.itens[name] || null;
 }
 function genKey(){ return JSON.stringify([allergyItems(), D ? offerOf() : '']); }
 export function asksGenerics(already, again){
-  if (MODE !== 'addon' || !state.repor.generico || GEN_REQUESTING) return;
+  if (MODE !== 'addon' || state.repor.sem_generico || GEN_REQUESTING) return;
   var k = genKey();
   if (!already && GEN && k === GEN_K && Date.now() - GEN_T < 300000) return;
   GEN_REQUESTING = true; clearTimeout(GEN_CLOCK);
@@ -307,7 +310,7 @@ $('option-icms').addEventListener('change', function(){
 // Na página solta, o ICMS de hoje do estado inventado, pela tabela que veio com o módulo
 function icmsOf(uf){ return icms.data.geral.filter(function(r){ return r.uf === uf && r.desde <= todayISO(); }).pop().icms; }
 export function renderGenericOp(){
-  var on = state.repor.generico, c = MODE !== 'addon' ? {tabela:'2026-12-24', uf:'ES', icms:{tabela:icmsOf('ES'), conferida:icms.updated, opcoes:['12', '17', '17.5', '18', '19', '19.5', '20', '20.5', '21', '22', '22.5', '23']}} : GEN, st = $('option-generic-st');
+  var on = genericOn(), c = MODE !== 'addon' ? {tabela:'2026-12-24', uf:'ES', icms:{tabela:icmsOf('ES'), conferida:icms.updated, opcoes:['12', '17', '17.5', '18', '19', '19.5', '20', '20.5', '21', '22', '22.5', '23']}} : GEN, st = $('option-generic-st');
   renderRate(on && c && c.icms);
   $('option-generic').checked = on;
   var old = on && c && c.tabela && c.velha;
@@ -320,7 +323,7 @@ export function renderGenericOp(){
   st.className = 'ai-st' + (on && c ? (c.tabela && c.uf && !old ? ' ok' : c.tabela || c.aviso && !c.buscando ? ' error' : '') : '');
 }
 $('option-generic').addEventListener('change', function(){
-  state.repor.generico = this.checked; GEN = null; GEN_K = ''; GEN_WAIT = this.checked;  // a pergunta, só depois de gravar a chave
+  state.repor.generico = this.checked; state.repor.sem_generico = !this.checked; GEN = null; GEN_K = ''; GEN_WAIT = this.checked;  // a pergunta, só depois de gravar a chave
   clearTimeout(GEN_CLOCK);
   var p = save('O mesmo remédio, mais barato' + (this.checked ? ': ligado' : ': desligado'));
   renderGenericOp(); renderList();

@@ -1,4 +1,5 @@
 /* A Lista. */
+import { openRepeat } from "./restock-form.js";
 import { hasToSend, printButton } from "./send-list.js";
 import { lastPaidRow, purchasesRow } from "./past-purchases.js";
 import { priceTimes } from "../helpers/how-much.js";
@@ -33,7 +34,7 @@ import { itemIcon, currentList, listObj, listsOn, inCurrentList, listName, rende
 import { renderSameAsks } from "./same-question.js";
 import { IC_ACTIONS } from "./offers.js";
 import { undoPaid } from "./paid-price.js";
-import { RESTOCK_F, RESTOCK_PHOTO_FAILED, RESTOCK_F_ASKING, loadsRepeatSources, renderRestockBought, renderRestock, restockBought, repDesfazInventaria, restockPhotos, setREPCOMP } from "./restock.js";
+import { RESTOCK_F, RESTOCK_PHOTO_FAILED, RESTOCK_F_ASKING, loadsRepeatSources, renderRestockBought, renderRestock, restockBought, repDesfazInventaria, restockPhotos, setREPCOMP, COMES_BACK, restockOf, restockWhenTxt, setREPSAID } from "./restock.js";
 import { ICO_STAR } from "./review.js";
 import { renderItinerary } from "./route.js";
 import { ALLERG_WAIT, HOME_WAIT, PHOTOS_WAIT, GEN_WAIT, aboveCls, photoButton, homeOf, allergyChip, photoOf, allergyRow, homeRow, genericRow, asksAllergy, asksHome, asksPhotos, asksGenerics, viewPhoto } from "./settings-extras.js";
@@ -129,8 +130,7 @@ function drawList(){
         >${
         actions}${separateBlock(x)}${searchedBlock(x.it.produto, '')}${backRow(x)}${
       purchasesRow(x)}${refusedRow(x)}${
-        actionsBlock(html`<button type="button" class="ghost big ic-btn i-search" data-buscapreco="${x.i}" aria-busy=${searching ? 'true' : nothing}><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.TAG)}</svg>${searching ? itSearchTxt(x.it.produto) : 'Buscar preço'}</button><button
-          type="button" class="ghost big ic-btn i-brand" data-buscaitem="${x.i}"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.SEARCH)}</svg>Buscar item</button>`)}</li>`;
+        actionsBlock(html`<button type="button" class="ghost big ic-btn i-search" data-findprice="${x.i}" aria-busy=${searching ? 'true' : nothing}><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.TAG)}</svg>${searching ? itSearchTxt(x.it.produto) : 'Achar o preço'}</button>`)}</li>`;
     }
     var best = p[0], account = {}, mt = bestSize(x.it, x.r, p), dc = mt && mt.principal ? mt.dica : null;
     var es = choiceOf(x.it, p), measure = storeMeasure(x.it.produto);
@@ -158,7 +158,7 @@ function drawList(){
       purchasesRow(x)}${refusedRow(x)}${
       actionsBlock(html`<button type="button" class="ghost big ic-btn i-search-again" data-buscapreco="${x.i}" aria-busy=${itSearching(x.it.produto) ? 'true' : nothing}><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.ROTATE_CW)}</svg>${itSearching(x.it.produto) ? itSearchTxt(x.it.produto) : 'Buscar de novo'}</button>${
         // Os similares (a mesma seção da loja) só vêm da busca direta; ligados, o mesmo lugar os esconde
-        state.opcoes.lojas_diretas || x.it.similares ? html`<button type="button" class="ghost big ic-btn i-yes" data-sim="${x.i}" aria-pressed="${!!x.it.similares}" aria-label="${x.it.similares ? 'Esconder os similares' : 'Buscar similares'}" ?disabled=${itSearching(x.it.produto)}>${x.it.similares ? html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.SQUARE_CHECK)}</svg>` : html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.SQUARE)}</svg>`}Similares</button>` : ''}`)}${
+        html`<button type="button" class="ghost big ic-btn i-yes" data-sim="${x.i}" aria-pressed="${!!x.it.similares}" aria-label="${x.it.similares ? 'Esconder os similares' : 'Buscar similares'}" ?disabled=${itSearching(x.it.produto)}>${x.it.similares ? html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.SQUARE_CHECK)}</svg>` : html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.SQUARE)}</svg>`}Similares</button>`}`)}${
       // o erro da busca deste item, só nele
       itError(x.it.produto) ? html`<p class="i-error" role="status">${itError(x.it.produto)}</p>` : ''}</li
       >`;
@@ -305,7 +305,7 @@ function briefRow(x, p, soon){
 // ----- Selecionar, como no InventarIA, no ResolvIA e no GerencIA: Selecionar (ou segurar o dedo num item), marcar vários (ou Todos) e, de uma vez,
 // Comprei hoje ou Alterar (onde comprar e, com as listas prontas, para qual lista), ou Tirar da lista; depois, o Desfazer. A seleção vale só para o
 // que está na lista aberta; o Voltar do celular sai.
-export var SELL = null, SELL_BACK = null, SELL_UNDO = null, SELL_AFTER = {}, SELL_TOGETHER = null, TOAST_MORE = null, PAID_DONE = null, SELL_INV = [], INV_BEFORE = [];
+export var SELL = null, SELL_BACK = null, SELL_UNDO = null, SELL_AFTER = {}, SELL_TOGETHER = null, TOAST_MORE = [], PAID_DONE = null, SELL_INV = [], INV_BEFORE = [];
 export function setSELLTOGETHER(v) { return (SELL_TOGETHER = v); }
 export function setPAIDDONE(v) { return (PAID_DONE = v); }
 export function setSELLINV(v) { return (SELL_INV = v); }
@@ -354,14 +354,17 @@ export function toastUndo(msg, more){
   // como ficou: o Desfazer desfaz só esta mudança (o que entrou depois dela, daqui ou de outro aparelho, fica)
   SELL_AFTER = {}; PAID_DONE = null; SELL_TOGETHER = null; SELL_INV = [];
   Object.keys(JSON.parse(SELL_UNDO || '{}')).forEach(function(k){ if (state[k] !== undefined) SELL_AFTER[k] = backup(state[k]); });
-  showUndo(msg, more);
+  // a compra de um item da Reposição diz quando ele volta, com o Mudar
+  var back = COMES_BACK && COMES_BACK.id && restockOf(COMES_BACK.id), one = COMES_BACK && COMES_BACK.id; setREPSAID();
+  if (back) showUndo(msg + '. Volta ' + restockWhenTxt(back).toLowerCase() + '.', [more, {rot:'Mudar', ic:bIc('clock'), faz:function(){ openRepeat(restockOf(one), back.item || back.nome); }}]);
+  else showUndo(msg, more);
 }
 var ICON_UNDO = html`<svg class="toast-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.UNDO_2)}</svg>`;
 export function showUndo(msg, more, noUndo){
   var t = $('toast');
-  TOAST_MORE = more || null;
+  TOAST_MORE = [].concat(more || []).filter(Boolean);
   draw(keyed({}, html`<span class="toast-m">${msg}</span> <span class="toast-as">${
-    more ? html`<button type="button" class="link toast-a" id="toast-more">${more.ic}${more.rot}</button> ` : ''}${
+    TOAST_MORE.map(function(x, i){ return html`<button type="button" class="link toast-a" id="${i ? 'toast-also' : 'toast-more'}" data-toast="${i}">${x.ic}${x.rot}</button> `; })}${
     noUndo ? '' : html`<button type="button" class="link toast-a" id="sel-undo">${ICON_UNDO}Desfazer</button>`}</span>`), t);  // nasce de novo: o leitor de tela lê também o aviso igual ao de antes
   t.hidden = false; t.classList.add('with-action');
   clearTimeout(toastT); setToastT(setTimeout(function(){ t.hidden = true; t.classList.remove('with-action'); }, 7000));
@@ -371,8 +374,9 @@ export function toastDoes(msg, labelText, does){
   showUndo(msg, {ic:ICON_UNDO, rot:labelText, faz:does}, true);
 }
 $('toast').addEventListener('click', function(e){
-  if (e.target.closest('#toast-more') && TOAST_MORE){
-    var more = TOAST_MORE; TOAST_MORE = null;
+  var said = e.target.closest('[data-toast]'), more = said && TOAST_MORE[Number(said.dataset.toast)];
+  if (more){
+    TOAST_MORE = [];
     this.hidden = true; this.classList.remove('with-action'); clearTimeout(toastT);
     more.faz(); return;
   }

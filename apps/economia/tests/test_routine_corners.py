@@ -71,11 +71,10 @@ class Keys(Base):
 
 class AddFromTheCenter(Base):
     def test_what_can_be_added(self):
-        """Com as listas prontas ligadas e nenhuma lista, o item não teria onde entrar."""
+        """O item sempre tem onde entrar: sem lista pronta nenhuma, a lista é uma só."""
         new = importlib.import_module("integrations.correria_economia").correria_new
-        on, one = {"opcoes": {"listas": True}}, {"listas": [{"id": "l1", "nome": "Semanal"}]}
-        for cfg, kinds in (({}, ["item", "reposicao"]), (on, ["reposicao"]), ({**on, **one}, ["item", "reposicao"]), (one, ["item", "reposicao"]), ({**on, "listas": ["torta", {"id": "l1"}]}, ["reposicao"])):
-            self.assertEqual([x["tipo"] for x in new(cfg)], kinds, cfg)
+        for cfg in ({}, {"opcoes": {"listas": True}}, {"listas": [{"id": "l1", "nome": "Semanal"}]}, {"listas": ["torta"]}):
+            self.assertEqual([x["tipo"] for x in new(cfg)], ["item", "reposicao"], cfg)
 
 
 if __name__ == "__main__":

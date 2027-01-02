@@ -11,7 +11,6 @@
       <ul class="opts">
         <li><div class="ot"><b><svg class="t-ic" viewBox="0 0 24 24" aria-hidden="true">{{icon sheet}}</svg>Planilha (Excel)</b><span>A lista com o preço em cada loja.</span></div><a class="ghost big" id="export-xlsx" href="api/exportar/lista.xlsx" download><svg viewBox="0 0 24 24" aria-hidden="true">{{icon download}}</svg>Baixar Excel</a></li>
         <li><div class="ot"><b><svg class="t-ic" viewBox="0 0 24 24" aria-hidden="true">{{icon braces}}</svg>Lista e perfil (JSON)</b><span>Vai com a Reposição, os cupons e o Histórico.<span id="export-back"> O Importar traz de volta; as fotos dos itens, só o Backup.</span> As chaves das Integrações não vão junto.</span></div><a class="ghost big" id="export-json" href="api/exportar/lista.json" download><svg viewBox="0 0 24 24" aria-hidden="true">{{icon download}}</svg>Baixar JSON</a></li>
-        <li><div class="ot"><b><svg class="t-ic" viewBox="0 0 24 24" aria-hidden="true">{{icon tag}}</svg>Ofertas da última busca (JSON)</b><span>Lojas, ofertas e preços.</span></div><a class="ghost big" id="export-of" href="api/exportar/ofertas.json" download><svg viewBox="0 0 24 24" aria-hidden="true">{{icon download}}</svg>Baixar JSON</a></li>
         <li id="export-bank-li"><div class="ot"><b><svg class="t-ic" viewBox="0 0 24 24" aria-hidden="true">{{icon database}}</svg>Banco de dados (SQLite)</b><span>Para consultar num programa de banco de dados, como o DB Browser. O Importar não lê este arquivo.</span></div><a class="ghost big" id="export-bank" href="api/dados/banco" download><svg viewBox="0 0 24 24" aria-hidden="true">{{icon download}}</svg>Baixar banco de dados</a></li>
       </ul>
     </section>
@@ -25,7 +24,7 @@
     </section>
     <section class="panel settings" id="cfgTabelas" aria-labelledby="h-tables">
       <div class="set-head"><h2 id="h-tables"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon sheet}}</svg></span>Tabelas</h2><p class="sec-meta">Preços e outros valores que mudam de fora. O EconomIA atualiza sozinho.</p></div>
-      <ul class="opts" id="tablesList"></ul>
+      <details class="source-detail tables-all"><summary><span class="ai-st" id="tables-line"></span></summary><ul class="opts" id="tablesList"></ul></details>
       <div class="row-form"><button type="button" class="ghost big" id="tablesRefresh"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon rotate-cw}}</svg>Atualizar agora</button></div>
     </section>
     <section class="panel settings" id="cfgImportar" aria-labelledby="h-imp">
@@ -74,53 +73,32 @@
       
       <section class="panel settings" aria-labelledby="h-opbusca">
       <div class="set-head"><h2 id="h-opbusca"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon search}}</svg></span>Busca de preços</h2><p class="sec-meta">A ordem da busca está no fim de Mais › Lojas.</p></div>
-      <div class="set-row">
-        <div><h3 class="set-t"><label for="option-direct">Busca direta nas lojas</label></h3><p class="sec-meta">O preço vem direto do site das lojas que deixam.</p><p class="ai-st" id="option-direct-st"></p></div>
-        <input type="checkbox" class="switch" role="switch" id="option-direct">
+      <div class="op-field only-ai">
+        <div class="sub-lbl" id="lbl-reading"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon sparkles}}</svg>Quanto a IA lê em cada busca</div>
+        <div class="seg choices" data-choice-grid id="option-reading" role="group" aria-labelledby="lbl-reading"></div>
+        <p class="hint" id="option-reading-txt" aria-live="polite"></p><p class="hint" id="flyerSites"></p><p class="hint" id="option-flyers-none" hidden></p>
+      </div>
+      <div class="op-field"><p class="ai-st" id="option-direct-st"></p>
         <details class="source-detail" id="option-direct-stores" hidden><summary></summary><ul></ul></details>
       </div>
-      <div class="set-row only-ai">
-        <div><h3 class="set-t"><label for="option-leaflets">Folhetos dos sites de encartes</label></h3><p class="sec-meta" id="flyerSites"></p><p class="hint" id="option-flyers-none" hidden></p></div>
-        <input type="checkbox" class="switch" role="switch" id="option-leaflets">
-      </div>
-      <div class="sub-op notice-op only-ai" id="leaflets-op" hidden><div class="sub-box">
-        <div class="group"><h3 id="lbl-option-flyer-pages">Páginas por folheto</h3><div class="deadline"><div class="picks" id="option-flyer-pages" role="group" aria-labelledby="lbl-option-flyer-pages"></div><div class="deadline-other" id="option-flyer-pages-other" hidden></div></div><p class="hint">Cada 8 páginas gastam um pedido à IA.</p></div>
-        <div class="group"><h3 id="lbl-option-flyers-each">Lojas com folheto novo por busca</h3><div class="deadline"><div class="picks" id="option-flyers-each" role="group" aria-labelledby="lbl-option-flyers-each"></div><div class="deadline-other" id="option-flyers-each-other" hidden></div></div></div>
-      </div></div>
-      <div class="set-row only-ai">
-        <div><h3 class="set-t"><label for="option-items">Procurar de novo os itens sem preço</label></h3><p class="sec-meta">A IA procura de novo o que ficou sem preço.</p></div>
-        <input type="checkbox" class="switch" role="switch" id="option-items">
-      </div>
-      <div class="set-row only-ai">
-        <div><h3 class="set-t"><label for="option-flyers">Ler o encarte das lojas sem preço</label></h3><p class="sec-meta">A IA lê o encarte do site das lojas sem preço.</p></div>
-        <input type="checkbox" class="switch" role="switch" id="option-flyers">
-      </div>
-      <div class="sub-op notice-op only-ai" id="flyers-op" hidden><div class="sub-box">
-        <div class="group"><h3 id="lbl-option-site-flyers">Encartes lidos por busca</h3><div class="deadline"><div class="picks" id="option-site-flyers" role="group" aria-labelledby="lbl-option-site-flyers"></div><div class="deadline-other" id="option-site-flyers-other" hidden></div></div><p class="hint">Cada encarte gasta um pedido à IA.</p></div>
-      </div></div>
     </section>
       <section class="panel settings fields" id="opLojasSec" aria-labelledby="h-oplojas">
       <div class="set-head"><h2 id="h-oplojas"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon store}}</svg></span>Lojas</h2><p class="sec-meta">O EconomIA encontra as lojas perto de casa sozinho e avisa no celular o que é novo.</p></div>
       <div class="op-field">
-      <div class="sub-lbl" id="lbl-stores-every"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon clock}}</svg>Encontrar lojas a cada</div>
-      <div class="deadline"><div class="picks" id="option-stores-every" role="group" aria-labelledby="lbl-stores-every"></div><div class="deadline-other" id="option-stores-every-other" hidden></div></div>
-      <div class="sub-op notice-op" id="opLojas-notice-op" hidden><div class="sub-box">
-        <div class="set-row">
-          <div><h3 class="set-t"><label for="opLojas-notice">Avisar no celular</label></h3><p class="sec-meta">Avisa quando aparece uma loja nova perto de casa.</p></div>
-          <input type="checkbox" class="switch" role="switch" id="opLojas-notice">
-        </div>
-        <div class="notice-who" id="opLojas-who" hidden></div>
-      </div></div>
-      </div>
-      <div class="op-field only-ai">
-        <div class="sub-lbl" id="lbl-ben-every"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon gift}}</svg>Procurar os benefícios a cada</div>
-        <div class="deadline"><div class="picks" id="option-ben-every" role="group" aria-labelledby="lbl-ben-every"></div><div class="deadline-other" id="option-ben-every-other" hidden></div></div>
-        <div class="sub-op notice-op" id="opBen-notice-op" hidden><div class="sub-box">
+        <div class="set-row"><div><h3 class="set-t"><label for="option-up-to-date">Manter as lojas em dia</label></h3><p class="sec-meta">Uma vez por mês, procura as lojas perto de casa<span class="only-ai"> e os benefícios delas</span>.</p></div>
+          <input type="checkbox" class="switch" role="switch" id="option-up-to-date"></div>
+        <div class="sub-op notice-op" id="opLojas-notice-op" hidden><div class="sub-box">
           <div class="set-row">
-            <div><h3 class="set-t"><label for="opBen-notice">Avisar no celular</label></h3><p class="sec-meta">Avisa quando aparece um clube de vantagens ou um benefício novo.</p></div>
-            <input type="checkbox" class="switch" role="switch" id="opBen-notice">
+            <div><h3 class="set-t"><label for="opLojas-notice">Avisar no celular</label></h3><p class="sec-meta">Só o que é novo: uma loja, um clube ou um benefício.</p></div>
+            <input type="checkbox" class="switch" role="switch" id="opLojas-notice">
           </div>
-          <div class="notice-who" id="opBen-who" hidden></div>
+          <div class="notice-who" id="opLojas-who" hidden></div>
+          <details class="source-detail" id="stores-more"><summary>Mais opções</summary>
+            <div class="sub-lbl" id="lbl-stores-every"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon clock}}</svg>Encontrar lojas a cada</div>
+            <div class="deadline"><div class="picks" id="option-stores-every" role="group" aria-labelledby="lbl-stores-every"></div><div class="deadline-other" id="option-stores-every-other" hidden></div></div>
+            <div class="only-ai"><div class="sub-lbl" id="lbl-ben-every"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon gift}}</svg>Procurar os benefícios a cada</div>
+            <div class="deadline"><div class="picks" id="option-ben-every" role="group" aria-labelledby="lbl-ben-every"></div><div class="deadline-other" id="option-ben-every-other" hidden></div></div></div>
+          </details>
         </div></div>
       </div>
       <div class="op-field" id="opBaixou-notice-op"><!-- Depois da busca de preços -->

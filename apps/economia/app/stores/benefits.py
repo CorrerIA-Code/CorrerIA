@@ -65,8 +65,8 @@ BEN_CATS = ("farmacias", "mercados", "petshops", "online")
 
 
 def ben_each(cfg):
-    """De quantos em quantos dias o app procura de novo os benefícios dos clubes das lojas (0: Nunca, o de início)."""
-    return routine._each(cfg, "ben_cada")
+    """De quantos em quantos dias o app procura de novo os benefícios dos clubes das lojas ; 0 com o Manter as lojas em dia desligado."""
+    return routine.up_to_date(cfg, "ben_cada")
 
 
 def stores_from_benefits(cfg, of, days, now_=None):

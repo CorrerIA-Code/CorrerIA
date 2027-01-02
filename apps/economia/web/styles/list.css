@@ -443,3 +443,4 @@ body:has(#v-lista:not([hidden]) #comecar:not([hidden])) #banner-action{display:n
 .i-put{margin-top:10px}
 .link-name{display:block;padding:4px 0;border:0;background:none;color:inherit;font:inherit;font-weight:500;cursor:pointer}
 .d-name{white-space:nowrap}
+.source-says{margin:-6px 0 8px 30px;color:var(--muted);font-size:14px}

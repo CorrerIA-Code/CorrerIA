@@ -159,7 +159,7 @@ export function itSearchTxt(name){ var e = SEARCH_IT[norm(name)]; return itSearc
 export function itError(name){ var e = SEARCH_IT[norm(name)]; return e && e.estado === 'erro' ? validityError(e.msg || 'A busca falhou. Tente de novo.') : ''; }
 export function itNothing(name){ var e = SEARCH_IT[norm(name)]; return e && e.estado === 'pronto' ? e.msg : ''; }
 // O que veio pela busca mais solta (a loja escreve de outro jeito) é parecido. A frase do item saiu; o selo Parecido no preço diz o mesmo
-/* O Buscar item de um item sem marca (o servidor decide: item_generico) abre a janela Escolher a marca. A busca vai na fila (a mesma do Buscar
+/* O Achar o preço de um item sem marca (o servidor decide: item_generico) abre a janela Escolher a marca. A busca vai na fila (a mesma do Buscar
    item); a janela acompanha sozinha. Cada produto numa linha, com a foto, a loja, o preço e o preço por litro ou quilo; os amados no alto (o
    coração, «Vocês amam»), os odiados no fim (cinza, «Vocês não gostam», e ainda dá para escolher). Tocar na linha troca o item da lista pelo produto
    (com o Desfazer); o coração e o polegar para baixo marcam no InventarIA, e o mesmo toque tira. */
@@ -170,10 +170,10 @@ export var ICO_HATE = html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenho
 export var ICO_NOTICE = html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.TRIANGLE_ALERT)}</svg>`;
 export function searchItem(name){
   if (MODE !== 'addon' || !state.cep || itSearching(name)){ searchPrice(name); return; }
-  // Buscar item abre direto o Escolher a marca (sem so_generico); Buscar preço chama searchPrice direto
-  fetch('api/marcas', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({item:name})})
+  // Achar o preço: com a marca no nome, procura aquele produto; só «Leite», mostra as marcas primeiro
+  fetch('api/marcas', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({item:name, so_generico:true})})
     .then(function(r){ return r.json().then(function(j){ if (!r.ok) throw new Error(j.erro || ''); return j; }); })
-    .then(function(j){ openMarks(name, j); })
+    .then(function(j){ if (j.generico === false) searchPrice(name); else openMarks(name, j); })
     .catch(function(){ searchPrice(name); });
 }
 // Com `troca` ({produto, receita}), a busca é a do genérico e quem sai da lista é o remédio de agora

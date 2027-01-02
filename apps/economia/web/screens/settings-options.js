@@ -1,4 +1,5 @@
 /* Configurações › Opções. */
+import { renderReadLevel } from "./ai-reading.js";
 import { renderOnlyAsks } from "./only-asks.js";
 import { GAS, readCars } from "../helpers/refuels.js";
 import { reloads } from "../api/search.js";
@@ -6,11 +7,10 @@ import { errorMsg, toast } from "../api/server.js";
 import { loadsAIs, loadsUsage, renderUsage, shortWhen } from "../components/ai-usage.js";
 import { DUE_DATES, enableDueDate, renderDueDate, dueDateTxt, presetDays, comma } from "../components/custom-field.js";
 import { IC_PICK } from "../components/icons.js";
-import { T_IC } from "../components/title-icons.js";
 import { renderSide } from "../components/nav.js";
 import { $, arr } from "../core/boot.js";
 import { save } from "../core/save.js";
-import { COMB_KINDS, DROP_PCT, ETHANOL_LIMIT, ETHANOL_RANGE, MODE, READ_LIMITS, state, ethanolLimit } from "../core/state.js";
+import { COMB_KINDS, DROP_PCT, ETHANOL_LIMIT, ETHANOL_RANGE, MODE, state, ethanolLimit } from "../core/state.js";
 import { ofHome, noSite } from "../shared/house.js";
 import * as icons from "../shared/icon-set.js";
 import { draw, desenhoSvg, html, doMerge, nothing, chunks, travar } from "../shared/lit.js";
@@ -25,7 +25,7 @@ import { renderScreenOffers } from "./offers.js";
 import { renderRestockOptions } from "./restock.js";
 import { picks } from "./settings-look.js";
 import { CHAT, loadsVoice } from "./speak.js";
-import { renderStores, renderFlyers } from "./stores.js";
+import { renderStores } from "./stores.js";
 
 function whoGets(k, kind){
   var P = AV_PEOPLE, to = arr(state[k + '_para']), me = P && P.pessoas ? P.pessoas.filter(function(p){ return p.eu; })[0] : null;
@@ -64,9 +64,10 @@ export function marksWhoTurnedOn(){
 export function renderStoresOp(){
   renderOnlyAsks();
   if (!$('option-stores-every') || !state) return;
+  $('option-up-to-date').checked = state.lojas_em_dia;
   renderDueDate('option-stores-every'); renderDueDate('option-ben-every');
-  [['lojas', 'opLojas', 'lojas'], ['ben', 'opBen', 'beneficios'], ['baixou', 'opBaixou', 'baixou']].forEach(function(x){
-    var each = x[0] === 'baixou' || state[x[0] + '_cada'] > 0, av = state[x[0] + '_aviso'] === true, q = $(x[1] + '-who');
+  [['lojas', 'opLojas', 'lojas'], ['baixou', 'opBaixou', 'baixou']].forEach(function(x){
+    var each = x[0] === 'baixou' || state.lojas_em_dia, av = state[x[0] + '_aviso'] === true, q = $(x[1] + '-who');
     $(x[1] + '-notice-op').hidden = !each;
     $(x[1] + '-notice').checked = av;
     q.hidden = !(each && av);
@@ -75,29 +76,19 @@ export function renderStoresOp(){
   $('drop-pct').hidden = state.baixou_aviso !== true; renderDueDate('option-drop');
 }
 // as buscas sozinhas: lojas_cada, ben_cada e, comb_cada: os dias, que o servidor confere
-[['option-stores-every', 'lojas_cada', 'Encontrar lojas', [0, 7, 15, 30]], ['option-ben-every', 'ben_cada', 'Procurar os benefícios', [0, 30, 60, 90]], ['option-fuel-every', 'comb_cada', 'O preço', [0, 7, 15, 30]]].forEach(function(x){
+[['option-stores-every', 'lojas_cada', 'Encontrar lojas', [7, 15, 30]], ['option-ben-every', 'ben_cada', 'Procurar os benefícios', [30, 60, 90]], ['option-fuel-every', 'comb_cada', 'O preço', [0, 7, 15, 30]]].forEach(function(x){
   enableDueDate(x[0], {prontos:presetDays(x[3]), un:['dia'], rot:'A cada quantos dias', valor:function(){ return {n:state[x[1]] || 0, un:'dia'}; },
     guarda:function(p){ state[x[1]] = p.n; save(p.n ? x[2] + ' a cada ' + dueDateTxt(p.n, 'dia') : x[2] + ' só quando você pedir'); renderStoresOp(); }});
 });
 enableDueDate('option-drop', {prontos:[5, 10, 20].map(function(n){ return {id:String(n), n:n, un:'pct'}; }), un:['pct'], rot:'Quantos por cento', ex:15, ic:function(){ return desenhoSvg(icons.PERCENT); },
   valor:function(){ return {n:state.opcoes.baixou_pct || DROP_PCT, un:'pct'}; },
   guarda:function(p){ state.opcoes.baixou_pct = p.n === DROP_PCT ? undefined : p.n; save('Avisa quando baixar ' + p.n + '%'); renderStoresOp(); }});
-// quantos folhetos, páginas e encartes a IA lê: 0 é sem limite, e o de início não fica guardado
-var READ_FIELDS = [['option-flyer-pages', 'folheto_paginas', [12, 24], 'pagina', 'Quantas páginas'], ['option-flyers-each', 'folhetos_busca', [3, 6], 'loja', 'Quantas lojas'], ['option-site-flyers', 'encartes_busca', [2, 5], 'loja', 'Quantas lojas']];
-function readLimitOf(k){ var v = state.opcoes[k]; return v === undefined ? READ_LIMITS[k] : v; }
-READ_FIELDS.forEach(function(x){
-  enableDueDate(x[0], {prontos:x[2].concat(0).map(function(n){ return {id:String(n), n:n, un:x[3]}; }), un:[x[3]], rot:x[4], zero:'Sem limite', ic:function(){ return x[3] === 'loja' ? T_IC.store : desenhoSvg(icons.FILE_TEXT); },
-    valor:function(){ return {n:readLimitOf(x[1]), un:x[3]}; },
-    guarda:function(p){ state.opcoes[x[1]] = p.n === READ_LIMITS[x[1]] ? undefined : p.n; save(p.n ? 'Até ' + dueDateTxt(p.n, x[3]) : 'Sem limite'); renderReadLimits(); }});
-});
-function renderReadLimits(){
-  $('leaflets-op').hidden = !state.opcoes.folhetos; $('flyers-op').hidden = !state.opcoes.encartes_auto;
-  READ_FIELDS.forEach(function(x){ renderDueDate(x[0]); });
-}
-[['opLojas-notice', 'lojas'], ['opBen-notice', 'ben'], ['opBaixou-notice', 'baixou']].forEach(function(x){
+// um aviso só para as lojas e os benefícios: o servidor guarda os dois
+function oneNotice(){ state.ben_aviso = state.lojas_aviso; state.ben_para = state.lojas_para.slice(); }
+[['opLojas-notice', 'lojas'], ['opBaixou-notice', 'baixou']].forEach(function(x){
   $(x[0]).addEventListener('change', function(){
     state[x[1] + '_aviso'] = this.checked;
-    JUST_ON = this.checked ? x[1] : ''; marksWhoTurnedOn();
+    JUST_ON = this.checked ? x[1] : ''; marksWhoTurnedOn(); oneNotice();
     save(this.checked ? 'Aviso no celular ligado' : 'Aviso no celular desligado'); renderStoresOp();
   });
 });
@@ -106,7 +97,7 @@ $('opLojasSec').addEventListener('click', function(e){
   if (b){
     var k = b.parentNode.getAttribute('data-quem') + '_para', l = arr(state[k]).slice(), i = l.indexOf(b.dataset.v);
     if (i >= 0) l.splice(i, 1); else l.push(b.dataset.v);
-    state[k] = l; save('Quem recebe salvo'); renderStoresOp(); return;
+    state[k] = l; oneNotice(); save('Quem recebe salvo'); renderStoresOp(); return;
   }
   var t = e.target.closest('[data-testar]');
   if (!t) return;
@@ -167,18 +158,17 @@ if (noSite()) $('data-where').textContent = ofHome().dados('economia');
 if (!ofHome().ha) $('zero-list').textContent = 'do site';
 $('sensors-txt').textContent = 'O que o EconomIA acompanha aparece no Home Assistant, para usar em painéis e automações.';  // O texto da família
   $('sensors-list').hidden = !state.sensores;
-  $('option-items').checked = state.opcoes.itens_sem_preco; $('option-flyers').checked = state.opcoes.encartes_auto;
-  $('option-direct').checked = state.opcoes.lojas_diretas; $('option-leaflets').checked = state.opcoes.folhetos; $('backup-auto').checked = state.opcoes.backup_auto !== false;
-  renderReadLimits();
+  $('backup-auto').checked = state.opcoes.backup_auto !== false;
+  renderReadLevel();
   renderRestockOptions();
   $('on-delivery').checked = state.online.mercados_entrega;
   renderDeliveryKm();
   renderStages();
 }
 // a ordem da busca (fim de Mais › Lojas) mostra só as etapas ligadas em Mais › Configurações › Opções
-function renderStages(){
+export function renderStages(){
   var r = document.documentElement, o = state.opcoes;
-  r.classList.toggle('no-direct', !o.lojas_diretas); r.classList.toggle('no-leaflets', !o.folhetos); r.classList.toggle('no-items', !o.itens_sem_preco);
+  r.classList.toggle('no-leaflets', !o.folhetos); r.classList.toggle('no-items', !o.itens_sem_preco);
 }
 // lojas com busca direta: se atendem o CEP e qual loja
 var DIRECT_ONES = null;
@@ -209,8 +199,9 @@ $('use-ai').addEventListener('change', function(){
 // ----- CorrerIA: os apps no WhatsApp e em qualquer IA com MCP (sem depender da IA daqui) -----
 export var CORRERIA_ST = null;
 export function setCORRERIAST(v) { return (CORRERIA_ST = v); }
+export function correriaOn(){ return !!(state && (state.correria === undefined ? CORRERIA_ST && CORRERIA_ST.ligada : state.correria)); }
 export function renderCorreria(){
-  var on = !!(state && state.correria), u = CORRERIA_ST && CORRERIA_ST.ultimo;
+  var on = correriaOn(), u = CORRERIA_ST && CORRERIA_ST.ultimo;
   $('correria').checked = on;
   $('ai-source').textContent = ofHome().aiSource(on);
   // embaixo da chave, o que o recurso faz (nunca «Ligado» ou «Desligado»). O que a pessoa faz; ligado, o último uso ou, sem uso, o que
@@ -228,11 +219,8 @@ $('correria').addEventListener('change', function(){
 $('sensors').addEventListener('change', function(){
   state.sensores = this.checked; save(this.checked ? 'Sensores ligados' : 'Sensores desligados'); renderSettings(); renderUsage();
 });
-$('option-items').addEventListener('change', function(){ state.opcoes.itens_sem_preco = this.checked; save('Opção salva'); renderStages(); });
-$('option-flyers').addEventListener('change', function(){ state.opcoes.encartes_auto = this.checked; save('Opção salva'); renderReadLimits(); });
+$('option-up-to-date').addEventListener('change', function(){ state.lojas_em_dia = this.checked; save(this.checked ? 'As lojas ficam em dia' : 'As lojas só mudam quando você pedir'); renderStoresOp(); });
 $('backup-auto').addEventListener('change', function(){ state.opcoes.backup_auto = this.checked ? undefined : false; renderBackups(); save(this.checked ? 'Backup sozinho ligado' : 'Backup sozinho desligado'); });
-$('option-direct').addEventListener('change', function(){ state.opcoes.lojas_diretas = this.checked; save(this.checked ? 'Busca direta ligada' : 'Busca direta desligada'); renderStages(); renderList(); });
-$('option-leaflets').addEventListener('change', function(){ state.opcoes.folhetos = this.checked; save(this.checked ? 'Folhetos ligados' : 'Folhetos desligados'); renderReadLimits(); renderStages(); renderFlyers(); });
 $('on-delivery').addEventListener('change', function(){
   state.online.mercados_entrega = this.checked; save(this.checked ? 'Mercados que entregam: ligado' : 'Mercados que entregam: desligado');
   renderDeliveryKm(); if (this.checked) refreshesRegion();

@@ -17,9 +17,9 @@ A busca é guardada por etapa. Se a cota da IA acabar no meio, ou o EconomIA rei
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/escolher-marca.webp" width="260" alt="A janela Escolher a marca"></p>
 
-Para o item sem marca, como «Leite», o **Buscar item** abre a janela **Escolher a marca**: cada produto das lojas com busca no site, com a foto, o preço e o preço por litro, quilo, metro ou unidade, do mais em conta para o mais caro. O pacote, como o «6x1L», também entra nessa conta. Toque num: ele entra no lugar do item, com **Desfazer**. A busca leva cerca de 1 minuto e fica guardada por algumas horas.
+Para o item sem marca, como «Leite», o **Achar o preço** abre a janela **Escolher a marca**: cada produto das lojas com busca no site, com a foto, o preço e o preço por litro, quilo, metro ou unidade, do mais em conta para o mais caro. O pacote, como o «6x1L», também entra nessa conta. Toque num: ele entra no lugar do item, com **Desfazer**. A busca leva cerca de 1 minuto e fica guardada por algumas horas.
 
-- Ela precisa da **Busca direta nas lojas**, em Mais › Configurações › Opções.
+- **Qualquer marca serve**, no alto da janela, procura o preço do item como ele está.
 - O item é sem marca quando tem de 1 a 3 palavras, nenhuma é uma marca conhecida, não veio do código de barras e não se compra a granel, como as frutas e o açougue.
 - Com o InventarIA, os amados ficam no alto e os odiados, no fim. O coração e o polegar marcam o produto lá.
 
@@ -107,7 +107,7 @@ A Farmácia Popular é o programa do Ministério da Saúde que dá remédios de 
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/remedio-mais-barato.webp" width="260" alt="A chave O mesmo remédio, mais barato e o ICMS"></p>
 
-Ligue em **Mais › Configurações › Opções › Lista de compras** (desligado de início). O remédio da lista ganha:
+Liga sozinho quando há um remédio com a dose na lista, e desliga em **Mais › Configurações › Opções › Lista de compras**. O remédio da lista ganha:
 
 - **Os genéricos**: quantos têm a mesma substância, dose, forma e quantidade, e o mais barato que o EconomIA já viu nas farmácias que você acompanha, já com o seu desconto na loja. **Procurar genéricos** mostra só os iguais; tocar num troca o item, com **Desfazer**.
 - **Preço máximo por lei**: o maior que a farmácia pode cobrar no seu estado. Acima dele, fica em vermelho. O frete não entra nessa conta. O remédio de preço livre não tem.
