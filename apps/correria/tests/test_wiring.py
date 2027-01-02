@@ -11,27 +11,32 @@ import context as X  # noqa: E402
 
 APP = os.path.dirname(os.path.abspath(X.__file__))
 SAYS = """import context as c
-print(c.AIR.simulated, c.SPEECH.simulated, c.AGENT.simulated, [c.CHROME.token], [c.VOICE_PT.token], [c.PLAN.timezone], c.nasa.PHOTO.address())"""
+from ai import provider_apis as p
+print(c.AIR.simulated, c.SPEECH.simulated, c.AGENT.simulated, [c.CHROME.token], [c.VOICE_PT.token], [c.PLAN.timezone], c.nasa.PHOTO.address())
+print(p.GEMINI_API, p.CLAUDE_API, [p.OPENAI_API])"""
+COMPANIES = ("CORRERIA_GEMINI_API", "CORRERIA_CLAUDE_API", "CORRERIA_OPENAI_API")
 
 
 class TheStart(unittest.TestCase):
     def start(self, **env):
         base = temp_folder()
-        full = {k: v for k, v in os.environ.items() if k not in ("CORRERIA_DEV", "SUPERVISOR_TOKEN", "TZ", "CORRERIA_NASA")}
+        full = {k: v for k, v in os.environ.items() if k not in ("CORRERIA_DEV", "SUPERVISOR_TOKEN", "TZ", "CORRERIA_NASA", *COMPANIES)}
         for k, sub in (("CORRERIA_DATA", "data"), ("CORRERIA_SHARE", "share"), ("CORRERIA_SSL", "ssl")):
             full[k] = os.path.join(base, sub)
             os.makedirs(full[k])
         r = subprocess.run([sys.executable, "-B", "-c", SAYS.replace("c.nasa.PHOTO", "__import__('board.nasa', fromlist=['x']).PHOTO")], cwd=APP, env={**full, **env}, capture_output=True, text=True, check=True)
-        return r.stdout.splitlines()[-1].split()
+        return [line.split() for line in r.stdout.splitlines()[-2:]]
 
     def test_what_is_made_up(self):
         """A casa de mentira só vale no computador, sem o Home Assistant: nem numa casa de verdade sem ele, nem com ele ligado."""
-        on_computer = self.start(CORRERIA_DEV="1", TZ="America/Manaus", CORRERIA_NASA="http://nasa.exemplo")
+        on_computer, companies = self.start(CORRERIA_DEV="1", **dict.fromkeys(COMPANIES, "http://ia.exemplo"), TZ="America/Manaus", CORRERIA_NASA="http://nasa.exemplo")
         self.assertEqual(on_computer, ["True", "True", "True", "['']", "['']", "['America/Manaus']", "http://nasa.exemplo"])
-        with_home = self.start(CORRERIA_DEV="1", SUPERVISOR_TOKEN="inventado")
+        self.assertEqual(companies, ["http://ia.exemplo", "http://ia.exemplo", "['http://ia.exemplo']"], "nos testes, nenhuma IA de verdade")
+        with_home, companies = self.start(CORRERIA_DEV="1", SUPERVISOR_TOKEN="inventado")
         self.assertEqual(with_home[:6], ["False", "False", "False", "['inventado']", "['inventado']", "['']"])
         self.assertTrue(with_home[6].startswith("https://"))
-        self.assertEqual(self.start()[:3], ["False"] * 3)
+        self.assertEqual(companies, ["https://generativelanguage.googleapis.com/{v}", "https://api.anthropic.com", "['']"])
+        self.assertEqual(self.start()[0][:3], ["False"] * 3)
 
 
 class TheTools(unittest.TestCase):
