@@ -81,6 +81,7 @@ class Base(unittest.TestCase):
             texts, solid = [x for x in page if x["kind"] == "text"], [x for x in page if x["kind"] in ("bar", "icon", "ring")]
             for x in page:
                 self.assertTrue(LEFT - 0.01 <= x["left"] and x["right"] <= RIGHT + 0.6 and LEFT <= x["top"] + 0.01 and x["bottom"] <= HEIGHT - FOOT + 0.6, ("fora da folha", n, x))
+            self.assertEqual([x for x in page if x["kind"] == "line" and x["bottom"] - x["top"] > 0.01], [], "linha torta")
             for i, a in enumerate(texts):
                 for b in texts[i + 1:]:
                     self.assertFalse(touch(a, b), ("texto em cima de texto", a["text"], b["text"]))
@@ -113,14 +114,14 @@ LATE = [{"nome": "Ronda da casa", "onde": "Quarto", "dias": 68, "prazo": 30}, {"
 COUNTS = [{"nome": "Sala", "vezes": 8, "ultima": "25/12/2026 10:00"}, {"nome": LONG, "vezes": 4}, {"nome": "Quarto", "vezes": 1}]
 HISTORY = [{"quando": "25/12/2026 10:00", "nome": LONG if n % 3 == 1 else "Ronda da casa", "onde": "Sala", "pessoa": "Ana"} for n in range(5)]
 HOUSE = [{"id": "saude_da_casa", "titulo": "Saúde da casa", "frase": "A casa vai bem.", "sinal": "bom", "nota": 80, "apps": [{"nome": "GerencIA", "ruins": 1, "total": 4}, {"nome": "ResolvIA", "ruins": 0, "total": 3}],
-          "linhas": [{"titulo": LONG, "nome": "GerencIA", "detalhe": "sexta", "valor": "R$ 1.234"}, {"titulo": "Atrasadas", "valor": "5"}], "faltam": ["O MemorIA não respondeu agora. " + LONG]},
+          "linhas": [{"titulo": LONG, "nome": "GerencIA", "detalhe": "sexta", "valor": "R$ 1.234"}, {"titulo": "Comprida", "nome": "GerencIA", "detalhe": LONG + LONG, "valor": "R$ 9"}, {"titulo": "Atrasadas", "valor": "5"}], "faltam": ["O MemorIA não respondeu agora. " + LONG]},
          {"id": "carga_por_pessoa", "titulo": "Carga por pessoa", "frase": LONG + ". " + LONG, "sinal": "ruim", "pessoas": [
              {"nome": "Ana", "texto": "8 feitas", "numeros": [{"id": "feitas_30_dias", "valor": 8}, {"id": "atrasadas", "valor": 90}], "atrasadas": 1}, {"nome": "Beto", "texto": LONG + " " + LONG, "numeros": [{"id": "feitas_30_dias", "valor": 2}]}]},
          {"id": "o_que_piorou", "titulo": "O que piorou", "linhas": [{"titulo": "Atrasadas", "nome": "ResolvIA", "antes": "2", "agora": "5"}]},
-         {"id": "orcamento_realizado", "titulo": "Orçamento × realizado", "linhas": [{"titulo": "Mercado", "realizado": 1300, "orcamento": 1000, "acima": True, "texto_realizado": "R$ 1.300", "texto_orcamento": "R$ 1.000", "outros": [{"nome": "EconomIA", "valor": "R$ 900"}]},
+         {"id": "orcamento_realizado", "titulo": "Orçamento × realizado", "linhas": [{"titulo": "Mercado", "realizado": 1300, "orcamento": 1000, "acima": True, "texto_realizado": "R$ 1.300", "texto_orcamento": "R$ 1.000", "outros": [{"nome": "EconomIA", "valor": "R$ 900"}]}, {"titulo": "Lazer", "realizado": 80, "orcamento": 100, "acima": False, "texto_realizado": "R$ 80", "texto_orcamento": "R$ 100", "outros": [{"nome": LONG, "valor": LONG}]},
                                                                                      {"titulo": "Farmácia", "realizado": 50, "orcamento": 100, "acima": False, "texto_realizado": "R$ 50", "texto_orcamento": "R$ 100"}]},
          {"id": "acaba_14_dias", "titulo": "O que acontece em 14 dias", "linhas": [{"titulo": "Contas", "nome": "GerencIA", "detalhe": "duas", "valor": "77", "sinal": "ruim"}, {"titulo": "Prazos", "valor": "88", "sinal": "neutro"}]},
-         {"id": "vazio", "titulo": "Sem números", "vazio": ["O gráfico aparece com 2 meses fechados de histórico. " + LONG, "Atualize o MemorIA."]}]
+         {"id": "vazio", "titulo": "Sem números. " + LONG, "vazio": ["O gráfico aparece com 2 meses fechados de histórico. " + LONG, "Atualize o MemorIA."]}]
 
 
 class TheReport(Base):
@@ -192,6 +193,7 @@ class TheReport(Base):
         doc = self.draw(atrasadas=LATE)
         self.near((doc.says("Ronda da casa — Quarto")["left"], doc.says("há 68 dias (prazo 30 d)")["right"], doc.says("nunca feita")["right"]), (LEFT, RIGHT, RIGHT))
         self.assertEqual(doc.says("nunca feita")["color"], RED)
+        self.near(doc.says("Ronda da casa — Quarto")["base"], doc.says("há 68 dias (prazo 30 d)")["base"])
 
     def test_the_title_of_a_part(self):
         """O ícone na margem, o nome ao lado e uma linha embaixo, de ponta a ponta."""
@@ -221,6 +223,7 @@ class TheReport(Base):
         self.near((doc.says("1 de 4 pede atenção")["right"], doc.says("tudo bem")["right"]), (RIGHT, RIGHT))
         for name in ("GerencIA", "ResolvIA"):
             label = next(x for x in doc.found("text") if x["text"] == name)
+            self.near(label["base"], doc.says("1 de 4 pede atenção" if name == "GerencIA" else "tudo bem")["base"])
             self.assertTrue(label["left"] == LEFT and any(label["top"] < b["top"] and b["bottom"] < label["bottom"] + 1 for _, b in self.rails(doc)), name)
         self.assertTrue(150 < back["left"] < 160 and RIGHT - 145 < back["right"] < RIGHT - 130)
         self.assertTrue(3 < doc.says("de 100")["left"] - doc.says("80")["right"] < 10)
@@ -236,7 +239,7 @@ class TheReport(Base):
         doc = self.chart(1)
         (ana, back), (beto, _) = self.rails(doc)
         self.near((ana["right"], back["right"], (beto["right"] - beto["left"]) / (back["right"] - back["left"])), (RIGHT, RIGHT, 1 / 4), 0.6)
-        self.assertTrue(150 < back["left"] < 160)
+        self.assertTrue(150 < back["left"] < 160 and doc.says("Ana")["top"] < back["top"] and back["bottom"] < doc.says("Ana")["bottom"] + 1)
         self.assertEqual((doc.says("8 feitas")["color"] == RED, doc.says("8 feitas")["left"]), (True, LEFT))
         self.assertEqual(self.rails(self.chart(1, pessoas=[{"nome": "Ana", "texto": "nada", "numeros": []}])), [])
         one = self.rails(self.chart(1, pessoas=[{"nome": n, "texto": "x", "numeros": [{"id": "feitas_30_dias", "valor": v}]} for n, v in (("Ana", 1), ("Beto", 0))]))
@@ -246,12 +249,14 @@ class TheReport(Base):
         """A barra é o gasto e o risco é a média, na mesma régua; acima da média, em vermelho."""
         doc = self.chart(3)
         marks = [b for b in doc.found("bar") if abs(b["right"] - b["left"] - 1.6) < 0.01]
-        for (bar, back), mark, spent, average, color in zip(self.rails(doc), marks, (1, 0.5), (1000 / 1300, 1), (RED, RGB)):
+        for (bar, back), mark, spent, average, color in zip(self.rails(doc), marks, (1, 0.8, 0.5), (1000 / 1300, 1, 1), (RED, RGB, RGB)):
             wide = back["right"] - back["left"]
             self.near(((bar["right"] - bar["left"]) / wide, ((mark["left"] + mark["right"]) / 2 - back["left"]) / wide, back["right"]), (spent, average, RIGHT))
             self.near(bar["color"], color)
             self.assertTrue(mark["top"] < bar["top"] - 1 and bar["bottom"] + 1 < mark["bottom"])
             self.near(mark["top"] + mark["bottom"], bar["top"] + bar["bottom"])
+        for name, (_, back) in zip(("Mercado", "Lazer", "Farmácia"), self.rails(doc)):
+            self.assertTrue(doc.says(name)["top"] < back["top"] and back["bottom"] < doc.says(name)["bottom"] + 1, name)
         for text in ("R$ 1.300 de R$ 1.000 · EconomIA: R$ 900", "R$ 50 de R$ 100"):
             self.near(doc.says(text)["left"], self.rails(doc)[0][1]["left"])
         legend, text = marks[-1], doc.says("a média do gasto da casa nos 3 últimos meses")
@@ -287,7 +292,54 @@ class TheReport(Base):
         with mock.patch.object(R.pdf, "Document", Drawing), mock.patch.object(R, "top_edge", lambda *a: 120), mock.patch.object(R.pdf_parts, "foot"):
             R.generate_pdf(report(), COLOR, NOW, hidden_items=R.CARDS)
         self.assertEqual((Drawing.last.says(R.NO_CARDS)["left"], len(Drawing.last.pages[0])), (LEFT, 1))
+        self.assertGreaterEqual(Drawing.last.says(R.NO_CARDS)["top"], 120)
         self.check(Drawing.last)
+
+    def test_the_foot(self):
+        with mock.patch.object(R.pdf, "Document", Drawing), mock.patch.object(R, "top_edge", lambda *a: 120), mock.patch.object(R.pdf_parts, "foot") as foot:
+            R.generate_pdf(report(), COLOR, NOW)
+        self.near(foot.call_args.args[1:3], (LEFT, RIGHT))
+        self.near(foot.call_args.args[3] + foot.call_args.args[4], RGB + DARK)
+
+    def test_the_top(self):
+        """O que foi contado, o período e quando, numa linha; o que não cabe ao lado do nome vai para a de baixo. O desenho da marca fica no meio do quadrado dela."""
+        for parts, rows in ((["3 rondas feitas", "", "Tudo"], ["3 rondas feitas · Tudo"]), ([LONG, "Tudo", "hoje"], [LONG, "Tudo · hoje"]),
+                            ([LONG, "Tudo"], [LONG, "Tudo"]), ([], [""])):
+            with mock.patch.object(R.pdf_parts, "top_edge", return_value=100) as top:
+                self.assertEqual(R.top_edge(None, LEFT, LEFT, RIGHT - LEFT, RGB, "Relatório", parts), 114, "14 de espaço depois do cartão")
+            self.assertEqual(top.call_args.args[8], rows)
+            self.near(top.call_args.args[4], DARK)
+        with mock.patch.object(R.pdf_parts, "brand") as brand:
+            top.call_args.args[9](None, 50, 70, 20, RGB)
+        self.assertEqual(brand.call_args.args[1:3], (60, 80))
+
+    def test_the_arc(self):
+        """Do alto, no sentido do relógio: um quarto para à direita, a metade embaixo, três quartos à esquerda; cheio é o anel inteiro."""
+        end = lambda path: (path.split("A10 10 0 ")[1][0], *map(float, path.split('"')[1].split()[-2:]))  # noqa: E731
+        for done, big, x, y in ((1, "0", 22, 12), (2, "0", 12, 22), (3, "1", 2, 12)):
+            self.assertEqual(end(R.ring_svg(done, 4)), (big, x, y))
+        self.assertEqual((R.ring_svg(4, 4), R.ring_svg(0, 4), R.ring_svg(0, 0), R.ring_svg(1, 1)), ('<circle cx="12" cy="12" r="10"/>', "", "", '<circle cx="12" cy="12" r="10"/>'))
+
+    def test_the_color_of_the_house(self):
+        for color, used in (("#123456", "#123456"), ("123456", COLOR), ("#123", COLOR), ("vermelho", COLOR), (None, COLOR), ("abcdefg", COLOR)):
+            self.assertEqual(R.pdf_color(color), pdf.rgb_color(used), color)
+
+
+class TheData(unittest.TestCase):
+    def test_the_names(self):
+        """O nome de agora; o da ronda que saiu, pelo que se sabe; e sem nenhum, o id ou «Ronda»."""
+        rows = [{"ronda": "casa", "em": "2026-12-20T10:00", "pessoa": "Ana"}, {"ronda": "antiga", "em": "2026-12-21"}, {"em": "2026-12-22"}, {"ronda": "casa"}]
+        late = [{"ronda": "casa", "atrasada": True}, {"ronda": "x", "nome": "Do aviso", "atrasada": True}, {"atrasada": True}]
+        d = R.report_data(rows, [{"id": "casa", "nome": "Ronda da casa"}, {"id": "nova"}, {"nome": "sem id"}], late, {"casa": 30}, now=NOW)
+        self.assertEqual(d["opcoes"], [{"id": "casa", "nome": "Ronda da casa"}, {"id": "nova", "nome": "nova"}, {"id": "antiga", "nome": "antiga"}])
+        self.assertEqual([(x["nome"], x["em"]) for x in d["historico"]], [("Ronda", "2026-12-22"), ("antiga", "2026-12-21"), ("Ronda da casa", "2026-12-20T10:00")])
+        self.assertEqual([x["nome"] for x in d["atrasadas"]], ["Ronda da casa", "Do aviso", "Ronda"])
+        self.assertEqual({x["id"]: x["prazo"] for x in d["por_ronda"]}, {"casa": 30, "antiga": 0, "": 0})
+        self.assertEqual(R.report_data(None, None, None, now=NOW)["opcoes"], [])
+
+    def test_a_day(self):
+        self.assertEqual([R._br(d) for d in (NOW, NOW.date(), "ontem", None)], ["25/12/2026", "25/12/2026", "ontem", ""])
+        self.assertEqual([R._time(t)[0] for t in ("2026-12-25T10:00", "ontem de manhã cedo", None)], ["25/12/2026 10:00", "ontem de manhã c", ""])
 
 
 if __name__ == "__main__":
