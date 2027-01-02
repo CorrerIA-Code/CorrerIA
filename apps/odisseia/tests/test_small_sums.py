@@ -105,6 +105,18 @@ class Together(unittest.TestCase):
         self.assertEqual(s.view(ANA, valid)["ids"], ["b", "c", "d"])
 
 
+    def test_a_escolha_esquecida_acaba_em_tres_horas(self):
+        clock, valid = [0], ["a", "b", "c"]
+        s = choose_together.TogetherSession(lambda: clock[0])
+        s.start(ANA, [BETO], valid, [ANA, BETO], valid)
+        clock[0] = 2 * 3600 + 3540
+        s.vote(ANA, "a", True, valid)
+        clock[0] += 3 * 3600 - 60
+        self.assertIsNotNone(s.view(BETO, valid), "conta do último voto")
+        clock[0] += 120
+        self.assertIsNone(s.view(BETO, valid))
+
+
 class Ratings(unittest.TestCase):
     def test_enquanto_espera_a_tela_diz_por_que(self):
         for error in ("As consultas do dia acabaram.", ""):

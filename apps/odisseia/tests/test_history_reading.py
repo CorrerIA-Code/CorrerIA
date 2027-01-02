@@ -42,7 +42,7 @@ class Pasted(unittest.TestCase):
         self.assertEqual(names("Título\nRio Lua\nMar Alto"), ["Mar Alto", "Rio Lua"], "este é o nome da coluna")
 
     def test_as_virgulas_de_alguns_nomes(self):
-        self.assertEqual(names("Pedro, Ana, e o Mar\nRio Lua\nMar Alto\nFarol, Torre, e Vento\nVale Cinza"), ["Farol, Torre, e Vento", "Mar Alto", "Pedro, Ana, e o Mar", "Rio Lua", "Vale Cinza"])
+        self.assertEqual(names("Davi, Ana, e o Mar\nRio Lua\nMar Alto\nFarol, Torre, e Vento\nVale Cinza"), ["Davi, Ana, e o Mar", "Farol, Torre, e Vento", "Mar Alto", "Rio Lua", "Vale Cinza"])
 
     def test_um_texto_comprido_nao_e_um_titulo(self):
         self.assertEqual(names("Rio Lua\n" + "Uma família cruza o país num ônibus velho " * 6), ["Rio Lua"])

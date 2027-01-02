@@ -39,4 +39,10 @@ testes, os perfis do Chromium do Playwright e o que os processos filhos criam) n
 | `test_news.py` | as novidades da versão: o que sai do CHANGELOG.md (igual nos apps em Python) |
 | `test_automatic_backup.py` | o Criar backup sozinho (um por semana, quando não cria, o disco quase cheio, o laço, as opções do CorrerIA) e a rota das novidades da versão |
 | `test_screen_version.py` | o Novidades da versão, no Sobre, e o Criar backup sozinho, nos Dados |
+| `test_title_kept.py`, `test_list_everyday.py`, `test_small_sums.py` | o que um título guarda e o que cada mudança vale no limite; a lista no dia a dia (as capas, a busca, o que andou, as cópias); as contas pequenas |
+| `test_report_numbers.py`, `test_report_layout.py` | os números do Relatório no limite de cada conta; o PDF medido, peça por peça: nada fora da folha nem em cima de outro texto, as barras do tamanho do número |
+| `test_history_reading.py`, `test_history_into_list.py` | o Importar o que já vi com o arquivo torto, e do título achado até a lista |
+| `test_sources_answers.py`, `test_stores_answers.py`, `test_kindle_answers.py` | as fontes, as lojas e a Amazon quando a resposta vem torta ou pela metade (as respostas são do próprio teste) |
+| `test_stores_rounds.py`, `test_leaving_limits.py` | o laço das lojas e dos preços; o que sai do streaming, as sagas e os avisos |
+| `test_ai_replies.py`, `test_house_and_server.py` | o que a IA lê e ouve de volta; o que o servidor recebe, as pessoas, os sensores e a cota dos livros |
 | `test_screen_cov_*.py` | cada tela em muitos estados, com o servidor de verdade e a resposta mudada pelo caso (o `screen_states.py`): os botões que o servidor recusa (`recusas`), as Configurações (`config`), a importação, o Escolher juntos, as fichas e o caminho que chega antes dos dados (`estados`) |

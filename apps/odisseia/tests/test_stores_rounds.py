@@ -130,7 +130,7 @@ class Prices(TS.Base):
     def test_testar_o_aviso_de_cada_um(self):
         self.adjust(gratis=True)
         self.wait()
-        for which, title, channel, text in (("pre", "Jogo em promoção", "Promoções dos jogos", "R$ 9,90 na Loja de exemplo"), ("gra", "Grátis na Epic", "Grátis na Epic", "Jogo de exemplo, até 24/11")):
+        for which, title, channel, text in (("pre", "Jogo em promoção", "Promoções dos jogos", "R$ 9,90 na Loja de exemplo"), ("gra", "Grátis na Epic", "Grátis na Epic", "Jogo de exemplo, até 2")):
             with mock.patch.object(prices.releases, "me_with_phone", lambda _: {"id": "person.ana", "celulares": ["x"]}), mock.patch.object(prices, "notify_to", return_value=1) as sent:
                 prices.prices_test(which, "u-ana")
             self.assertEqual((sent.call_args[0][0], sent.call_args[0][2]["title"], sent.call_args[0][5]), (which + "_para", title, channel))

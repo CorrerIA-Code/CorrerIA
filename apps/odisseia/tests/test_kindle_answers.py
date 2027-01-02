@@ -1,9 +1,12 @@
 """O Kindle com a Amazon respondendo de outro jeito: o desvio que pede para entrar de novo e o que não pede, o livro que não diz a posição ou o fim, e o que a pessoa vê depois.
 A Amazon é a de mentira do test_kindle.py, com o relógio de hoje em dia."""
+import io
 import json
 import os
 import tempfile
 import unittest
+import urllib.error
+from unittest import mock
 
 from tests import support  # noqa: F401 (vem antes: põe a pasta do app e a dos dados)
 from tests import test_kindle as TK
@@ -43,6 +46,12 @@ class Answers(unittest.TestCase):
         self.a.change = {"/kindle-library/search": (401, "", b"")}
         self.error("sessao", lambda: K.read({**self.s, "cookies_em": NOW}, now=NOW))
 
+    def test_o_desvio_chega_com_o_endereco(self):
+        answer = lambda code, hdr: urllib.error.HTTPError("http://x", code, "", hdr, io.BytesIO(b"texto"))  # noqa: E731
+        for hdr, goes in (({"Location": "https://www.amazon.com.br/ap/signin"}, "https://www.amazon.com.br/ap/signin"), ({}, "")):
+            with mock.patch.object(K._opener, "open", side_effect=answer(302, hdr)):
+                self.assertEqual(K._open("GET", "https://ler.amazon.com.br/", {}, None), (302, goes, b"texto"))
+
     def test_o_que_nao_acaba_com_a_entrada(self):
         self.error("mudou", self.library((302, "https://ler.amazon.com.br/manutencao", b"")))
         self.error("mudou", self.library((402, "", b"")))
@@ -80,6 +89,15 @@ class Answers(unittest.TestCase):
         self.assertEqual(self.read()[0][0]["pct"], 25.0, "a posição 500, que a Amazon disse, de 2.000")
         self.a.change = {"startReading": (200, "", page(metadataUrl="https://x.s3.amazonaws.com/a.jsonp")), "/?asin=": self.a.change["/?asin="]}
         self.assertEqual(self.read()[0][0]["pct"], 0.9, "a posição 9, da página, dos 1.000 do arquivo do tamanho")
+
+    def test_a_leitura_mais_nova_entre_os_aparelhos(self):
+        reads = [{"position": 700, "syncTime": 1_764_000_000_000}, {"position": 250, "syncTime": 1_765_000_000_000}, {"position": 900}, None]
+        self.a.change = {"startReading": (200, "", page(lastPageReadData=reads, metadataUrl="https://x.s3.amazonaws.com/a.jsonp"))}
+        self.assertEqual(self.read()[0][0]["pct"], 25.0, "a do último aparelho, também quando ela voltou a página")
+
+    def test_sem_a_posicao_em_lugar_nenhum(self):
+        self.a.change = {"startReading": (200, "", page(metadataUrl="https://x.s3.amazonaws.com/a.jsonp"))}
+        self.assertEqual(self.read(TWO)[0][1]["pct"], 12.0)
 
     def test_sem_a_posicao_fica_a_da_biblioteca(self):
         self.a.change = {"amazonaws.com": (404, "", b"")}

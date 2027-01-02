@@ -1,6 +1,8 @@
 """O que a IA lê e o que ela ouve de volta: as ferramentas com uma casa pequena (o plural, a porcentagem, a ordem, o que saiu hoje), o catálogo que vai no pedido, a conferência antes do
 Sim e de quem é a conversa. Nenhuma IA é chamada; a casa é inventada; o agora é 24/11/2026, 10h."""
+import base64
 import json
+import os
 import unittest
 from datetime import date, datetime, timedelta
 from unittest import mock
@@ -182,7 +184,7 @@ class TheAgent(unittest.TestCase):
 
     def test_quantas_mudancas_de_uma_vez(self):
         action = lambda k: {"ferramenta": "adicionar", "argumentos": {"nome": f"Filme {k}"}, "resumo": f"Pôr Filme {k}"}  # noqa: E731
-        for n, more in ((IA.MAX_ACTIONS, None), (IA.MAX_ACTIONS + 1, "Mais 1 ficam para depois")):
+        for n, more in ((IA.MAX_ACTIONS, None), (IA.MAX_ACTIONS + 2, "Mais 2 ficam para depois")):
             r = self.speak("põe estes", {"chamar": [action(k) for k in range(n)]})
             self.assertEqual((len(r["pendente"]), "ficam para depois" in r["resposta"]), (IA.MAX_ACTIONS, bool(more)))
             self.assertIn(more or "", r["resposta"])
@@ -222,6 +224,12 @@ class Conversation(Base):
             conversation.talk({"texto": "oi"}, "")
         self.assertEqual(sent, [3], "duas de 50 mil letras e a de agora")
 
+    def test_uma_foto_do_celular_cabe(self):
+        photo = lambda mb: {"tipo": "image/jpeg", "b64": base64.b64encode(b"\xff\xd8\xff" + b"0" * int(mb * 1024 * 1024)).decode()}  # noqa: E731
+        self.assertEqual(len(conversation._conversation_photo(photo(7))[0][0]), 7 * 1024 * 1024 + 3)
+        for bad in (photo(12), {"tipo": "image/jpeg", "b64": ""}):
+            self.assertRaisesRegex(ValueError, "não veio ou é grande demais", conversation._conversation_photo, bad)
+
     def test_o_que_deu_e_o_que_nao_deu(self):
         action = lambda name: {"ferramenta": "apagar", "argumentos": {"titulo": name}, "resumo": f"Apagar {name}"}  # noqa: E731
         S.add({"tipo": "filme", "tmdb": 101})
@@ -230,13 +238,19 @@ class Conversation(Base):
             last = conversation.confirm(True, "")["mensagens"][-1]
             self.assertEqual(("Feito:" in last["texto"], "Não deu:" in last["texto"], last.get("erro")), (done, True, error))
 
+    def test_a_lembranca_que_nao_coube(self):
+        for summary, said in (("Lembrar da sexta", "Lembrar da sexta: cheia"), (None, "Lembrar: cheia")):
+            conversation.write_conversation({"mensagens": [{"papel": "ia", "texto": "Vou fazer isto", "sim": True}], "pendente": [{"ferramenta": "lembrar", "argumentos": {"fato": "sexta é dia de filme"}, "resumo": summary}]})
+            with mock.patch.object(conversation.ai_memory, "remember", side_effect=ValueError("cheia")):
+                self.assertEqual(conversation.confirm(True, "")["mensagens"][-1]["texto"], "Não deu:\n- " + said)
+
     def test_os_titulos_da_mensagem_com_o_ano(self):
         asked = []
 
         def fetch(name, kind):
             asked.append((name, kind))
             return [{"tipo": "filme", "tmdb": y, "nome": name, "original": "", "ano": y} for y in (2021, 1984)]
-        titles = {"titulos": [{"nome": "Só", "ano": 1984, "tipo": "filme"}, {"nome": "Mar", "ano": None}, {"nome": "X"}, {"nome": "só"}]}
+        titles = {"titulos": [{"nome": "Só", "ano": 1984, "tipo": "filme"}, {"nome": "Mar", "ano": None}, {"nome": "X"}, {"nome": "só", "ano": 1984, "tipo": "filme"}]}
         with mock.patch.object(requests, "simulated", lambda *_: False), mock.patch.object(requests, "ai_call", lambda *a: json.dumps(titles)), mock.patch.object(conversation.search, "fetch", fetch):
             r = conversation.read_titles({"texto": "Só (1984) e Mar"})
         self.assertEqual([(x["nome"], x["ano"]) for x in r["resultados"]], [("Só", 1984), ("Mar", 2021)], "duas letras já são um nome")
@@ -276,6 +290,23 @@ class Used(Base):
             self.assertRaises(F.ToolError, self.use, "adicionar", {"nome": "Farol"})
         self.assertEqual(asked, ["serie", "", "jogo"], "com um tipo só ligado, é ele")
 
+    def test_desfazer_o_apagar_por_meia_hora(self):
+        S.add({"tipo": "filme", "tmdb": 101})
+        clock = [1_795_500_000.0]
+        with mock.patch.object(tools.time, "time", lambda: clock[0]):
+            for minutes, back in ((29, True), (31, False)):
+                self.use("apagar", {"titulo": "A Grande Viagem"})
+                clock[0] += minutes * 60
+                if back:
+                    self.assertIn("A Grande Viagem", self.use("desfazer_apagar"))
+                else:
+                    self.assertRaisesRegex(F.ToolError, "nos últimos 30 minutos", self.use, "desfazer_apagar")
+
+    def test_como_usar_responde_pelo_manual(self):
+        with mock.patch.object(F.MANUAL, "response", side_effect=lambda question, on: f"{question} | {'livros' in on}"):
+            self.assertEqual(self.use("como_usar", {"pergunta": " Como ligo os livros? "}), "Como ligo os livros? | True")
+        self.assertRaisesRegex(F.ToolError, "pergunta", self.use, "como_usar", {"pergunta": "  "})
+
     def test_a_saga_que_nao_existe(self):
         for key, words in (("parar_saga", "nos títulos da lista"), ("voltar_saga", "entre as que a casa parou de acompanhar")):
             with self.assertRaisesRegex(F.ToolError, f"Não achei a saga «Nada» {words}"):
@@ -294,6 +325,14 @@ class Usage(Base):
         requests.USAGE.record("conversa", 10, 0, 1.0, "acabou", now, quota=True)
         day = requests.USAGE.read()["dias"]["2026-11-24"]
         self.assertEqual((day["erros"], day["cota"]), (0, 1), "o limite do dia não é um erro")
+        requests.USAGE.record("conversa", 10, 0, 1.0, "acabou", now, quota=True)
+        requests.USAGE.record("conversa", 10, 0, 1.0, "fora do ar", now)
+        day = requests.USAGE.read()["dias"]["2026-11-24"]
+        self.assertEqual((day["erros"], day["cota"]), (1, 2))
+
+    def test_a_memoria_da_ia_e_a_de_todos_os_modulos(self):
+        share = os.path.dirname(requests.settings.SHARE_DIR)
+        self.assertEqual(requests.MEMORY_FILE, os.path.join(share, "familia", "memoria_ia.json"))
 
     def test_quanto_a_ia_demorou(self):
         with mock.patch.object(requests, "_ai_ask", lambda *a: ("oi", None)), mock.patch.object(requests.USAGE, "record") as record:
@@ -309,6 +348,20 @@ class Usage(Base):
             self.assertEqual(requests.ai_entity(d, "pesquisa"), "correria.claude")
         with hubs("gemini"), self.assertRaisesRegex(IA.AiError, "não pesquisa na internet"):
             requests.ai_entity(d, "pesquisa")
+
+    def test_as_ias_do_home_assistant(self):
+        states = [{"entity_id": "ai_task.zeta", "attributes": {"friendly_name": "Zeta", "supported_features": 3}}, {"entity_id": "ai_task.alfa", "attributes": {"friendly_name": "Alfa", "supported_features": 1}},
+                  {"entity_id": "ai_task.sem_nome"}, {"entity_id": "light.sala"}, {"attributes": {}}]
+        clock = [1_795_500_000.0]
+        with mock.patch.object(requests, "IA_MOCK", False), mock.patch.object(requests.settings, "TOKEN", "t"), mock.patch.dict(requests._ai_ents, {"v": None, "t": 0}), mock.patch.object(requests.time, "time", lambda: clock[0]), \
+                mock.patch.object(requests, "ai_hubs", lambda d: [{"id": "correria.claude", "central": True}]), mock.patch.object(requests.home_assistant, "ha_get", side_effect=lambda _: list(states)) as asked:
+            got = requests.ai_entities()
+            self.assertEqual([(e["id"], e.get("nome"), e.get("imagens")) for e in got], [("ai_task.zeta", "Zeta", True), ("ai_task.sem_nome", "ai_task.sem_nome", False), ("ai_task.alfa", "Alfa", False), ("correria.claude", None, None)],
+                             "as que leem foto primeiro, e as do CorrerIA no fim")
+            for passed, times in ((30, 1), (31, 2)):
+                clock[0] += passed
+                requests.ai_entities()
+                self.assertEqual(asked.call_count, times, "guardadas por um minuto")
 
     def test_o_motivo_de_a_ia_nao_estar_pronta(self):
         info = lambda ents: mock.patch.object(requests, "ai_entities", side_effect=ents if isinstance(ents, Exception) else lambda d: ents)  # noqa: E731

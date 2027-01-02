@@ -97,7 +97,9 @@ class Names(unittest.TestCase):
     """O nome de cada streaming."""
 
     def test_o_nome_que_a_fonte_da(self):
-        self.assertEqual([ST.recognize(n) for n in ("Amazon Prime Video", "Claro video", "Plano Netflix com anúncios", "Canal Inventado")], ["Prime Video", "Claro tv+", "Netflix", ""])
+        self.assertEqual([ST.recognize(n) for n in ("Amazon Prime Video", "Plano Netflix com anúncios", "Canal Inventado")], ["Prime Video", "Netflix", ""])
+        with mock.patch.dict(ST._now, {"same": {"canal velho": "Canal Novo"}, "alone": {"lume": "Lume"}}):
+            self.assertEqual([ST.recognize(n) for n in ("Canal Velho", "Lume")], ["Canal Novo", "Lume"], "o que mudou de nome, e o que só vale inteiro")
 
     def test_a_assinatura_de_um_servico_que_so_a_casa_tem(self):
         self.assertEqual(ST.from_subscriptions(["Plano Lume anual", "Conta de Sol"], ["Lume", "Sol"]), ["Lume"], "três letras casam com qualquer coisa")

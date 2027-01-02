@@ -11,7 +11,7 @@ from tests.support import S, ask_for
 import settings
 from ai import requests_odisseia as requests
 from integrations import catalogs, correria_odisseia as correria, home_assistant, sensors
-from services import title_rules as R, watch_history as AS
+from services import news, title_rules as R, watch_history as AS
 
 TODAY = date(2026, 11, 24)
 PNG = b"\x89PNG\r\n\x1a\n" + b"0" * 40
@@ -40,6 +40,15 @@ class Requests(unittest.TestCase):
         with mock.patch.object(S.Handler, "body", lambda handler, most=None: room.update(fala=most) or b""), mock.patch.object(requests, "needs_ai"), mock.patch.object(requests.SPEECH, "text", return_value="oi"):
             self.assertEqual(ask_for(self.base, "POST", "/api/fala", b"x")[0], 200)
         self.assertGreaterEqual(room["fala"], S.FALA_M.PCM_MAX)
+
+    def test_um_pedido_comprido_e_o_maior_arquivo_do_importar(self):
+        st, r = ask_for(self.base, "POST", "/api/titulo", {"acao": "mudar", "id": "x", "campos": {"notas": "a" * 900_000}})
+        self.assertEqual((st, r["erro"]), (400, "Esse título não está mais na lista."), "quase um mega cabe num pedido")
+        said = {}
+        with mock.patch.object(S.Handler, "json_body", lambda handler, most, phrase: said.update(most=most, phrase=phrase) or {}):
+            ask_for(self.base, "POST", "/api/dados/importar", {})
+        self.assertIn("passa de 90 MB", said["phrase"])
+        self.assertEqual(said["most"], 90 * 1024 * 1024 * 4 // 3, "os 90 MB, em base64")
 
     def test_a_capa_da_busca_diz_o_que_e(self):
         for datum, kind in ((support.COVERS["/viagem.jpg"], "image/jpeg"), (PNG, "image/png")):
@@ -112,6 +121,12 @@ class People(unittest.TestCase):
                 self.assertEqual(home_assistant.ha_post("/services/x", {}), answer)
 
 
+    def test_ler_e_mandar_um_aviso(self):
+        with mock.patch.object(home_assistant, "ha_get", return_value="leu") as get, mock.patch.object(home_assistant, "ha_post", return_value="mandou") as post:
+            self.assertEqual((news.NOTICES.rest("GET", "/states"), news.NOTICES.rest("POST", "/services/notify/x", {"message": "oi"})), ("leu", "mandou"))
+        self.assertEqual((get.call_args[0], post.call_args[0]), (("/states",), ("/services/notify/x", {"message": "oi"})))
+
+
 class Sensors(unittest.TestCase):
     """O estado de cada sensor."""
 
@@ -151,11 +166,17 @@ class Books(unittest.TestCase):
         support.clear()
         support.pin_today(self)
 
-    def test_cada_busca_conta_uma(self):
-        before = catalogs.gb_quota()["usadas"]
-        catalogs.gb_did(lambda: [])
-        catalogs.gb_did(lambda: [])
-        self.assertEqual(catalogs.gb_quota()["usadas"], before + 2)
+    def test_cada_pedido_conta_um(self):
+        for n in (1, 2):
+            self.assertEqual(catalogs.gb_did(catalogs.gb_client().details, "gbRioLua01")["nome"], "Rio Lua")
+            self.assertEqual(catalogs.gb_quota()["usadas"], n)
+
+    def test_sem_nenhuma_fonte_diz_o_primeiro_erro(self):
+        offline, late = catalogs.L.BooksError("Sem resposta do Google Books"), catalogs.L.BooksError("Sem resposta da Open Library")
+        for answers, said in (((offline, late), "Sem resposta do Google Books"), (([], late), "Sem resposta da Open Library"), (([], []), "Nenhuma fonte conhece")):
+            with mock.patch.object(catalogs.L, "BrasilAPI", lambda *_: mock.Mock(isbn=lambda _: None)), mock.patch.object(catalogs, "gb_did", side_effect=[answers[0]]), \
+                    mock.patch.object(catalogs, "books_client", lambda answers=answers: mock.Mock(fetch=mock.Mock(side_effect=[answers[1]]))):
+                self.assertRaisesRegex(catalogs.L.BooksError, said, catalogs.book_from_isbn, "9786500000016")
 
     def test_so_o_limite_do_dia_para_a_busca(self):
         clock = 1_795_500_000.0
