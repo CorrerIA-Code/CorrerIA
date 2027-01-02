@@ -1,4 +1,5 @@
 /* A tela Reposição: tudo o que volta, do que acaba antes para o que acaba depois. O que está na hora vem primeiro, com Pôr na lista e Já tenho. */
+import { clickSel } from "./select-many.js";
 import { restockSince, restockUpcoming } from "../helpers/restock-days.js";
 import { appliesFolds } from "../components/folds.js";
 import { IC_PICK, cloneIcon, ARROW, IC_HOME } from "../components/icons.js";
@@ -117,7 +118,7 @@ $('restock-items').addEventListener('error', function(e){
 $('restock-items').addEventListener('click', function(e){
   var find = function(s){ return e.target.closest(s); }, mark = find('[data-selrep]');
   if (mark && SELL && SELL.rep){  // No Selecionar, o toque marca ou desmarca
-    if (SELL.sel[mark.dataset.selrep]) delete SELL.sel[mark.dataset.selrep]; else SELL.sel[mark.dataset.selrep] = true;
+    clickSel(e, mark, 'selrep');
     renderRestock(); return;
   }
   var see = find('[data-ver-foto]'), put = find('[data-restock-put]'), have = find('[data-restock-have]'), take = find('[data-restock-take]'), open = find('[data-rep]');

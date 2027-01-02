@@ -79,28 +79,6 @@
   .tsw{--sw-bg:var(--bg)}
   .h-ic{width:38px;height:38px;border-radius:11px}
   .h-ic svg{width:21px;height:21px}
-  /* O cupom à esquerda e as Listas à direita. Os dois terminam juntos, e as Oportunidades vêm embaixo, na largura toda, em duas colunas com a linha
-     fina entre elas. Sem as listas prontas, o cupom e as Oportunidades lado a lado; um cartão sozinho usa a largura toda */
-  .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"recibo listas" "opps opps";gap:18px;align-items:stretch}
-  .hero:has(> .opps[hidden]){grid-template-areas:"recibo listas"}
-  .hero:has(> .lists-wrap[hidden]){grid-template-areas:"recibo opps"}
-  .hero:has(> .lists-wrap[hidden]):has(> .opps[hidden]){grid-template-areas:"recibo recibo"}
-  /* Com o «Vamos começar», ele ao lado do cupom ou, com as listas prontas, numa linha dele */
-  .hero:has(> #comecar:not([hidden])){grid-template-areas:"recibo listas" "comecar comecar" "opps opps"}
-  .hero:has(> #comecar:not([hidden])):has(> .opps[hidden]){grid-template-areas:"recibo listas" "comecar comecar"}
-  .hero:has(> #comecar:not([hidden])):has(> .lists-wrap[hidden]){grid-template-areas:"recibo comecar" "opps opps"}
-  .hero:has(> #comecar:not([hidden])):has(> .lists-wrap[hidden]):has(> .opps[hidden]){grid-template-areas:"recibo comecar"}
-  .hero > #comecar{grid-area:comecar}
-  .hero > .lists-wrap{grid-area:listas}
-  .hero > .receipt-wrap{grid-area:recibo;max-width:none;display:flex;flex-direction:column}
-  .hero > .receipt-wrap > .receipt{flex:1}
-  .hero > .opps{grid-area:opps;max-width:none}
-  .hero > .folded{align-self:start}
-  .hero > .lists-wrap:not([hidden]) ~ .opps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-  .hero > .lists-wrap:not([hidden]) ~ .opps > .opps-h{grid-column:1 / -1}
-  .hero > .lists-wrap:not([hidden]) ~ .opps > .opp:nth-child(3){border-top:0}
-  .hero > .lists-wrap:not([hidden]) ~ .opps > .opp:nth-child(odd){border-left:1px solid var(--line)}
-  .hero > .lists-wrap:not([hidden]) ~ .opps > .opp:last-child:nth-child(even){grid-column:1 / -1}
   /* No alto, o Resumo e os Cupons e clubes lado a lado, da mesma altura; embaixo, as Ofertas na largura toda */
   .of-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"resumo cupons" "ofertas ofertas";gap:18px;align-items:stretch}
   .of-grid:has(> .of-summary[hidden]){grid-template-areas:"cupons cupons" "ofertas ofertas"}

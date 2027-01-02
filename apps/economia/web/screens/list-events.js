@@ -1,4 +1,6 @@
 /* Lista: os cliques. */
+import { switchClub } from "./stores.js";
+import { clickSel } from "./select-many.js";
 import { sendList } from "./send-list.js";
 import { openOtherDay } from "./past-purchases.js";
 import { SAVED_YES } from "../core/server-data.js";
@@ -45,9 +47,10 @@ $('wish').addEventListener('click', function(e){
   var b = e.target.closest('button'); if (!b) return;
   if (b.dataset.avaliar != null){ openRating(b.dataset.avaliar, b.dataset.avaliarAtual || ''); return; }
   if (b.dataset.selit != null && SELL){
-    if (SELL.sel[b.dataset.selit]) delete SELL.sel[b.dataset.selit]; else SELL.sel[b.dataset.selit] = true;
+    clickSel(e, b, 'selit');
     renderList(); return;
   }
+  if (b.dataset.join){ switchClub(b.dataset.join); return; }
   if (b.dataset.escI != null){ togglesChoice(b.dataset); return; }
   if (b.classList.contains('fix-btn')){ swapName(b.dataset.de, b.dataset.para); return; }
   if (b.dataset.qtd != null){

@@ -139,7 +139,6 @@ li.deal > .cmp{width:0;min-width:100%}  /* O nome comprido de uma loja não alar
 .deal.muted .off{background:var(--bg);color:var(--muted)}
 
 /* abertura: etiqueta de preço com a economia possível */
-.hero{display:flex;flex-direction:column;gap:18px;padding-top:8px}
 /* abertura: cupom fiscal saindo da impressora, na cor do app */
 .receipt-wrap{position:relative;width:100%;padding:7px 8px 0}
 .receipt-wrap::before{content:"";position:absolute;z-index:2;left:0;right:0;top:0;height:14px;border-radius:999px;background:var(--line);box-shadow:inset 0 -4px 0 rgba(0,0,0,.28)}

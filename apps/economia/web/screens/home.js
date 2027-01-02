@@ -1,4 +1,5 @@
 /* A tela Agora. */
+import { showOnly } from "./only-these.js";
 import { pace } from "../helpers/pace.js";
 import { priceTimes } from "../helpers/how-much.js";
 import { drawIcon } from "../components/icons.js";
@@ -6,7 +7,7 @@ import { SEARCHED_ONES } from "../core/server-data.js";
 import { isRunningOut } from "../helpers/running-out.js";
 import { appliesFolds } from "../components/folds.js";
 import { openAdd } from "../components/window.js";
-import { arr, brl, $ } from "../core/boot.js";
+import { arr, $ } from "../core/boot.js";
 import { openMore, goTo, whyIs } from "../core/navigation.js";
 import { DATA } from "../core/save.js";
 import { D, G, state, example, setFilter, ui } from "../core/state.js";
@@ -19,21 +20,21 @@ import * as icons from "../shared/icon-set.js";
 import { draw, desenhoSvg, html, nothing } from "../shared/lit.js";
 import { bestSize, shortName } from "./compare.js";
 import { myCoupons } from "./coupons.js";
+import { drawCoupon } from "./coupon-card.js";
 import { toBuy } from "./lists.js";
 import { renderScreenOffers } from "./offers.js";
-import { computeRoute, economiaPlan, stopsTxt } from "./route.js";
+import { computeRoute, economiaPlan } from "./route.js";
 import { openSection } from "./speak.js";
 
 // ===== Abertura: oportunidades de economia =====
 export function opportunities(){
-  var o = {total:0, acabando:0, acabandoNomes:[], paraVoce:0, cupom:null, tam:[], rot:null};
+  var o = {total:0, acabando:0, acabandoNomes:[], paraVoce:0, cupom:null, tam:[], conta:{}};
   state.lista.filter(toBuy).forEach(function(it){  // a lista aberta (com as listas ligadas), sem o já comprado
     var x = {n:priceTimes(it)}, p = pricesOf(it.produto, x.n), r = pace(it), mt = p.length ? bestSize(it, r, p) : null;
-    if (isRunningOut(it, r)){ o.acabando++; o.acabandoNomes.push(shortName(it.produto)); }
-    if (mt && mt.economia > 0) o.tam.push({nome:shortName(it.produto), e:mt.economia});
+    if (isRunningOut(it, r)){ o.acabando++; o.acabandoNomes.push(it.produto); }
+    if (mt && mt.economia > 0) o.tam.push(it.produto);
   });
-    var c = state.lista.filter(toBuy).length ? computeRoute(true) : {};
-  if (c.rec && c.rec.pl.ids.length) o.rot = {n:c.rec.pl.ids.length, ids:c.rec.pl.ids, online:c.rec.pl.online.length > 0, eco:economiaPlan(c.rec.pl), total:c.rec.pl.total};
+  var c = o.conta = state.lista.filter(toBuy).length ? computeRoute(true) : {};
   if (c.rec) o.total = economiaPlan(c.rec.pl);  // o mesmo número que o Roteiro mostra
   D.categorias.forEach(function(c){
     if (state.categorias.indexOf(c.id) < 0) return;
@@ -48,7 +49,6 @@ export function opportunities(){
 }
 var SVG = function(d){ return drawIcon(d); };
 var ICON_DEFAULT = {
-  rota:SVG(desenhoSvg(icons.ROUTE)),
   caixa:SVG(desenhoSvg(icons.BOX)),
   relogio:SVG(desenhoSvg(icons.CLOCK)),
   etiqueta:SVG(desenhoSvg(icons.TAG)),
@@ -69,16 +69,14 @@ function reallyNew(){
     && !Object.keys(pets).some(function(k){ return Number(pets[k]) > 0; })
     && !['restricoes', 'interesses', 'nunca', 'nunca_produtos'].some(function(k){ return arr(p[k]).length; });
 }
-// O cupom sem economia para somar diz por quê. O «Toque em Buscar…» saía também depois da busca, com um preço só em cada item
+// O cupom sem preço nenhum diz por quê
 function couponWithoutValue(){
   var l = state.lista.filter(toBuy);
   if (!l.length) return 'Farmácias, mercados e pet shops perto de casa';
   var noP = arr((D.relatorio || {}).sem_preco).map(norm);
   var didSearch = !example && l.some(function(it){ var k = norm(it.produto); return itemOf(it.produto) || SEARCHED_ONES[k] || noP.indexOf(k) >= 0; });
   if (!didSearch) return 'Toque em Buscar para descobrir quanto dá para economizar na sua lista';
-  var more = Math.max.apply(null, l.map(function(it){ return pricesOf(it.produto).filter(function(x){ return !x.parecido; }).length; }));
-  return !more ? 'Nenhum item da sua lista tem preço nas lojas que você acompanha' : more === 1 ? 'Nenhum item da sua lista tem preço em mais de uma loja'
-    : 'No Roteiro, a sua lista já sai pelo preço médio das lojas';
+  return 'Nenhum item da sua lista tem preço nas lojas que você acompanha';
 }
 export function renderHero(){ oneDraw(drawHero); }
 function drawHero(){
@@ -93,23 +91,11 @@ function drawHero(){
   $('get-started-cep-txt').textContent = hasCep ? 'Preencher o perfil' : 'Salvar o CEP';
   cepB.className = hasCep ? 'ghost big' : 'btn'; itemB.className = hasCep ? 'btn new-button' : 'ghost big';
   cepB.parentNode.insertBefore(hasCep ? itemB : cepB, cepB.parentNode.firstChild);
-  if (o.total > 0){
-    $('heroK').textContent = 'Economia possível';
-    $('hero-value').textContent = brl.format(o.total);
-    $('heroSub').textContent = '';
-    $('heroSub').hidden = true;
-  } else {
-    $('heroK').textContent = 'Bem-vindo ao';
-    $('hero-value').textContent = 'EconomIA';
-    $('heroSub').textContent = couponWithoutValue();
-    $('heroSub').hidden = false;
-  }
-  $('hero-value').style.setProperty('--letters', $('hero-value').textContent.length);
+  drawCoupon(o.conta, o.total, couponWithoutValue());
   var chips = [];
-  var names = function(l){ return l.length > 2 ? l.slice(0, 2).join(', ') + ' e mais ' + (l.length - 2) : l.join(' e '); };
-  if (o.rot) chips.push(oppRow('', 'roteiro', '', ICON_DEFAULT.rota, 'Roteiro em ' + stopsTxt(o.rot.n), names(o.rot.ids.map(function(id){ return G[id].nome; })) + (o.rot.online ? ' + online' : ''), o.rot.eco > 0 ? brl.format(o.rot.eco) : brl.format(o.rot.total), o.rot.eco > 0 ? 'economia' : 'total'));
-  if (o.tam.length) chips.push(oppRow('', 'itens', '', ICON_DEFAULT.caixa, 'Melhor tamanho', 'Compensa em ' + names(o.tam.map(function(t){ return t.nome; })), String(o.tam.length), o.tam.length > 1 ? 'itens' : 'item'));
-  if (o.acabando) chips.push(oppRow('warn', 'itens', '', ICON_DEFAULT.relogio, o.acabando > 1 ? 'Itens acabando' : 'Item acabando', names(o.acabandoNomes), String(o.acabando), o.acabando > 1 ? 'itens' : 'item'));
+  var names = function(all){ var l = all.map(shortName); return l.length > 2 ? l.slice(0, 2).join(', ') + ' e mais ' + (l.length - 2) : l.join(' e '); };
+  if (o.tam.length) chips.push(oppRow('', 'tamanho', '', ICON_DEFAULT.caixa, 'Melhor tamanho', 'Compensa em ' + names(o.tam), String(o.tam.length), o.tam.length > 1 ? 'itens' : 'item'));
+  if (o.acabando) chips.push(oppRow('warn', 'acabando', '', ICON_DEFAULT.relogio, o.acabando > 1 ? 'Itens acabando' : 'Item acabando', names(o.acabandoNomes), String(o.acabando), o.acabando > 1 ? 'itens' : 'item'));
   if (o.paraVoce) chips.push(oppRow('neutro', 'ofertas', '', ICON_DEFAULT.etiqueta, 'Ofertas para você', 'Do que vocês compram', String(o.paraVoce), o.paraVoce > 1 ? 'ofertas' : 'oferta'));
   if (o.cupom) chips.push(oppRow('deal', 'ofertas', o.cupom.cat, ICON_DEFAULT.cupom, o.cupom.c.codigo ? 'Cupom ' + o.cupom.c.codigo : 'Seu cupom', G[o.cupom.c.rede].nome + ' · ' + o.cupom.c.beneficio, o.cupom.n === 0 ? 'Hoje' : o.cupom.n + (o.cupom.n > 1 ? ' dias' : ' dia'), o.cupom.n === 0 ? 'vence' : 'para vencer'));
   // O cabeçalho das Oportunidades
@@ -120,7 +106,7 @@ function drawHero(){
 document.addEventListener('click', function(e){
   var b = e.target.closest('[data-ir]'); if (!b) return;
   var openAt = b.dataset.ir;
-  if (openAt === 'itens'){ $('wish').scrollIntoView({behavior:'smooth', block:'start'}); return; }
+  if (openAt === 'tamanho' || openAt === 'acabando'){ var o = opportunities(); showOnly(openAt, openAt === 'tamanho' ? o.tam : o.acabandoNomes); return; }
   if (openAt === 'lojasSec'){ openMore('lojas'); return; }
   if (openAt === 'cupons'){ openSection($('coupon-mine')); openMore('lojas', null, 'h-contas'); return; }  // O Mandar print
   if (openAt === 'importar'){ openMore('config', 'dados', 'h-imp'); return; }

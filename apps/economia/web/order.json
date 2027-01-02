@@ -12,6 +12,7 @@
    "styles/chat.css",
    "shared/common.css",
    "styles/sidebar.css",
+   "styles/now.css",
    "styles/folds-and-charts.css"
   ],
   "demo": [

@@ -141,7 +141,7 @@
 .stop li span:first-child{min-width:0;overflow-wrap:anywhere}
 .stop li span:last-child{white-space:nowrap;font-weight:600}
 .route-ops{display:flex;flex-direction:column;gap:6px}
-.route-notice{background:var(--warn-soft);border:1px solid color-mix(in srgb,var(--warn) 32%,transparent);border-radius:12px;overflow:hidden}
+.route-notice{border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .route-notice > summary{display:flex;align-items:center;gap:8px;padding:11px 13px;cursor:pointer;list-style:none;font-size:14px;font-weight:650;color:var(--warn);-webkit-tap-highlight-color:transparent}
 .route-notice > summary::-webkit-details-marker{display:none}
 .route-notice > summary .ra-ic{width:18px;height:18px;flex:none}

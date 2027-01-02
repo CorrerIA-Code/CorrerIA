@@ -16,7 +16,7 @@ A **Preparação** é uma linha que abre no toque:
 
 O EconomIA testa as combinações e mostra:
 
-- o total e a economia sobre o preço médio, sem o que já foi comprado hoje. É a mesma **Economia possível** do alto do **Agora**. Se algum item ficou de fora por não ter preço, a linha de baixo diz quantos;
+- o total e a economia sobre o preço médio, sem o que já foi comprado hoje. São os mesmos números do cupom do **Agora**. Se algum item ficou de fora por não ter preço, a linha de baixo diz quantos;
 - o que comprar em cada parada, com o link da rota no Maps. Com a chave do **TomTom**, também os km, o tempo com o trânsito e a melhor ordem; com o **Routes** do Google, também a distância até cada loja;
 - o que compensa pedir online, com **Online** marcado. Os itens da mesma loja vão num pedido só, e o frete conta uma vez;
 - **a quantidade que você pediu**. Se um pacote maior compensa, ele aparece embaixo do item como uma pergunta: quanto a mais sai agora e quanto a menos por litro, quilo ou unidade. **Levar** troca só aquele item, e **Desfazer** volta;

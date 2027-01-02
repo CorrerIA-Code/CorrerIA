@@ -1,4 +1,7 @@
 /* A Lista. */
+import { seesByStore, storeTableHtml } from "./list-by-store.js";
+import { renderQuickAdd } from "./quick-add.js";
+import { keepOnly } from "./only-these.js";
 import { RESTOCK_KEPT } from "../helpers/restock-days.js";
 import { chosenTimes, noteTaken, takenOn, pace } from "../helpers/pace.js";
 import { aisleOf, aisleName, aisleOrder } from "../helpers/aisles.js";
@@ -64,6 +67,7 @@ function drawList(){
     .sort(function(a, b){
       return (a.fim == null ? 9999 : a.fim) - (b.fim == null ? 9999 : b.fim) || a.i - b.i;
     });
+  if (!SELL) items = keepOnly(items);
   renderSectorAdd();
   if (D) renderSync();  // A última busca some com a lista vazia
   setCMP_REG({});
@@ -76,9 +80,10 @@ function drawList(){
   $('send-list').hidden = $('buy-now').hidden = listsOn() || !hasToSend(''); $('print-list').hidden = $('send-list').hidden || MODE !== 'addon'; draw(printButton(), $('print-list'));  // Com as Listas ligadas, no cartão delas
   $('clear-line').hidden = !items.length || !!opened || !$('clear-confirm').hidden;  // numa lista pronta, nada de limpar: ela é para usar de novo (em Nenhuma, limpa só os dela)
   renderItinerary();
-  var summarizedOne = ui.lista === 'resumida' && items.length >= 2;
+  renderQuickAdd();
+  var asTable = seesByStore(ui.lista, items.length), summarizedOne = asTable || ui.lista === 'resumida' && items.length >= 2;
   renderGroupBy(items);  // Antes da lista vazia também (o cartão do alto some; antes ficava o da última vez)
-  renderViewAs(items, summarizedOne);
+  renderViewAs(items, asTable ? 'lojas' : summarizedOne ? 'resumida' : 'completa');
   if (MODE === 'addon' && state.repor.inventario && !RESTOCK_KEPT.all && !RESTOCK_F_ASKING) loadsRepeatSources();
   if (!items.length && allItems.length){ renderHero(); draw(html`<li class="empty">${allItems.every(function(x){ return x.espera === 'casa'; }) ? 'Tudo comprado.' : 'Nada para comprar agora.'}</li>`, $('wish')); return; }
   if (!items.length){ renderHero(); draw(html`<li class="empty">${opened ? 'Nada em ' + asText(listName(opened)) + '. Adicione o que falta comprar.'
@@ -107,6 +112,7 @@ function drawList(){
   var card = function(x){
     var N = priceTimes(x.it), p = pricesOf(x.it.produto, N), soon = isRunningOut(x.it, x.r);
     if (summarizedOne && !RES_OPEN[norm(x.it.produto)]) return briefRow(x, p, soon);
+    var wide = summarizedOne && onComputer();
     var iBought = html`<button type="button" class="btn i-bought" data-comprei="${x.i}">${drawIcon(icons.SHOPPING_BAG_CHECK)}Comprei hoje</button>`;
     // Só a quantidade e o Comprei hoje
     var actions = html`<div class="i-actions">${qtySelector(x)}${iBought}</div>`;
@@ -127,16 +133,16 @@ function drawList(){
       var searched = arr((D.relatorio || {}).sem_preco).map(norm).indexOf(norm(x.it.produto)) >= 0;
       var hated = onlyHated(x.it.produto), silent = didNotReply((D.relatorio || {}).sem_resposta), silentTxt = silent ? ' ' + silent : '';
       var searching = itSearching(x.it.produto), errorB = itError(x.it.produto), sug = ((D.relatorio || {}).sugestoes || {})[x.it.produto];
-      return html`<li class="item wait" data-k="${norm(x.it.produto)}"><div class="i-head" ${attrs(closeRes(x, summarizedOne))}>${itemIcon(x.it.produto)}<p class="i-prod">${x.it.produto}${aloneChip(x.it)}</p>${photoItemHtml(x.it.produto)}</div>${
+      return itemSides('wait', x, wide, html`<div class="i-head" ${attrs(closeRes(x, summarizedOne))}>${itemIcon(x.it.produto)}<p class="i-prod">${x.it.produto}${aloneChip(x.it)}</p>${photoItemHtml(x.it.produto)}</div>${
         x.r.txt ? html`<p class="rhythm${soon ? ' soon' : ''}">${x.r.txt}</p>` : ''}${
         allergyRow(x)}${freeRow(x.it.produto)}${genericRow(x)}${homeRow(x, opened)}${seasonRow(x.it.produto)}${lowRow(x)}${lastPaidRow(x)}${lovedBlock(x, [])}<div
         class="i-best"><span class="lbl">Sem preço</span>${
         // O quadro só com o aviso e a sugestão numa linha dela; embaixo, as ações retraídas
         errorB ? html`<span class="i-wait i-error" role="status">${errorB}</span>` : hated ? html`<span class="i-wait">Só achei ${hated}, que está nos odiados.</span>` : itNothing(x.it.produto) ? html`<span class="i-wait">${itNothing(x.it.produto)}</span>` : expiredOf(x.it.produto) ? html`<span class="i-wait">${expiredOf(x.it.produto)}: o encarte venceu.</span>` : searched ? html`<span class="i-wait">A última busca não achou.${silentTxt}</span>${sug ? html`<span class="i-tried">Quis dizer <button type="button" class="link fix-btn" data-de="${x.it.produto}" data-para="${sug}">${sug}</button>? Toque no nome para trocar.</span>` : ''}` : ''}</div
         >${
-        usualRow(x.it.produto)}${actions}${separateBlock(x)}${searchedBlock(x.it.produto, '')}${backRow(x)}${
+        usualRow(x.it.produto)}`, '', actions, html`${separateBlock(x)}${searchedBlock(x.it.produto, '')}${backRow(x)}${
       purchasesRow(x)}${refusedRow(x)}${
-        actionsBlock(html`<button type="button" class="ghost big ic-btn i-search" data-findprice="${x.i}" aria-busy=${searching ? 'true' : nothing}>${drawIcon(icons.TAG)}${searching ? itSearchTxt(x.it.produto) : 'Achar o preço'}</button>`)}</li>`;
+        actionsBlock(html`<button type="button" class="ghost big ic-btn i-search" data-findprice="${x.i}" aria-busy=${searching ? 'true' : nothing}>${drawIcon(icons.TAG)}${searching ? itSearchTxt(x.it.produto) : 'Achar o preço'}</button>`)}`);
     }
     var best = p[0], account = {}, mt = bestSize(x.it, x.r, p), dc = mt && mt.principal ? mt.dica : null;
     var es = choiceOf(x.it, p), measure = storeMeasure(x.it.produto);
@@ -146,14 +152,14 @@ function drawList(){
     var nextRow = !es && dc && dc.prox ? html`<p class="i-loose num">O próximo mais barato: <b>${brl.format(dc.prox.porUn)}</b> por ${dc.un} · ${dc.prox.rot} por ${brl.format(dc.prox.total)} (${openLink(purchaseLink(dc.prox.id, dc.prox.obs || x.it.produto, dc.prox.link), 'i-txtlink', G[dc.prox.id].nome)}${watchedHtml(x.it.produto, dc.prox.id, ', ')})</p>` : '';
     var otherChips = p.length > 1 && !(dc && dc.comum && !es);
     var clearBtn = html`<button type="button" class="i-clear-price" data-limpar-preco="${x.i}" aria-label="Limpar preços de ${x.it.produto}" title="Limpar preços">${drawIcon(icons.X)}</button>`;
-    return html`<li class="item" data-k="${norm(x.it.produto)}"><div class="i-head" ${attrs(closeRes(x, summarizedOne))}>${itemIcon(x.it.produto, G[best.id].cat)}<p class="i-prod">${x.it.produto}${aloneChip(x.it)}</p>${photoItemHtml(x.it.produto)}</div>${
+    return itemSides('', x, wide, html`<div class="i-head" ${attrs(closeRes(x, summarizedOne))}>${itemIcon(x.it.produto, G[best.id].cat)}<p class="i-prod">${x.it.produto}${aloneChip(x.it)}</p>${photoItemHtml(x.it.produto)}</div>${
       x.r.txt ? html`<p class="rhythm${soon ? ' soon' : ''}">${x.r.txt}</p>` : ''}${
       allergyRow(x)}${freeRow(x.it.produto)}${genericRow(x)}${homeRow(x, opened)}${seasonRow(x.it.produto)}${lowRow(x)}${lastPaidRow(x)}${lovedBlock(x, p)}${
       x.it.escolha && !es ? html`<p class="i-choice-note">Sua escolha (${G[x.it.escolha.rede] ? G[x.it.escolha.rede].nome : 'a loja'}) não veio na última busca. <button type="button" class="link" data-desescolher="${x.i}">Desfazer escolha</button></p>` : ''}${
       es ? choiceBox(x, es, p, dc, clearBtn)
-        : html`<div class="i-best-wrap">${openLink(purchaseLink(best.id, best.obs || x.it.produto, best.link), 'i-best i-link', html`<span class="lbl">${best.parecido ? 'Parecido' : 'Mais barato'}</span><span class="via num${aboveCls(x, best.id)}">${brl.format(costOf(best, N))}${unitLine(x.it.produto, best, N, true)}</span><span class="i-store">${G[best.id].nome} <span class="chip">${G[best.id].singular}</span>${signHtml(best, ' ')}${best.desc ? html` <span class="chip seal">−${pctTxt(best.desc)}%</span>` : ''}${watchedHtml(x.it.produto, best.id)}</span>${linkArrow(purchaseLink(best.id, '', best.link))}`, cmpAttr(x.it.produto, best.obs || x.it.produto, G[best.id].nome, best.v, q0Of(x.it.produto), baseOf(x.it.produto)))}${notThisButton(x.it, best.id, '', best.obs, 'i-clear-price')}${clearBtn}</div>`}${actions}${yieldRow(takeOf(x.it, p).y)}${tierRow(takeOf(x.it, p))}${
+        : html`<div class="i-best-wrap">${openLink(purchaseLink(best.id, best.obs || x.it.produto, best.link), 'i-best i-link', html`<span class="lbl">${best.parecido ? 'Parecido' : 'Mais barato'}</span><span class="via num${aboveCls(x, best.id)}">${brl.format(costOf(best, N))}${unitLine(x.it.produto, best, N, true)}</span><span class="i-store">${G[best.id].nome} <span class="chip">${G[best.id].singular}</span>${signHtml(best, ' ')}${best.desc ? html` <span class="chip seal">−${pctTxt(best.desc)}%</span>` : ''}${watchedHtml(x.it.produto, best.id)}</span>${linkArrow(purchaseLink(best.id, '', best.link))}`, cmpAttr(x.it.produto, best.obs || x.it.produto, G[best.id].nome, best.v, q0Of(x.it.produto), baseOf(x.it.produto)))}${notThisButton(x.it, best.id, '', best.obs, 'i-clear-price')}${clearBtn}</div>`}`, html`${yieldRow(takeOf(x.it, p).y)}${tierRow(takeOf(x.it, p))}${
       spoiledRow(x, mt)}${dc ? packOffer(takeOf(x.it, p), dc) : ''}${dc && dc.comum && !es ? html`<p class="i-loose num">O comum é <b>${brl.format(dc.comum)}</b> por ${dc.un}, em ${dc.n} opções.</p>` : ''}${
-      otherChips || nextRow ? html`<details class="i-detail i-more" data-det="${kIt + '|outras'}" ?open=${live(!!(DET_OPEN[kIt + '|outras'] || CMP))}><summary>${drawIcon(icons.TAG, 'detail-ic')}<span class="d-name">Outras lojas</span>${hintTxt(otherPrices(p.slice(1), N))}</summary><div class="i-size">${nextRow}${!otherChips ? '' : html`<ul class="i-others num">${p.slice(1).map(function(y){ return html`<li class=${isChoice(x.it, y.id, null, y.obs) ? 'chosen' : nothing} ${attrs(cmpAttr(x.it.produto, y.obs || x.it.produto, G[y.id].nome, y.v, q0Of(x.it.produto), baseOf(x.it.produto)))}>${openLink(purchaseLink(y.id, y.obs || x.it.produto, y.link), 'i-chip', html`<span class="ic-n">${G[y.id].nome}</span><b class="num${aboveCls(x, y.id)}">${brl.format(costOf(y, N))}</b>${signHtml(y)}${measure ? html`<small>${measure}</small>` : ''}${y.online && y.carrinho ? html`<small>+ frete</small>` : y.online && y.frete ? html`<small>c/ frete</small>` : ''}${y.clube ? html`<small>clube</small>` : ''}${y.desc ? html`<small>−${pctTxt(y.desc)}%</small>` : ''}${watchedHtml(x.it.produto, y.id)}`)}${chooseButton(x.it, y.id, null, y.obs, G[y.id].nome + ' por ' + brl.format(costOf(y, N)))}</li>`; })}</ul>`}</div></details>` : ''}${
+      otherChips || nextRow ? html`<details class="i-detail i-more" data-det="${kIt + '|outras'}" ?open=${live(!!(DET_OPEN[kIt + '|outras'] || CMP || wide && DET_OPEN[kIt + '|outras'] === undefined))}><summary>${drawIcon(icons.TAG, 'detail-ic')}<span class="d-name">Outras lojas</span>${hintTxt(otherPrices(p.slice(1), N))}</summary><div class="i-size">${nextRow}${!otherChips ? '' : html`<ul class="i-others num">${p.slice(1).map(function(y){ return html`<li class=${isChoice(x.it, y.id, null, y.obs) ? 'chosen' : nothing} ${attrs(cmpAttr(x.it.produto, y.obs || x.it.produto, G[y.id].nome, y.v, q0Of(x.it.produto), baseOf(x.it.produto)))}>${openLink(purchaseLink(y.id, y.obs || x.it.produto, y.link), 'i-chip', html`<span class="ic-n">${G[y.id].nome}</span><b class="num${aboveCls(x, y.id)}">${brl.format(costOf(y, N))}</b>${signHtml(y)}${measure ? html`<small>${measure}</small>` : ''}${y.online && y.carrinho ? html`<small>+ frete</small>` : y.online && y.frete ? html`<small>c/ frete</small>` : ''}${y.clube ? html`<small>clube</small>` : ''}${y.desc ? html`<small>−${pctTxt(y.desc)}%</small>` : ''}${watchedHtml(x.it.produto, y.id)}`)}${chooseButton(x.it, y.id, null, y.obs, G[y.id].nome + ' por ' + brl.format(costOf(y, N)))}</li>`; })}</ul>`}</div></details>` : ''}`, actions, html`${
       separateBlock(x)}${
       clubHint(p, best)}${
       purchaseDetails(x, p, dc, mt)}${
@@ -166,8 +172,7 @@ function drawList(){
         // Os similares (a mesma seção da loja) só vêm da busca direta; ligados, o mesmo lugar os esconde
         html`<button type="button" class="ghost big ic-btn i-yes" data-sim="${x.i}" aria-pressed="${!!x.it.similares}" aria-label="${x.it.similares ? 'Esconder os similares' : 'Buscar similares'}" ?disabled=${itSearching(x.it.produto)}>${x.it.similares ? drawIcon(icons.SQUARE_CHECK) : drawIcon(icons.SQUARE)}Similares</button>`}`)}${
       // o erro da busca deste item, só nele
-      itError(x.it.produto) ? html`<p class="i-error" role="status">${itError(x.it.produto)}</p>` : ''}</li
-      >`;
+      itError(x.it.produto) ? html`<p class="i-error" role="status">${itError(x.it.produto)}</p>` : ''}`);
   };
   var how = groupList(items), closeDay = ui.gruposLista || {};
   // No Nenhum, a lista num cartão só, Itens, que fecha como um grupo (nenhum:todos), e o Abrir tudo aparece
@@ -176,7 +181,7 @@ function drawList(){
     var id = (how || 'nenhum') + ':' + g.k, off = !!closeDay[id];
     // O grupo é um cartão com o título e os itens dele numa lista de dentro (.grp-items), separados pela linha fina
     return html`<li class="wish-grp${off ? ' is-closed' : ''}"><button type="button" class="grp-h" tabindex="-1" data-grupo="${id}" aria-expanded="${!off}"><span class="grp-ic">${icAg(g.ic)}</span><b>${g.nome}</b><span class="grp-n">${g.itens.length === 1 ? '1 item' : g.itens.length + ' itens'}</span></button>${
-      off ? '' : html`<ul class="grp-items">${keyedRows(g.itens.map(function(x){ return keyedRow(norm(x.it.produto), card(x)); }))}</ul>`}</li>`;
+      off ? '' : asTable ? storeTableHtml(g.itens, function(k){ return RES_OPEN[k]; }, card) : html`<ul class="grp-items">${keyedRows(g.itens.map(function(x){ return keyedRow(norm(x.it.produto), card(x)); }))}</ul>`}</li>`;
   })), $('wish'));
   renderCmp();
   requestAnimationFrame(alignBestList);
@@ -216,8 +221,8 @@ var IC_AG = {
   ordenar: desenhoSvg(icons.ARROW_UP_DOWN)
 };
 export function icAg(k){ return drawIcon(IC_AG[k] || k); }  // Ou o desenho, direto (o do setor)
-// Na primeira vez, o Agrupar por, o Ver como e o Filtros das Lojas nascem fechados no celular (a lista aparece logo, com o escolhido ao lado do
-// nome) e abertos no computador; depois, vale o que o aparelho lembra
+// Na primeira vez, o Filtros das Lojas e o Agrupar por da Reposição nascem fechados no celular e abertos no computador; depois, vale o que o aparelho
+// lembra. O Agrupar por e o Ver como da lista nascem fechados, numa linha só, com o escolhido ao lado
 export function closedTop(k){ return typeof ui[k] === 'boolean' ? ui[k] : !onComputer(); }
 // de início, a que mais ajuda (a primeira); o Nenhum por último
 function groupByOptions(){
@@ -250,25 +255,25 @@ function renderGroupBy(items){
   var el = $('list-grouping'), ok = items.length >= 1 && !(SELL && !SELL.rep);
   el.hidden = !ok; $('list-upper').hidden = !ok;  // O cartão do alto da lista (.upper-list) some junto
   if (!ok){ draw(nothing, el); return; }
-  var ops = groupByOptions(), cur = groupList(items) || 'nenhum', shut = closedTop('agruparFechado');
+  var ops = groupByOptions(), cur = groupList(items) || 'nenhum', shut = ui.agruparFechado !== false;
   var name = (ops.filter(function(o){ return o[0] === cur; })[0] || ops[0])[1];
   el.className = 'grouping' + (shut ? ' is-closed' : '');
-  draw(html`<button type="button" class="grouping-l" id="list-grouping-l" tabindex="-1" data-agrupar-dobra aria-expanded="${!shut}">${icAg('layers')}<span>Agrupar por</span>${shut ? html`<span class="grouping-val">· ${name}</span>` : ''}</button>${
+  draw(html`<button type="button" class="grouping-l" id="list-grouping-l" tabindex="-1" data-agrupar-dobra aria-expanded="${!shut}">${icAg('layers')}<span>Agrupar por</span>${shut ? html`<span class="grouping-val"><i>· </i>${name}</span>` : ''}</button>${
     shut ? '' : html`<div class="seg grouping-seg" role="group" aria-labelledby="list-grouping-l" data-n="${ops.length}" style="--n:${ops.length}">${ops.map(function(o){
       return html`<button type="button" data-agrupar="${o[0]}" aria-pressed="${o[0] === cur}">${icAg(o[2])}<span>${o[1]}</span></button>`;
     })}</div>`}`, el);
 }
-function renderViewAs(items, summarizedOne){
+var LIST_VIEWS = [['completa', 'Completa', 'cards'], ['resumida', 'Resumida', 'list'], ['lojas', 'Por loja', 'store']];
+function renderViewAs(items, cur){
   var el = $('vis-list'), ok = items.length >= 2 && !(SELL && !SELL.rep);
   el.hidden = !ok;
   if (!ok){ draw(nothing, el); return; }
-  var shut = closedTop('verFechado'), name = summarizedOne ? 'Resumida' : 'Completa';
+  var shut = ui.verFechado !== false, ops = LIST_VIEWS.filter(function(o){ return o[0] !== 'lojas' || onComputer(); }), name = ops.filter(function(o){ return o[0] === cur; })[0][1];
   el.className = 'grouping' + (shut ? ' is-closed' : '');
-  draw(html`<button type="button" class="grouping-l" id="list-see-l" tabindex="-1" data-ver-dobra aria-expanded="${!shut}">${icAg('grid')}<span>Ver como</span>${shut ? html`<span class="grouping-val">· ${name}</span>` : ''}</button>${
-    shut ? '' : html`<div class="seg grouping-seg" role="group" aria-labelledby="list-see-l" data-n="2" style="--n:2"><button
-      type="button" data-vis="completa" aria-pressed="${!summarizedOne}">${icAg('cards')}<span>Completa</span></button><button
-      type="button" data-vis="resumida" aria-pressed="${summarizedOne}">${icAg('list')}<span>Resumida</span></button></div
-      >`}`, el);
+  draw(html`<button type="button" class="grouping-l" id="list-see-l" tabindex="-1" data-ver-dobra aria-expanded="${!shut}">${icAg('grid')}<span>Ver como</span>${shut ? html`<span class="grouping-val"><i>· </i>${name}</span>` : ''}</button>${
+    shut ? '' : html`<div class="seg grouping-seg" role="group" aria-labelledby="list-see-l" data-n="${ops.length}" style="--n:${ops.length}">${ops.map(function(o){
+      return html`<button type="button" data-vis="${o[0]}" aria-pressed="${o[0] === cur}">${icAg(o[2])}<span>${o[1]}</span></button>`;
+    })}</div>`}`, el);
 }
 // ----- a lista resumida: o item, o preço escolhido (a sua escolha, a melhor compra ou o mais barato) e onde comprar -----
 export var RES_OPEN = {};
@@ -411,17 +416,22 @@ export function readBrl(t){
   var n = Math.round(Number(t) * 100) / 100;
   return n > 0 && n < 1000000 ? n : 0;
 }
+// o item inteiro: o preço e as outras lojas, a quantidade e o Comprei hoje, e o resto. Aberto na Resumida do computador, ocupa a linha toda, em dois lados
+function itemSides(kind, x, wide, price, others, buy, rest){
+  return html`<li class="item${kind ? ' ' + kind : ''}${wide ? ' is-wide' : ''}" data-k="${norm(x.it.produto)}">${wide ? html`<div class="i-side">${price}${others}</div><div class="i-side">${buy}${rest}</div>`
+    : html`${price}${buy}${others}${rest}`}</li>`;
+}
 function closeRes(x, summarizedOne){
   return summarizedOne ? {'data-close':norm(x.it.produto), role:'button', tabindex:'0', 'aria-expanded':'true', title:'Resumir'} : null;
 }
 $('vis-list').addEventListener('click', function(e){
   var b = e.target.closest('button'); if (!b) return;
-  if (b.hasAttribute('data-ver-dobra')){ ui.verFechado = !closedTop('verFechado'); saveUI(); renderList(); return; }
+  if (b.hasAttribute('data-ver-dobra')){ ui.verFechado = ui.verFechado === false; saveUI(); renderList(); return; }
   ui.lista = b.dataset.vis; saveUI(); RES_OPEN = {}; renderList();
 });
 $('list-grouping').addEventListener('click', function(e){
   var b = e.target.closest('button'); if (!b) return;
-  if (b.hasAttribute('data-agrupar-dobra')) ui.agruparFechado = !closedTop('agruparFechado');
+  if (b.hasAttribute('data-agrupar-dobra')) ui.agruparFechado = ui.agruparFechado === false;
   else ui.agrupar = b.dataset.agrupar || '';
   saveUI(); renderList();
 });

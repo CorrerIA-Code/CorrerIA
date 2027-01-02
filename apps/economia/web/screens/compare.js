@@ -141,7 +141,7 @@ export function renderCmp(){
   // As Outras opções (recolhidas) abrem ao entrar no Comparar, e não só quando a lista se pinta de novo
   if (CMP) [].forEach.call($('wish').querySelectorAll('details.i-more:not([open])'), function(d){ d.open = true; });
   // Ao sair, fecham as que a pessoa não tinha aberto
-  else [].forEach.call($('wish').querySelectorAll('details.i-more[open]'), function(d){ if (!DET_OPEN[d.dataset.det]) d.open = false; });
+  else [].forEach.call($('wish').querySelectorAll('details.i-more[open]'), function(d){ if (!DET_OPEN[d.dataset.det] && !(DET_OPEN[d.dataset.det] === undefined && d.closest('.i-side'))) d.open = false; });
 }
 export function enterCompare(){
   if (CMP || !iaOn()) return;
@@ -290,7 +290,7 @@ export function hasSize(name){ return SIZE_IN_NAME.test(norm(name)); }
 // loja com preço de clube melhor, mas você não marcou que é do clube
 export function clubHint(p, best){
   var c = p.filter(function(y){ return !y.socio && y.precoClube && y.precoClube < best.v - 0.004; }).sort(function(a, b){ return a.precoClube - b.precoClube; })[0];
-  return c ? html`<p class="i-loose num"><b>${G[c.id].nome}</b> tem preço de clube: <b>${brl.format(c.precoClube)}</b>. Se você for do clube, marque em Mais › Lojas.</p>` : '';
+  return c ? html`<div class="club-offer"><p class="i-loose num"><b>${G[c.id].nome}</b> tem preço de clube: <b>${brl.format(c.precoClube)}</b></p><button type="button" class="ghost big" data-join="${c.id}">${drawIcon(icons.ID_CARD)}Sou do clube</button></div>` : '';
 }
 export function shortName(prod){ return String(prod).split(' · ')[0]; }  // sem o tamanho (inteiro; antes, cortado com «…»)
 

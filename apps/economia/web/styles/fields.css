@@ -177,7 +177,7 @@ input.circle:focus-visible{outline:3px solid var(--accent-text);outline-offset:2
 
 /* cupons (tíquetes) */
 .tickets{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,225px),1fr));gap:12px}
-.ticket{position:relative;overflow:hidden;background:var(--ticket);border:1.5px dashed var(--ticket-line);border-radius:12px;display:flex;flex-direction:column}
+.ticket{position:relative;overflow:hidden;border:1.5px dashed var(--ticket-line);border-radius:12px;display:flex;flex-direction:column}
 .ticket.login,.ticket.testar{background:transparent;border-color:var(--line)}
 .t-main{padding:12px 14px;display:flex;flex-direction:column;gap:3px;flex:1}
 .t-network{color:var(--muted)}

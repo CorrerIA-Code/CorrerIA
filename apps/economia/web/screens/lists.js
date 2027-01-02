@@ -72,7 +72,7 @@ export function renderLists(){
   var on = listsOn();
   if (on) ensureDefaultList();
   var a = currentList();
-  $('listasWrap').hidden = false;
+  $('listasWrap').hidden = false; $('listasWrap').classList.toggle('is-empty', !listsOn());
   var n = function(id){ return state.lista.filter(function(it){ return asList(it, id); }).length; };
   draw(chunks([state.listas.map(function(l){ return html`<button type="button" class="pick" data-la="${l.id}" aria-pressed="${a === l.id}" title=${l.padrao ? 'Lista padrão' : nothing}>${icPick(icList(l.id))}<span>${l.nome}</span> <small class="num">${n(l.id)}</small></button>`; }), html`<button type="button" class="pick list-new" data-lnova="1">${drawIcon(icons.PLUS)}Nova lista</button>`]), $('lists-bar'));
   var ed = LIST_ED, h = '';

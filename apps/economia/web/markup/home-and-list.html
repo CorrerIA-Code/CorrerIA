@@ -9,61 +9,65 @@
     </section>
     <div class="fold-all-line now-fold-all"><button type="button" class="fold-all-button" data-cabecas=".panel.fold > .sec-head .fold-btn" data-escopo="#v-lista" data-min="1" hidden></button></div>
     <section class="panel at-market" id="at-market" aria-label="Quem está comprando" hidden></section>
-    <!-- As listas num cartão; no computador, o cupom à esquerda, o Listas à direita e, embaixo, as Oportunidades na largura toda -->
-    <div class="hero">
+    <!-- Uma frase, o passo certo (o CEP, que sem ele nada é buscado; depois, o primeiro item) e as outras opções embaixo; o renderHero diz qual vem primeiro -->
+    <section class="panel intro" id="comecar" aria-labelledby="h-comecar" hidden>
+      <div class="sec-head"><h2 id="h-comecar"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon flag}}</svg></span>Vamos começar</h2></div>
+      <p class="sec-meta" id="get-started-txt"></p>
+      <div class="intro-acts"><button type="button" class="btn" id="get-started-cep" data-ir="mais"><svg class="b-ic" viewBox="0 0 24 24" aria-hidden="true">{{icon map-pin}}</svg><span id="get-started-cep-txt">Salvar o CEP</span></button><button type="button" class="ghost big" id="get-started-item" data-ir="item"><svg class="b-ic" viewBox="0 0 24 24" aria-hidden="true">{{icon plus}}</svg>Adicionar item</button><button type="button" class="ghost big" id="get-started-imp" data-ir="importar"><svg class="b-ic" viewBox="0 0 24 24" aria-hidden="true">{{icon upload}}</svg>Importar lista</button></div>
+    </section>
+    <!-- No celular, um embaixo do outro: a lista vem logo depois do cupom. No computador, a lista larga à esquerda e o resto estreito, ao lado dela -->
+    <div class="now-grid">
       <section class="panel lists-wrap" id="listasWrap" aria-labelledby="h-listas" hidden>
         <div class="sec-head"><h2 id="h-listas"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon list-todo}}</svg></span>Listas</h2></div>
         <div class="lists-bar" id="lists-bar" role="group" aria-label="Listas"></div><div id="lists-extra"></div>
       </section>
-      <div class="receipt-wrap" role="group" aria-label="Oportunidades de economia">
+      <div class="receipt-wrap" role="group" aria-label="Quanto a lista dá">
         <div class="receipt" id="receipt">
           <div class="receipt-top"><span id="hero-greeting">Cupom de economia</span><span class="num" id="heroData"></span></div>
+          <div id="receipt-stores"></div>
           <div class="receipt-total"><span class="receipt-k" id="heroK">Bem-vindo ao</span><span class="receipt-v num" id="hero-value">EconomIA</span></div>
           <p class="receipt-sub" id="heroSub">Farmácias, mercados e pet shops perto de casa</p>
           <div class="receipt-bars" aria-hidden="true"></div>
+          <button type="button" class="receipt-open" id="receipt-open" data-ir="roteiro" aria-label="Abrir o Roteiro" hidden></button>
         </div>
       </div>
-      <!-- Uma frase, o passo certo (o CEP, que sem ele nada é buscado; depois, o primeiro
-           item) e as outras opções embaixo; o renderHero diz qual vem primeiro -->
-      <section class="panel intro" id="comecar" aria-labelledby="h-comecar" hidden>
-        <div class="sec-head"><h2 id="h-comecar"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon flag}}</svg></span>Vamos começar</h2></div>
-        <p class="sec-meta" id="get-started-txt"></p>
-        <div class="intro-acts"><button type="button" class="btn" id="get-started-cep" data-ir="mais"><svg class="b-ic" viewBox="0 0 24 24" aria-hidden="true">{{icon map-pin}}</svg><span id="get-started-cep-txt">Salvar o CEP</span></button><button type="button" class="ghost big" id="get-started-item" data-ir="item"><svg class="b-ic" viewBox="0 0 24 24" aria-hidden="true">{{icon plus}}</svg>Adicionar item</button><button type="button" class="ghost big" id="get-started-imp" data-ir="importar"><svg class="b-ic" viewBox="0 0 24 24" aria-hidden="true">{{icon upload}}</svg>Importar lista</button></div>
+      <section class="panel now-list" aria-labelledby="h-lista">
+        <div class="sec-head"><h2 id="h-lista"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon list}}</svg></span>Itens da lista</h2></div>
+        <!-- No computador, um item atrás do outro: o Enter põe na lista e o campo espera o próximo -->
+        <form class="quick-add from-1000" id="quick-add" hidden><input class="field" id="quick-item" data-sug="itens" autocomplete="off" aria-label="Adicionar à lista" placeholder="Adicionar à lista: detergente, 2 esponjas…"></form>
+        <div id="wish-asked"></div>
+        <button type="button" class="old-prices" id="old-prices" hidden><svg viewBox="0 0 24 24" aria-hidden="true">{{icon clock}}</svg><span id="old-prices-t"></span><b>Buscar</b></button>
+        <div class="upper-list" id="list-upper" hidden><div class="grouping" id="list-grouping" hidden></div><div class="grouping" id="vis-list" hidden></div></div>
+        <div class="list-bar" id="list-bar"><span class="list-n num" id="list-n"></span><button type="button" class="ghost big only-ai cmp-btn" id="cmpBtn" aria-pressed="false" aria-label="Comparar com IA" hidden><svg viewBox="0 0 24 24" aria-hidden="true">{{icon scale}}</svg>Comparar</button><button type="button" class="fold-all-button" id="list-fold-all" data-o-que="grupos" data-cabecas=".wish-grp > .grp-h" data-escopo="#v-lista" data-min="1" hidden></button><button type="button" class="ghost big sel-btn" id="selBtn" hidden><svg viewBox="0 0 24 24" aria-hidden="true">{{icon list-checks}}</svg>Selecionar</button></div>
+        <div class="list-bar sel-top" id="sel-top" hidden><button type="button" class="ghost sel-x" id="sel-end" aria-label="Cancelar seleção"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon x}}</svg></button><p class="cmp-n num" id="selN" aria-live="polite"></p><button type="button" class="ghost big sel-all" id="sel-all"></button></div>
+        <div class="list-same" id="list-same" hidden></div>
+        <div id="wish-only"></div>
+        <ul class="wish-grid" id="wish"></ul>
+        <div id="wish-bought"></div>
+        <!-- No fim da lista, com o contorno vermelho e a lixeira -->
+        <div class="row-form is-wide clear-line" id="clear-line" hidden><button type="button" class="ghost big risk" id="clear"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon trash}}</svg>Limpar lista</button><button type="button" class="ghost big" id="buy-now" data-buy-list><svg viewBox="0 0 24 24" aria-hidden="true">{{icon shopping-basket}}</svg>Comprar agora</button><button type="button" class="ghost big" id="send-list"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon send}}</svg>Mandar a lista</button><span class="as-button" id="print-list"></span></div>
+        <div class="confirm-box" id="clear-confirm" hidden>
+          <p id="clear-txt"></p>
+          <div class="row-form is-wide"><button type="button" class="ghost big" id="clear-no">Cancelar</button><button type="button" class="btn risk" id="clear-yes"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon trash}}</svg>Tirar tudo</button></div>
+        </div>
       </section>
-      <!-- O Buscar ofertas saiu do meio da barra; no computador, o do alto (#fetch-top). No celular, logo embaixo do cupom -->
+      <!-- No computador, o Buscar ofertas é o do alto (#fetch-top) -->
       <div class="row-form now-fetch"><button type="button" class="ghost big" id="fetch"><svg class="ic-search" viewBox="0 0 24 24" aria-hidden="true">{{icon search}}</svg><svg class="ic-rotate" viewBox="0 0 24 24" aria-hidden="true" hidden>{{icon rotate-cw}}</svg><span id="fetch-txt">Buscar ofertas</span></button></div>
+      <section class="panel" id="repAgora" aria-labelledby="h-repagora" hidden>
+        <div class="sec-head"><h2 id="h-repagora"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon repeat}}</svg></span>Para repor</h2><span class="chip warn" id="restock-now-n"></span></div>
+        <p class="hint" id="restock-now-until" hidden></p>
+        <ul class="rep-items" id="restock-now-list"></ul>
+        <div id="restock-on-list"></div>
+        <button type="button" class="ghost big restock-all" id="restock-now-all" hidden><svg class="b-ic" viewBox="0 0 24 24" aria-hidden="true">{{icon plus}}</svg>Pôr todos na lista</button>
+      </section>
+      <section class="panel" id="repComprou" aria-labelledby="h-repcomprou" hidden>
+        <div class="sec-head"><h2 id="h-repcomprou"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon clock}}</svg></span>Dura quanto tempo?</h2></div>
+        <p class="hint" id="restock-bought-txt"></p>
+        <div class="deadline"><div class="picks" id="restock-bought-op" role="group" aria-labelledby="h-repcomprou"></div><div class="deadline-other" id="restock-bought-op-other" hidden></div></div>
+        <div class="row-form"><button type="button" class="ghost big" id="restock-bought-no"><svg class="b-ic" viewBox="0 0 24 24" aria-hidden="true">{{icon x}}</svg>Agora não</button><button type="button" class="btn" id="restock-bought-ok" hidden><svg class="b-ic" viewBox="0 0 24 24" aria-hidden="true">{{icon check}}</svg>Salvar</button></div>
+      </section>
       <section class="panel opps" id="heroChips" aria-labelledby="h-opps" hidden></section>
     </div>
-    <section class="panel" id="repAgora" aria-labelledby="h-repagora" hidden>
-      <div class="sec-head"><h2 id="h-repagora"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon repeat}}</svg></span>Para repor</h2><span class="chip warn" id="restock-now-n"></span></div>
-      <p class="hint" id="restock-now-until" hidden></p>
-      <ul class="rep-items" id="restock-now-list"></ul>
-      <div id="restock-on-list"></div>
-      <button type="button" class="ghost big restock-all" id="restock-now-all" hidden><svg class="b-ic" viewBox="0 0 24 24" aria-hidden="true">{{icon plus}}</svg>Pôr todos na lista</button>
-    </section>
-    <section class="panel" id="repComprou" aria-labelledby="h-repcomprou" hidden>
-      <div class="sec-head"><h2 id="h-repcomprou"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon clock}}</svg></span>Dura quanto tempo?</h2></div>
-      <p class="hint" id="restock-bought-txt"></p>
-      <div class="deadline"><div class="picks" id="restock-bought-op" role="group" aria-labelledby="h-repcomprou"></div><div class="deadline-other" id="restock-bought-op-other" hidden></div></div>
-      <div class="row-form"><button type="button" class="ghost big" id="restock-bought-no"><svg class="b-ic" viewBox="0 0 24 24" aria-hidden="true">{{icon x}}</svg>Agora não</button><button type="button" class="btn" id="restock-bought-ok" hidden><svg class="b-ic" viewBox="0 0 24 24" aria-hidden="true">{{icon check}}</svg>Salvar</button></div>
-    </section>
-    <section class="panel" aria-labelledby="h-lista">
-      <div class="sec-head"><h2 id="h-lista"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon list}}</svg></span>Itens da lista</h2></div>
-      <div id="wish-asked"></div>
-      <button type="button" class="old-prices" id="old-prices" hidden><svg viewBox="0 0 24 24" aria-hidden="true">{{icon clock}}</svg><span id="old-prices-t"></span><b>Buscar</b></button>
-      <div class="upper-list" id="list-upper" hidden><div class="grouping" id="list-grouping" hidden></div><div class="grouping" id="vis-list" hidden></div></div>
-      <div class="list-bar" id="list-bar"><span class="list-n num" id="list-n"></span><button type="button" class="ghost big only-ai cmp-btn" id="cmpBtn" aria-pressed="false" aria-label="Comparar com IA" hidden><svg viewBox="0 0 24 24" aria-hidden="true">{{icon scale}}</svg>Comparar</button><button type="button" class="fold-all-button" id="list-fold-all" data-o-que="grupos" data-cabecas=".wish-grp > .grp-h" data-escopo="#v-lista" data-min="1" hidden></button><button type="button" class="ghost big sel-btn" id="selBtn" hidden><svg viewBox="0 0 24 24" aria-hidden="true">{{icon list-checks}}</svg>Selecionar</button></div>
-      <div class="list-bar sel-top" id="sel-top" hidden><button type="button" class="ghost sel-x" id="sel-end" aria-label="Cancelar seleção"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon x}}</svg></button><p class="cmp-n num" id="selN" aria-live="polite"></p><button type="button" class="ghost big sel-all" id="sel-all"></button></div>
-      <div class="list-same" id="list-same" hidden></div>
-      <ul class="wish-grid" id="wish"></ul>
-      <div id="wish-bought"></div>
-      <!-- No fim da lista, com o contorno vermelho e a lixeira -->
-      <div class="row-form is-wide clear-line" id="clear-line" hidden><button type="button" class="ghost big risk" id="clear"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon trash}}</svg>Limpar lista</button><button type="button" class="ghost big" id="buy-now" data-buy-list><svg viewBox="0 0 24 24" aria-hidden="true">{{icon shopping-basket}}</svg>Comprar agora</button><button type="button" class="ghost big" id="send-list"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon send}}</svg>Mandar a lista</button><span class="as-button" id="print-list"></span></div>
-      <div class="confirm-box" id="clear-confirm" hidden>
-        <p id="clear-txt"></p>
-        <div class="row-form is-wide"><button type="button" class="ghost big" id="clear-no">Cancelar</button><button type="button" class="btn risk" id="clear-yes"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon trash}}</svg>Tirar tudo</button></div>
-      </div>
-    </section>
     <!-- O Adicionar item é a janela Novo item, como a do ResolvIA (o openItemDialog: o + da barra, o F2, o Adicionar do alto e o do CorrerIA); fica guardado aqui, fechado -->
     <div id="add-house" hidden>
       <div id="addArea">

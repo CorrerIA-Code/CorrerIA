@@ -43,6 +43,10 @@ Com a tela de 1000 pixels ou mais, as abas viram uma **barra lateral**, com a Re
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/lista.png" width="260" alt="A lista"></p>
 
+No **Agora**, o **cupom** diz quanto a lista dá: cada loja do **Roteiro**, com o valor dela, o total, de quando são os preços e quantos itens estão sem preço. Um toque nele abre o **Roteiro**. Logo depois vem a lista, e as **Oportunidades** ficam embaixo: **Melhor tamanho** e **Itens acabando** mostram só esses itens, já abertos, e **Ver todos** volta. No computador, a lista fica larga, à esquerda, e o resto ao lado dela.
+
+No computador, o campo no alto da lista recebe um item atrás do outro, só com o **Enter**: «detergente, 2 esponjas» põe os dois, com a quantidade.
+
 O **+** abre a janela **Novo item**. Escreva o **Item** e toque em **Adicionar**, ou em **Adicionar e abrir outro**. Embaixo ficam os outros jeitos: **Escolher fotos**, **Colar mensagem**, **Falar**, **Histórico** e **Código de barras**.
 
 Ao lado do nome, a **quantidade**: um número ou uma medida, como «1,5 kg» e «2 dúzias». Escrever «2 detergente» já põe o 2 ali. No que é vendido por quilo, o preço é o do peso; no que vem embalado, o de quantas embalagens dão para ele. Cada um dos outros campos é uma linha que abre no toque:
@@ -65,6 +69,7 @@ Em cada item da lista:
 - **O pacote que compensa** aparece embaixo do preço, com quanto a mais sai agora e quanto a menos por litro, quilo ou unidade. **Levar** fica com ele; sem tocar, vale o que você pediu.
 - **− e +** escolhem quantas unidades (de 1 a 99). O total, a economia e o Roteiro contam a quantidade. Online, o frete é um só para todas, e a loja mais barata pode mudar com a quantidade.
 - **Comprei hoje**: com **Desfazer** e **Quanto pagou?**. Comprou antes? **Foi outro dia**, em **Mais ações**, no **Selecionar** e no fim do **Comprar agora**, pergunta o dia, e o gasto e a conta de quando acaba contam dele.
+- **Sou do clube**, quando uma loja cobra menos do sócio: um toque, e o preço do item já muda.
 - **Da última vez**: quanto se pagou pelo item, onde e em que dia. Aparece também no **Comprar agora**.
 - **Compras**: as que já foram feitas, com o dia, a loja e o preço. Toque em uma para corrigir o dia, o preço, quantos vieram ou a loja, ou para apagar a que não houve. O gasto do mês e a **Reposição** são refeitos, e o aviso tem o **Desfazer**.
 - **Achar o preço**, no que ficou sem preço, ou **Buscar de novo**. Dá para tocar em vários: o que não começa na hora fica **Na fila**. No **Buscar ofertas**, a IA procura 8 dos itens sem preço, e o aviso do fim diz quantos ficaram de fora.
@@ -78,14 +83,14 @@ Em cada item da lista:
 
 O aparelho lembra:
 
-- **Ver como**: **Completa** (o cartão inteiro) ou **Resumida** (uma linha por item; um toque abre). Embaixo do nome, a loja e, quando é o caso, «Acaba amanhã».
+- **Ver como**: **Completa** (o cartão inteiro) ou **Resumida** (uma linha por item; um toque abre). Embaixo do nome, a loja e, quando é o caso, «Acaba amanhã». No computador há também **Por loja**: cada loja numa coluna, o mais barato de cada item marcado e, no alto, quanto sai tudo em cada uma.
 - **Em casa**: o que foi comprado sai da frente, do total e do Roteiro. Volta sozinho quando está para acabar, pelo ritmo das compras ou pela Reposição; antes disso, toque em **Acabou**. O que só foi comprado uma vez ainda não tem ritmo: espera a Reposição, ou alguém dizer **Acabou**.
 - **Para mais tarde** e **Sem pressa**: esperam no fim da lista. **Entrar já** e **Quero agora** põem para comprar.
 - **Pedidos**: em **Mais › Configurações › Opções › Lista de compras › Quem só pede**, escolha quem pede em vez de pôr. O que essa pessoa puser espera **Pôr** ou **Agora não**, e ela recebe a resposta no celular. O que vem da Alexa entra direto: ela não diz quem falou.
 - **Quem pôs**: em **Mais ações**, «Posto por Aurora na terça, pela Conversa».
 - **De onde veio o preço**: «Clube» (só para sócio), «Encarte até 24/11», «Encarte vencido» ou «Da internet» (a IA achou: confira na loja). Sem nada, veio do site da loja. Com a última busca há mais de 7 dias, uma faixa diz de quando são os preços, e **Buscar** procura os de hoje.
 - **Agrupar por**: **Onde comprar**, **Loja**, **Corredor** ou **Nenhum**.
-- **Selecionar**, ou segurar o dedo num item, marca vários. **Comprei hoje** anota em todos. **Alterar** muda o **Onde comprar** e a lista, ou tira da lista. Com **Desfazer**.
+- **Selecionar**, ou segurar o dedo num item, marca vários. No computador, um clique no primeiro e outro no último com o **Shift** apertado marcam todos entre os dois, e o **Esc** sai. **Comprei hoje** anota em todos. **Alterar** muda o **Onde comprar** e a lista, ou tira da lista. Com **Desfazer**.
 
 ### Repetir uma compra
 
@@ -430,7 +435,7 @@ A **Preparação** é uma linha que abre no toque:
 
 O EconomIA testa as combinações e mostra:
 
-- o total e a economia sobre o preço médio, sem o que já foi comprado hoje. É a mesma **Economia possível** do alto do **Agora**. Se algum item ficou de fora por não ter preço, a linha de baixo diz quantos;
+- o total e a economia sobre o preço médio, sem o que já foi comprado hoje. São os mesmos números do cupom do **Agora**. Se algum item ficou de fora por não ter preço, a linha de baixo diz quantos;
 - o que comprar em cada parada, com o link da rota no Maps. Com a chave do **TomTom**, também os km, o tempo com o trânsito e a melhor ordem; com o **Routes** do Google, também a distância até cada loja;
 - o que compensa pedir online, com **Online** marcado. Os itens da mesma loja vão num pedido só, e o frete conta uma vez;
 - **a quantidade que você pediu**. Se um pacote maior compensa, ele aparece embaixo do item como uma pergunta: quanto a mais sai agora e quanto a menos por litro, quilo ou unidade. **Levar** troca só aquele item, e **Desfazer** volta;

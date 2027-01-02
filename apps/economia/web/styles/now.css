@@ -1,0 +1,80 @@
+/* O Agora: o cupom, a lista e o que fica ao lado dela. */
+.now-grid{display:flex;flex-direction:column;gap:18px}
+.now-grid > .panel{margin:0}
+/* sem nenhuma lista pronta, o cartão só oferece criar a primeira: fica no fim */
+.now-grid > .lists-wrap.is-empty{order:9}
+
+/* o cupom: cada loja, o total e de quando são os preços */
+.receipt-store{display:flex;align-items:baseline;gap:8px;margin:0;font-size:15px;line-height:1.35}
+#receipt-stores:not(:empty){display:flex;flex-direction:column;gap:8px;margin-top:14px;padding-top:14px;border-top:2px dashed var(--tag-line)}
+.receipt-store i{flex:1 0 16px;border-bottom:2px dotted var(--tag-line)}
+.receipt-store span{min-width:0;overflow-wrap:anywhere}
+.receipt-store b{flex:none;font-weight:600}
+.receipt-open{position:absolute;inset:0;width:100%;height:100%;border:0;background:none;cursor:pointer}
+.receipt-open:focus-visible{outline-offset:-6px}
+
+.only-these{display:flex;align-items:center;gap:10px;padding:10px 10px 10px 14px;border:1px solid var(--line);border-radius:14px}
+.only-these > b{flex:1;min-width:0;font-weight:600}
+.only-these > svg{width:20px;height:20px;flex:none;stroke:var(--accent-text)}
+.only-these > .ghost{flex:none;min-height:40px}
+#wish-only{scroll-margin-top:90px}
+.quick-add[hidden]{display:none}
+.quick-add > .field{width:100%}
+
+/* no celular, o Agrupar por e o Ver como fechados ficam numa linha só; o aberto passa para a linha de baixo, inteiro */
+#list-upper{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px}
+#list-upper > .grouping:not(.is-closed),#list-upper > .grouping:only-child,#list-upper > .grouping:has(+ [hidden]){grid-column:1/-1}
+#list-upper > .grouping:not(.is-closed):last-child{padding-bottom:11px}
+.grouping-val > i{font-style:normal}
+@media (max-width:640px){#list-upper > .grouping.is-closed:not(:has(+ [hidden])) .grouping-val > i{display:none}}
+@media (max-width:640px){#list-upper > .grouping.is-closed:not(:has(+ [hidden])) > .grouping-l > span:not(.grouping-val){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+
+.by-store-scroll{overflow-x:auto;border-top:1px solid var(--line)}
+.by-store{width:100%;border-collapse:collapse;font-size:15px}
+.by-store th,.by-store td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:right;vertical-align:middle;white-space:nowrap}
+.by-store th[scope="col"]{max-width:110px;font-size:13px;font-weight:600;line-height:1.25;white-space:normal;vertical-align:bottom}
+.by-store th:first-child{min-width:150px;padding-left:16px;text-align:left;font-weight:600;white-space:normal;position:sticky;left:0;background:var(--surface)}
+.by-store tr > :last-child{padding-right:16px}
+.by-store tbody tr:last-child > *{border-bottom:0}
+.by-store b{display:block;font-weight:500}
+.by-store small{display:block;max-width:96px;margin-left:auto;color:var(--muted);font-size:12px;font-weight:400;line-height:1.25;white-space:normal}
+.by-store .all b{font-weight:600}
+.by-store .best b,.by-store .best small{color:var(--accent-text)}
+.by-store .best b{font-weight:700}
+.by-store .none{color:var(--muted)}
+.by-store-item{display:block;width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.by-store .is-open > td{padding:0;text-align:left;white-space:normal}
+.by-store .is-open .grp-items{border-top:0}
+
+/* o preço do clube, com o botão ao lado */
+.club-offer{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.club-offer > p{flex:1 1 160px}
+.club-offer > .ghost{flex:none;min-height:40px}
+
+/* lista em duas colunas: um cartão para cada item, sem linha entre eles */
+@media (min-width:700px){
+  .wish-grp .grp-items{gap:12px;padding:0 12px 12px;border-top:0}
+  .wish-grp .grp-items > .item{border-radius:14px;background:var(--bg);box-shadow:none}
+  .wish-grp .grp-items > .item:last-child{box-shadow:none}
+  .wish-grp .grp-items > .item:last-child::after{content:none}
+  .by-store .is-open .grp-items{padding:12px}
+}
+@media (min-width:1000px){
+  /* o item aberto na Resumida e no Por loja ocupa a linha toda: o preço e as outras lojas de um lado, a quantidade e o resto do outro */
+  .wish-grp .grp-items > .item.is-wide{display:grid;grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px;align-items:start}
+  .i-side{display:flex;flex-direction:column;gap:8px;min-width:0}
+  /* a lista larga à esquerda e, ao lado, estreito, o resto */
+  .now-grid{display:grid;grid-template-columns:minmax(0,1fr) 290px;grid-template-rows:repeat(6,auto) 1fr;column-gap:18px;row-gap:0;align-items:start}
+  .now-grid > *{grid-column:2;margin-bottom:18px}
+  .now-grid > .panel{margin-bottom:18px}
+  .now-grid > .now-list{grid-column:1;grid-row:1 / 8}
+  .now-grid > .now-fetch{display:none}
+  .now-grid > .lists-wrap.is-empty{order:0}
+  .now-grid > .receipt-wrap{order:-1}
+  .now-grid .opp{grid-template-columns:40px minmax(0,1fr) 14px;align-items:start}
+  .now-grid .opp-val{grid-column:2;grid-row:2;flex-direction:row;align-items:baseline;gap:6px;margin-top:-8px;text-align:left}
+  .now-grid .opp-arrow{grid-column:3;grid-row:1;align-self:center}
+  .now-grid .lists-bar,.now-grid .rep-items{grid-template-columns:minmax(0,1fr)}
+}
+@media (min-width:1600px){.now-grid{grid-template-columns:minmax(0,1fr) 340px}}
+@media (max-width:999px){.from-1000{display:none}}
