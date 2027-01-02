@@ -15,12 +15,13 @@ import { REC_RETURN, histWrite, toVoiceChat, setRECBACK } from "./chat.js";
 import { putSectorAdd } from "./compare.js";
 import { goesOnList, joinsList, renderHist } from "./history.js";
 import { addList } from "./item-window.js";
-import { opensPhoto } from "./list-photo.js";
+import { opensPhoto, readAsks } from "./list-photo.js";
 import { renderList } from "./list.js";
 import { listsOn, listName, canPut, byBlocked } from "./lists.js";
 import { renderScreenOffers } from "./offers.js";
 import { ADD_OTHER, setADDOTHER, setOTHERNOTICE } from "./restock-form.js";
 import { PHOTO_GOES, NEW_PHOTO, renderNewPhoto, setNEWPHOTO } from "./settings-extras.js";
+import { asksBefore, clearNewAsk, onNewAnswer, putAgain } from "./same-question.js";
 import { CHAT, stopSpeech, renderRecording } from "./speak.js";
 import { NAME } from "../shared/text-sizes.js";
 
@@ -33,6 +34,7 @@ window.addEventListener('popstate', function(){
 
 $('photo-add').addEventListener('click', function(){
   var newOnes = 0;
+  if (readAsks()){ $('photo-msg').className = 'hint err'; $('photo-msg').textContent = 'Há itens parecidos com os da lista. Responda É o mesmo ou São dois.'; return; }
   if (!canPut()){ $('photo-msg').className = 'hint err'; $('photo-msg').textContent = byBlocked(); return; }
   [].forEach.call($('photo-items').querySelectorAll('li'), function(li){
     var c = li.querySelector('input[type=checkbox]'), name = cuts(li.querySelector('textarea').value.trim(), NAME);
@@ -40,13 +42,19 @@ $('photo-add').addEventListener('click', function(){
     var qtyCount = Number(li.querySelector('.quantity b').textContent);
     if (joinsList(name, qtyCount)){ newOnes++; return; }
     if (state.lista.some(function(x){ return norm(x.produto) === norm(name); })) return;
-    goesOnList(name, '', qtyCount); newOnes++;
+    goesOnList(name, '', qtyCount, true); newOnes++;
   });
   if (!newOnes){ $('photo-msg').className = 'hint err'; $('photo-msg').textContent = 'Marque pelo menos um item.'; return; }
   var entered = (newOnes > 1 ? newOnes + ' itens entraram' : '1 item entrou') + ' na lista. Os preços aparecem depois da próxima busca.';
   addReady(false, entered, function(){ opensPhoto(false); $('addMsg').className = 'hint ok'; $('addMsg').textContent = entered; }); renderScreenOffers();
 });
 
+onNewAnswer(function(name, other){
+  if (!canPut()){ $('addMsg').className = 'hint err'; $('addMsg').textContent = byBlocked(); return; }
+  var joined = putAgain(name), said = '"' + name + '" ' + (joined ? 'entrou em ' + listName(addList()) : 'já está na lista') + '.';
+  addReady(other, said.slice(0, -1), function(){ $('new-item').value = ''; sugClosing(); clearNewAsk(); $('addMsg').className = 'hint ok'; $('addMsg').textContent = said; });
+  renderScreenOffers();
+});
 $('addForm').addEventListener('submit', function(e){
   e.preventDefault();
   if (PHOTO_GOES){ PHOTO_GOES.then(function(){ $('addForm').requestSubmit(); }); return; }  // A foto a caminho
@@ -64,7 +72,8 @@ $('addForm').addEventListener('submit', function(e){
     return;
   }
   if (alreadyHas){ msg.className = 'hint err'; msg.textContent = listsOn() && arr(alreadyHas.listas).length ? 'Esse produto já está em ' + alreadyHas.listas.map(listName).join(', ') + '.' : 'Esse produto já está na lista.'; return; }
-  var cameBack = goesOnList(name, $('new-aisle').value);
+  if (asksBefore(other)) return;
+  var cameBack = goesOnList(name, $('new-aisle').value, 0, true);
   if (NEW_PHOTO) state.lista[state.lista.length - 1].foto = NEW_PHOTO;
   var wrote = addReady(other, other ? 'Adicionado. Pode adicionar o próximo.' : cameBack ? '"' + name + '" voltou para a lista' : target ? 'Adicionado a ' + listName(target) : 'Adicionado à lista', function(){
     $('new-item').value = ''; putSectorAdd(''); sugClosing();
@@ -106,7 +115,7 @@ export function swapName(src, to){
   var it = state.lista.filter(function(i){ return i.produto === src; })[0];
   if (!it) return false;
   if (state.lista.some(function(i){ return i !== it && norm(i.produto) === norm(to); })){ toast('"' + to + '" já está na lista'); return false; }
-  it.produto = to; it.desde = markSince();
+  it.produto = to; it.desde = markSince(); delete it.parecido_com;
   save('Trocado para "' + to + '"'); renderList(); renderScreenOffers();
   return true;
 }

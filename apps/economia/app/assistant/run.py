@@ -16,7 +16,7 @@ TOOL_IMPL = {"cep": store_tools._tool_cep, "carrinho": price_tools._tool_cart, "
              "indicadores": after(price_tools, "_tool_indices"),
              "cotas": after(price_tools, "_tool_quotas"),
              "escolher_marca": after(price_tools, "_tool_brands"), "avaliar_produto": after(price_tools, "_tool_rate"), "historico_precos": price_tools._tool_price_history, "preco_bom": price_tools._tool_good_price, "combustivel": price_tools._tool_fuel, "ofertas": price_tools._tool_offers, "promocoes": price_tools._tool_promotions, "cupons": store_tools._tool_coupons,
-             "por_na_lista": list_tools._tool_put, "por_acabando": list_tools._tool_put_running_low, "tirar_da_lista": list_tools._tool_remove, "comprei": list_tools._tool_i_bought,
+             "por_na_lista": list_tools._tool_put_asking, "por_acabando": list_tools._tool_put_running_low, "tirar_da_lista": list_tools._tool_remove, "comprei": list_tools._tool_i_bought,
              "reposicao": restock_tools._tool_restocking, "repor": restock_tools._tool_restock, "repor_dias": restock_tools._tool_restock_days, "reposto": restock_tools._tool_restocked,
              "mudar_item": list_tools._tool_change, "nova_lista": list_tools._tool_new_list, "guardar_cupom": store_tools._tool_store_coupon,
              "lojas": store_tools._tool_stores, "mudar_loja": store_tools._tool_change_store, "buscar_agora": None,  # A busca roda pelo fetch_correria_now

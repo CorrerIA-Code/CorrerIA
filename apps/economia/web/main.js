@@ -62,6 +62,7 @@ import "./screens/settings-options.js";
 import "./screens/speak.js";
 import "./screens/chat.js";
 import "./screens/add-item.js";
+import "./screens/same-question.js";
 import "./shared/ean-reader.js";
 import "./components/barcode.js";
 import "./screens/route.js";

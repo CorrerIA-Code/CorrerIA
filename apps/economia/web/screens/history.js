@@ -14,6 +14,7 @@ import { addList } from "./item-window.js";
 import { closePanels } from "./list-photo.js";
 import { renderList } from "./list.js";
 import { asList, canPut, byBlocked } from "./lists.js";
+import { likeOnList } from "./same-question.js";
 import { renderScreenOffers } from "./offers.js";
 
 // ===== Histórico: o que já esteve na lista (removido ou limpo), do mais comprado para o menos =====
@@ -30,7 +31,8 @@ export function goesToHistory(items){
     KEPT_FIELDS.forEach(function(f){ if (it[f]) h[f] = it[f]; else if (f !== 'ean' && f !== 'foto') h[f] = undefined; });
   });
 }
-export function goesOnList(name, department, qtyCount){  // item novo ou de volta do histórico, com as compras de antes (só com uma lista aberta: canPut)
+// two: a pessoa já disse que é outro item. Sem isso, o que se parece com um da lista leva a pergunta junto
+export function goesOnList(name, department, qtyCount, two){  // item novo ou de volta do histórico, com as compras de antes (só com uma lista aberta: canPut)
   if (!canPut()) return null;
   var target = addList(), k = norm(name), h = state.historico.filter(function(x){ return norm(x.produto) === k; })[0];
   state.historico = state.historico.filter(function(x){ return norm(x.produto) !== k; });
@@ -38,6 +40,7 @@ export function goesOnList(name, department, qtyCount){  // item novo ou de volt
   KEPT_FIELDS.forEach(function(f){ if (h && h[f]) it[f] = h[f]; });
   if (DEPARTMENTS[department]) it.setor = department;
   if (qtyCount > 0) it.qtd = qtyCount > 1 ? qtyCount : undefined;
+  if (!two) it.parecido_com = likeOnList(it.produto) || undefined;
   state.lista.push(it);
   return !!h;
 }

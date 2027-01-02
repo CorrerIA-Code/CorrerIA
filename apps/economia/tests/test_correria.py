@@ -918,7 +918,7 @@ class Tools(Scenario):
         InventarIA e do OdisseIA, com o que vale: a IA corrige na hora."""
         S = self.S
         before = S.load_config()
-        for name, a, msg in (("por_na_lista", {"produto": "Leite", "quantidade": 3}, "Argumento desconhecido: quantidade. Valem: produto, lista."),
+        for name, a, msg in (("por_na_lista", {"produto": "Leite", "quantidade": 3}, "Argumento desconhecido: quantidade. Valem: produto, e_o_mesmo, sao_dois, lista."),
                              ("lista", {"cor": "azul", "agora": 1}, "Argumento desconhecido: agora, cor. Valem: nenhum."),
                              ("ler_arquivo", {"foto": "x"}, "Argumento desconhecido: foto. Valem: dica, nota."),
                              ("fazer_backup", {"nome": "x"}, "Argumento desconhecido: nome. Valem: nenhum.")):

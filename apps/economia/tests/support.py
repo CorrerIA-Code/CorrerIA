@@ -334,7 +334,7 @@ matching.match matching.same_item matching.sections matching.size matching.sugge
 search.focused search.merge search.queue search.results search.run search.silent_stores search.without_ai services.allergy services.at_home services.cheapest
 services.ethanol services.fair_price services.fuel services.generics services.list_sync services.month_limit services.notices services.number_options services.numbers
 services.offers services.options services.popular_pharmacy services.price_drop services.price_history services.receipt services.restock services.running_out services.item_record services.purchase_record
-services.reviews services.shopping_list services.spending services.tastes services.what_changed settings state stores.benefits stores.cart stores.catalog
+services.reviews services.same_question services.shopping_list services.spending services.tastes services.what_changed settings state stores.benefits stores.cart stores.catalog
 stores.direct stores.house_stores stores.find stores.map stores.names stores.offers_page stores.price_test stores.region stores.routine stores.site_age
 stores.sites stores.store_list stores.turns shared.usage_days shared.app_link shared.http_app shared.internet services.official_tables services.farmacia_popular integrations.google_quota"""
 

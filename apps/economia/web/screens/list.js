@@ -20,6 +20,7 @@ import { CMP, baseOf, similarBlock, cmpAttr, clubHint, bestSize, renderCmp, rend
 import { renderHero } from "./home.js";
 import { DET_OPEN, historyBlock, choiceBox, writeOffChip, purchaseDetails, lowRow, whenPrices } from "./list-item.js";
 import { bought, itemIcon, currentList, listObj, listsOn, inCurrentList, listName, renderLists } from "./lists.js";
+import { renderSameAsks } from "./same-question.js";
 import { IC_ACTIONS } from "./offers.js";
 import { undoPaid } from "./paid-price.js";
 import { RESTOCK_F, RESTOCK_PHOTO_FAILED, RESTOCK_F_ASKING, loadsRepeatSources, renderRestockBought, renderRestock, restockBought, repDesfazInventaria, restockPhotos, setREPCOMP } from "./restock.js";
@@ -41,6 +42,7 @@ export function renderList(){
   var allItems = state.lista.map(function(it, i){ var r = pace(it); return {it:it, i:i, r:r, fim:daysLeft(it, r)}; }).filter(function(x){ return inCurrentList(x.it); });
   var alreadyBought = allItems.filter(function(x){ return bought(x.it, opened); });
   renderBought(alreadyBought, opened);
+  renderSameAsks();
   var items = allItems.filter(function(x){ return !bought(x.it, opened); })
     .sort(function(a, b){
       return (a.fim == null ? 9999 : a.fim) - (b.fim == null ? 9999 : b.fim) || a.i - b.i;

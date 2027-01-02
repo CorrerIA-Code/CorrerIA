@@ -7,7 +7,7 @@ from ai import usage
 from data import config, files as data_files, old_names
 from helpers import dates, text_economia as text
 from integrations import home_assistant, inventory, sensors
-from services import fuel, generics, item_record, notices, purchase_record, restock, running_out, shopping_list
+from services import fuel, generics, item_record, notices, purchase_record, restock, running_out, same_question, shopping_list
 import settings
 import state
 from shared.text_sizes import NAME
@@ -124,7 +124,7 @@ def _sync_list():
                 sent.discard(src)
             # (um que o EconomIA conhecia e saiu da Minha lista não volta: sai do HA logo abaixo)
             if situation == "needs_action" and before is None and k not in idx and k not in sent:
-                idx[k] = item_record.new_item(cfg, name, origem="ha")
+                idx[k] = same_question.mark(cfg, item_record.new_item(cfg, name, origem="ha"))
                 sent.add(k)
                 changes.append(f"novo: {name}")
             if situation == "completed" and before is not None and before != "completed":

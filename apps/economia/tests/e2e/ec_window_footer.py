@@ -174,7 +174,7 @@ def notices(url):
                 ctx.close()
                 continue
             pg.dispatch_event("#new-item", "pointerdown", {"pointerType": "touch"})
-            pg.fill("#new-item", f"Biscoito {width}")
+            pg.fill("#new-item", f"Lume{width} biscoito")
             pg.click("#add-other")
             pg.wait_for_function("() => !document.getElementById('toast').hidden")
             pg.wait_for_timeout(450)

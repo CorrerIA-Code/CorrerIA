@@ -74,6 +74,9 @@ async def main():
                 await pg.wait_for_timeout(500)
                 await pg.click("#addOk")
                 await pg.wait_for_timeout(500)
+                if await pg.locator("#new-same").is_visible():  # o de 1 kg já está na lista
+                    await pg.locator("#new-same [data-same='two']").click()
+                    await pg.wait_for_timeout(500)
                 check(await pg.locator(".sug-box").count() == 0, f"[{width}] Adicionar fecha a lista")
                 await new_entry(pg)
                 item_list = [i["produto"] for i in app.saved_config()["lista"]]

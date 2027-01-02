@@ -254,7 +254,7 @@ def purchases_many(action, names, app):
             na = next((config.name_of_item(i) for i in cfg.get("lista") or [] if text.norm(config.name_of_item(i)) == text.norm(n)), None)
             if not by and na is None:
                 continue
-            _, change_info = list_tools._tool_put({"produto": na or n}, cfg, of) if by else list_tools._tool_remove({"produto": na}, cfg, of)
+            _, change_info = list_tools._tool_put({"produto": na or n}, cfg, of, asked=True) if by else list_tools._tool_remove({"produto": na}, cfg, of)
             if change_info:
                 changes.append(change_info)
                 done.append(n)
