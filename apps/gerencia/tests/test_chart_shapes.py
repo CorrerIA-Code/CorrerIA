@@ -1,6 +1,7 @@
 """O desenho dos Gráficos do Relatório, medido: a barra, a linha e o anel do tamanho do número, na altura da escala, e cada nome embaixo do seu. Números
 inventados e contas feitas à mão."""
 import unittest
+from unittest import mock
 
 from tests.base import import_server
 S = import_server()
@@ -23,6 +24,8 @@ def scale(g):
             value = float(f[3].replace("−", "-").replace(",", ".").replace("%", "").replace(" h", "").replace(" mil", "e3"))
             marks[value] = f[2] - 4
     assert set(marks.values()) <= lines and len(marks) >= 2, "cada número na altura da linha dele"
+    edges = [f[1] + 6 for f in of(g, "txt") if f[6] == "direita" and not f[7]]
+    assert {round(x - of(g, "lin")[0][1], 6) for x in edges} == {0}, "e a seis pontos do começo do gráfico"
     (v0, y0), (v1, y1) = min(marks.items()), max(marks.items())
     at = lambda v: y0 + (v - v0) / (v1 - v0) * (y1 - y0)  # noqa: E731
     assert all(abs(at(v) - y) < 1e-6 for v, y in marks.items()), marks
@@ -106,11 +109,12 @@ class Bars(Near):
     def test_what_does_not_fit_is_skipped_but_never_the_month_of_now(self):
         labels = [f"m{k:02d}" for k in range(12)]
         for emphasis, last in ((None, 11), (7, 7)):
-            g = self.draw([[(5, "a")]] * 12, labels, W=200, top=["1,25 mil"] * 12, emphasis=emphasis)
-            strip = (194 - of(g, "lin")[0][1]) / 12
+            g = self.draw([[(5, "a")]] * 12, labels, W=130, top=["1,25 mil"] * 12, emphasis=emphasis)
+            strip = (124 - of(g, "lin")[0][1]) / 12
             for group, text in (([f for f in of(g, "txt") if f[6] == "centro" and not f[8:]], "m00"), ([f for f in of(g, "txt") if f[8:]], "1,25 mil")):
                 shown = [round((f[1] - of(g, "lin")[0][1]) / strip - 0.5) for f in group]
                 each = -(-(pdf.width(text, 12, True) + 4) // strip)
+                self.assertGreater(each, 2)
                 self.assertEqual(shown, [k for k in range(12) if (k - last) % each == 0], text)
 
     def test_what_the_screen_reader_says(self):
@@ -158,9 +162,10 @@ class Rows(Near):
 
     def test_the_last_month_is_never_skipped(self):
         labels = [f"m{k:02d}" for k in range(12)]
-        g = self.draw([5] * 12, labels, W=200)
+        g = self.draw([5] * 12, labels, W=150)
         shown = [f[3] for f in of(g, "txt") if f[6] == "centro"]
-        each = -(-(pdf.width("m00", 12, True) + 4) // ((192 - of(g, "lin")[0][1]) / 12))
+        each = -(-(pdf.width("m00", 12, True) + 4) // ((142 - of(g, "lin")[0][1]) / 12))
+        self.assertGreater(each, 2)
         self.assertEqual(shown, [x for k, x in enumerate(labels) if (k - 11) % each == 0])
 
 
@@ -201,6 +206,88 @@ class Ring(Near):
         self.assertEqual((text[1:4], g["w"], g["h"]), ((33, 38, "76,7%"), 66, 66))
         self.assertEqual([G.ring(p, "a")["formas"][1][5] for p in (0.5, 100, 130)], [0.5, 100, 100])
         self.assertEqual([G.ring(p, "a")["formas"][-1][3] for p in (None, 50, 130)], ["0%", "50%", "130%"])
+
+
+class Blocks(Near):
+    """Cada gráfico do Relatório com os meses, as cores e as frases certas."""
+
+    def blocks(self, usage=None, **change):
+        """abril, maio e junho: 30%, 60% e 75% de R$ 1.000 comprometidos; sobraram −10%, 5% e 15%."""
+        income = [{"mes": f"2026-0{m}", "renda": 1000, "fixos": a, "parcelas": b, "assinaturas": c, "comprometido": a + b + c, "pct": (a + b + c) / 10} for m, a, b, c in ((4, 200, 80, 20), (5, 400, 150, 50), (6, 500, 200, 50))]
+        left = [{"mes": f"2026-0{m}", "sobrou": p * 10, "pct": p, "renda": 1000, "gastos": 0, "aportes": 0} for m, p in ((3, -10), (4, 5), (5, 15))]
+        g = {"renda": {"meses": income, "pct": 75, "sinal": "ruim", "motivo": "passou", "linha": 70}, "sobra": {"meses": left, "seguidos": 2, "sinal": "neutro", "meta": [10, 20], "pct": 15},
+             "subiu": {"mes": "2026-06", "dia": 20, "linha": (20, 10), "itens": [], "sinal": "neutro"}, "horas": None, "cartoes": {"cartoes": [], "linha": 70, "sinal": "neutro"}, **change}
+        return {b["id"]: b for b in G.blocks({}, g, None, usage, W=360, letter=12)}
+
+    def names(self, g):
+        return [(f[3], f[5]) for f in of(g, "txt") if f[6] == "centro" and not f[8:]]
+
+    def test_the_income(self):
+        b = self.blocks()["renda"]
+        g = b["desenho"]
+        self.assertEqual((b["vazio"], self.names(g)), ("", [("abr", "mut"), ("mai", "mut"), ("jun", "txt")]), "o mês de agora em destaque")
+        _, at = scale(g)
+        for bar, (start, size, color) in zip(of(g, "ret"), ((0, 20, "fixos"), (20, 8, "parcelas"), (28, 2, "assinaturas"), (0, 40, "fixos"), (40, 15, "parcelas"), (55, 5, "assinaturas"), (0, 50, "fixos"), (50, 20, "parcelas"), (70, 5, "assinaturas")), strict=True):
+            self.near([bar[2], bar[2] + bar[4]], [at(start + size), at(start)])
+            self.assertEqual(bar[5], color)
+        self.assertEqual([f[3] for f in of(g, "txt") if f[8:]], ["30%", "60%", "75%"])
+        empty = {"mes": "2026-05", "renda": 0, "fixos": 5, "parcelas": 0, "assinaturas": 0, "comprometido": 5, "pct": None}
+        full = dict(empty, mes="2026-06", renda=100, pct=5)
+        income = lambda *ms: self.blocks(renda={"meses": list(ms), "pct": 5, "sinal": "neutro", "motivo": "", "linha": 70})["renda"]  # noqa: E731
+        self.assertEqual([bool(income(*ms)["vazio"]) for ms in ((full, full), (empty, full), (full,))], [False, True, True], "dois meses com renda bastam")
+        self.assertEqual(len(of(income(empty, full)["desenho"], "ret")), 1)
+
+    def test_what_was_left(self):
+        b = self.blocks()["sobra"]
+        self.assertEqual((b["vazio"], self.names(b["desenho"]), [d[4] for d in of(b["desenho"], "cir")]), ("", [("mar", "mut"), ("abr", "mut"), ("mai", "mut")], ["ruim", "a", "a"]), "dois seguidos ainda não são três")
+        months = [{"mes": f"2026-0{m}", "sobrou": v, "pct": v / 10, "renda": 1000, "gastos": 0, "aportes": 0} for m, v in ((1, 0), (2, 0.5), (3, 90), (4, 90), (5, 90))]
+        b = self.blocks(sobra={"meses": months, "seguidos": 3, "sinal": "bom", "meta": [10, 20], "pct": 9})["sobra"]
+        self.assertEqual([d[4] for d in of(b["desenho"], "cir")], ["a", "a", "bom", "bom", "bom"], "os três últimos em verde; o zero não é vermelho")
+        one = [{**months[4]}, {**months[3], "pct": None}]
+        self.assertTrue(self.blocks(sobra={"meses": one, "seguidos": 0, "sinal": "neutro", "meta": [10, 20], "pct": 9})["sobra"]["vazio"])
+
+    def rose(self, *items):
+        return self.blocks(subiu={"mes": "2026-06", "dia": 20, "linha": (20, 10), "itens": [{"nome": n, "atual": a, "anterior": b, "media": b} for n, a, b in items], "sinal": "neutro"})["subiu"]
+
+    def test_what_went_up(self):
+        b = self.rose(("Casa", 1000, 1000.4), ("Lazer", 300, 200), ("Luz", 105, 100), ("Mercado", 1000, 990), ("Pet", 20, 90))
+        self.assertEqual([x[0] for x in b["tabela"]], ["Lazer", "Mercado", "Luz", "Pet"], "de quem mais subiu a quem mais caiu, sem o que ficou igual")
+        self.assertEqual((b["legenda"], b["sinal"]), ([("ruim", "Subiu"), ("mut", "Subiu pouco"), ("bom", "Caiu")], "ruim"))
+        self.assertEqual(b["texto"], "1 categoria subiu: Lazer +R$ 100")
+        self.assertTrue(b["nota"].startswith("Junho até o dia 20, contra o mês anterior"))
+        self.assertEqual(self.rose(("Lazer", 300, 200), ("Pet", 20, 90))["legenda"], [("ruim", "Subiu"), ("bom", "Caiu")], "ninguém subiu pouco")
+        up = lambda n: self.rose(*((f"C{k}", 200 + 10 * k, 100) for k in range(n)))["texto"]  # noqa: E731
+        self.assertEqual([up(2)[:21], "maiores" in up(3), up(4)[:38]], ["2 categorias subiram:", False, "4 categorias subiram. As 3 maiores: C3"])
+        self.assertIn("gastos de junho até o dia 20", self.rose()["vazio"])
+        many = self.rose(*((f"C{k:02d}", 100 + 10 * k, 100) for k in range(1, 7)), *((f"D{k:02d}", 1000, 1000 + 14 * k) for k in range(1, 7)))["tabela"]
+        self.assertEqual([x[0] for x in many], ["C06", "C05", "C04", "C03", "D03", "D04", "D05", "D06"], "as oito que mais mudaram: 84, 70, 60, 56, 50, 42, 40 e 30")
+
+    def test_the_hours(self):
+        hours = {"meses": [{"mes": "2026-05", "horas": 150}, {"mes": "2026-06", "horas": 90, "previsao": 160}], "sinal": "neutro", "estimativa": 155, "valor": 50, "previsao": 160, "fonte": "media", "para": "2026-07", "dif_h": 5, "dif_valor": 250}
+        g = self.blocks(horas=hours)["horas"]["desenho"]
+        _, at = scale(g)
+        self.assertEqual((self.names(g), [(b[5], b[7]) for b in of(g, "ret")]), ([("mai", "mut"), ("jun", "txt")], [("a", 1), ("a", 1), ("a", 0.45)]))
+        self.near([of(g, "ret")[2][2], of(g, "ret")[2][2] + of(g, "ret")[2][4]], [at(160), at(90)])
+
+    def test_the_cards(self):
+        bills = [{"mes": f"2026-0{m}", "total": 100 * m} for m in range(2, 8)]
+        card = lambda pct: {"id": f"k{pct}", "nome": "Banco Sol", "pct": pct, "usado": 10, "limite": 100, "faturas": bills}  # noqa: E731
+        usage = {"meses": {"2026-05": {"k70": {"pct": 50}}, "2026-06": {"k70": {"pct": 71}}}}
+        b = self.blocks(usage, cartoes={"cartoes": [card(70), card(71), card(0), card(None)], "pior": 71, "linha": 70, "sinal": "ruim"})["cartoes"]
+        self.assertEqual([c["anel"] and [f[6] for f in of(c["anel"], "anel")][1:] for c in b["aneis"]], [["a"], ["ruim"], [], None])
+        g = b["aneis"][0]["faturas"]
+        self.assertEqual(self.names(g), [("fev", "mut"), ("mar", "mut"), ("abr", "mut"), ("mai", "mut"), ("jun", "txt"), ("jul", "mut")], "a de agora em destaque")
+        self.assertEqual([x[7] for x in of(g, "ret")], [1, 1, 1, 1, 1, 0.45], "e a que vem, prevista")
+        history = b["aneis"][0]["historico"]
+        self.assertEqual((self.names(history), [d[4] for d in of(history, "cir")]), ([("mai", "mut"), ("jun", "mut")], ["a", "ruim"]))
+        self.assertEqual(self.blocks(cartoes={"cartoes": [card(None)], "pior": None, "linha": 70, "sinal": "neutro"})["cartoes"]["texto"], "Cadastre o limite em Bancos para ver o uso")
+
+    def test_the_balance_and_the_net_worth(self):
+        with mock.patch.object(G, "month_cash", lambda d, today: {"mes": "2026-06", "fim": -5, "sinal": "ruim", "texto": "x"}):
+            g = G.balance_block({}, None, {"2026-04": 10, "2026-05": 0}, W=360, letter=12)["desenho"]
+        self.assertEqual((self.names(g), [d[4] for d in of(g, "cir")]), ([("abr", "mut"), ("mai", "mut"), ("jun", "mut")], ["a", "a", "ruim"]))
+        g = G.evolution_block({"historico": [{"d": "2026-05-31", "meu": 100}, {"d": "2026-06-10", "meu": 120}]}, W=360, letter=12)["desenho"]
+        self.assertEqual(self.names(g), [("mai", "mut"), ("jun", "mut")])
 
 
 if __name__ == "__main__":

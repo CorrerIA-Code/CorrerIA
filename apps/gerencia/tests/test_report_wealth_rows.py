@@ -172,7 +172,7 @@ class ThePaper(Measured):
         self.assertLess(notes[0].y - last.b, 50)
 
     def test_the_notes_go_with_the_total_or_with_the_last_banks(self):
-        for n in range(1, 46, 3):
+        for n in range(1, 34):
             body = self.paper(house(n, 2, 0, relatorio_ordem=["p_resumo", "dinheiro"], relatorio_ocultos=["bancos", "bens", "terceiros"]))
             self.notes_last(body, self.rows(body)[-1][0])
             body = self.paper(house(n, n, 0, relatorio_ordem=["p_resumo", "bancos"], relatorio_ocultos=["dinheiro", "bens", "terceiros"]))
