@@ -93,6 +93,12 @@ class BrazilianWay(Scenario):
         self.assertEqual([S.br_price(v) for v in (4.5, 1299.9, 1234567.891, 0)], ["R$ 4,50", "R$ 1.299,90", "R$ 1.234.567,89", "R$ 0,00"])
         self.assertEqual(S.br_date("2026-11-03"), "03/11/2026")
 
+    def test_o_preco_escrito_num_texto(self):
+        for txt, price in (("Leve 3 por 9,99", 9.99), ("2 por R$ 10,00", 10), ("de R$ 12,90 por R$ 9,99", 9.99), ("3 por apenas 9,99", 9.99), ("9,99 (3 un)", 9.99), ("R$ 1.299", 1299),
+                           ("1 299,90", 1299.9), ("R$ 1.299,90 em 12x de R$ 108,33", 1299.9), ("10% de desconto: R$ 8,90", 8.9), ("R$ 5,99/kg", 5.99), ("12x de R$ 108,33", None)):
+            self.assertEqual(self.S.number(txt), price, txt)
+        self.assertEqual(self.S.number("4,8 de 5", price=False), 4.8)
+
     def test_numero_de_texto(self):
         S = self.S
         self.assertEqual([S.number(v) for v in ("R$ 1.299,90", "12.5", "0", "-3", "abc", None, 7, "R$ 0,00")],

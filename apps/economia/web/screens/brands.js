@@ -9,7 +9,7 @@ import { everything } from "../core/navigation.js";
 import { save } from "../core/save.js";
 import { state, setToastT, toastT } from "../core/state.js";
 import { norm } from "../helpers/format.js";
-import { ofHistory, markSince, measurementTxt } from "../helpers/price-math.js";
+import { ofHistory, markSince, measurementTxt, unitName } from "../helpers/price-math.js";
 import * as icons from "../shared/icon-set.js";
 import { draw, desenhoSvg, asText, html, doMerge, keyed, keyedRow, keyedRows, travar, valorVivo } from "../shared/lit.js";
 import { foldTxt, hasAll } from "./ai-memory.js";
@@ -58,7 +58,7 @@ function brandRow(l, tastes){
   var am = !!l.amado, od = !l.amado && !!l.odiado;
   // O tamanho, a loja e, no preço, quanto a mais por litro
   var sub = [l.quantidade ? measurementTxt(l.quantidade, {unidade:l.unidade}) : '', l.marca && norm(l.nome).indexOf(norm(l.marca)) < 0 ? l.marca : '', l.loja + (l.lojas > 1 ? ' e mais ' + (l.lojas - 1) : '')].filter(Boolean).join(' · ');
-  var unN = l.unidade === 'L' ? 'litro' : l.unidade === 'kg' ? 'quilo' : 'unidade';
+  var unN = unitName(l);
   var contra = l.contra == null ? '' : l.contra === 0 ? 'o menor por ' + unN : '+' + l.contra + '% por ' + unN;
   var photo = l.foto && !brokenPhotos['api/marcas/foto?id=' + l.foto] ? html`<img class="brand-photo" src="api/marcas/foto?id=${l.foto}" data-ver-foto="api/marcas/foto?id=${l.foto}&amp;grande=1" data-ver-tit="${l.nome}" alt="" loading="lazy" title="Ver foto maior">` : html`<span class="brand-photo is-empty" aria-hidden="true"></span>`;
   var tag = am ? html`<span class="brand-tag">${ICO_LOVED}Vocês amam</span>` : od ? html`<span class="brand-tag hated">Vocês não gostam</span>` : '';

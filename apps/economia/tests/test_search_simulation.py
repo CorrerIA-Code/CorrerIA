@@ -51,7 +51,7 @@ class Size(Scenario):
                              ("Leve 12 Pague 11 Rolos 30m", 360), ("Pague 11 Rolos Leve 12 Rolos 30m", 360), ("12x30m 12 Rolos", 360)):
             self.assertEqual(t(f"Papel Higiênico Flor {name}"), (meters, "m"), name)
         self.assertEqual(t("Barbante Flor 2 Rolos 600g"), (0.6, "kg"), "só o metro é de cada rolo")
-        self.assertEqual(t("Saco de Lixo Flor 2 Rolos 50 L"), (50, "L"))
+        self.assertIsNone(t("Saco de Lixo Flor 2 Rolos 50 L"), "os 50 litros são o que cabe, e quantos vêm o nome não diz")
 
     def test_o_kit_de_um_tamanho_pequeno(self):
         S = self.S

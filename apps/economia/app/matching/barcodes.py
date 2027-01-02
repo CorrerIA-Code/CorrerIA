@@ -83,7 +83,7 @@ def _open_facts(ean):
     qty_count = text.clipped_text(p.get("quantity"), 20) or ""
     if brand and text.norm(brand) not in text.norm(name):
         name = (name + " " + brand).strip()
-    if qty_count and not size.name_size(name):
+    if qty_count and not size.stated(name):
         name = (name + " " + qty_count).strip()
     return (name, open_facts.base_name(p)) if name else None
 

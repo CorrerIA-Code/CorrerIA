@@ -42,7 +42,7 @@ def _product_size(product, extent=None):
     t = " ".join(str(extent or "").split())[:30]
     if t:
         return t
-    tn = size.name_size(product)
+    tn = size.stated(product)
     return offers.size_txt(tn) if tn else ""
 
 
@@ -53,13 +53,13 @@ def _product_hist(product, vet=None, extent=""):
     if not isinstance(hist, dict):
         return []
     since = (datetime.strptime(dates.today_br(), "%Y-%m-%d") - timedelta(days=GOOD_PRICE_HIST_DAYS)).date().isoformat()
-    o, out = {"produto": product if size.name_size(product) or not extent else f"{product} · {extent}"}, []
+    o, out = {"produto": product if size.stated(product) or not extent else f"{product} · {extent}"}, []
     mine, usual = compare.offer_size(o), offers._list_bases(data_files.read_json(settings.OFFERS, {}) or {})
     for k, h in hist.items():
         if not isinstance(h, dict) or not isinstance(h.get("dias"), dict):
             continue
         name = str(h.get("nome") or k)
-        base = None if size.name_size(name) else usual.get(k)
+        base = None if size.stated(name) else usual.get(k)
         if (mine and base and (base[1] != mine[1] or not money.same_size(mine[0], base[0]))) or not offers.offers_for_item(name, [o], vet)[0]:
             continue
         out += [float(v[0]) for d, v in h["dias"].items() if str(d) >= since and isinstance(v, list) and v and money.number(v[0])]

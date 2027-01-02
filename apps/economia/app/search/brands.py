@@ -111,17 +111,13 @@ def _zip_direct(cfg, cats, every_one):
         yield k, store, cat_id, reg, measure_unit
 
 
-PACKAGE = re.compile(r"\b\d+\s*x\s*\d|\b(?:kit|pack|leve\s+\d|c/\s*\d+|com\s+\d+\s*(?:un|unid|unidades)\b)", re.I)
-
-
 def _photo_id(u):
     return hashlib.sha1(u.encode("utf-8")).hexdigest()[:16]
 
 
 def brands_in_stores(cfg, name, cats):
     """Os produtos de cada loja com busca no site que casam com o item (o mesmo casamento do Buscar item; sem nenhum, a busca mais solta, e
-    aí `parecido`): (linhas, parecido, lojas que responderam, fotos {id: endereço}, quantas lojas atendem o CEP). O pacote ("6x1L",
-    "Kit") fica sem o preço por litro: o preço é dos 6."""
+    aí `parecido`): (linhas, parecido, lojas que responderam, fotos {id: endereço}, quantas lojas atendem o CEP)."""
     every_one = {k: v for k, v in stores_direct.all_direct().items() if (v.get("categoria") or "mercados") in cats or not v.get("da_casa")}
     findings, similar, stores, tried = [], False, [], 0
     for k, store, cat_id, reg, _ in _zip_direct(cfg, cats, every_one):
@@ -161,7 +157,7 @@ def brands_in_stores(cfg, name, cats):
         l["lojas"].sort(key=lambda p: p["preco"])
         l["preco"], l["loja"] = l["lojas"][0]["preco"], l["lojas"][0]["loja"]
         size = l.pop("tam")
-        if size and size[0] and not PACKAGE.search(l["nome"]):
+        if size and size[0]:
             l.update(quantidade=size[0], unidade=size[1], por_unidade=round(l["preco"] / size[0], 2))
         rows.append(l)
     # a unidade de quase todos (litro no leite) primeiro, do mais barato por unidade; sem tamanho, pelo preço, no fim

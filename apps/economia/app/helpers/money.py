@@ -19,12 +19,30 @@ MIN_PRICE = 0.10
 
 
 THOUSANDS = re.compile(r"[1-9]\d{0,2}(?:\.\d{3})+")  # «R$ 1.299» é mil duzentos e noventa e nove
+ONE_NUMBER = re.compile(r"[.,]?\d[\d.,]*")
+# O que não é o preço num texto com mais de um número: a parcela («em 3x de R$ 10,00»), a porcentagem e o preço de antes («de R$ 12,90»)
+NOT_THE_PRICE = (re.compile(r"\b\d+\s*x\s*(?:de\s*)?(?:R\$\s*)?\d[\d.,]*", re.I), re.compile(r"\d[\d.,]*\s*%"), re.compile(r"\b(?:de|era|antes)\b:?\s*(?:R\$\s*)?\d[\d.,]*", re.I))
+THE_PRICE = tuple(re.compile(r, re.I) for r in (r"\bpor\s*(?:R\$\s*)?(\d[\d.]*,\d\d|\d+\.\d\d)(?!\d)", r"(?<![\d.,])(\d[\d.]*,\d\d|\d+\.\d\d)(?!\d)", r"R\$\s*(\d[\d.,]*)", r"\bpor\s*(\d[\d.,]*)"))
+
+
+def _written_number(v, price):
+    """O número de um texto: o primeiro ou, num preço com mais de um («Leve 3 por 9,99», «de R$ 12,90 por R$ 9,99»), o que é o preço."""
+    if price:
+        v = " ".join(v.split())
+        v = re.sub(r"(?<=\d)\s+(?=\d{3}\b)", ".", re.sub(r"(?<=\d)\s+,(?=\d)", ",", v))  # «1 299,90»
+        if len(ONE_NUMBER.findall(v)) > 1:
+            v = NOT_THE_PRICE[0].sub(" ", v)
+            for other in NOT_THE_PRICE[1:]:
+                v = other.sub(" ", v) if ONE_NUMBER.search(other.sub(" ", v)) else v
+            v = next((m[1] for m in (shape.search(v) for shape in THE_PRICE) if m), v)
+    found = ONE_NUMBER.search(v)
+    return found[0].rstrip(".,") if found else ""
 
 
 def number(v, price=True):
     """price: num preço, os três números depois do ponto são o milhar; numa nota ou numa distância, não."""
     if isinstance(v, str):  # "R$ 12,90", "1.299,90", "R$ 1.299"
-        v = re.sub(r"[^\d,.]", "", v)
+        v = _written_number(v, price)
         if "," in v or price and THOUSANDS.fullmatch(v):
             v = v.replace(".", "").replace(",", ".")
     try:
@@ -142,10 +160,9 @@ RADIUS_MAX = 100  # km da casa até as lojas de perto: quem mora no sítio compr
 COUNT_LIMIT = 200  # o maior número num campo de quantos por vez (services/options.py); mais que isso é Sem limite
 
 
-UNITS = {"l": ("L", 1), "lt": ("L", 1), "litro": ("L", 1), "litros": ("L", 1), "ml": ("L", 0.001),
-            "kg": ("kg", 1), "g": ("kg", 0.001), "gr": ("kg", 0.001),
-            "un": ("un", 1), "und": ("un", 1), "unid": ("un", 1), "unidade": ("un", 1), "unidades": ("un", 1),
-            "m": ("m", 1), "metro": ("m", 1), "metros": ("m", 1)}
+UNITS = {**dict.fromkeys(("l", "lt", "lts", "litro", "litros"), ("L", 1)), **dict.fromkeys(("ml", "mls"), ("L", 0.001)),
+         **dict.fromkeys(("kg", "kgs", "quilo", "quilos", "kilo", "kilos"), ("kg", 1)), **dict.fromkeys(("g", "gr", "grs", "grama", "gramas"), ("kg", 0.001)),
+         **dict.fromkeys(("un", "und", "unid", "unidade", "unidades"), ("un", 1)), **dict.fromkeys(("m", "mt", "mts", "metro", "metros"), ("m", 1))}
 
 
 def measurement(q, u):

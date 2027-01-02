@@ -50,6 +50,8 @@ def _tool_list(a, cfg, of):
                                     for p in [p for p in i["precos"] if p is not mb and not p.get("a_parte")][:2])
             parts.append(f'mais barato no {mb["loja"]}, {money.br_price(each_one)}{dates.watched_txt(mb)}' + (f" ({other_items})" if other_items else "")
                           + (f", {offers.size_txt(size)}" if size else "") + (f" ({offers.by_measure_txt(each_one, size)})" if offers.by_measure_txt(each_one, size) else ""))
+            if offers.store_measure(book.entry(i["produto"]).get("base")):
+                parts.append(f'a loja vende de outro jeito: o preço é {offers.store_measure(book.entry(i["produto"]).get("base"))}')
             if n > 1:
                 parts.append(f"esse é o preço de cada uma, e as {n} unidades dão {money.br_price(mb['total'])}")
             if mb.get("parecido"):

@@ -403,9 +403,10 @@ def c_offer(it):
     probs = [f"«{o['titulo']}» ({o['papel']}) contou como oferta do item" for o in bad if o["id"] in in_m | in_o]
     if right["id"] not in in_m:
         probs.append(f"«{right['titulo']}» não contou como oferta do item" + (" (foi para o outro tamanho)" if right["id"] in in_o else ""))
-    ti = S.name_size(it["nome"])
+    wanted = S.size.read(it["nome"])
     for o in other_items:  # o tamanho do item que é o de cada unidade da oferta («Copo 200 ml», a caixa com 100): conta
-        separate_part = ti is not None and not S._each_size(ti, {"produto": o["titulo"], "preco_oferta": o["preco"]})
+        got = S.size.read(o["titulo"])
+        separate_part = not S.size.fits(wanted, got, got.total)
         if o["id"] not in (in_o if separate_part else in_m):
             probs.append(f"«{o['titulo']}» ({o['papel']}) " + ("não ficou à parte no outro tamanho" if separate_part else "não contou como oferta do item"))
     return probs
