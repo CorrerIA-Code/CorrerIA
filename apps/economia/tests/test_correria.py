@@ -507,7 +507,7 @@ class Tools(Scenario):
         self.uses("nova_lista", nome="Padaria")
         self.assertEqual(self.uses("editar_lista", lista="festa", apagar=True), "Lista Festa apagada (os itens continuam na lista de compras).")
         c = S.load_config()
-        self.assertEqual(([x["nome"] for x in c["listas"]], [i for i in c["lista"] if i.get("produto") == "Carvão"][0].get("listas")), (["Padaria"], None))
+        self.assertEqual(([x["nome"] for x in c["listas"]], [i for i in c["lista"] if i.get("produto") == "Carvão"][0].get("listas")), (["Compras", "Padaria"], ["compras"]))
         # com mais de uma lista de nome parecido, pergunta qual: apagava a primeira
         for name in ("Feira da semana", "Feira orgânica"):
             self.uses("nova_lista", nome=name)
@@ -517,7 +517,7 @@ class Tools(Scenario):
         self.assertEqual(self.uses("editar_lista", lista="orgânica", apagar=True), "Lista Feira orgânica apagada (os itens continuam na lista de compras).")
         self.uses("nova_lista", nome="Feira")
         self.assertEqual(self.uses("editar_lista", lista="feira", apagar=True), "Lista Feira apagada (os itens continuam na lista de compras).", "o nome igual")
-        self.assertEqual([x["nome"] for x in S.load_config()["listas"]], ["Padaria", "Feira da semana"])
+        self.assertEqual([x["nome"] for x in S.load_config()["listas"]], ["Compras", "Padaria", "Feira da semana"])
         # backup
         with unittest.mock.patch.object(S, "create_backup"), unittest.mock.patch.object(S, "list_backups", return_value=[{"nome": "economia-20261102-090000.zip"}]):
             self.assertEqual(self.uses("fazer_backup"), "Backup salvo em share/economia/economia-20261102-090000.zip.")
@@ -846,7 +846,7 @@ class Tools(Scenario):
             self.uses("nova_lista", nome="churrasco")
         self.assertEqual(self.uses("por_na_lista", produto="Picanha", lista="Churrasco"), "Pus Picanha na lista Churrasco. O preço vem na próxima busca do EconomIA.")
         t = self.uses("guardar_cupom", loja="sol", beneficio="15% em carnes", codigo="CARNE15", valido_ate="2099-11-20")
-        self.assertEqual(t, "Cupom guardado: Mercado Sol, 15% em carnes (código CARNE15), até 20/11/2099.")
+        self.assertEqual(t, "Cupom guardado: Mercado Sol, 15% em carnes (código CARNE15), até 20/11/2099. Entra na conta do mais barato: carnes.")
         self.assertIn("15% em carnes", self.uses("cupons"))
         with self.assertRaisesRegex(S.ToolError, "já está guardado"):
             self.uses("guardar_cupom", loja="Mercado Sol", beneficio="15% em carnes", codigo="CARNE15")

@@ -13,6 +13,7 @@ import { SUBS, D, FLYERS, G, MKT, MODE, state, indexes, setD, setSample, ui } fr
 import { saveUI } from "../core/theme.js";
 import { cuts, brDate, km, norm } from "../helpers/format.js";
 import { marketBrand, radiusOf, setFollows } from "../helpers/offers.js";
+import { hasNotHere, notHereButton, openNotHere } from "./not-here.js";
 import { DISCOUNT_NAME, discountKey, discountOf, discountName, pctTxt } from "../helpers/price-math.js";
 import * as icons from "../shared/icon-set.js";
 import { draw, desenhoSvg, asText, html, doMerge, keyedRow, keyedRows, live, chunks, valorVivo } from "../shared/lit.js";
@@ -292,7 +293,9 @@ function storeButtons(c, l, cid, mi){
   // À vista, o que esta loja guarda ou pede (o Sou do clube, o desconto que já tem, a entrega, o site de uma sem preços); o resto nas Ações
   var desc = discountButton(l), hasDiscount = !!findStoreDiscount(l), full = function(x){ return !!x; };
   var bs = [c && c.id !== 'online' ? clubHtml(c, l) : subscriptionHtml(storeName(l.rede)), hasDiscount ? desc : '', c && c.id === 'online' && regional(l.rede) ? deliveryButton(l) : '', site].filter(full);
-  var rest = [hasDiscount ? '' : desc, ben, testButton(l, cid), rm].filter(full), opened = STORE_ACTIONS[l.rede];
+  var notHere = G[l.rede] ? notHereButton(l.rede) : '', hasNone = hasNotHere(l.rede);
+  if (hasNone) bs.push(notHere);
+  var rest = [hasDiscount ? '' : desc, hasNone ? '' : notHere, ben, testButton(l, cid), rm].filter(full), opened = STORE_ACTIONS[l.rede];
   if (rest.length) bs.push(actionsButton('store-btn', l.rede, opened));
   return chunks([bs.length ? html`<span class="store-buttons" data-choice-grid>${bs}</span>` : '', opened && rest.length ? html`<span class="store-buttons" data-choice-grid>${rest}</span>` : '']);
 }
@@ -478,6 +481,7 @@ $('stores-cats').addEventListener('click', function(e){
     save(yes ? name + ': não entrega no seu CEP' : name + ': entrega no seu CEP, os preços vêm na próxima busca');
     everything(); return;
   }
+  var nh = e.target.closest('[data-not-here]'); if (nh){ openNotHere(nh.dataset.notHere); return; }
   var dsc = e.target.closest('[data-desc]');
   if (dsc){ openDiscount(dsc.dataset.desc); return; }
   var tl = e.target.closest('[data-testar]');

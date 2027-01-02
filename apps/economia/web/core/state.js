@@ -147,6 +147,21 @@ export function inSomeList(s){
   s.lista.forEach(function(it){ if (pad && !arr(it.listas).length) it.listas = [pad.id]; });
   return s;
 }
+// o que só esta casa sabe do preço de um item: os produtos que não são ele, o desconto que é dela e o preço de cada quantidade, anotado na loja
+function priceFields(i){
+  var d = i.desconto && typeof i.desconto === 'object' ? i.desconto : {}, pct = Number(d.pct), off = Number(d.valor), some = function(l){ return l.length ? l : undefined; };
+  var how = {rede:d.rede ? String(d.rede) : undefined, como:cuts(d.como, NAME) || undefined};
+  return {recusados:some(arr(i.recusados).filter(function(r){ return r && r.rede; }).map(function(r){ return {rede:String(r.rede), nome:cuts(r.nome, NAME), link:String(r.link || ''), em:String(r.em || '')}; })),
+    desconto:pct > 0 && pct <= 95 ? {pct:pct, ...how} : off > 0 && off <= 9999 ? {valor:off, ...how} : undefined,
+    faixas:some(arr(i.faixas).filter(function(t){ return t && t.rede && Number.isInteger(t.n) && t.n > 1 && t.n <= 99 && Number(t.preco) > 0; })
+      .map(function(t){ return {rede:String(t.rede), n:t.n, preco:Number(t.preco), em:String(t.em || '')}; }))};
+}
+// {loja: o que a casa não compra nela}
+function notHereOf(o){
+  var out = {};
+  Object.keys(o && typeof o === 'object' ? o : {}).forEach(function(id){ var l = arr(o[id]).map(function(t){ return cuts(String(t || '').trim(), NAME); }).filter(Boolean); if (l.length) out[id] = l; });
+  return out;
+}
 export function normalizes(c){
   c = c && typeof c === 'object' ? structuredClone(c) : {};
   var p = c.perfil || {}, r = c.cotidiano || {}, l = c.lojas || {}, sy = c.sync || {}, on = c.online || null, ro = c.roteiro || {};
@@ -175,17 +190,17 @@ export function normalizes(c){
     // Com todas desmarcadas (a lista vazia), nenhuma; o Mercado Livre e a Amazon são só de quem não escolheu
     online: {marketplaces: Array.isArray(on.marketplaces) ? on.marketplaces : ['mercadolivre', 'amazon'], assinaturas: arr(on.assinaturas), mercados_entrega: on.mercados_entrega !== false,
       entrega_km: Number(on.entrega_km) || null, entrega_sim: arr(on.entrega_sim).filter(function(x){ return typeof x === 'string' && x; })},
-    lojas: {ignorar: arr(l.ignorar), manter: arr(l.manter), adicionar: arr(l.adicionar), folhetos: arr(l.folhetos).filter(function(f){ return f && f.nome; }).map(function(f){ return {nome:String(f.nome), categoria:f.categoria || 'mercados'}; })},
+    lojas: {nao_compro: notHereOf(l.nao_compro), ignorar: arr(l.ignorar), manter: arr(l.manter), adicionar: arr(l.adicionar), folhetos: arr(l.folhetos).filter(function(f){ return f && f.nome; }).map(function(f){ return {nome:String(f.nome), categoria:f.categoria || 'mercados'}; })},
     lista: arr(c.lista).map(function(i){ return typeof i === 'string' ? {produto:i, compras:[]} : {produto:String(i.produto || ''), compras:arr(i.compras), origem:i.origem === 'ha' || i.origem === 'auto' ? i.origem : undefined,
       similares:i.similares ? true : undefined, ean:/^\d{8,14}$/.test(String(i.ean || '')) ? String(i.ean) : undefined, foto:/^[0-9a-f]{16}$/.test(String(i.foto || '')) ? String(i.foto) : undefined, qtd:qtyOf(i) > 1 ? qtyOf(i) : undefined, setor:DEPARTMENTS[i.setor] || i.setor === FAIR ? i.setor : undefined,
-      ...waitFields(i),
+      ...waitFields(i), ...priceFields(i),
       desde:/^\d{4}-\d{2}-\d{2}T/.test(String(i.desde || '')) ? String(i.desde) : undefined,
       listas:arr(i.listas).filter(function(id){ return idsLists[id]; }).length ? arr(i.listas).filter(function(id, k, a){ return idsLists[id] && a.indexOf(id) === k; }) : undefined,
       levou:takenOf(i.levou), escolha:choiceIn(i.escolha), parecido_com:cuts(i.parecido_com, NAME) || undefined}; }).filter(function(i){ return i.produto; }),
     // itens que saíram da lista, com as compras, para voltar com um toque
     so_pedem: arr(c.so_pedem).map(function(n){ return cuts(n, NAME); }).filter(Boolean),
     historico: arr(c.historico).filter(function(i){ return i && i.produto; }).map(function(i){ return {produto:cuts(i.produto, NAME), compras:arr(i.compras).filter(function(d){ return /^\d{4}-\d{2}-\d{2}$/.test(d); }), saiu:String(i.saiu || ''), ean:/^\d{8,14}$/.test(String(i.ean || '')) ? String(i.ean) : undefined, foto:/^[0-9a-f]{16}$/.test(String(i.foto || '')) ? String(i.foto) : undefined, similares:i.similares === true ? true : undefined, setor:DEPARTMENTS[i.setor] ? i.setor : undefined,
-      qtd:qtyOf(i) > 1 ? qtyOf(i) : undefined, levou:takenOf(i.levou), escolha:choiceIn(i.escolha)}; }),
+      qtd:qtyOf(i) > 1 ? qtyOf(i) : undefined, levou:takenOf(i.levou), escolha:choiceIn(i.escolha), ...priceFields(i)}; }),
     perfil: {adultos:n0(p.adultos, 1), criancas:n0(p.criancas, 0), bebes:n0(p.bebes, 0), pets:petsOf(p.pets), restricoes:arr(p.restricoes), interesses:arr(p.interesses), nunca:arr(p.nunca),
       nunca_produtos:arr(p.nunca_produtos).map(function(t){ return cuts(String(t).trim(), NAME); }).filter(function(t){ return norm(t); })},
     comida: readPeople(c),  // o que cada pessoa não pode comer e o que evita; o nome vazio é a casa toda

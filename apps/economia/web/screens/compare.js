@@ -11,7 +11,8 @@ import { isTracking } from "../core/save.js";
 import { D, G, DEPARTMENTS, state, FAIR } from "../core/state.js";
 import { brDate, norm } from "../helpers/format.js";
 import { activeCategory } from "../helpers/offers.js";
-import { ICON_SIMILAR, SVG_ESC, openLink, chooseButton, withDiscount, isChoice, isYes, stockOf, stockDays, shippingTxt, sameQ, itemOf, purchaseLink, measurementTxt, unitName, perUnit, whoConsumes, yesSavedAt, similarTo, timeTxt, watchedHtml } from "../helpers/price-math.js";
+import { notBoughtAt } from "../helpers/store-parts.js";
+import { ICON_SIMILAR, SVG_ESC, openLink, chooseButton, costOf, ownPrice, withDiscount, isChoice, isYes, stockOf, stockDays, shippingTxt, sameQ, itemOf, purchaseLink, measurementTxt, unitName, perUnit, whoConsumes, yesSavedAt, similarTo, timeTxt, watchedHtml } from "../helpers/price-math.js";
 import * as icons from "../shared/icon-set.js";
 import { attrs, draw, desenhoSvg, html, live, nothing, chunks } from "../shared/lit.js";
 import { YES_NAME } from "./benefits.js";
@@ -69,11 +70,11 @@ $('wish').addEventListener('click', function(e){
 });
 export function sizeOptions(info, p, withNew){  // comNovos: os de um site novo, só para a escolha que a pessoa já fez
   var q0 = Number(info.base.quantidade), ops = [];
-  p.forEach(function(y){ ops.push({id:y.id, q:q0, total:y.v, preco:y.online ? y.preco : y.v, frete:y.online ? y.frete : 0, carrinho:!!y.carrinho, online:!!y.online, prazo:y.prazo, emb:'', link:y.link || '', obs:y.obs || '', parecido:y.parecido}); });
+  p.forEach(function(y){ ops.push({y:y, id:y.id, q:q0, total:y.v, preco:y.online ? y.preco : y.v, frete:y.online ? y.frete : 0, carrinho:!!y.carrinho, online:!!y.online, prazo:y.prazo, emb:'', link:y.link || '', obs:y.obs || '', parecido:y.parecido}); });
   arr(info.tamanhos).forEach(function(t){
-    var q = Number(t.quantidade), pr = withDiscount(t.rede, Number(t.preco)), fr = Number(t.frete) || 0;
-    if (!(q > 0 && pr > 0) || !G[t.rede] || !activeCategory(t.rede) || !isTracking(t.rede) || (t.site_novo && !withNew)) return;
-    ops.push({id:t.rede, q:q, total:Math.round((pr + fr) * 100) / 100, preco:pr, frete:fr, carrinho:t.frete === null || !!t.carrinho, online:'frete' in t, prazo:t.prazo_dias == null ? null : Number(t.prazo_dias), emb:t.embalagem || '', link:t.fonte || '', novo:t.site_novo});
+    var q = Number(t.quantidade), y = ownPrice({id:t.rede, v:Math.round((withDiscount(t.rede, Number(t.preco)) + (Number(t.frete) || 0)) * 100) / 100, frete:Number(t.frete) || 0, online:'frete' in t}, info.produto, {obs:t.embalagem}, 1, false), fr = y.frete, pr = Math.round((y.v - fr) * 100) / 100;
+    if (!(q > 0 && pr > 0) || !G[t.rede] || !activeCategory(t.rede) || !isTracking(t.rede) || ((t.site_novo || notBoughtAt(t.rede, info.produto)) && !withNew)) return;
+    ops.push({y:y, id:t.rede, q:q, total:y.v, preco:pr, frete:fr, carrinho:t.frete === null || !!t.carrinho, online:'frete' in t, prazo:t.prazo_dias == null ? null : Number(t.prazo_dias), emb:t.embalagem || '', link:t.fonte || '', novo:t.site_novo});
   });
   var seenItems = {};  // a mesma loja, o mesmo tamanho e o mesmo preço contam uma vez só
   return ops.filter(function(o){ var k = o.id + '|' + o.q + '|' + o.total; if (seenItems[k]) return false; seenItems[k] = 1; return true; });
@@ -84,7 +85,7 @@ function wayFor(Q, ops){
   ops.forEach(function(o){
     var n = Q / o.q, ni = Math.round(n);
     if (ni < 1 || ni > 24 || Math.abs(n - ni) > 0.02) return;
-    var total = Math.round((ni * o.preco + o.frete) * 100) / 100;
+    var total = costOf(o.y, ni);
     if (!m || total < m.total - 0.004) m = {Q:Q, n:ni, o:o, total:total};
   });
   return m;

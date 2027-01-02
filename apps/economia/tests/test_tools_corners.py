@@ -222,7 +222,7 @@ class Coupons(Base):
     def test_what_is_kept(self):
         cfg = {}
         said, _ = self.L._tool_store_coupon({"loja": "sol", "beneficio": "R$ 10", "condicao": "acima de R$ 100", "produto": "Café", "valido_ate": "2026-06-30"}, cfg, {})
-        self.assertEqual(said, "Cupom guardado: Mercado Sol, R$ 10, até 30/06/2026.")
+        self.assertEqual(said, "Cupom guardado: Mercado Sol, R$ 10, até 30/06/2026. Entra na conta quando a compra na loja passa de R$ 100,00.")
         kept, = cfg["cupons_meus"]
         self.assertEqual({k: v for k, v in kept.items() if k != "id"}, {"rede": "merc-mercado-sol", "beneficio": "R$ 10", "codigo": None, "condicao": "acima de R$ 100", "valido_ate": "2026-06-30", "produto": "Café", "criado": TODAY})
         self.refuses(r"^Loja não encontrada: Davi\. As lojas acompanhadas: Mercado Lua, Mercado Sol\.$", self.L._tool_store_coupon, loja="Davi", beneficio="x")

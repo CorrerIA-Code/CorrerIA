@@ -156,7 +156,7 @@ def list_data(cfg=None, of=None):
         purchases = sorted(d for d in ((it.get("compras") or []) if isinstance(it, dict) else []) if dates.data_ok(d))
         n = item_fields.price_times(it, book.entry(prod).get("base"))
         rows = book.ranked(prod, n)
-        hidden = {"rede", "online", "sem_frete"} | ({"total"} if n == 1 else set())
+        hidden = {"rede", "online", "sem_frete", "la"} | ({"total"} if n == 1 else set())
         ps = [{k: v for k, v in r.items() if k not in hidden} for r in rows]
         cmp_ = cheapest.right_ones(ps)
         item = {"produto": prod, "quantidade": n, "mais_barato": cheapest.cheapest(ps), "precos": ps,

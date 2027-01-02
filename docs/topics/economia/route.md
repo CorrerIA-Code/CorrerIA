@@ -41,6 +41,8 @@ Em cada parada, abre a lista daquela loja numa tela só, para marcar com uma mã
 
 O que você marcou fica no aparelho por 12 horas, também se o EconomIA fechar ou a internet cair: o botão vira **Continuar a compra**.
 
+**Preço por quantidade**, embaixo dos itens, anota quanto sai cada um levando mais.
+
 ### Simular carrinho
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/simular-carrinho.webp" width="260" alt="O carrinho no site da loja"></p>

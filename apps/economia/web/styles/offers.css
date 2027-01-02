@@ -131,6 +131,7 @@ li.deal > .cmp{width:0;min-width:100%}  /* O nome comprido de uma loja não alar
 .ai-st.error{color:var(--deal)}
 .ai-reason{margin:0 0 12px}
 .coupon-row .r-name{display:flex;flex-direction:column;gap:2px}
+.coupon-row .r-name .link{align-self:flex-start}
 .coupon-row .r-name small{font-weight:500;font-size:13px;color:var(--muted)}
 .via .unit{font-family:var(--font-body);font-size:12px;font-weight:600;color:var(--muted)}
 .off{font-family:var(--font-display);font-stretch:75%;font-weight:780;background:var(--deal-soft);color:var(--deal-ink);border-radius:7px;padding:4px 0;width:4.4em;box-sizing:border-box;text-align:center}

@@ -61,6 +61,25 @@ class OfList(Scenario):
             self.config(ocultas=["cafe"], lista=[{"produto": "Café"}])
             self.assertEqual(self.in_list(["Café"]), {}, "a escondida sai")
 
+    def test_o_sensor_e_a_ferramenta_usam_a_conta_da_tela(self):
+        S = self.S
+        from integrations import sensors
+        cfg, of = S.load_config(), S.read_json(S.OFFERS)
+        with unittest.mock.patch.object(S, "offers_for_item", wraps=S.offers_for_item) as account:
+            self.in_list(S.list_names(cfg))
+            n = account.call_count
+            before = S.list_offers(cfg, of)
+            for _ in range(3):
+                sensors.list_states(cfg, of)
+            self.assertEqual(account.call_count, n, "o relógio passa a cada minuto, e nada mudou")
+            self.assertEqual(S.list_offers(cfg, of), before)
+            with unittest.mock.patch.object(S.dates, "today_br", return_value="2999-01-01"):
+                S.list_offers(cfg, of)
+            self.assertEqual(account.call_count, n, "nenhuma oferta venceu na virada do dia")
+            of["categorias"][0]["ofertas"][0]["produto"] = "Chá Serra Azul 20 sachês"
+            self.assertEqual({a["item"] for a in S.list_offers(cfg, of)[0]}, {"Leite integral", "Arroz 5 kg"}, "as ofertas mudaram")
+            self.assertGreater(account.call_count, n)
+
     def test_a_rota(self):
         S = self.S
         srv = S.ThreadingHTTPServer(("127.0.0.1", 0), S.Panel)

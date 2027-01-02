@@ -244,7 +244,7 @@ async def main():
             await open_more(pg, "lojas")
             v = await pg.evaluate("() => { const d = document.querySelector('#coupon-due details'); return [document.getElementById('coupon-list').textContent.indexOf('Brinde antigo') < 0, !!d && !d.open && d.querySelector('summary').textContent.trim(), !!d && d.textContent.indexOf('Brinde antigo') > 0]; }")
             check(v == [True, "Vencidos (1)", True], f"o vencido no fim, em Vencidos (1), recolhido ({v})")
-            # sem a IA (que lê os prints), os cupons guardados continuam ali, sem os botões dela; sem nenhum, o cartão some
+            # sem a IA (que lê os prints), os cupons guardados continuam ali, sem os botões dela; sem nenhum, fica o Novo cupom
             c = app.api("GET", "/api/estado")["config"]
             for stored in (c["cupons_meus"], []):
                 c = app.api("GET", "/api/estado")["config"]
@@ -253,7 +253,7 @@ async def main():
                 await pg.wait_for_timeout(1000)
                 await open_more(pg, "lojas")
                 v = [await pg.locator("#cupSec").is_visible(), await pg.locator("#coupon-photo").is_visible(), await pg.locator("#coupon-list li").count()]
-                check(v == ([True, False, 2] if stored else [False, False, 0]), f"sem a IA, com {len(stored)} guardados ({v})")
+                check(v == [True, False, 2 if stored else 0], f"sem a IA, com {len(stored)} guardados ({v})")
             check(not pg.errors, f"sem erros na página {pg.errors}")
             await b.close()
 

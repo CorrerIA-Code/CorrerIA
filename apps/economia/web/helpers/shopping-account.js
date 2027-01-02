@@ -2,7 +2,8 @@
    app/services/shopping_account.py, que responde à Conversa, ao CorrerIA e ao sensor: mudou uma, mude a outra (o tests/test_same_bill.py compara as duas). */
 import { arr } from "../core/boot.js";
 import { priceTimes, amountTxt } from "./how-much.js";
-import { G } from "../core/state.js";
+import { G, state } from "../core/state.js";
+import { orderCoupon } from "./own-discount.js";
 import { timesOf } from "../screens/compare.js";
 import { choiceOf, costOf, orderLines, pricesOf, rightOnes, storeMeasure, sumOf } from "./price-math.js";
 
@@ -29,10 +30,20 @@ function planIn(items, stops, online, distance){
     lines.push(z);
     if (y.online) pl.online.push(z); else (pl.lojas[y.id] = pl.lojas[y.id] || []).push(z);
   });
-  pl.total = sumOf(orderLines(lines)); pl.cobre = lines.length;
+  orderLines(lines);
+  pl.cupons = orderCoupons(lines);  // {loja: o cupom da compra toda}, já tirados do total
+  pl.desconto = Object.keys(pl.cupons).reduce(function(s, id){ return s + pl.cupons[id].vale; }, 0);
+  pl.total = Math.round((sumOf(lines) - pl.desconto) * 100) / 100; pl.cobre = lines.length;
   pl.ids = Object.keys(pl.lojas).sort(function(a, b){ return distance(a) - distance(b); });
   pl.dist = pl.ids.reduce(function(s, id){ return s + distance(id); }, 0);
   return pl;
+}
+function orderCoupons(lines){
+  var by = {}, out = {};
+  if (!arr(state.cupons_meus).length) return out;
+  lines.forEach(function(z){ (by[z.y.id] = by[z.y.id] || []).push(z); });
+  Object.keys(by).forEach(function(id){ var c = orderCoupon(id, by[id]); if (c) out[id] = c; });
+  return out;
 }
 /* Primeiro a compra com mais itens; depois, a mais barata, a de menos paradas e a mais perto */
 function isBetter(a, b){

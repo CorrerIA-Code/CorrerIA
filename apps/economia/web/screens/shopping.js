@@ -15,7 +15,7 @@ import { $, arr, brl } from "../core/boot.js";
 import { G, state, ui } from "../core/state.js";
 import { saveUI } from "../core/theme.js";
 import { todayISO, norm } from "../helpers/format.js";
-import { inSector, departmentOf, watchedAt, pricesOf, priceSign } from "../helpers/price-math.js";
+import { inSector, departmentOf, watchedAt, pricesOf, priceSign, priceEach } from "../helpers/price-math.js";
 import { attrs, draw, html, live, chunks, repeat } from "../shared/lit.js";
 import { freeChip, freeOf } from "./benefits.js";
 import { CHECK, purchaseToday, boughtTxt, setSELLTOGETHER } from "./list.js";
@@ -23,6 +23,7 @@ import { itemIcon, listObj } from "./lists.js";
 import { paidStores, morePaid, itemPaid } from "./paid-price.js";
 import { PURCHASE, IC_BASKET, ITINERARY, purchaseButton, purchaseT, startedPurchases, stoppedHint, storePurchase, renderItinerary, setPURCHASE, setPurchaseT } from "./route.js";
 import { photoOf, viewPhoto } from "./settings-extras.js";
+import { openTierNote, tierNoteButton } from "./own-price.js";
 
 // a compra começada numa loja que saiu das paradas (os preços mudaram, outra busca)
 export function loosePurchases(ids){
@@ -35,11 +36,11 @@ export function loosePurchases(ids){
 // o item que o Roteiro não pôs aqui (a escolha da pessoa é outra loja) pode ter preço nesta
 function priceHere(x, id){
   var n = priceTimes(x.it), y = pricesOf(x.it.produto, n).filter(function(z){ return z.id === id; })[0], other = x.es && x.es.y.id !== id ? G[x.es.y.id] : null;
-  return {k:norm(x.it.produto), n:x.it.produto, q:n, a:x.it.quanto || '', o:x.it.recado || '', v:y ? y.v : 0, g:priceSign(y), d:y && other ? 'Sua escolha é no ' + other.nome : ''};
+  return {k:norm(x.it.produto), n:x.it.produto, q:n, a:x.it.quanto || '', o:x.it.recado || '', v:y ? priceEach(y, n) : 0, g:priceSign(y), d:y && other ? 'Sua escolha é no ' + other.nome : ''};
 }
 // os itens da compra nesta loja: os do Roteiro e, depois deles, os que ele não pôs em nenhuma
 export function purchaseItems(id){
-  var fromHere = arr(ITINERARY && ITINERARY.pl.lojas[id]).map(function(z){ return {k:norm(z.x.it.produto), n:z.x.it.produto, q:z.x.n, a:z.x.it.quanto || '', o:z.x.it.recado || '', v:z.y.v, g:priceSign(z.y), d:stoppedHint(z, id), s:watchedAt(z.x.it.produto, id)}; });
+  var fromHere = arr(ITINERARY && ITINERARY.pl.lojas[id]).map(function(z){ return {k:norm(z.x.it.produto), n:z.x.it.produto, q:z.x.n, a:z.x.it.quanto || '', o:z.x.it.recado || '', v:priceEach(z.y, z.x.n), g:priceSign(z.y), d:stoppedHint(z, id), s:watchedAt(z.x.it.produto, id)}; });
   // e os sem preço aqui, que a loja pode ter: os do tipo dela (um remédio não aparece no mercado)
   if (fromHere.length) fromHere = fromHere.concat(ITINERARY.pl.fora.concat(ITINERARY.sem).filter(function(x){ return inSector(departmentOf(x.it.produto))(id); }).map(function(x){ return priceHere(x, id); }));
   return fromHere;
@@ -55,7 +56,7 @@ export function openPurchase(id){
   c.fotos = {};
   items.forEach(function(x){ var f = photoOf(stillMissing[x.k]); if (f) c.fotos[x.k] = f; });
   c.hasPhotos = Object.keys(c.fotos).length > 0;
-  openDialog('Compra em ' + c.nome, '', html`<div class="purchase-list${c.hasPhotos ? ' with-photo' : ''}" id="purchase-list" role="group" aria-label="Itens da compra"></div><div id="purchase-extra"></div><div id="purchase-forgot"></div><div
+  openDialog('Compra em ' + c.nome, '', html`<div class="purchase-list${c.hasPhotos ? ' with-photo' : ''}" id="purchase-list" role="group" aria-label="Itens da compra"></div>${tierNoteButton()}<div id="purchase-extra"></div><div id="purchase-forgot"></div><div
     class="row-form window-actions purchase-footer"><p class="purchase-tot num" id="purchase-tot" aria-live="polite"></p><button type="button" class="ghost big" id="purchase-other-day">${bIc('history')}Foi outro dia</button><button type="button" class="btn" id="purchase-end">${bIc('check')}Terminar</button></div>`, purchaseClick);
   document.querySelector('#window .window').classList.add('purchase');
   draw(html`<svg viewBox="0 0 24 24" aria-hidden="true">${IC_BASKET}</svg>`, $('window-ic'));
@@ -81,6 +82,7 @@ function purchaseClick(e){
   if (e.target.closest('#purchase-end')){ finishPurchase(); return; }
   if (e.target.closest('#purchase-other-day')){ endsOtherDay(); return; }
   var vf = e.target.closest('[data-ver-foto]'); if (vf){ openPhotoLb(vf.dataset.verFoto, vf.dataset.verTit, vf.dataset.verSub); return; }
+  if (e.target.closest('#purchase-tier')){ var store = PURCHASE.loja; openTierNote(PURCHASE.itens.map(function(x){ return x.k; }), store, function(){ openPurchase(store); }); return; }
   var b = e.target.closest('[data-cp]'); if (!b) return;
   var k = b.dataset.cp, i = PURCHASE.ok.indexOf(k);
   if (i < 0) PURCHASE.ok.push(k); else PURCHASE.ok.splice(i, 1);

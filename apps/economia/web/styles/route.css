@@ -113,6 +113,7 @@
 .purchase-tot b{font-size:23px;font-weight:700;line-height:1.15;color:var(--ink)}
 .purchase-footer .purchase-tot{grid-column:1 / -1}
 #sel-actions > :last-child:nth-child(odd){grid-column:1 / -1}
+#purchase-tier{flex:none;align-self:flex-start;margin:18px 0 24px}
 .purchase-footer .btn:disabled{opacity:.45;cursor:default}
 .copy-outside{position:fixed;left:0;top:0;width:1px;height:1px;opacity:0}
 .screen-awake{position:fixed;left:0;bottom:0;width:1px;height:1px;opacity:.01;pointer-events:none}

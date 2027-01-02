@@ -25,7 +25,7 @@ def groups(cfg, of, ready=""):
     for network in dict.fromkeys([*(plan["lojas"] if plan else []), *(x["loja"]["rede"] for x in (plan["linhas"] if plan else []))]):
         here = [x for x in plan["linhas"] if x["loja"]["rede"] == network]
         shown = book.info[network]["nome"] + (" (online)" if here[0]["loja"]["online"] else "")
-        out.append((shown, sum(x["valor"] for x in here), [line(x["item"]["produto"], x["item"]["n"], x["valor"]) for x in here]))
+        out.append((shown, sum(x["valor"] for x in here) - (plan["cupons"].get(network) or {"vale": 0})["vale"], [line(x["item"]["produto"], x["item"]["n"], x["valor"]) for x in here]))
     unpriced = plan["fora"] + plan["sem_preco"] if plan else shopping_account.takes(book, True, (ready,) if ready else ())
     if unpriced:
         out.append(("Sem preço", 0, [line(t["produto"], t["n"]) for t in unpriced]))

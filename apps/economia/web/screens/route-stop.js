@@ -1,15 +1,16 @@
 /* Uma parada do Roteiro: o total, quantos itens e o Comprar agora à vista; os itens abrem no toque. No computador, cada loja é uma coluna, já aberta. */
+import { couponRows } from "./new-coupon.js";
 import { $, arr, brl } from "../core/boot.js";
 import { G, ui } from "../core/state.js";
 import { saveUI } from "../core/theme.js";
 import { joinWithAnd } from "./lists.js";
 import { amountBefore } from "../helpers/how-much.js";
-import { pctTxt, signHtml, sumOf, watchedHtml } from "../helpers/price-math.js";
+import { pctTxt, signHtml, watchedHtml } from "../helpers/price-math.js";
 import { weightTxt } from "../helpers/travel.js";
 import * as icons from "../shared/icon-set.js";
 import { desenhoSvg, html, nothing } from "../shared/lit.js";
 import { trip, wayNow } from "./route-prep.js";
-import { cartButton, packRow, purchaseButton, renderItinerary, stoppedHint } from "./route.js";
+import { cartButton, packRow, purchaseButton, renderItinerary, stoppedHint, stopSum } from "./route.js";
 import { sendButton } from "./send-list.js";
 
 function isOpen(id){ return !!(ui.paradas && ui.paradas[id]); }
@@ -20,12 +21,12 @@ function stopItem(z, id){
     class="num">${brl.format(z.v)}${z.y.online ? shipping(z.y, z.noFrete) : ''}${z.y.desc ? html` <small>−${pctTxt(z.y.desc)}%</small>` : ''}</span></li>${packRow(z)}`;
 }
 // at: o número da parada (0 no pedido online); said: o que se diz ao lado de quantos itens (a distância, quando chega)
-export function stopCard(id, at, its, said){
+export function stopCard(pl, id, at, its, said){
   var open = isOpen(id);
   return html`<li class="stop${open ? '' : ' is-shut'}"><div class="stop-h">${at ? html`<span class="stop-n">${at}</span>` : nothing}<b>${G[id].nome}</b><span class="chip">${at ? G[id].singular : 'Online'}</span><b
-    class="stop-sum num">${brl.format(sumOf(its))}</b></div><button type="button" class="stop-fold num" data-stop="${id}" aria-expanded="${open}"><span>${
+    class="stop-sum num">${brl.format(stopSum(pl, id, its))}</b></div><button type="button" class="stop-fold num" data-stop="${id}" aria-expanded="${open}"><span>${
     [its.length === 1 ? '1 item' : its.length + ' itens'].concat(arr(said)).filter(Boolean).join(' · ')}</span><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.CHEVRON_RIGHT)}</svg></button>${
-    at ? html`<div class="row-form stop-buy">${purchaseButton(id)}</div>` : nothing}<div class="stop-in"><ul>${its.map(function(z){ return stopItem(z, id); })}</ul><div class="row-form cart-row">${cartButton(id, its)}${sendButton(id)}</div></div></li>`;
+    at ? html`<div class="row-form stop-buy">${purchaseButton(id)}</div>` : nothing}<div class="stop-in"><ul>${its.map(function(z){ return stopItem(z, id); })}</ul>${couponRows(id, its, pl.cupons[id])}<div class="row-form cart-row">${cartButton(id, its)}${sendButton(id)}</div></div></li>`;
 }
 /* «Só no Mercado Sol, R$ 212,00. Com mais 1 parada, R$ 189,00.»: quem já vai passar numa loja vê se outra compensa */
 export function viaHtml(c, view){
