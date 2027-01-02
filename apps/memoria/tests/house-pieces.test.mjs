@@ -5,45 +5,15 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { home } from "./fixtures/home.mjs";
-import { flushPromises, tmpDir } from "./_helpers.mjs";
-
-const DIR = tmpDir("memoria-pecas-");
-const SHARE = path.join(DIR, "share", "memoria");
-for (const k of ["SUPERVISOR_TOKEN", "HA_TOKEN", "MEMORIA_DEV_USER_ID"]) delete process.env[k];
-Object.assign(process.env, { MEMORIA_DEV: "1", DATA_DIR: DIR, SHARE_DIR: SHARE, MEMORIA_LIVRE: "9000000000000", MEMORIA_URL_INTERNA: "http://memoria.exemplo:8099" });
+import { flushPromises } from "./_helpers.mjs";
+import { openPieces, openScreen } from "./_pieces.mjs";
 
 const [IDEAS, GROCERY, LIST, VACATION] = ["ideias00001", "mercado0001", "pg000000001", "pg000000005"];
 let pieces;
-let asked = 0;
-before(async () => {
-  const load = (f) => import(`../rootfs/app/${f}.js`);
-  const [context, wiring, people, settings, session] = [await load("services/context"), await load("services/wiring"), await load("services/people"), await load("services/settings"), await load("routes/session")];
-  pieces = { ...context, ...wiring, ...settings, ...session, people };
-  const person = (id, name, user) => ({ entity_id: `person.${id}`, attributes: { friendly_name: name, user_id: user } });
-  context.ha.sendNow = async () => (asked++, [person("beto", "Beto", "u-beto"), person("ana", "Ana", "u-ana"), { entity_id: "light.sala", attributes: {} }]);
-  context.ha.ready = true;
-  context.sensor.changed = () => {};
-});
+before(async () => void (pieces = await openPieces()));
 beforeEach(() => pieces && pieces.store.replaceAll(home(Date.now()), "teste"));
 
-/** Uma tela aberta por este login: asks(tipo, resto) devolve a resposta; asks.news são os avisos que chegaram. */
-async function screen(user) {
-  const listeners = {};
-  const got = [];
-  const ws = { on: (kind, fn) => void (listeners[kind] = fn), send: (text) => void got.push(JSON.parse(text)) };
-  const session = new pieces.Session(ws, user ? { "x-remote-user-id": user, "x-remote-user-name": user } : {});
-  let n = 0;
-  const asks = async (kind, rest = {}) => {
-    const id = ++n;
-    await session.onMessage(JSON.stringify({ id, type: kind.includes("_") ? kind : `memoria/${kind}`, ...rest }));
-    const answer = got.find((m) => m.id === id && m.type === "result");
-    return answer.success ? answer.result : answer.error;
-  };
-  asks.id = () => n;
-  asks.news = (kind) => got.filter((m) => m.type === "event" && m.event.kind === kind).map((m) => m.event);
-  await asks("subscribe");
-  return asks;
-}
+const screen = (user) => openScreen(pieces, user);
 
 describe("as pessoas da casa", () => {
   it("antes da primeira leitura, quem escreve é o nome do login", () => {
@@ -55,9 +25,9 @@ describe("as pessoas da casa", () => {
     mock.timers.enable({ apis: ["Date"], now: new Date(2026, 11, 20, 10).getTime() });
     try {
       const count = async (fresh) => {
-        const was = asked;
+        const was = pieces.house.asked;
         assert.deepEqual((await pieces.people.peopleSafe(fresh)).map((p) => p.name), ["Ana", "Beto"]);
-        return asked - was;
+        return pieces.house.asked - was;
       };
       assert.equal(await count(), 1, "a primeira vez");
       mock.timers.tick(59000);
@@ -84,8 +54,8 @@ describe("as pessoas da casa", () => {
   });
 
   it("o caminho para outro app só vai para quem abre esse app", () => {
-    fs.mkdirSync(path.join(DIR, "share", "cronologia"), { recursive: true });
-    fs.writeFileSync(path.join(DIR, "share", "cronologia", "acesso.json"), JSON.stringify({ todos: false, quem: [] }));
+    fs.mkdirSync(path.join(pieces.dir, "share", "cronologia"), { recursive: true });
+    fs.writeFileSync(path.join(pieces.dir, "share", "cronologia", "acesso.json"), JSON.stringify({ todos: false, quem: [] }));
     const notice = { kind: "gravacoes", janelas: { cronologia: "/api/hassio_ingress/abc", resolvia: "/api/hassio_ingress/def" } };
     assert.deepEqual(pieces.people.ofPerson(notice, "u-beto").janelas, { cronologia: "", resolvia: "/api/hassio_ingress/def" });
     assert.deepEqual(pieces.people.ofPerson({ kind: "page" }, "u-beto"), { kind: "page" });
@@ -139,7 +109,7 @@ describe("as opções", () => {
   });
 
   it("o CorrerIA recebe o arquivo com o endereço desta casa só com a opção ligada, e de novo quando as categorias mudam", () => {
-    const file = path.join(SHARE, "correria.json");
+    const file = path.join(pieces.share, "correria.json");
     const read = () => JSON.parse(fs.readFileSync(file, "utf8"));
     let times = 0;
     const was = pieces.correria.publish;
