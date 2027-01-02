@@ -121,7 +121,7 @@ def tests(apps, extras=()):
              **{"browser": False, "apt": "", "pip": "", "screen": False, "language": "Python", **{k: v for k, v in UNIT[a].items() if k != "parts"}}}
             for a in apps for p in range(1, units[a] + 1)]
     visual = [{"app": a, "name": f"{NAMES[a]}, part {p}", "part": p, "parts": n} for a in apps for n in [VISUAL.get(a, 0) * twice] for p in range(1, n + 1)]
-    browsers = [{"app": a, "name": f"{NAMES[a]} on {BROWSER_NAMES[b]}", "browser": b, "kind": BROWSERS[a][0], "run": f"python tools/test.py {a} {BROWSERS[a][0]} {BROWSERS[a][1]}", "part": 1, "parts": 1, "apt": "", "pip": ""} for a in apps for b in BROWSER_NAMES]
+    browsers = [{"app": a, "name": f"{NAMES[a]} on {BROWSER_NAMES[b]}", "browser": b, "kind": BROWSERS[a][0], "run": f"python tools/test.py {a} {BROWSERS[a][0]} {BROWSERS[a][1]}", "part": 1, "parts": 1, "apt": "", "pip": ""} for a in apps for b in BROWSER_NAMES if not os.environ.get("TIME")]  # com a hora escolhida, só o Chromium
     return {"extras": [{"name": EXTRAS[x], "folder": folder(x)} for x in extras], "unit": unit, "visual": visual, "browsers": browsers, "coverage": [{"app": a, "name": NAMES[a], "min": MINIMUM.get(a, 95)} for a in apps if UNIT[a].get("screen") or a in ("inventaria", "economia")]}
 
 

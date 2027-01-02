@@ -26,6 +26,6 @@ fi
 fail=0
 for t in "${checks[@]}"; do
   echo "== $t"
-  python3 "$t" "$out" || fail=1
+  python3 "$t" "$out" || { echo "XX $t"; fail=1; }
 done
 exit $fail
