@@ -1,4 +1,5 @@
 /* Configurações › Opções. */
+import { renderOnlyAsks } from "./only-asks.js";
 import { GAS, readCars } from "../helpers/refuels.js";
 import { reloads } from "../api/search.js";
 import { errorMsg, toast } from "../api/server.js";
@@ -62,6 +63,7 @@ export function marksWhoTurnedOn(){
   return true;
 }
 export function renderStoresOp(){
+  renderOnlyAsks();
   if (!$('option-stores-every') || !state) return;
   renderDueDate('option-stores-every'); renderDueDate('option-ben-every');
   [['lojas', 'opLojas', 'lojas'], ['ben', 'opBen', 'beneficios'], ['baixou', 'opBaixou', 'baixou']].forEach(function(x){

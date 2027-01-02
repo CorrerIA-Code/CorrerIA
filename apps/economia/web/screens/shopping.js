@@ -1,4 +1,6 @@
 /* Comprar agora e mandar a lista. */
+import { priceTimes, amountBefore } from "../helpers/how-much.js";
+import { forNow } from "../helpers/item-wait.js";
 import { backup, toast } from "../api/server.js";
 import { changeList } from "../components/selection.js";
 import { bIc } from "../components/title-icons.js";
@@ -11,11 +13,10 @@ import { inSector, departmentOf, watchedAt, pricesOf, priceSign } from "../helpe
 import { attrs, draw, html, live, chunks, repeat } from "../shared/lit.js";
 import { freeChip, freeOf } from "./benefits.js";
 import { onCellphone } from "./chat.js";
-import { qtyOf } from "./compare.js";
 import { CHECK, purchaseToday, boughtTxt, setSELLTOGETHER } from "./list.js";
 import { asList, itemIcon, currentList, listObj, listsOn, listName } from "./lists.js";
 import { paidStores, morePaid, itemPaid } from "./paid-price.js";
-import { PURCHASE, IC_BASKET, ITINERARY, purchaseButton, computeRoute, purchaseT, startedPurchases, stoppedHint, leftToBuy, storePurchase, purchaseList, renderItinerary, setPURCHASE, setPurchaseT } from "./route.js";
+import { PURCHASE, IC_BASKET, ITINERARY, purchaseButton, computeRoute, purchaseT, startedPurchases, stoppedHint, storePurchase, purchaseList, renderItinerary, setPURCHASE, setPurchaseT } from "./route.js";
 import { photoOf, viewPhoto } from "./settings-extras.js";
 
 // a compra começada numa loja que saiu das paradas (os preços mudaram, outra busca)
@@ -28,19 +29,19 @@ export function loosePurchases(ids){
 }
 // o item que o Roteiro não pôs aqui (a escolha da pessoa é outra loja) pode ter preço nesta
 function priceHere(x, id){
-  var n = qtyOf(x.it), y = pricesOf(x.it.produto, n).filter(function(z){ return z.id === id; })[0], other = x.es && x.es.y.id !== id ? G[x.es.y.id] : null;
-  return {k:norm(x.it.produto), n:x.it.produto, q:n, v:y ? y.v : 0, g:priceSign(y), d:y && other ? 'Sua escolha é no ' + other.nome : ''};
+  var n = priceTimes(x.it), y = pricesOf(x.it.produto, n).filter(function(z){ return z.id === id; })[0], other = x.es && x.es.y.id !== id ? G[x.es.y.id] : null;
+  return {k:norm(x.it.produto), n:x.it.produto, q:n, a:x.it.quanto || '', o:x.it.recado || '', v:y ? y.v : 0, g:priceSign(y), d:y && other ? 'Sua escolha é no ' + other.nome : ''};
 }
 // os itens da compra nesta loja: os do Roteiro e, depois deles, os que ele não pôs em nenhuma
 export function purchaseItems(id){
-  var fromHere = arr(ITINERARY && ITINERARY.pl.lojas[id]).map(function(z){ return {k:norm(z.x.it.produto), n:z.x.it.produto, q:z.x.n, v:z.y.v, g:priceSign(z.y), d:stoppedHint(z, id), s:watchedAt(z.x.it.produto, id)}; });
+  var fromHere = arr(ITINERARY && ITINERARY.pl.lojas[id]).map(function(z){ return {k:norm(z.x.it.produto), n:z.x.it.produto, q:z.x.n, a:z.x.it.quanto || '', o:z.x.it.recado || '', v:z.y.v, g:priceSign(z.y), d:stoppedHint(z, id), s:watchedAt(z.x.it.produto, id)}; });
   // e os sem preço aqui, que a loja pode ter: os do tipo dela (um remédio não aparece no mercado)
   if (fromHere.length) fromHere = fromHere.concat(ITINERARY.pl.fora.concat(ITINERARY.sem).filter(function(x){ return inSector(departmentOf(x.it.produto))(id); }).map(function(x){ return priceHere(x, id); }));
   return fromHere;
 }
 export function openPurchase(id){
   var l = purchaseList(), key = id + '|' + l, g = startedPurchases()[key] || {itens:[], ok:[], nome:''}, stillMissing = {}, already = {}, now = {}, items = [];
-  state.lista.forEach(function(it){ if ((!l || asList(it, l)) && leftToBuy(it, l)) stillMissing[norm(it.produto)] = it; });
+  state.lista.forEach(function(it){ if ((!l || asList(it, l)) && forNow(it)) stillMissing[norm(it.produto)] = it; });
   var fromHere = purchaseItems(id);
   fromHere.forEach(function(x){ now[x.k] = x; });
   g.itens.concat(fromHere).forEach(function(x){ if (stillMissing[x.k] && !already[x.k]){ already[x.k] = 1; items.push(now[x.k] || x); } });
@@ -59,7 +60,7 @@ export function openPurchase(id){
 function purchaseRow(x){
   var f = PURCHASE.fotos[x.k];
   return html`<div class="purchase-line"><button type="button" class="purchase-l" role="checkbox" aria-checked="${live(String(PURCHASE.ok.indexOf(x.k) >= 0))}" data-cp="${x.k}"><span class="sel-brand" aria-hidden="true">${CHECK}</span><span
-    class="purchase-t"><b>${x.n}${freeChip(freeOf(x.n))}</b>${x.q > 1 ? html`<small class="num">${x.q}${x.v ? ' × ' + brl.format(x.v) : ' unidades'}</small>` : ''}${x.d ? html`<small class="r-tip">${x.d}</small>` : ''}${x.v && x.g ? html`<small class="i-sign ${x.g.c}">${x.g.t}</small>` : ''}${x.s ? html`<small class="i-watched">${x.s}</small>` : ''}</span><span
+    class="purchase-t"><b>${x.n}${freeChip(freeOf(x.n))}</b>${x.a ? html`<small class="num">${x.a}${x.v && x.q !== 1 ? ' · ' + brl.format(x.v) + ' cada' : ''}</small>` : x.q > 1 ? html`<small class="num">${x.q}${x.v ? ' × ' + brl.format(x.v) : ' unidades'}</small>` : ''}${x.o ? html`<small class="i-note">${x.o}</small>` : ''}${x.d ? html`<small class="r-tip">${x.d}</small>` : ''}${x.v && x.g ? html`<small class="i-sign ${x.g.c}">${x.g.t}</small>` : ''}${x.s ? html`<small class="i-watched">${x.s}</small>` : ''}</span><span
     class="purchase-v num${x.v ? '' : ' no'}">${x.v ? brl.format(x.v * x.q) : 'sem preço'}</span></button>${
     f ? html`<button type="button" class="purchase-photo" ${attrs(viewPhoto(f))}><img src="${f.src}" alt="" width="48" height="48" decoding="async" data-foto="${f.id}"></button>` : PURCHASE.hasPhotos ? html`<span class="purchase-photo is-empty" aria-hidden="true">${itemIcon(x.n)}</span>` : ''}</div>`;
 }
@@ -153,12 +154,12 @@ document.addEventListener('visibilitychange', function(){ if (!document.hidden &
 
 /* =====: o Mandar a lista: o que falta comprar na lista aberta, num texto simples, por loja (as paradas recomendadas do Roteiro, também com ele no
    Acabando), com o preço e o total; sem preço nenhum, a lista corrida. No celular, o compartilhar do aparelho; sem ele (ou no computador), copia */
-export function hasToSend(id){ return state.lista.some(function(it){ return (!listsOn() || asList(it, id)) && leftToBuy(it, id); }); }
+export function hasToSend(id){ return state.lista.some(function(it){ return (!listsOn() || asList(it, id)) && forNow(it); }); }
 // O frete que só se vê no carrinho, como no Roteiro
 function moreShipping(its){ return its.some(function(z){ return z.y.carrinho; }) ? ' + frete' : ''; }
 function listText(){
   var c = computeRoute(true, true), pl = c.rec && c.rec.pl, opened = currentList(), byNet = {};
-  var name = 'Lista de compras' + (listObj(opened) ? ': ' + listName(opened) : ''), item = function(x){ return '- ' + (x.n > 1 ? x.n + ' × ' : '') + x.it.produto; };
+  var name = 'Lista de compras' + (listObj(opened) ? ': ' + listName(opened) : ''), item = function(x){ return '- ' + amountBefore(x.it, x.n) + x.it.produto + (x.it.recado ? ' (' + x.it.recado + ')' : ''); };
   if (!pl || !pl.cobre) return name + '\n\n' + c.itens.map(item).join('\n');
   pl.online.forEach(function(z){ (byNet[z.y.id] = byNet[z.y.id] || []).push(z); });
   var groups = pl.ids.map(function(id){ return {nome:G[id].nome, its:pl.lojas[id]}; })

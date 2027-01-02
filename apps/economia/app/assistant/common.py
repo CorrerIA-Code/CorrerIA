@@ -29,8 +29,8 @@ def _due_date(item):
     return "; já deve ter acabado" if days < 0 else "; deve acabar hoje" if days == 0 else f"; deve acabar em {days} dia(s)"
 
 
-DEPARTMENT_OF = {"mercado": "mercados", "farmacia": "farmacias", "farmácia": "farmacias", "petshop": "petshops", "pet shop": "petshops"}
-SECTOR_NAME = {"mercados": "mercado", "farmacias": "farmácia", "petshops": "pet shop"}
+DEPARTMENT_OF = {"mercado": "mercados", "farmacia": "farmacias", "farmácia": "farmacias", "petshop": "petshops", "pet shop": "petshops", "feira": "feira"}
+SECTOR_NAME = {"mercados": "mercado", "farmacias": "farmácia", "petshops": "pet shop", "feira": "feira"}
 
 
 def _apply_fields(item, fields):

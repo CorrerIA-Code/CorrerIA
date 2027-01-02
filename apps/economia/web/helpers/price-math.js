@@ -6,7 +6,7 @@ import { SIMILAR, SEARCHED_ONES } from "../components/nav.js";
 import { arr, brl } from "../core/boot.js";
 import { newChip, everything } from "../core/navigation.js";
 import { isTracking, save } from "../core/save.js";
-import { D, G, MKT, MODE, DEPARTMENTS, state, example, petsTotal } from "../core/state.js";
+import { D, G, MKT, MODE, DEPARTMENTS, state, example, petsTotal, FAIR } from "../core/state.js";
 import { SAVED_YES } from "../screens/benefits.js";
 import { itemFromList } from "../screens/chat.js";
 import { sizeOptions } from "../screens/compare.js";
@@ -65,7 +65,7 @@ function autoDepartment(uncooked){
 }
 export function departmentOf(product){ return onceDrawn('setor', product, function(p){ return chosenDepartment(p) || autoDepartment(rawItem(p)); }); }
 export function catOf(id){ return (G[id] || {}).cat || ''; }
-export function inSector(s){ return function(id){ var c = catOf(id); return !s || c === s || c === 'online'; }; }
+export function inSector(s){ return function(id){ var c = catOf(id); return s !== FAIR && (!s || c === s || c === 'online'); }; }
 // O item que entrou na lista (novo ou de volta do Histórico) só mostra o preço visto depois disso: um preço de antes daria a falsa ideia de que é o
 // de agora. A marca é a hora do servidor dos dados de agora (sem depender do relógio do celular): só vale o preço visto por uma busca depois dela
 export function markSince(){ return String((D && !example && (D.atualizado_em || D.gerado_em)) || new Date().toISOString()); }
@@ -177,6 +177,7 @@ export function priceSign(y){
 export function signHtml(y, before){ var s = priceSign(y); return s ? html`${before || ''}<small class="i-sign ${s.c}">${s.t}</small>` : ''; }
 // Os preços de mais de 7 dias: «Preços de 30/10, há 22 dias»
 export var OLD_PRICES = 7;
+function searchedToday(){ return D.gerado_em && fmtDayISO.format(new Date(D.gerado_em)) === todayISO(); }
 export function pricesAge(){
   var day = D.gerado_em && +new Date(D.gerado_em) ? fmtDayISO.format(new Date(D.gerado_em)) : '', n = day ? -daysUntil(day) : 0;
   return n > OLD_PRICES ? 'Preços de ' + brDate(day).slice(0, 5) + ', há ' + n + ' dias' : '';
@@ -245,12 +246,14 @@ function wantedTxt(product){
   return txt ? html`<p class="i-sub i-searched">${txt}</p>` : '';
 }
 // Os dois num grupo recolhido, como os Similares
-export function searchedBlock(product, foot){
+// a resposta ao lado do nome de uma linha fechada
+export function hintTxt(t){ return t ? html`<span class="d-hint">· ${t}</span>` : ''; }
+export function searchedBlock(product, foot, n){
   var t = wantedTxt(product);
   if (!t && !foot) return '';
   var k = norm(product) + '|proc';
   return html`<details class="i-detail i-searching" data-det="${k}" ?open=${live(!!(DET_OPEN[k]))}><summary><svg
-    class="detail-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.SEARCH)}</svg>Procurado em</summary><div
+    class="detail-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.SEARCH)}</svg>${n ? 'Preços' + (searchedToday() ? ' de hoje' : '') : 'Procurado em'}${hintTxt(n ? n + (n > 1 ? ' lojas' : ' loja') : '')}</summary><div
     class="i-size">${t}${foot ? html`<p class="i-sub i-foot">${foot}</p>` : ''}</div></details>`;
 }
 // O desconto fixo da loja (Mais › Lojas › Desconto: o cartão da loja, o cashback): sai do preço, não do frete, e vale em tudo (o mais barato, o
@@ -288,10 +291,10 @@ export function orderLines(lines){
 }
 export function sumOf(lines){ return Math.round(lines.reduce(function(s, z){ return s + z.v; }, 0) * 100) / 100; }
 // «3 × R$ 10,00» e, online, «3 × R$ 6,00 + frete R$ 9,00»
-export function unitsTxt(y, n){ return n + ' × ' + (y.online && y.frete ? brl.format(y.preco) + ' + frete ' + brl.format(y.frete) : brl.format(y.v)); }
+export function unitsTxt(y, n){ return String(n).replace('.', ',') + ' × ' + (y.online && y.frete ? brl.format(y.preco) + ' + frete ' + brl.format(y.frete) : brl.format(y.v)); }
 // Embaixo do preço do cartão: as unidades que somam nele e, quando a loja vende de outro jeito, de quanto ele é
 export function unitLine(product, y, n, ofItem){
-  var txt = [n > 1 ? unitsTxt(y, n) : '', ofItem ? storeMeasure(product) : ''].filter(Boolean).join(' ');
+  var txt = [n !== 1 ? unitsTxt(y, n) : '', ofItem ? storeMeasure(product) : ''].filter(Boolean).join(' ');
   return txt ? html`<span class="unit">${txt}</span>` : '';
 }
 function priceOf(id, v){

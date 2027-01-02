@@ -58,6 +58,18 @@ class Screen(unittest.TestCase):
             self.assertEqual(bool(got), said, days)
         self.assertRegex(got, r"^Preços de \d\d/\d\d, há 22 dias$")
 
+    def test_os_campos_do_novo_item(self):
+        """«2» é a quantidade, «1,5 kg» é o quanto; o recado, o dia e a surpresa entram no item, e a data que já passou não."""
+        fill = lambda v: self.says({}, f"var it = {{produto:'X'}}, v = Object.assign(fieldsOf(), {v}); var wrong = applyFields(it, v); return wrong ? 'não: ' + wrong.slice(0, 12) : it;")  # noqa: E731
+        self.assertEqual(fill("{much:'2', note:' bem maduro '}"), {"produto": "X", "qtd": 2, "recado": "bem maduro"})
+        self.assertEqual(fill("{much:'1,5kg'}"), {"produto": "X", "quanto": "1,5 kg"})
+        self.assertEqual(fill("{when:'calma'}"), {"produto": "X", "calma": True})
+        self.assertEqual(fill("{when:'ano', month:'12'}"), {"produto": "X", "a_partir": "12"})
+        self.assertEqual(fill("{when:'dia', day:'25/12/2099'}"), {"produto": "X", "a_partir": "2099-12-25"})
+        self.assertEqual(fill("{secret:'25/12/2099'}"), {"produto": "X", "surpresa": {"ate": "2099-12-25"}})
+        self.assertEqual([fill(v)[:5] for v in ("{much:'muito'}", "{when:'dia', day:'01/01/2020'}", "{secret:'ontem'}")], ["não: "] * 3)
+        self.assertEqual(self.says({}, "var it = {produto:'X', qtd:3, recado:'a', calma:true}; applyFields(it, fieldsOf(it)); return it;"), {"produto": "X", "qtd": 3, "recado": "a", "calma": True}, "abrir e salvar não muda nada")
+
 
 if __name__ == "__main__":
     unittest.main()

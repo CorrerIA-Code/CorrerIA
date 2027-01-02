@@ -46,7 +46,7 @@ export function renderProfile(){
   picks('household-never', NEVER.map(function(t){ return {id:t, nome:cap(LABEL_TAG[t]), ic:IC_TAG[t]}; }), p.nunca);
   draw(chunks(p.nunca_produtos.map(function(t){ return html`<button type="button" class="never-t" data-termo="${t}" aria-label="Voltar a mostrar ${t}"><span>${t}</span><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.X)}</svg></button>`; })), $('household-never-prod'));
   picks('d-market', DAYS.map(function(d){ return {id:d.id, nome:d.n}; }), r.mercado);
-  picks('d-pharmacy', DAYS.map(function(d){ return {id:d.id, nome:d.n}; }), r.farmacia);
+  picks('d-fair', DAYS.map(function(d){ return {id:d.id, nome:d.n}; }), r.feira);
   renderDueDate('estoque');
   renderThemeChoice(); renderColors(); renderSyncUI(); renderAI(); renderSettings();
 }

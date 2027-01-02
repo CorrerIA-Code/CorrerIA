@@ -5,7 +5,7 @@ import math
 
 from data import config
 from helpers import money, text_economia as text
-from services import cheapest, restock
+from services import cheapest, item_fields, restock
 
 FIRST_ONES = 16  # as lojas que mais aparecem com bom preço; a mais barata de cada item entra sempre, também fora delas
 MAX_SETS = 8000  # até quantas combinações de lojas a conta olha uma a uma; acima, ela melhora a de uma parada a menos
@@ -53,21 +53,21 @@ def chosen(book, item):
     entry = book.entry(name)
     if money.qty_ok(choice.get("q")):
         return _chosen_size(book, name, entry, network, float(choice["q"]), obs) if entry.get("base") else None
-    return next((r for r in book.ranked(name, config.item_qty(item)) if r["rede"] == network and r.get("a_parte") in (None, "novo")), None)
+    return next((r for r in book.ranked(name, item_fields.price_times(item, entry.get("base"))) if r["rede"] == network and r.get("a_parte") in (None, "novo")), None)
 
 
 def take(book, item):
     """{"produto", "n", "rows", "escolha"}: o que levar deste item. rows: onde, do mais barato ao mais caro; com uma escolha da pessoa, só ela. Vale a
     quantidade pedida: o pacote que compensa mais é uma sugestão da tela, e não entra na conta."""
     name, choice = config.name_of_item(item), chosen(book, item)
-    n = 1 if choice and (item["escolha"].get("q") or item["escolha"].get("sim")) else config.item_qty(item)
+    n = 1 if choice and (item["escolha"].get("q") or item["escolha"].get("sim")) else item_fields.price_times(item, book.entry(name).get("base"))
     return {"produto": name, "n": n, "rows": [choice] if choice else cheapest.right_ones(book.ranked(name, n)), "escolha": bool(choice)}
 
 
 def takes(book, only_missing=False):
     """O take de cada item da lista; only_missing: só do que falta comprar."""
     missing = restock.left_to_buy(book.cfg) if only_missing else None
-    items = [i for i in book.cfg.get("lista") or [] if config.name_of_item(i)]
+    items = [i for i in book.cfg.get("lista") or [] if config.name_of_item(i) and not (only_missing and isinstance(i, dict) and i.get("setor") == item_fields.FAIR)]  # a feira não tem preço: fica à parte
     return [take(book, i) for i in items if missing is None or text.norm(config.name_of_item(i)) in missing]
 
 

@@ -1,4 +1,6 @@
 /* A janela de um item. */
+import { splitMessage } from "../helpers/split-message.js";
+import { fieldsOf, amountField, moreFields, bindFields, readAmount } from "../components/item-fields.js";
 import { sugClosing } from "../components/suggestions.js";
 import { DLG, openDialog, photoJn } from "../components/window.js";
 import { $, arr } from "../core/boot.js";
@@ -29,6 +31,20 @@ function itemsByList(){  // produto em cada lista (ou sem lista): o que entrou d
   state.lista.forEach(function(i){ (listsOn() && arr(i.listas).length ? i.listas : ['']).forEach(function(l){ o[norm(i.produto) + '|' + l] = i.produto; }); });
   return o;
 }
+// a quantidade ao lado do nome e, fechados, o recado, quando comprar e a surpresa
+export var NEW_FIELDS = fieldsOf(), NEW_OPEN = {};
+export function renderNewFields(){ draw(amountField(NEW_FIELDS), $('new-much')); draw(moreFields(NEW_FIELDS, NEW_OPEN), $('new-more')); }
+export function clearNewFields(){ NEW_FIELDS = fieldsOf(); Object.keys(NEW_OPEN).forEach(function(k){ delete NEW_OPEN[k]; }); $('new-much-note').hidden = true; renderNewFields(); }
+['new-much', 'new-more'].forEach(function(id){ bindFields($(id), function(){ return NEW_FIELDS; }, NEW_OPEN, renderNewFields); });
+// «2 detergente»: o 2 escrito na frente vira a quantidade
+$('new-item').addEventListener('change', function(){
+  var said = this.value.trim(), got = splitMessage(said)[0];
+  if (!got || !got.quantidade || !/^\d/.test(said) || norm(got.produto) === norm(said)) return;
+  var much = got.quantidade.replace(/\s*(x|un\.?|unid\.?|unidades?)$/i, '');
+  if (!readAmount(much)) return;
+  NEW_FIELDS.much = much; this.value = got.produto; renderNewFields();
+  $('new-much-note').textContent = 'Você escreveu «' + said + '»: o ' + much + ' virou a quantidade.'; $('new-much-note').hidden = false;
+});
 export function openItemDialog(){  // o Adicionar item (os quadrinhos, o Item, o Onde comprar e a Lista) na janela Novo item
   var before = itemsByList();
   var pad = defaultList();
@@ -38,7 +54,7 @@ export function openItemDialog(){  // o Adicionar item (os quadrinhos, o Item, o
   $('addMsg').textContent = ''; $('addMsg').className = 'hint'; clearNewAsk();
   readTastesPg(); tasteHint();  // A dica do amado e do odiado
   if (ADD_SPEECH) ADD_SPEECH = false; else closePanels();  // Tudo fechado, menos o que o Falar trouxe para conferir
-  renderSectorAdd(); renderListAdd(); renderHist(); renderNewPhoto();
+  renderSectorAdd(); renderListAdd(); renderHist(); renderNewPhoto(); clearNewFields();
   $('add-photo').hidden = !state.repor.fotos || MODE !== 'addon';
   DLG.aoFechar = function(){
     sugClosing(); setADDOTHER(false);
@@ -47,7 +63,7 @@ export function openItemDialog(){  // o Adicionar item (os quadrinhos, o Item, o
     setNEWPHOTO(''); renderNewPhoto();
     $('new-item').value = ''; $('new-aisle').value = '';  // O Descartar descarta (o texto voltava na próxima vez)
   };
-  DLG.fotoDe = function(){ return [$('new-item').value, $('new-aisle').value, $('new-list').value, NEW_PHOTO].join('|'); };
+  DLG.fotoDe = function(){ return [$('new-item').value, $('new-aisle').value, $('new-list').value, NEW_PHOTO, JSON.stringify(NEW_FIELDS)].join('|'); };
   DLG.foto = photoJn(); DLG.salvar = function(){ $('addForm').requestSubmit(); };
   return function(){ var now = itemsByList(), n = []; Object.keys(now).forEach(function(k){ if (!before[k] && n.indexOf(now[k]) < 0) n.push(now[k]); }); return n; };
 }

@@ -1,5 +1,6 @@
 """Os avisos no celular."""
 import os
+import threading
 import time
 from datetime import datetime, timedelta
 
@@ -70,6 +71,25 @@ def notify(cfg, k, message, group, channel, full_path="/mais/lojas"):
         settings.log(f"Aviso no celular: {e}")
         return 0
     return NOTICES.submit(targets, message, group, group=group, channel=channel, full_path=full_path) if targets else 0
+
+
+def tell_answers(cfg, answers):
+    """Quem só pede fica sabendo: «Entrou na lista: chocolate» ou «Hoje não: chocolate», no celular dela. Sem esperar por isso."""
+    if not answers or not home_assistant.ha_token():
+        return
+
+    def tell():
+        try:
+            people = NOTICES.people_list()
+        except Exception as e:  # noqa: BLE001  (o Home Assistant fora: a lista já mostra a resposta)
+            return settings.log(f"Aviso no celular: {e}")
+        for who in {by for by, _, _ in answers}:
+            phones = [c for p in people if text.norm(p["nome"]) == text.norm(who) for c in p["celulares"]]
+            said = [("Entrou na lista: " if put else "Hoje não: ") + name for by, name, put in answers if by == who]
+            if phones:
+                NOTICES.submit(phones, {"title": "EconomIA: o seu pedido", "message": "\n".join(said)}, "economia_pedido", full_path="/")
+        return None
+    threading.Thread(target=tell, daemon=True).start()
 
 
 def notice_people(user_id=None):

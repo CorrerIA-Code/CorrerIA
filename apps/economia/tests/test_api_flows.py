@@ -366,7 +366,7 @@ class MapAndSources(Server):
     def test_encontrar_lojas_e_o_teste(self):
         self.config(categorias=["farmacias", "mercados"], usar_ia=False)
         st, d = self.asks("POST", "/api/lojas-mapa/atualizar", {"raio_km": 2})
-        self.assertIn(d["msg"], ("Achei 1 farmácias e 1 mercados até 2 km (OpenStreetMap).", "Achei 1 mercados e 1 farmácias até 2 km (OpenStreetMap)."))
+        self.assertIn(d["msg"], ("Achei 1 farmácias e 1 mercados até 2 km (OpenStreetMap).", "Achei 1 mercados e 1 farmácia até 2 km (OpenStreetMap)."))
         self.assertEqual(d["lojas"], {"farmacias": 1, "mercados": 1})
         st, m = self.asks("GET", "/api/lojas-mapa")
         self.assertEqual(m["fontes"], ["OpenStreetMap"])
@@ -415,7 +415,7 @@ class Integrations(Server):
             self.assertEqual(st, 200)
         st, d = self.asks("GET", "/api/integracoes")
         self.assertEqual((d["google"], d["brave"], d["instagram"]), ({"tem_chave": True, "lojas_gratis": 1000, "limites": self.S.google_quota.for_screen()}, {"tem_chave": True}, {"tem_chave": True, "usuario": None}))
-        for serv, msg in (("google", "Pronta: 1 farmácias a até 1 km, a mais perto é Farmácia Bem Estar (0,5 km)."),
+        for serv, msg in (("google", "Pronta: 1 farmácia a até 1 km, a mais perto é Farmácia Bem Estar (0,5 km)."),
                           ("brave", "Pronta: o EconomIA procura o site das lojas que o mapa não traz."),
                           ("instagram", "Pronta: conta @casa. Consigo ler os posts das contas comerciais das lojas. A chave não vence.")):
             st, d = self.asks("POST", "/api/integracoes/testar", {"servico": serv})

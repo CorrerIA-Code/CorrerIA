@@ -135,6 +135,13 @@ function takenOf(l){
   });
   return Object.keys(o).length ? o : undefined;
 }
+export var FAIR = 'feira';
+// o quanto com medida, o recado, quem pôs e por que o item espera (o item-wait.js)
+function waitFields(i){
+  var day = function(v){ return /^\d{4}-\d{2}-\d{2}$/.test(String(v || '')) ? String(v) : undefined; }, who = function(w){ return w && typeof w === 'object' ? {por:cuts(w.por, NAME) || undefined, via:cuts(w.via, NAME) || undefined, em:String(w.em || '') || undefined} : undefined; };
+  return {quanto:cuts(i.quanto, 40) || undefined, recado:cuts(i.recado, 200) || undefined, a_partir:/^(0[1-9]|1[0-2])$/.test(String(i.a_partir || '')) ? String(i.a_partir) : day(i.a_partir), calma:i.calma === true || undefined,
+    falta:day(i.falta), pedido:who(i.pedido), posto:who(i.posto)};
+}
 export function normalizes(c){
   c = c && typeof c === 'object' ? structuredClone(c) : {};
   var p = c.perfil || {}, r = c.cotidiano || {}, l = c.lojas || {}, sy = c.sync || {}, on = c.online || null, ro = c.roteiro || {};
@@ -165,17 +172,19 @@ export function normalizes(c){
       entrega_km: Number(on.entrega_km) || null, entrega_sim: arr(on.entrega_sim).filter(function(x){ return typeof x === 'string' && x; })},
     lojas: {ignorar: arr(l.ignorar), manter: arr(l.manter), adicionar: arr(l.adicionar), folhetos: arr(l.folhetos).filter(function(f){ return f && f.nome; }).map(function(f){ return {nome:String(f.nome), categoria:f.categoria || 'mercados'}; })},
     lista: arr(c.lista).map(function(i){ return typeof i === 'string' ? {produto:i, compras:[]} : {produto:String(i.produto || ''), compras:arr(i.compras), origem:i.origem === 'ha' || i.origem === 'auto' ? i.origem : undefined,
-      similares:i.similares ? true : undefined, ean:/^\d{8,14}$/.test(String(i.ean || '')) ? String(i.ean) : undefined, foto:/^[0-9a-f]{16}$/.test(String(i.foto || '')) ? String(i.foto) : undefined, qtd:qtyOf(i) > 1 ? qtyOf(i) : undefined, setor:DEPARTMENTS[i.setor] ? i.setor : undefined,
+      similares:i.similares ? true : undefined, ean:/^\d{8,14}$/.test(String(i.ean || '')) ? String(i.ean) : undefined, foto:/^[0-9a-f]{16}$/.test(String(i.foto || '')) ? String(i.foto) : undefined, qtd:qtyOf(i) > 1 ? qtyOf(i) : undefined, setor:DEPARTMENTS[i.setor] || i.setor === FAIR ? i.setor : undefined,
+      ...waitFields(i),
       desde:/^\d{4}-\d{2}-\d{2}T/.test(String(i.desde || '')) ? String(i.desde) : undefined,
       listas:arr(i.listas).filter(function(id){ return idsLists[id]; }).length ? arr(i.listas).filter(function(id, k, a){ return idsLists[id] && a.indexOf(id) === k; }) : undefined,
       levou:takenOf(i.levou), escolha:choiceIn(i.escolha), parecido_com:cuts(i.parecido_com, NAME) || undefined}; }).filter(function(i){ return i.produto; }),
     // itens que saíram da lista, com as compras, para voltar com um toque
+    so_pedem: arr(c.so_pedem).map(function(n){ return cuts(n, NAME); }).filter(Boolean),
     historico: arr(c.historico).filter(function(i){ return i && i.produto; }).map(function(i){ return {produto:cuts(i.produto, NAME), compras:arr(i.compras).filter(function(d){ return /^\d{4}-\d{2}-\d{2}$/.test(d); }), saiu:String(i.saiu || ''), ean:/^\d{8,14}$/.test(String(i.ean || '')) ? String(i.ean) : undefined, foto:/^[0-9a-f]{16}$/.test(String(i.foto || '')) ? String(i.foto) : undefined, similares:i.similares === true ? true : undefined, setor:DEPARTMENTS[i.setor] ? i.setor : undefined,
       qtd:qtyOf(i) > 1 ? qtyOf(i) : undefined, levou:takenOf(i.levou), escolha:choiceIn(i.escolha)}; }),
     perfil: {adultos:n0(p.adultos, 1), criancas:n0(p.criancas, 0), bebes:n0(p.bebes, 0), pets:petsOf(p.pets), restricoes:arr(p.restricoes), interesses:arr(p.interesses), nunca:arr(p.nunca),
       nunca_produtos:arr(p.nunca_produtos).map(function(t){ return cuts(String(t).trim(), NAME); }).filter(function(t){ return norm(t); })},
     comida: readPeople(c),  // o que cada pessoa não pode comer e o que evita; o nome vazio é a casa toda
-    cotidiano: {mercado:arr(r.mercado), farmacia:arr(r.farmacia), avisar:r.avisar || 'vespera', estoque:STOCK_ID.some(function(p){ return p.id === r.estoque; }) || otherStock(r.estoque) ? r.estoque : 'normal'},
+    cotidiano: {mercado:arr(r.mercado), feira:arr(r.feira), avisar:r.avisar || 'vespera', estoque:STOCK_ID.some(function(p){ return p.id === r.estoque; }) || otherStock(r.estoque) ? r.estoque : 'normal'},
     ia: {conversa:String((c.ia || {}).conversa || ''), busca:String((c.ia || {}).busca || ''), fotos:String((c.ia || {}).fotos || ''), voz:String((c.ia || {}).voz || '')},
     clubes: arr(c.clubes),
     // Os combustíveis que aparecem (vazio: todos), as chaves do anp.PRODUTOS

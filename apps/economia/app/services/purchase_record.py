@@ -7,7 +7,7 @@ import threading
 from data import config, files as data_files
 from helpers import dates, text_economia as text
 from integrations import inventory, purchases
-from services import item_record, restock, restock_rhythm, spending
+from services import item_record, item_wait, restock, restock_rhythm, spending
 import settings
 
 # O que cada compra de hoje mudou, para o Desfazer: {nome sem acento: o `done` do buy}. Num arquivo, para valer também depois de o módulo reiniciar
@@ -68,6 +68,9 @@ def buy(cfg, i, day, *, count=None, size=None, every=None, cons=()):
             item.pop("origem")
     if latest:
         done["listas"] = _mark_lists(cfg, item)
+        waited = item_wait.clears_wait(item)
+        if waited:
+            done["esperava"] = waited
     if done["nova"] or every:
         _restart(cfg, item, day, done, latest, every, cons)
     return done
@@ -124,6 +127,7 @@ def undo(cfg, done, siblings=()):
         if done.get("nova") and isinstance(item, dict) and text.norm(config.name_of_item(item)) == key and done["dia"] in (item.get("compras") or []):
             item["compras"] = [c for c in item["compras"] if c != done["dia"]]
             item_record.note_taken(item, done["dia"])
+            item.update(done.get("esperava") or {})
             changed = True
     _pass_to_sibling(done, siblings)
     return _undo_restock(cfg, done) or changed

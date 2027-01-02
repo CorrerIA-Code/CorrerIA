@@ -1,4 +1,5 @@
 /* A tela Agora. */
+import { priceTimes } from "../helpers/how-much.js";
 import { isRunningOut } from "../helpers/running-out.js";
 import { appliesFolds } from "../components/folds.js";
 import { SEARCHED_ONES } from "../components/nav.js";
@@ -13,7 +14,7 @@ import { hidden } from "../helpers/offers.js";
 import { itemOf, pricesOf, pace, oneDraw } from "../helpers/price-math.js";
 import * as icons from "../shared/icon-set.js";
 import { draw, desenhoSvg, html, nothing } from "../shared/lit.js";
-import { bestSize, shortName, qtyOf } from "./compare.js";
+import { bestSize, shortName } from "./compare.js";
 import { myCoupons } from "./coupons.js";
 import { toBuy } from "./lists.js";
 import { renderScreenOffers } from "./offers.js";
@@ -24,7 +25,7 @@ import { openSection } from "./speak.js";
 export function opportunities(){
   var o = {total:0, acabando:0, acabandoNomes:[], paraVoce:0, cupom:null, tam:[], rot:null};
   state.lista.filter(toBuy).forEach(function(it){  // a lista aberta (com as listas ligadas), sem o já comprado
-    var x = {n:qtyOf(it)}, p = pricesOf(it.produto, x.n), r = pace(it), mt = p.length ? bestSize(it, r, p) : null;
+    var x = {n:priceTimes(it)}, p = pricesOf(it.produto, x.n), r = pace(it), mt = p.length ? bestSize(it, r, p) : null;
     if (isRunningOut(it, r)){ o.acabando++; o.acabandoNomes.push(shortName(it.produto)); }
     if (mt && mt.economia > 0) o.tam.push({nome:shortName(it.produto), e:mt.economia});
   });

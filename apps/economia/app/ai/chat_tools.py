@@ -5,6 +5,7 @@ import re
 from assistant import run, schema
 from data import config
 from integrations import correria_economia as correria
+from services import person_view
 import settings
 from shared.text_sizes import NAME
 
@@ -91,13 +92,13 @@ def changes(answer):
     return out
 
 
-def do(action):
+def do(action, who=""):
     """O toque da pessoa: a mudança sugerida, pela mesma função do CorrerIA. {texto, config}."""
     c = _clean(action, {f["nome"] for f in _writes(True)})
     if not c:
         raise settings.SearchError("Esta mudança não existe mais. Peça de novo na Conversa.")
     try:
-        return {"texto": run.use_tool(c["ferramenta"], c["entrada"], "Conversa"), "config": config.load_config()}
+        return {"texto": run.use_tool(c["ferramenta"], c["entrada"], "Conversa"), "config": person_view.hidden(config.load_config(), who)}
     except schema.ToolError as e:
         raise settings.SearchError(str(e)) from None
 

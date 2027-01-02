@@ -11,7 +11,7 @@ import { pathOf, screenMap } from "../screens/chat.js";
 import { openEnc } from "../screens/flyers.js";
 import { openItemDialog } from "../screens/item-window.js";
 import { closePanels, panelOpen } from "../screens/list-photo.js";
-import { bought, currentList, listsOn, inCurrentList, byBlocked } from "../screens/lists.js";
+import { listsOn, inCurrentList, byBlocked } from "../screens/lists.js";
 import { renderScreenOffers } from "../screens/offers.js";
 import { openRepeat } from "../screens/restock-form.js";
 import { iaOn } from "../screens/settings-options.js";
@@ -80,9 +80,9 @@ if (window.parent !== window && !NEW) {
       var it = state.lista.filter(function(x){ return norm(x.produto) === norm(name); })[0];
       if (!it) toast('Este item não está mais na lista.');
       else {
-        if (!inCurrentList(it) || bought(it, currentList())){  // na lista em que falta comprar; senão, na primeira dele
+        if (!inCurrentList(it)){  // na lista em que falta comprar; senão, na primeira dele
           var ls = arr(it.listas);
-          ui.listaAtual = ls.filter(function(l){ return !bought(it, l); })[0] || ls[0] || ''; saveUI(); renderSide();
+          ui.listaAtual = ls[0] || ''; saveUI(); renderSide();
         }
         goToItem(norm(it.produto));
       }

@@ -7,7 +7,7 @@ from assistant import definitions_economia as definitions, files as assistant_fi
 from data import backup, config, files as data_files, versions
 from helpers import text_economia as text
 from integrations import inventory
-from services import at_home, fuel, list_sync, restock, tastes
+from services import at_home, fuel, list_sync, person_view, restock, tastes
 import settings
 import state
 from stores import find
@@ -90,7 +90,8 @@ def use_tool(name, arguments, client="CorrerIA", attachment=None, attachments=No
     write = next(f["grava"] for f in definitions.CORRERIA_TOOLS if f["nome"] == name)
     of = tastes.without_disliked(data_files.read_json(settings.OFFERS, {}) or {})  # A IA também nunca sugere um odiado
     if not write:
-        return TOOL_IMPL[name](a, config.load_config(), of)
+        cfg = config.load_config()
+        return TOOL_IMPL[name](a, person_view.hidden(cfg), person_view.without_names(of, person_view.secrets_for(cfg)))
     outside = {}
     if name == "por_na_lista":  # os itens do InventarIA lidos fora da cfg_lock
         at_home.at_home()

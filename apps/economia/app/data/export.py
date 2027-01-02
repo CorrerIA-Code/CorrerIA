@@ -11,7 +11,7 @@ from xml.sax.saxutils import escape as xml_esc
 from ai import search_prompts
 from data import backup, config, files as data_files, versions
 from helpers import dates, money, text_economia as text
-from services import cheapest, generics, item_record, tastes
+from services import cheapest, generics, item_fields, item_record, item_wait, tastes
 import settings
 import state
 from stores import names, region
@@ -151,13 +151,13 @@ def list_data(cfg=None, of=None):
     book = cheapest.house_prices(cfg, of)
     cfg, of = book.cfg, book.of
     loved = tastes.list_loved(cfg, of)  # O amado de cada item (o nome, o porquê e o preço dele)
-    items = []
+    items, waits = [], item_wait.all_waiting(cfg)
     for it in cfg.get("lista") or []:
         prod = it.get("produto") if isinstance(it, dict) else str(it)
         if not prod:
             continue
         purchases = sorted(d for d in ((it.get("compras") or []) if isinstance(it, dict) else []) if dates.data_ok(d))
-        n = config.item_qty(it)
+        n = item_fields.price_times(it, book.entry(prod).get("base"))
         rows = book.ranked(prod, n)
         hidden = {"rede", "online", "sem_frete"} | ({"total"} if n == 1 else set())
         ps = [{k: v for k, v in r.items() if k not in hidden} for r in rows]
@@ -169,6 +169,7 @@ def list_data(cfg=None, of=None):
         item = {"produto": prod, "quantidade": n, "mais_barato": cheapest.cheapest(ps), "precos": ps,
                 "economia": (round(money.unit_price(cmp_[-1], n) - money.unit_price(cmp_[0], n), 2) or None) if len(cmp_) > 1 else None,
                 "compras": purchases, "compra_a_cada_dias": pace}
+        item.update(item_fields.fields_beside(it, waits.get(text.norm(prod))))
         found = book.found.get(text.norm(prod)) or {}
         if not ps:
             item.update({k: found[k] for k in ("so_odiado", "encarte_vencido") if found.get(k)})

@@ -1,11 +1,12 @@
 /* O histórico da lista. */
+import { forNow, wantsNow } from "../helpers/item-wait.js";
 import { newItem, KEPT_FIELDS } from "../helpers/price-math.js";
 import { changeList } from "../components/selection.js";
 import { toast } from "../api/server.js";
 import { $, arr } from "../core/boot.js";
 import { tidiesTiles } from "../core/new-from-correria.js";
 import { save } from "../core/save.js";
-import { DEPARTMENTS, state } from "../core/state.js";
+import { DEPARTMENTS, state, FAIR } from "../core/state.js";
 import { brDate, todayISO, norm } from "../helpers/format.js";
 import * as icons from "../shared/icon-set.js";
 import { draw, desenhoSvg, html, chunks } from "../shared/lit.js";
@@ -34,18 +35,19 @@ export function goesToHistory(items){
 export function goesOnList(name, department, qtyCount, two){  // item novo ou de volta do histórico, com as compras de antes (só com uma lista aberta: canPut)
   if (!canPut()) return null;
   var target = addList(), wasThere = state.historico.some(function(x){ return norm(x.produto) === norm(name); }), it = newItem(name, {listas:target ? [target] : undefined});
-  if (DEPARTMENTS[department]) it.setor = department;
+  if (DEPARTMENTS[department] || department === FAIR) it.setor = department;
   if (qtyCount > 0) it.qtd = qtyCount > 1 ? qtyCount : undefined;
   if (!two) it.parecido_com = likeOnList(it.produto) || undefined;
   state.lista.push(it);
   return wasThere;
 }
-// O item que já está em outra lista (ou em nenhuma) entra também na escolhida, com a quantidade maior; devolve o item, ou null
-export function isElsewhere(it){ var target = addList(); return !!it && !!target && !asList(it, target); }
+// O item que já está em outra lista (ou em nenhuma), ou que espera (em casa, sem pressa, mais tarde), entra também na escolhida, com a quantidade maior; devolve o item, ou null
+export function isElsewhere(it){ var target = addList(); return !!it && (!forNow(it) || (!!target && !asList(it, target))); }
 export function joinsList(name, qtyCount){
   var k = norm(name), it = state.lista.filter(function(x){ return norm(x.produto) === k; })[0];
   if (!isElsewhere(it)) return null;
-  it.listas = arr(it.listas).concat([addList()]);
+  if (addList() && !asList(it, addList())) it.listas = arr(it.listas).concat([addList()]);
+  if (!forNow(it)) wantsNow(it);
   if (qtyCount > qtyOf(it)) it.qtd = qtyCount;
   return it;
 }

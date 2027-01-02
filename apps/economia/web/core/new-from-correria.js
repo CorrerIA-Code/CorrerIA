@@ -4,7 +4,7 @@ import { DLG, closeDialog, asksClose, leaveOpen } from "../components/window.js"
 import { putSectorAdd } from "../screens/compare.js";
 import { openItemDialog, renderListAdd, setADDLIST } from "../screens/item-window.js";
 import { readForList } from "../screens/list-photo.js";
-import { FIELDS_KEY, OTHER_NOTICE, openRepeat, closedFields, setOTHERNOTICE } from "../screens/restock-form.js";
+import { OTHER_NOTICE, openRepeat, setOTHERNOTICE } from "../screens/restock-form.js";
 import { $, NEW } from "./boot.js";
 import { everything } from "./navigation.js";
 import { state, setState } from "./state.js";
@@ -12,19 +12,22 @@ import { state, setState } from "./state.js";
 $('new-list-choice').addEventListener('click', function(e){ var b = e.target.closest('button[data-v]'); if (b){ setADDLIST(b.dataset.v); renderListAdd(); readForList(); } });
 $('new-aisle-choice').addEventListener('click', function(e){ var b = e.target.closest('button[data-v]'); if (b) putSectorAdd(b.dataset.v); });
 // os campos da janela que fecham pelo título (o aparelho lembra os fechados, como o A cada da Reposição)
+// só o nome e a quantidade à vista: cada um dos outros é uma linha com o valor, que abre no toque (o aparelho lembra os abertos)
+var OPEN_KEY = 'economia.campos-abertos';
+function openFields(){ try { return JSON.parse(localStorage.getItem(OPEN_KEY) || '[]'); } catch { return []; } }
 export function renderAddFields(){
-  var f = closedFields();
+  var open = openFields();
   Array.prototype.forEach.call($('addArea').querySelectorAll('[data-add-field]'), function(c){
-    var k = c.dataset.addField, fe = f.indexOf('add-' + k) >= 0, tt = c.querySelector('[data-adobra]'), v = tt.querySelector('.fl-val'), s = c.querySelector('.choices');
+    var k = c.dataset.addField, fe = open.indexOf(k) < 0, tt = c.querySelector('[data-adobra]'), v = tt.querySelector('.fl-val'), s = c.querySelector('.choices');
     c.classList.toggle('is-closed', fe); tt.setAttribute('aria-expanded', String(!fe));
     if (v && s) v.textContent = '· ' + ((s.querySelector('[aria-pressed="true"]') || {}).textContent || 'Nenhuma');
   });
 }
 export function openAddField(k){ var c = $('addArea').querySelector('[data-add-field="' + k + '"]'); if (c){ c.classList.remove('is-closed'); c.querySelector('[data-adobra]').setAttribute('aria-expanded', 'true'); } }
 function foldAddField(tt){
-  var k = 'add-' + tt.dataset.adobra, l = closedFields().filter(function(x){ return x !== k; });
-  if (tt.getAttribute('aria-expanded') === 'true') l.push(k);
-  try { localStorage.setItem(FIELDS_KEY, JSON.stringify(l)); } catch { /* sem localStorage */ }
+  var k = tt.dataset.adobra, l = openFields().filter(function(x){ return x !== k; });
+  if (tt.getAttribute('aria-expanded') !== 'true') l.push(k);
+  try { localStorage.setItem(OPEN_KEY, JSON.stringify(l)); } catch { /* sem localStorage */ }
   renderAddFields();
 }
 $('addArea').addEventListener('click', function(e){ var tt = e.target.closest('[data-adobra]'); if (tt) foldAddField(tt); });

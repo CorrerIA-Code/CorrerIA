@@ -49,7 +49,7 @@ input.field,select.field{min-height:var(--height)}
 /* O respiro do cartão é igual em cima e embaixo; a última parte não põe o dela */
 .panel > .sub-op:last-child,.panel > .opts:last-child > li:last-child{padding-bottom:0}
 .panel > p.hint:empty{margin-top:-18px}
-#deals-inactive:empty,#tickets-inactive:empty,#wish-bought:empty,#offers-meta:empty{display:none}
+#deals-inactive:empty,#tickets-inactive:empty,#wish-bought:empty,#wish-asked:empty,#offers-meta:empty{display:none}
 .restock-grp > .rep-items{margin:-10px 0}
 .panel > .ml-how-to[open]:last-child{margin-bottom:0}
 /* Faixa colorida de cota e cartão Cotas das integrações nos Gráficos (no padrão do CorrerIA) */

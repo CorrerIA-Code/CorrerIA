@@ -89,7 +89,7 @@ from search import brands, compare, focused, queue, results, run as search_run, 
 from services import (
     allergy, at_home, fair_price, fuel, fuel_choice, generics, list_sync, month_limit, notices,
     numbers, offers, official_tables, options, popular_pharmacy, price_history, restock, reviews, shopping_list,
-    spending, tastes, what_changed,
+    person_view, spending, tastes, what_changed,
 )
 import state
 from stores import benefits, cart, direct as stores_direct, find, map as map_mod, offers_page, price_test, site_age, sites
@@ -282,13 +282,13 @@ class Panel(Request):
         elif route == "/api/rev":
             self.submit(200, what_changed.now())
         elif route == "/api/estado":
-            cfg_e = config.raw_config()
+            names = person_view.secrets_for(cfg_e := config.raw_config(), self.who_uses())
             # Os amados e os odiados do InventarIA; Sem esperar por ele (None: a página pede de novo depois)
             tastes_already = tastes.home_tastes(cfg_e, already=True)
             taste_list = tastes_already or tastes.NO_TASTES
             of_e = tastes.without_disliked(data_files.read_json(settings.OFFERS), cfg_e, taste_list)
-            self.submit(200, {
-                "config": cfg_e or None, **what_changed.beside(correria.correria_is_enabled(cfg_e)),
+            self.submit(200, person_view.without_names({
+                "config": person_view.hidden(cfg_e, self.who_uses()) or None, **what_changed.beside(correria.correria_is_enabled(cfg_e)),
                 "ofertas": of_e,
                 "amados": tastes.list_loved(cfg_e, of_e, taste_list),
                 "comparacoes": compare.screen_comparisons(),  # Com o dia nos preços de um site novo
@@ -310,7 +310,7 @@ class Panel(Request):
                 "sem_resposta": silent_stores.no_response(),  # As lojas que não respondem há duas buscas ou mais
                 "pela_api": serpapi.via_api(),
                 **({"gostos_depois": True} if tastes_already is None else {}),
-            })
+            }, names))
         elif route == "/api/todos":
             try:
                 self.submit(200, {"listas": home_assistant.ha_lists()})
@@ -506,14 +506,14 @@ class Panel(Request):
                     cur = int(current.get("rev") or 0)
                     if config.DID_NOT_OPEN and not matters:
                         raise config.UnreadableData()
-                    new_item = None if page_revisions.is_stale(base, cur, page) else self._write_from_page(cfg, cur, page, swap=bool(config.DID_NOT_OPEN))
+                    new_item = None if page_revisions.is_stale(base, cur, page) else self._write_from_page(person_view.from_page(cfg, current, self.who_uses()), cur, page, swap=bool(config.DID_NOT_OPEN))
             except config.UnreadableData as e:  # 503: a mudança espera na tela e entra depois do Restaurar
                 return self.submit(503, {"erro": str(e)})
             except Exception as e:  # noqa: BLE001 (a conexão fechava, e a página dizia «Sem conexão» para o disco cheio)
                 settings.log(f"gravar o config.json: {type(e).__name__}: {e}")
                 return self.submit(500, {"erro": "Não consegui salvar. Veja se há espaço livre no Home Assistant e tente de novo."})
             if new_item is None:  # outra pessoa, a IA ou o Home Assistant gravou no meio: a página junta e manda de novo
-                return self.submit(409, {"erro": "A lista mudou em outro aparelho. Confira e tente de novo.", "config": current})
+                return self.submit(409, {"erro": "A lista mudou em outro aparelho. Confira e tente de novo.", "config": person_view.hidden(current, self.who_uses())})
             enabled = options.enabled_sensors(current), options.is_ai_enabled(current)
             if correria.correria_is_enabled(new_item) != correria.correria_is_enabled(current):
                 correria.publish_to_correria(new_item)
@@ -521,7 +521,8 @@ class Panel(Request):
                 threading.Thread(target=usage.publishes_usage_sensor, daemon=True).start()
             elif options.enabled_sensors(new_item) and fuel.gas_stations_on(new_item) != fuel.gas_stations_on(current):  # O sensor da gasolina, na hora
                 threading.Thread(target=sensors.publishes_list_sensors, kwargs={"force": True}, daemon=True).start()
-            self.submit(200, {"ok": True, "config": new_item, "de_graca": popular_pharmacy.home_free_stuff(new_item)})  # O item novo já com a etiqueta
+            notices.tell_answers(new_item, person_view.answers(current, new_item))
+            self.submit(200, {"ok": True, "config": person_view.hidden(new_item, self.who_uses()), "de_graca": popular_pharmacy.home_free_stuff(new_item)})  # O item novo já com a etiqueta
         elif route == "/api/integracoes":
             datum = self._body()
             if datum is None:
@@ -865,7 +866,7 @@ class Panel(Request):
             if datum is None:
                 return None
             try:
-                return self.submit(200, conversation.talk(datum))
+                return self.submit(200, conversation.talk(dict(datum, quem=self.who_uses())))
             except settings.SearchError as e:
                 return self.submit(400, {"erro": str(e), **({"arquivo_recusado": True} if e.refused_file else {})})
         if urllib.parse.urlsplit(self.path).path == "/api/ler-lista":

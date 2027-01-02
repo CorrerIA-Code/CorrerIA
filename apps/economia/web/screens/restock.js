@@ -1,4 +1,5 @@
 /* A reposição. */
+import { forNow, wantsNow } from "../helpers/item-wait.js";
 import { offlineQueue } from "../core/offline-queue.js";
 import { houseRhythm, everyOf } from "./restock-rhythm.js";
 import { renderRestockList } from "./restock-list.js";
@@ -20,7 +21,7 @@ import { itemFromList } from "./chat.js";
 import { CMP } from "./compare.js";
 import { goesOnList, goesToHistory } from "./history.js";
 import { CHECK, INV_BEFORE, SELL, renderList } from "./list.js";
-import { bought, asList, currentList, listObj, listsOn, listName, canPut, byBlocked, joinWithAnd } from "./lists.js";
+import { asList, currentList, listObj, listsOn, listName, canPut, byBlocked, joinWithAnd } from "./lists.js";
 import { renderToRestock } from "./to-restock.js";
 import { ITINERARY, limitWithout, purchaseList, renderItinerary } from "./route.js";
 import { asksAllergy, asksHome, asksPhotos, asksGenerics, asksLimit, renderAllergyOp, renderHomeOp, renderPhotosOp, renderGenericOp, renderLimitOp } from "./settings-extras.js";
@@ -202,12 +203,12 @@ export function renderRestock(){
 export function inSelList(name){
   var i = itemFromList(name); if (i < 0) return false;
   var it = state.lista[i], a = currentList();
-  return !listsOn() || (asList(it, a) && !bought(it, a));
+  return forNow(it) && (!listsOn() || asList(it, a));
 }
 // está em alguma lista para comprar (o nomes_para_comprar do servidor): o comprado nesta rodada em todas as dele, não
 export function willBuy(name){
-  var it = state.lista[itemFromList(name)], ls = it && listsOn() ? arr(it.listas) : [];
-  return !!it && (!ls.length || ls.some(function(l){ return !bought(it, l); }));
+  var it = state.lista[itemFromList(name)];
+  return !!it && forNow(it);
 }
 // põe na lista aberta: o que já está em outra lista entra também nesta, e o comprado nesta rodada volta a faltar
 function putInSel(name){
@@ -216,6 +217,7 @@ function putInSel(name){
   var it = state.lista[i], lo = listObj(a);
   if (listsOn() && !asList(it, a)) it.listas = arr(it.listas).concat([a]);
   if (lo) lo.comprados = arr(lo.comprados).filter(function(k){ return k !== norm(it.produto); });
+  if (!forNow(it)) wantsNow(it);
   return 'entrou';
 }
 // tira da lista aberta: de uma lista pronta, se ele está em outras também; senão, vai para o histórico

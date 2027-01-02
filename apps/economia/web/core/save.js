@@ -181,6 +181,8 @@ function sendConfig(occasion){
         var moved = BASE && BASE.cep !== wasDone.cep;
         setBASE(wasDone);
         BASE.rev = state.rev = Number(j && j.config && j.config.rev) || state.rev;
+        // o que o servidor põe no item novo: quem pôs, e o pedido de quem só pede
+        if (j && j.config && JSON.stringify(backup(normalizes(j.config)).lista) !== JSON.stringify(wasDone.lista)){ mergeWith(j.config); everything(); }
         if (CAN_IMPORT){ CAN_IMPORT = false; renderData({}); everything(); }
         if (moved) reloads(null, true);  // o que as buscas trouxeram é da casa antiga
         if (j && j.de_graca && JSON.stringify(j.de_graca) !== JSON.stringify(FP.itens)){ FP.itens = j.de_graca; renderList(); }  // O item que entrou agora

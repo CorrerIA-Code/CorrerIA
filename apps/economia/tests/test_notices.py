@@ -456,7 +456,7 @@ class Tools(Base):
         self.assertEqual((S.load_config()["baixou_aviso"], json.loads(uses("opcoes"))["avisar_item_que_baixou"]), (True, True))
         self.assertIn("não avisa os itens da lista", uses("mudar_opcoes", avisar_item_que_baixou=False))
         with self.assertRaisesRegex(S.ToolError, "avisar_item_que_baixou: true ou false"):
-            uses("mudar_opcoes", avisar_item_que_baixou="sim")
+            uses("mudar_opcoes", avisar_item_que_baixou="talvez")
 
     def test_opcoes_e_mudar_opcoes(self):
         S = self.S
@@ -470,7 +470,7 @@ class Tools(Base):
         self.assertIn("encontrar lojas a cada 10 dias; procurar os benefícios a cada 1 dia", uses("mudar_opcoes", encontrar_lojas_a_cada_dias=10, beneficios_a_cada_dias=1))
         self.assertEqual(json.loads(uses("opcoes"))["encontrar_lojas_a_cada_dias"], 10, "o número livre, como o Outro da tela")
         for args, error in ((dict(encontrar_lojas_a_cada_dias=366), "encontrar_lojas_a_cada_dias: de 1 a 365 dias, ou 0"), (dict(beneficios_a_cada_dias=True), "de 1 a 365 dias"),
-                           (dict(avisar_lojas_novas="sim"), "true ou false")):
+                           (dict(avisar_lojas_novas="talvez"), "true ou false")):
             with self.assertRaisesRegex(S.ToolError, error):
                 uses("mudar_opcoes", **args)
 

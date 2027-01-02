@@ -1,4 +1,5 @@
 /* As listas de compras e a janela delas. */
+import { forNow, whyWaits, wantsNow } from "../helpers/item-wait.js";
 import { toast } from "../api/server.js";
 import { IC_PICK, icPick } from "../components/icons.js";
 import { renderSide } from "../components/nav.js";
@@ -14,7 +15,7 @@ import * as icons from "../shared/icon-set.js";
 import { draw, desenhoSvg, html, live, nothing, chunks, valorVivo } from "../shared/lit.js";
 import { refuse } from "../shared/refuse-field.js";
 import { addList } from "./item-window.js";
-import { renderList, setBOUGHTOPEN, setRESOPEN } from "./list.js";
+import { renderList, setRESOPEN } from "./list.js";
 import { sendList, hasToSend } from "./shopping.js";
 import { NAME } from "../shared/text-sizes.js";
 
@@ -84,7 +85,7 @@ export function listObj(id){ return state.listas.filter(function(l){ return l.id
 export function listId(name){ return (norm(name).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 24) || 'lista') + '-' + Date.now().toString(36).slice(-4); }
 export function bought(it, id){ var l = id && listObj(id); return !!l && arr(l.comprados).indexOf(norm(it.produto)) >= 0; }
 // o que falta comprar na lista aberta: a análise (cupom, oportunidades, roteiro) olha só para isso
-export function toBuy(it){ return inCurrentList(it) && !bought(it, currentList()); }
+export function toBuy(it){ return inCurrentList(it) && forNow(it); }
 export function listName(id){ var l = state.listas.filter(function(x){ return x.id === id; })[0]; return l ? l.nome : id === NONE_OF_THEM || id === '' ? 'Nenhuma' : ''; }
 // o nome com o ícone na frente, no que está escrito (o campo fechado); num botão, o icList: o emoji da lista no lugar do ícone
 export function icList(id){ var l = listObj(id); return l && l.icone || IC_PICK.lista; }
@@ -229,7 +230,8 @@ function listsClick(e){
   }
   if (b.dataset.lrecomecar){  // Tudo desmarcado para a próxima compra; nenhum item sai da lista
     var lr = listObj(b.dataset.lrecomecar); if (!lr) return;
-    lr.comprados = []; setBOUGHTOPEN(false);
+    lr.comprados = [];
+    state.lista.forEach(function(it){ if (asList(it, lr.id) && whyWaits(it) === 'casa') wantsNow(it); });
     save(lr.nome + ': pronta para a próxima compra'); everything(); return;
   }
   if (b.dataset.la != null){ ui.listaAtual = b.dataset.la; saveUI(); LIST_ED = null; setRESOPEN({}); renderList(); renderSide(); return; }  // O Para comprar da barra lateral ficava o da outra lista

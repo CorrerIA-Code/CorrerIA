@@ -45,6 +45,15 @@ Com a tela de 1000 pixels ou mais, as abas viram uma **barra lateral**, com a Re
 
 O **+** abre a janela **Novo item**. Escreva o **Item** e toque em **Adicionar**, ou em **Adicionar e abrir outro**. Embaixo ficam os outros jeitos: **Escolher fotos**, **Colar mensagem**, **Falar**, **Histórico** e **Código de barras**.
 
+Ao lado do nome, a **quantidade**: um número ou uma medida, como «1,5 kg» e «2 dúzias». Escrever «2 detergente» já põe o 2 ali. No que é vendido por quilo, o preço é o do peso; no que vem embalado, o de quantas embalagens dão para ele. Cada um dos outros campos é uma linha que abre no toque:
+
+- **Onde comprar**: mercado, farmácia, pet shop ou **Feira**. O da feira não procura preço e fica num grupo só dele, que sobe para o alto nos **Dias de feira** (**Mais › Configurações › Casa**).
+- **Recado**: «o da tampa azul», «bem maduro». Aparece na lista, no **Comprar agora** e no **Mandar a lista**.
+- **Quando comprar**: já, **Sem pressa**, **Num certo dia** ou **Todo ano**, num mês.
+- **É surpresa até**: os outros veem só «Surpresa de Ana», sem o nome, a foto e o preço, até o dia escolhido. Quem administra consegue ver no banco de dados.
+
+No item que já está na lista, os mesmos campos estão em **Mais ações › Recado e quando**.
+
 **Colar mensagem** separa os itens e mostra a lista para conferir: «traz 2 leites, detergente e pão» vira três itens, com a quantidade. Sem a IA, o EconomIA separa por linha, vírgula e «e». Colar várias linhas no campo **Item** faz o mesmo.
 
 Quando o nome se parece com um da lista, o EconomIA pergunta: «Já há **Leite integral 1 L**. É o mesmo?». **É o mesmo** fica com o que já estava, e **São dois** põe o outro também. Ele nunca junta sozinho. A pergunta vem também nos itens lidos de uma foto ou mensagem, e a IA pergunta na conversa. O que chega da lista do Home Assistant ou de outro módulo entra, e a pergunta aparece em cima da lista. A Vitamina C e a Vitamina D são itens diferentes, e ele não pergunta.
@@ -68,6 +77,10 @@ Em cada item da lista:
 O aparelho lembra:
 
 - **Ver como**: **Completa** (o cartão inteiro) ou **Resumida** (uma linha por item; um toque abre). Embaixo do nome, a loja e, quando é o caso, «Acaba amanhã».
+- **Em casa**: o que foi comprado sai da frente, do total e do Roteiro. Volta sozinho quando está para acabar, pelo ritmo das compras ou pela Reposição; antes disso, toque em **Acabou**. O que só foi comprado uma vez ainda não tem ritmo: espera a Reposição, ou alguém dizer **Acabou**.
+- **Para mais tarde** e **Sem pressa**: esperam no fim da lista. **Entrar já** e **Quero agora** põem para comprar.
+- **Pedidos**: em **Mais › Configurações › Opções › Lista de compras › Quem só pede**, escolha quem pede em vez de pôr. O que essa pessoa puser espera **Pôr** ou **Agora não**, e ela recebe a resposta no celular. O que vem da Alexa entra direto: ela não diz quem falou.
+- **Quem pôs**: em **Mais ações**, «Posto por Aurora na terça, pela Conversa».
 - **De onde veio o preço**: «Clube» (só para sócio), «Encarte até 24/11», «Encarte vencido» ou «Da internet» (a IA achou: confira na loja). Sem nada, veio do site da loja. Com a última busca há mais de 7 dias, uma faixa diz de quando são os preços, e **Buscar** procura os de hoje.
 - **Agrupar por**: **Onde comprar**, **Loja** ou **Nenhum**.
 - **Selecionar**, ou segurar o dedo num item, marca vários. **Comprei hoje** anota em todos. **Alterar** muda o **Onde comprar** e a lista, ou tira da lista. Com **Desfazer**.
@@ -94,7 +107,7 @@ A partir de 2 letras: primeiro o que já esteve na sua lista, depois os nomes qu
 
 Ligue em **Mais › Configurações › Opções › Listas** (vem desligado). No alto do Agora aparece uma barra com cada lista e **+ Nova**: por exemplo, **Compra semanal** e **Compra mensal**. A tela segue a lista aberta, que fica no aparelho. Um item pode estar em mais de uma.
 
-- A lista serve para toda compra: **Comprei hoje** leva o item para **Comprados (n)**. **Desmarcar** devolve, e **Começar de novo** desmarca todos.
+- A lista serve para toda compra: **Comprei hoje** leva o item para **Em casa**. **Acabou** devolve um, e **Começar de novo**, todos.
 - Todo item fica numa lista. **Nenhuma** só aparece enquanto há item sem lista. **Tirar desta lista** tira só dela; sem outra lista, o item vai para o Histórico.
 - **Mover itens** leva os marcados para outra lista. **Editar** troca o nome e o ícone. A **Lista padrão** recebe os itens quando ninguém diz a lista. **Apagar lista** não apaga os itens.
 - No **Roteiro**, em **Lista**, escolha qual entra. Desligar a opção esconde as listas, sem apagar.

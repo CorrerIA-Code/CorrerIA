@@ -1,4 +1,5 @@
 /* Adicionar um item e corrigir o nome. */
+import { applyFields } from "../components/item-fields.js";
 import { toast } from "../api/server.js";
 import { sugClosing } from "../components/suggestions.js";
 import { REC } from "../components/voice.js";
@@ -14,7 +15,7 @@ import { refuse } from "../shared/refuse-field.js";
 import { REC_RETURN, histWrite, toVoiceChat, setRECBACK } from "./chat.js";
 import { putSectorAdd } from "./compare.js";
 import { goesOnList, joinsList, renderHist } from "./history.js";
-import { addList } from "./item-window.js";
+import { addList, NEW_FIELDS, clearNewFields } from "./item-window.js";
 import { opensPhoto, readAsks } from "./list-photo.js";
 import { renderList } from "./list.js";
 import { listsOn, listName, canPut, byBlocked } from "./lists.js";
@@ -64,19 +65,23 @@ $('addForm').addEventListener('submit', function(e){
   if (!canPut()){ msg.className = 'hint err'; msg.textContent = byBlocked(); return; }
   var alreadyHas = state.lista.filter(function(i){ return norm(i.produto) === norm(name); })[0];
   if (joinsList(name)){
+    applyFields(alreadyHas, NEW_FIELDS);
     if (NEW_PHOTO) alreadyHas.foto = NEW_PHOTO;
-    addReady(other, other ? 'Adicionado. Pode adicionar o próximo.' : 'Adicionado a ' + listName(target), function(){
-      $('new-item').value = ''; sugClosing();
-      msg.className = 'hint ok'; msg.textContent = '"' + alreadyHas.produto + '" entrou em ' + listName(target) + '.';
+    addReady(other, other ? 'Adicionado. Pode adicionar o próximo.' : 'Adicionado ' + (target ? 'a ' + listName(target) : 'à lista'), function(){
+      $('new-item').value = ''; sugClosing(); clearNewFields();
+      msg.className = 'hint ok'; msg.textContent = '"' + alreadyHas.produto + '" entrou ' + (target ? 'em ' + listName(target) : 'na lista') + '.';
     });
     return;
   }
   if (alreadyHas){ msg.className = 'hint err'; msg.textContent = listsOn() && arr(alreadyHas.listas).length ? 'Esse produto já está em ' + alreadyHas.listas.map(listName).join(', ') + '.' : 'Esse produto já está na lista.'; return; }
   if (asksBefore(other)) return;
+  var wrong = applyFields({}, NEW_FIELDS);
+  if (wrong){ msg.className = 'hint err'; msg.textContent = wrong; return; }
   var cameBack = goesOnList(name, $('new-aisle').value, 0, true);
+  applyFields(state.lista[state.lista.length - 1], NEW_FIELDS);
   if (NEW_PHOTO) state.lista[state.lista.length - 1].foto = NEW_PHOTO;
   var wrote = addReady(other, other ? 'Adicionado. Pode adicionar o próximo.' : cameBack ? '"' + name + '" voltou para a lista' : target ? 'Adicionado a ' + listName(target) : 'Adicionado à lista', function(){
-    $('new-item').value = ''; putSectorAdd(''); sugClosing();
+    $('new-item').value = ''; putSectorAdd(''); sugClosing(); clearNewFields();
     msg.className = 'hint ok'; msg.textContent = '"' + name + '" ' + (cameBack ? 'voltou para a lista, com as compras de antes.' : 'entrou na lista.'); renderHist();
   });
   renderScreenOffers();

@@ -1,4 +1,5 @@
 /* Lista: os detalhes de um item. */
+import { priceTimes } from "../helpers/how-much.js";
 import { isRunningOut } from "../helpers/running-out.js";
 import { shortWhen } from "../components/ai-usage.js";
 import { onOpen } from "../components/title-icons.js";
@@ -6,7 +7,7 @@ import { $, arr, brl } from "../core/boot.js";
 import { newChip } from "../core/navigation.js";
 import { G } from "../core/state.js";
 import { todayISO, norm } from "../helpers/format.js";
-import { openLink, byCost, costOf, onlineDecision, isYes, shippingTxt, purchaseLink, linkArrow, similarTo, unitLine, signHtml, watchedHtml } from "../helpers/price-math.js";
+import { openLink, byCost, costOf, onlineDecision, isYes, shippingTxt, purchaseLink, linkArrow, similarTo, unitLine, signHtml, watchedHtml, hintTxt, rightOnes } from "../helpers/price-math.js";
 import * as icons from "../shared/icon-set.js";
 import { desenhoSvg, asText, html, live } from "../shared/lit.js";
 import { opensChat, sendsChat } from "./chat.js";
@@ -52,6 +53,7 @@ function writeOffOf(x){
   if (!b) return null;
   return {txt:b.txt, agora:!!b.agora, esperar:!b.agora && b.proxima > todayISO() && !isRunningOut(x.it, x.r) && hasUntil(x.it) >= b.proxima};
 }
+export function writeOffText(x){ var b = writeOffOf(x); return b && b.agora ? 'na baixa' : ''; }
 export function lowRow(x){
   var b = writeOffOf(x);
   return b ? html`<p class="i-choice-note i-drop">${b.txt}${b.esperar ? html` <b>Dá para esperar.</b>` : ''}</p>` : '';
@@ -81,18 +83,29 @@ export function historyBlock(x){
     class="hist-line" points="${pts}"/><circle
     class="hist-dot" cx="${X(last).toFixed(1)}" cy="${Y(last[1]).toFixed(1)}" r="3.5"/></svg>`;
   return html`<details class="i-detail i-hist" data-det="${k + '|hist'}" ?open=${live(!!(DET_OPEN[k + '|hist']))}><summary><svg
-    class="detail-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.TRENDING_UP)}</svg>Histórico de preços · ${contraMedia(last[1], media)}</summary><div
+    class="detail-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.TRENDING_UP)}</svg>Histórico${hintTxt(contraMedia(last[1], media))}</summary><div
     class="i-size">${graph}<p
     class="hist-dates num"><span>${dm(d[0][0])}</span><span>${dm(last[0])}</span></p><p
     class="i-sub num">${last[0] === todayISO() ? 'Hoje' : 'Em ' + dm(last[0])} <b>${brl.format(last[1])}</b>${last[2] ? ' (' + asText(last[2]) + ')' : ''} · média <b>${brl.format(media)}</b> em ${d.length} dias</p><p
     class="i-sub num">Menor <b>${brl.format(min)}</b> em ${dm(d[iMin][0])}${d[iMin][2] ? ' (' + asText(d[iMin][2]) + ')' : ''} · maior <b>${brl.format(max)}</b> em ${dm(d[iMax][0])}</p></div
     ></details>`;
 }
+// «R$ 18,99, não compensa»: o online sem abrir a linha
+function onlineHint(p, n){
+  var right = byCost(rightOnes(p), n), net = right.filter(function(y){ return y.online; })[0], store = right.filter(function(y){ return !y.online; })[0];
+  if (!net) return '';
+  return brl.format(costOf(net, n)) + (!store ? ', só online' : costOf(net, n) < costOf(store, n) ? ', compensa' : ', não compensa');
+}
+// quem pôs o item, e quando: «Posto por Aurora na terça, pela Conversa»
+export function putRow(it){
+  var p = it.posto; if (!p || !p.em) return '';
+  return html`<p class="i-sub i-put">Posto${p.por ? ' por ' + p.por : ''} ${shortWhen(p.em)}${p.via ? ', pela ' + p.via : ''}.</p>`;
+}
 export function purchaseDetails(x, p, dc, mt){
   var on = onlineDecision(x.r, p, dc, qtyOf(x.it));
   if (!on && !mt) return '';
   var k = norm(x.it.produto);
-  var labelText = on && mt ? 'Online e tamanhos' : on ? 'Online ou na loja' : 'Comparar tamanhos (' + mt.n + ')';
+  var labelText = html`${on && mt ? 'Online e tamanhos' : on ? 'Online' : 'Tamanhos'}${hintTxt(on ? onlineHint(p, priceTimes(x.it)) : mt.n + (mt.n > 1 ? ' tamanhos' : ' tamanho'))}`;
   var ic = on && !mt ? html`<svg class="detail-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.TRUCK)}</svg>`
     : html`<svg class="detail-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.COMPARE_SIZES)}</svg>`;
   return html`<details class="i-detail" data-det="${k}" ?open=${live(!!(DET_OPEN[k]))}><summary>${ic}${labelText}</summary>${on}${

@@ -45,7 +45,7 @@ class Options(Scenario):
 
     def test_mudar_uma_lista_pronta_so_com_elas_ligadas(self):
         S = self.S
-        lists = [{"id": "festa-1", "nome": "Festa", "comprados": ["Carvão"], "padrao": True}]
+        lists = [{"id": "festa-1", "nome": "Festa", "comprados": ["Carvão"], "padrao": True}, {"id": "semanal", "nome": "Semanal", "comprados": []}]
         for args in ({"novo_nome": "Churrasco"}, {"recomecar": True}, {"apagar": True}):
             cfg = self.config(listas=json.loads(json.dumps(lists)), opcoes={"listas": False})
             with self.assertRaisesRegex(S.ToolError, "As listas prontas estão desligadas no EconomIA"):

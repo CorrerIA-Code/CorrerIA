@@ -224,11 +224,11 @@ class Tools(Scenario):
         t = self.uses("roteiro")
         self.assertTrue(t.endswith("\nTudo comprado."), t)
         self.assertNotIn("Total", t)
-        # as listas prontas: conta enquanto falta em alguma das dele, mesmo comprado hoje (o Começar de novo pede tudo outra vez)
+        # as listas prontas seguem a mesma regra: o comprado hoje está em casa, e o Começar de novo (ou o Acabou) pede outra vez
         coffee = S.norm("Café Pilão 500 g")
-        for marked, items in ((("sem", "men"), 2), (("sem",), 3), ((), 3)):
+        for marked, asked, items in ((("sem", "men"), {}, 2), (("sem",), {}, 2), ((), {}, 2), ((), {"falta": TODAY}, 3)):
             all_lists = [{"id": x, "nome": f"Compra {x}", "comprados": [coffee] if x in marked else []} for x in ("sem", "men")]
-            t = home(dict(today, listas=["sem", "men"]), opcoes={"listas": True}, listas=all_lists)
+            t = home(dict(today, listas=["sem", "men"], **asked), opcoes={"listas": True}, listas=all_lists)
             self.assertIn(f"em cada loja física (de {items} itens;", t, marked)
         t = home(dict(today, listas=["apagada"]), opcoes={"listas": True}, listas=all_lists)
         self.assertIn("(de 2 itens; 1 já comprado", t, "a lista dele não existe mais: vale a compra de hoje")
@@ -654,12 +654,13 @@ class Tools(Scenario):
         self.assertEqual(self.uses("por_na_lista", produto="  Pão   de forma "), "Pus Pão de forma na lista. O preço vem na próxima busca do EconomIA.")
         cfg = S.load_config()
         self.assertTrue(cfg["lista"][-1].pop("desde"), "o preço de antes de ele entrar não vale")
+        self.assertEqual(cfg["lista"][-1].pop("posto")["via"], "Conversa")
         self.assertEqual(cfg["lista"][-1], {"produto": "Pão de forma", "compras": []})
         self.assertEqual((cfg["rev"], cfg["mudou_por"]), (rev + 1, "CorrerIA"))
         self.assertEqual(self.uses("por_na_lista", produto="sabonete dove"),
                          "Pus Sabonete Dove na lista, de volta do histórico com 2 compra(s). O preço vem na próxima busca do EconomIA.")
         cfg = S.load_config()
-        cfg["lista"][-1].pop("desde")
+        cfg["lista"][-1].pop("desde"), cfg["lista"][-1].pop("posto")
         self.assertEqual(cfg["lista"][-1], {"produto": "Sabonete Dove", "compras": ["2026-09-01", "2026-10-01"], "ean": "7891150037356"})
         self.assertEqual(cfg["historico"], [], "sai do histórico")
         self.assertEqual(self.uses("por_na_lista", produto="LEITE INTEGRAL"), "Leite integral já está na lista.")
@@ -679,19 +680,19 @@ class Tools(Scenario):
         self.prepares(opcoes={"listas": True}, listas=[{"id": "sem", "nome": "Compra semanal"}], lista=lc)
         self.assertEqual(self.uses("por_na_lista", produto="Pão de forma"), "Pus Pão de forma na lista Compra semanal. O preço vem na próxima busca do EconomIA.")
         new = S.load_config()["lista"][-1]
-        new.pop("desde")
+        new.pop("desde"), new.pop("posto")
         self.assertEqual(new, {"produto": "Pão de forma", "compras": [], "listas": ["sem"]}, "a única lista")
         self.prepares(opcoes={"listas": True}, listas=[{"id": "sem", "nome": "Compra semanal"}, {"id": "men", "nome": "Compra mensal"}], lista=lc)
         # Sem dizer qual lista, entra automaticamente na lista padrão (primeira quando nenhuma marcada)
         self.assertEqual(self.uses("por_na_lista", produto="Leite em pó"), "Pus Leite em pó na lista Compra semanal. O preço vem na próxima busca do EconomIA.")
         new = S.load_config()["lista"][-1]
-        new.pop("desde")
+        new.pop("desde"), new.pop("posto")
         self.assertEqual(new, {"produto": "Leite em pó", "compras": [], "listas": ["sem"]})
         # marcando outra como padrão, sem dizer qual lista vai para ela
         self.prepares(opcoes={"listas": True}, listas=[{"id": "sem", "nome": "Compra semanal"}, {"id": "men", "nome": "Compra mensal", "padrao": True}], lista=lc)
         self.assertEqual(self.uses("por_na_lista", produto="Manteiga"), "Pus Manteiga na lista Compra mensal. O preço vem na próxima busca do EconomIA.")
         new = S.load_config()["lista"][-1]
-        new.pop("desde")
+        new.pop("desde"), new.pop("posto")
         self.assertEqual(new, {"produto": "Manteiga", "compras": [], "listas": ["men"]})
         self.prepares(opcoes={"listas": True}, listas=[{"id": "sem", "nome": "Compra semanal"}, {"id": "men", "nome": "Compra mensal"}], lista=lc)
         with self.assertRaisesRegex(S.ToolError, r"lista vale: Compra semanal, Compra mensal\."):
@@ -802,7 +803,7 @@ class Tools(Scenario):
         lc = list_cfg()
         lc[0]["listas"] = ["sem"]
         self.prepares(opcoes={"listas": True}, lista=lc, listas=[{"id": "sem", "nome": "Compra semanal"}],
-                     reposicao=[{"nome": "Café Pilão 500 g", "cada": 30, "unidade": "dia", "desde": "2026-10-19"}])
+                     reposicao=[{"nome": "Café Pilão 500 g", "cada": 14, "unidade": "dia", "desde": "2026-10-19"}])
         before = S.load_config()["lista"][0]["compras"][:]
         row = lambda: next(x for x in self.uses("lista").splitlines() if x.startswith("- Café Pilão 500 g"))  # noqa: E731
         self.assertNotIn("já comprado", row())
@@ -834,8 +835,8 @@ class Tools(Scenario):
         self.assertEqual((it["qtd"], it["setor"]), (3, "farmacias"))
         self.uses("mudar_item", produto="Leite integral", quantidade=1)
         self.assertNotIn("qtd", S.load_config()["lista"][1], "1 é o padrão: sai")
-        for args, error in (({"produto": "Leite integral"}, "quantidade, setor, lista, novo_nome ou volta_a_cada"), ({"produto": "Leite integral", "quantidade": 0}, "de 1 a 99"),
-                           ({"produto": "Leite integral", "setor": "padaria"}, "mercado, farmacia, petshop ou automatico"),
+        for args, error in (({"produto": "Leite integral"}, "quantidade, quanto, recado, setor, lista, novo_nome, volta_a_cada, a_partir, sem_pressa ou acabou"), ({"produto": "Leite integral", "quantidade": 0}, "de 1 a 99"),
+                           ({"produto": "Leite integral", "setor": "padaria"}, "mercado, farmacia, petshop, feira ou automatico"),
                            ({"produto": "Leite integral", "lista": "Semanal"}, "listas prontas estão desligadas"), ({"produto": "Leite"}, "mais de um item")):
             with self.assertRaisesRegex(S.ToolError, error):
                 self.uses("mudar_item", **args)
@@ -921,7 +922,7 @@ class Tools(Scenario):
         InventarIA e do OdisseIA, com o que vale: a IA corrige na hora."""
         S = self.S
         before = S.load_config()
-        for name, a, msg in (("por_na_lista", {"produto": "Leite", "quantidade": 3}, "Argumento desconhecido: quantidade. Valem: produto, e_o_mesmo, sao_dois, lista."),
+        for name, a, msg in (("por_na_lista", {"produto": "Leite", "quantidade": 3}, "Argumento desconhecido: quantidade. Valem: produto, quanto, recado, a_partir, sem_pressa, quem_pediu, e_o_mesmo, sao_dois, lista."),
                              ("lista", {"cor": "azul", "agora": 1}, "Argumento desconhecido: agora, cor. Valem: nenhum."),
                              ("ler_arquivo", {"foto": "x"}, "Argumento desconhecido: foto. Valem: dica, nota."),
                              ("fazer_backup", {"nome": "x"}, "Argumento desconhecido: nome. Valem: nenhum.")):

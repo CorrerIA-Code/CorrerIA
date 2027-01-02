@@ -103,7 +103,7 @@ class Shopping(Scenario):
     def test_o_que_o_app_sabe_de_um_nome(self):
         self.config(**home())
         c = self.S.purchases_of("sabao liquido 3 l")
-        self.assertEqual((c["na_lista"], c["vezes"], c["ultima"], c["compras"]), (True, 3, "2026-10-28", ["2026-10-28", "2026-10-05", "2026-09-01"]))
+        self.assertEqual((c["na_lista"], c["vezes"], c["ultima"], c["compras"]), (False, 3, "2026-10-28", ["2026-10-28", "2026-10-05", "2026-09-01"]))
         self.assertEqual(c["reposicao"], {"nome": "Sabão líquido 3 L", "cada": 1, "unidade": "mes", "texto": self.S._restock_every({"cada": 1, "unidade": "mes"}), "proxima": "2026-11-28", "na_hora": False})
         h = self.S.purchases_of("Creme de Mãos")
         self.assertEqual((h["na_lista"], h["vezes"], h["ultima"], h["reposicao"]), (False, 1, "2026-08-10", None), "fora da lista: as compras do histórico")
@@ -130,9 +130,9 @@ class Shopping(Scenario):
         self.config(**dict(home(), lista=[{"produto": "Creme de mãos Lume 50 g", "compras": ["2026-10-30"]}], historico=[],
                            reposicao=[{"id": "r2", "nome": "Creme de mãos Lume 50 g", "cada": 2, "unidade": "mes", "desde": "2026-10-30"}]))
         c = self.S.purchases_of("Creme de Mãos")
-        self.assertEqual((c["item"], c["na_lista"], c["ultima"], c["reposicao"]["nome"]), ("Creme de mãos Lume 50 g", True, "2026-10-30", "Creme de mãos Lume 50 g"))
+        self.assertEqual((c["item"], c["na_lista"], c["ultima"], c["reposicao"]["nome"]), ("Creme de mãos Lume 50 g", False, "2026-10-30", "Creme de mãos Lume 50 g"))
         r = self.S.shopping_do({"nome": "Creme de Mãos", "acao": "lista"})
-        self.assertIn("já está na lista", r["texto"])
+        self.assertIn("é para comprar", r["texto"])
         self.assertEqual(len(self.S.load_config()["lista"]), 1, "não entra outro com o nome do InventarIA")
         self.S.shopping_do({"nome": "Creme de Mãos", "acao": "repor", "dias": 180})
         reps = self.S.load_config()["reposicao"]

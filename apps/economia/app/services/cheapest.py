@@ -22,6 +22,7 @@ class Prices:
         self.partners = set(self.cfg.get("clubes") or [])
         self.similar = data_files.read_json(loose.SIMILAR, {}) or {}
         self.departments = results.list_departments(self.cfg)
+        self.fair = {text.norm(config.name_of_item(i)) for i in self.cfg.get("lista") or [] if isinstance(i, dict) and i.get("setor") == "feira"}  # sem preço nenhum
         self.since = {text.norm(config.name_of_item(i)): dates._when(i.get("desde")) for i in self.cfg.get("lista") or [] if isinstance(i, dict) and i.get("desde")}
         self.found = {}
         for i in self.of.get("lista") or []:
@@ -71,7 +72,7 @@ class Prices:
         """O item como a tela compara (o itemOf): só com as lojas do setor dele e as online e, sem nenhuma do setor no tamanho de sempre, no tamanho mais
         comum entre elas. usual: nunca em outro tamanho, para quem compara com o preço de antes ou com o máximo do remédio."""
         key = text.norm(product)
-        ent = self._raw(key)
+        ent = {} if key in self.fair else self._raw(key)
         department = self.department(product)
         if not department:
             return ent

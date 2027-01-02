@@ -8,7 +8,7 @@ from assistant import common
 from data import config
 from helpers import dates, text_economia as text
 from matching import same_item, vocabulary
-from services import item_record, restock
+from services import item_record, item_wait, restock
 from assistant import schema
 
 
@@ -160,9 +160,13 @@ def reopen_item(cfg, product, data=None, all_lists=None):
             _missing_again(l, k)
             changed = True
     for i in cfg.get("lista") or []:
+        if not data and isinstance(i, dict) and text.norm(config.name_of_item(i)) == k and item_wait.why_waits(cfg, i):
+            changed = item_wait.wants_now(i) or changed
         if data and isinstance(i, dict) and text.norm(config.name_of_item(i)) == k and data in (i.get("compras") or []):
             i["compras"], changed = [c for c in i["compras"] if c != data], True
             item_record.note_taken(i, data)
+            if item_wait.why_waits(cfg, i) == item_wait.HOME:  # «não comprei»: falta, mesmo com a compra de antes ainda valendo
+                item_wait.wants_now(i)
     return changed
 
 

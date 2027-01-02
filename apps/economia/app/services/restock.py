@@ -5,7 +5,7 @@ from datetime import datetime, timedelta
 from data import config
 from helpers import dates, text_economia as text
 from integrations import inventory, purchases
-from services import running_out, shopping_list
+from services import item_wait, running_out, shopping_list
 
 
 def restock_enabled(cfg, app):
@@ -135,31 +135,20 @@ def _bought_from(l):
 
 
 def _names_in_list(cfg, target):
-    """Os nomes (sem acento) do que está na lista: na lista pronta `alvo` ou, sem ela, na lista toda. O comprado nesta rodada da lista pronta não
+    """Os nomes (sem acento) do que está na lista: na lista pronta `alvo` ou, sem ela, na lista toda. O que já está em casa ou espera não
     conta, como na página (in_sel_list)."""
-    return {text.norm(config.name_of_item(i)) for i in cfg.get("lista") or []
-            if config.name_of_item(i) and (not target or (isinstance(i, dict) and target["id"] in (i.get("listas") or [])))} - (_bought_from(target) if target else set())
+    inside = {text.norm(config.name_of_item(i)) for i in cfg.get("lista") or []
+              if config.name_of_item(i) and (not target or (isinstance(i, dict) and target["id"] in (i.get("listas") or [])))}
+    return inside & names_to_buy(cfg)
 
 
 def names_to_buy(cfg):
-    """Os nomes do que está em alguma
-    lista para comprar; o comprado nesta rodada em todas as dele, não (o will_buy da página)."""
-    done = {l.get("id"): _bought_from(l) for l in cfg.get("listas") or [] if isinstance(l, dict)} if enabled_lists(cfg) else {}
-    out = set()
-    for i in cfg.get("lista") or []:
-        k, ls = text.norm(config.name_of_item(i)), (i.get("listas") or [] if isinstance(i, dict) else [])
-        if k and not (done and ls and all(k in done.get(l, ()) for l in ls)):
-            out.add(k)
-    return out
+    """Os nomes do que é para comprar agora, como no Roteiro da tela (o toBuyNow): o que está na lista, menos o que já está em casa, o pedido que espera
+    um sim, o sem pressa e o que só entra mais tarde (services/item_wait.py)."""
+    return {text.norm(config.name_of_item(i)) for i in cfg.get("lista") or [] if config.name_of_item(i)} - set(item_wait.all_waiting(cfg))
 
 
-def left_to_buy(cfg):
-    """Os nomes do que falta comprar, como no Roteiro da tela (left_to_buy): numa lista pronta, o que não está marcado
-    nela, mesmo comprado hoje (o Começar de novo pede tudo outra vez); sem lista, o que não foi comprado hoje."""
-    missing, today = names_to_buy(cfg), dates.today_br()
-    ready = {l.get("id") for l in cfg.get("listas") or [] if isinstance(l, dict)} if enabled_lists(cfg) else set()
-    return missing - {text.norm(config.name_of_item(i)) for i in cfg.get("lista") or []
-                    if isinstance(i, dict) and today in (i.get("compras") or []) and not ready & set(i.get("listas") or [])}
+left_to_buy = names_to_buy  # o comprado hoje já está em casa
 
 
 def _stored_consumables():

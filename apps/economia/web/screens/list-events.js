@@ -8,7 +8,7 @@ import { openPhotoLb } from "../components/window.js";
 import { $, arr } from "../core/boot.js";
 import { everything } from "../core/navigation.js";
 import { save } from "../core/save.js";
-import { G, DEPARTMENTS, state } from "../core/state.js";
+import { G, DEPARTMENTS, state, FAIR } from "../core/state.js";
 import { brDate, daysUntil, norm } from "../helpers/format.js";
 import { isChoice, isYes, sameQ, itemOf, inSector, itemName, departmentOf, swapForSimilar } from "../helpers/price-math.js";
 import { travar } from "../shared/lit.js";
@@ -36,7 +36,7 @@ $('wish').addEventListener('click', function(e){
   if (v) it.setor = v; else delete it.setor;
   if (it.escolha && !inSector(departmentOf(it.produto))(it.escolha.rede)) delete it.escolha;  // a escolha de outro setor sai junto
   var focus = document.activeElement === b;
-  save(it.produto + ': ' + (it.setor ? 'só ' + DEPARTMENTS[it.setor].toLowerCase() : 'automático')); renderList();
+  save(it.produto + ': ' + (it.setor === FAIR ? 'na feira, sem procurar preço' : it.setor ? 'só ' + DEPARTMENTS[it.setor].toLowerCase() : 'automático')); renderList();
   if (focus){ b = document.querySelector('#wish [data-setor="' + i + '"] > [data-v="' + v + '"]'); if (b) b.focus({preventScroll:true}); }
 });
 $('wish').addEventListener('click', function(e){

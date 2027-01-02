@@ -11,6 +11,7 @@ from helpers import money, text_economia as text
 from integrations import postal_code
 from services.number_options import NUMBERS
 from shared import house_numbers
+from shared.text_sizes import NAME
 from services import ethanol, food_rules, fuel, generics, offers, options, refuels, restock
 from stores import benefits, names, region, routine
 from assistant import schema
@@ -51,7 +52,7 @@ def _tool_options(a, cfg, of):
         "beneficios_a_cada_dias": benefits.ben_each(cfg), "avisar_beneficios_novos": cfg.get("ben_aviso") is True,
         "usar_ia": cfg.get("usar_ia") is not False,
         "mercados_que_entregam": search_prompts.delivery_enabled(cfg), "distancia_entrega_km": region.delivery_km(cfg),
-        "avisar_item_que_baixou": cfg.get("baixou_aviso") is True, "avisar_quando_baixar_pct": options.drop_pct(cfg)}, ensure_ascii=False)
+        "quem_so_pede": [n for n in cfg.get("so_pedem") or [] if isinstance(n, str)], "avisar_item_que_baixou": cfg.get("baixou_aviso") is True, "avisar_quando_baixar_pct": options.drop_pct(cfg)}, ensure_ascii=False)
 
 
 def _tool_how_to_use(a, cfg, of):
@@ -192,6 +193,7 @@ def _tool_change_options(a, cfg, of):
                 raise schema.ToolError(f"{k}: true ou false.")
             cfg[key] = a[k]
             mud.append(f"{'avisa' if a[k] else 'não avisa'} {name} no celular")
+    _routine(a, cfg, mud)
     # Os mercados que entregam, como em Configurações › Casa › Onde
     on = dict(cfg["online"]) if isinstance(cfg.get("online"), dict) else {}
     if a.get("mercados_que_entregam") is not None:
@@ -262,3 +264,21 @@ def _tool_hide(a, cfg, of):
     if oid not in hidden:
         hidden.append(oid)
     return f'Oferta escondida: {o["produto"]}, no {o["_loja"]} (fica em Escondidas).', common._redoes("esconder_oferta", {"_id": oid}, o["produto"])
+
+
+DAYS = {"domingo": "dom", "segunda": "seg", "terca": "ter", "quarta": "qua", "quinta": "qui", "sexta": "sex", "sabado": "sab"}
+
+
+def _routine(a, cfg, said):
+    """Os dias de mercado e de feira, e quem só pede, como em Configurações."""
+    for field, key, name in (("dias_de_mercado", "mercado", "mercado"), ("dias_de_feira", "feira", "feira")):
+        if a.get(field) is not None:
+            days = [DAYS.get(text.norm(str(d)).split("-")[0].split(" ")[0]) for d in a[field]] if isinstance(a[field], list) else [None]
+            if None in days:
+                raise schema.ToolError(f"{field}: os dias da semana, como sábado.")
+            cfg["cotidiano"] = {**(cfg.get("cotidiano") if isinstance(cfg.get("cotidiano"), dict) else {}), key: list(dict.fromkeys(days))}
+            said.append(f"{name}: {', '.join(str(d) for d in a[field])}" if days else f"sem dia de {name}")
+    if a.get("quem_so_pede") is not None:
+        names = [str(n).strip()[:NAME] for n in a["quem_so_pede"] if str(n).strip()] if isinstance(a["quem_so_pede"], list) else []
+        cfg["so_pedem"] = names
+        said.append(f"só pede, e espera um sim: {', '.join(names)}" if names else "todos põem direto na lista")

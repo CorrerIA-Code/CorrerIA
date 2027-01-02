@@ -7,7 +7,7 @@ from assistant import common, restock_tools
 from data import config, export
 from helpers import dates, money, text_economia as text
 from integrations import inventory, purchases
-from services import allergy, at_home, cheapest, generics, item_record, offers, popular_pharmacy, price_history, purchase_record, restock, running_out, same_question, shopping_account, shopping_list, spending, tastes
+from services import allergy, at_home, cheapest, generics, item_fields, item_record, item_wait, offers, popular_pharmacy, price_history, purchase_record, restock, running_out, same_question, shopping_account, shopping_list, spending, tastes
 from stores import site_age
 from assistant import schema
 from shared.text_sizes import NAME
@@ -24,7 +24,6 @@ def _tool_list(a, cfg, of):
     allerg = allergy.allergies(allergy._allerg_items(cfg.get("lista") or []), cfg)["itens"]
     pace = price_history.home_write_offs(cfg)
     medicines = generics.generics(allergy._allerg_items(cfg.get("lista") or []), cfg, of)["itens"]
-    missing = restock.left_to_buy(cfg)
     searched = dates.day_of(generated)
     rows = ["A lista de compras está vazia."] if not items else [f"Lista de compras ({len(items)} itens)." + (f" Preços da última busca, de {dates.br_date(searched)}." if searched else "")]
     # Com as listas prontas ligadas, em qual lista está cada item (sempre há uma lista padrão)
@@ -80,8 +79,11 @@ def _tool_list(a, cfg, of):
                           + (f', a cada {i["compra_a_cada_dias"]} dias' if i["compra_a_cada_dias"] else ""))
         if same_question.waiting(cfg, raws.get(text.norm(i["produto"]))):
             parts.append(f"pode ser o mesmo que {same_question.waiting(cfg, raws[text.norm(i['produto'])])}: pergunte, e responda com economia_por_na_lista")
-        if text.norm(i["produto"]) not in missing:
-            parts.append("já comprado")
+        loved = i.get("amado")
+        if loved:
+            parts.append(f"vocês amam {loved['nome']}" + (f" ({loved['porque']})" if loved.get("porque") else "") + (f", {money.br_price(loved['preco'])} no {loved['loja']}" if loved.get("loja") else ""))
+        raw = raws.get(text.norm(i["produto"]))
+        parts += item_fields.tell_fields(i, raw if isinstance(raw, dict) else {})
         rows.append(f'- {i["quantidade"]} × {i["produto"]}: ' if i["quantidade"] > 1 else f'- {i["produto"]}: ')
         rows[-1] += "; ".join(parts) + common._due_date(raws.get(text.norm(i["produto"])))
     return "\n".join(rows)
@@ -127,13 +129,23 @@ def _tool_put(a, cfg, of, asked=False):
         if target and isinstance(already, dict) and (target["id"] not in (already.get("listas") or []) or k in restock._bought_from(target)):
             already["listas"] = [x for x in already.get("listas") or [] if x != target["id"]] + [target["id"]]
             shopping_list._missing_again(target, k)
+            if item_wait.why_waits(cfg, already):
+                item_wait.wants_now(already)
             return f'Pus {already["produto"]} na lista {target["nome"]}.', {"tipo": "lista", "produto": already["produto"], "lista": target["id"]}
+        more, said = item_fields.from_tool(a, schema.ToolError)
+        if isinstance(already, dict) and (item_wait.why_waits(cfg, already) or more):  # o que já estava em casa, ou esperando, é para comprar agora
+            item_wait.wants_now(already)
+            common._apply_fields(already, more)
+            back = {"falta": already.get("falta"), "pedido": None, "calma": None, "a_partir": None, **more}
+            return f'{already["produto"]} é para comprar{": " + ", ".join(said) if said else ""}.', {"tipo": "campos", "produto": already["produto"], "campos": back}
         return f"{config.name_of_item(already)} já está na lista" + (f' {target["nome"]}' if target else "") + ".", None
-    item = item_record.new_item(cfg, prod, **({"listas": [target["id"]]} if target else {}))
+    more, said = item_fields.from_tool(a, schema.ToolError)
+    item = item_fields.note_posted(item_record.new_item(cfg, prod, **({"listas": [target["id"]]} if target else {})), a.get("quem_pediu") or "", "Conversa")
+    common._apply_fields(item, more)
     if not asked:
         same_question.mark(cfg, item)
     n = len(item["compras"])
-    return (f'Pus {item["produto"]} na lista' + (f' {target["nome"]}' if target else "") + (f", de volta do histórico com {n} compra(s)" if n else "")
+    return (f'Pus {item["produto"]} na lista' + (f' {target["nome"]}' if target else "") + (", " + ", ".join(said) if said else "") + (f", de volta do histórico com {n} compra(s)" if n else "")
             + ". O preço vem na próxima busca do EconomIA." + at_home._home_notice(item["produto"], cfg) + allergy._allergy_notice(item, cfg)), {"tipo": "novo", "produto": item["produto"], "item": item}
 
 
@@ -285,17 +297,24 @@ def _tool_change(a, cfg, of):
         else:
             s = common.DEPARTMENT_OF.get(text.norm(a["setor"]))
             if not s:
-                raise schema.ToolError("setor: mercado, farmacia, petshop ou automatico.")
+                raise schema.ToolError("setor: mercado, farmacia, petshop, feira ou automatico.")
             fields["setor"] = s
-            mud.append(f"comprar no {common.SECTOR_NAME[s]}" if s != "farmacias" else "comprar na farmácia")
+            mud.append(f"comprar no {common.SECTOR_NAME[s]}" if s not in ("farmacias", "feira") else f"comprar na {common.SECTOR_NAME[s]}")
     if a.get("lista"):  # O Mover para a lista do Selecionar
         if not restock.enabled_lists(cfg):
             raise schema.ToolError(LISTS_OFF)
         target = shopping_list._ready_list(a, cfg)
         fields["listas"] = [target["id"]]
         mud.append(f'na lista {target["nome"]}')
-    if a.get("novo_nome") is None and a.get("volta_a_cada") is None and not fields:
-        raise schema.ToolError("Diga o que muda: quantidade, setor, lista, novo_nome ou volta_a_cada.")
+    extra, said = item_fields.from_tool(a, schema.ToolError)
+    fields.update(extra)
+    mud += said
+    if a.get("acabou") is True and item_wait.why_waits(cfg, item):
+        item_wait.wants_now(item)
+        fields.update({"falta": item.get("falta"), "pedido": None, "calma": None, "a_partir": None})
+        mud.append("é para comprar agora")
+    if a.get("novo_nome") is None and a.get("volta_a_cada") is None and not fields and not mud:
+        raise schema.ToolError("Diga o que muda: quantidade, quanto, recado, setor, lista, novo_nome, volta_a_cada, a_partir, sem_pressa ou acabou.")
     common._apply_fields(item, fields)
     stale = item["produto"]
     if a.get("novo_nome") is not None:
@@ -398,6 +417,9 @@ def _tool_edit_list(a, cfg, of):
         mud.append(f"agora se chama {name}")
     if a.get("recomecar") is True:
         target["comprados"] = []
+        for item in cfg.get("lista") or []:
+            if isinstance(item, dict) and target["id"] in (item.get("listas") or []) and item_wait.why_waits(cfg, item) == item_wait.HOME:
+                item_wait.wants_now(item)
         args["recomecar"] = True
         mud.append("pronta para a próxima compra")
     if not mud:

@@ -1,4 +1,5 @@
 /* Quanto pagou. */
+import { priceTimes } from "../helpers/how-much.js";
 import { offlineQueue, stamp, asksOnce } from "../core/offline-queue.js";
 import { takeOf } from "../helpers/shopping-account.js";
 import { errorMsg, toast } from "../api/server.js";
@@ -14,7 +15,6 @@ import { activeCategory } from "../helpers/offers.js";
 import { eachOf, inSector, pricesOf, departmentOf } from "../helpers/price-math.js";
 import { draw, html, travar, valorVivo } from "../shared/lit.js";
 import { refuse } from "../shared/refuse-field.js";
-import { qtyOf } from "./compare.js";
 import { IC_PAID, KEY_PAID, PAID, PAID_DONE, readBrl, showUndo, setPAID, setPAIDDONE } from "./list.js";
 import { storeDist } from "./route.js";
 import { NAME } from "../shared/text-sizes.js";
@@ -32,7 +32,7 @@ export function paidStores(beginning, ok){
 }
 // de um item: o preço de cada um na loja escolhida (ou na mais barata), e o de cada outra loja, para quando ela troca
 export function itemPaid(it){
-  var ps = pricesOf(it.produto, qtyOf(it)), t = takeOf(it, ps), priceValues = {}, n = t.n, store = t.y ? t.y.id : '';
+  var ps = pricesOf(it.produto, priceTimes(it)), t = takeOf(it, ps), priceValues = {}, n = t.n, store = t.y ? t.y.id : '';
   // O Preço de cada um leva a parte dele do frete, que é um só no pedido
   ps.concat(t.y ? [t.y] : []).forEach(function(y){ priceValues[y.id] = eachOf(y, n); });
   return {nome:it.produto, itens:[{produto:it.produto, qtd:n}], n:n, precos:priceValues, loja:store, data:todayISO(), msg:'Comprado: ' + it.produto,

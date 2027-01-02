@@ -132,6 +132,11 @@
 /* Na janela Novo item, 18 px entre os blocos (os quadrinhos, o Item, o Onde comprar, a Lista e o pé) e 7 px do título de cada campo ao campo (o
    .window-field) */
 #addArea{display:flex;flex-direction:column;gap:18px;min-width:0}
+/* o Trazer por último, antes do pé: fica fora do formulário, que tem o Enter dele */
+#addArea > #addForm{display:contents}
+#addArea [data-add-field="trazer"]{order:1}
+#addArea #addMsg{order:2}
+#addArea .window-actions{order:3}
 #addForm{display:flex;flex-direction:column;gap:18px;min-width:0}
 #addMsg:empty,#add-blocked:empty{display:none}
 #addArea [data-add-field="trazer"] > :is(.hist-box, .photo-box){margin-top:3px}

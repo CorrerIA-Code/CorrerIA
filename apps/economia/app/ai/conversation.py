@@ -10,7 +10,7 @@ from assistant import list_tools, option_tools, restock_tools, store_tools
 from data import config, export, files as data_files
 from helpers import dates, money, text_economia as text
 from matching import same_item
-from services import offers, options, restock, tastes
+from services import offers, options, person_view, restock, tastes
 import settings
 from stores import site_age
 from assistant import schema
@@ -30,7 +30,7 @@ MAX_CHAT_LOVED = 30
 
 def chat_context(screen, cfg=None, of=None):
     """O que a IA sabe do app: a data, a tela aberta, a casa, a lista com os preços, o que mais se compra, ofertas e cupons."""
-    cfg = config.load_config() if cfg is None else cfg
+    cfg = person_view.hidden(config.load_config()) if cfg is None else cfg
     of = tastes.without_disliked((data_files.read_json(settings.OFFERS, {}) or {}) if of is None else of, cfg)
     items, generated = export.list_data(cfg, of)
     info = export.followed_networks(cfg, of)[0]
@@ -219,7 +219,7 @@ def talk(datum):
     if not options.is_ai_enabled():
         raise settings.SearchError(options.AI_DISABLED)
     if isinstance(datum.get("fazer"), dict):  # o toque numa mudança sugerida
-        return chat_tools.do(datum["fazer"])
+        return chat_tools.do(datum["fazer"], str(datum.get("quem") or ""))
     files = chat_files(datum)
     messages = []
     for m in (datum.get("mensagens") if isinstance(datum.get("mensagens"), list) else []):
@@ -237,7 +237,7 @@ def talk(datum):
     if not messages or messages[-1][0] != "eu":
         raise settings.SearchError("Escreva a sua pergunta.")
     messages = chat_turns.last_that_fit(messages, lambda m: len(m[1]))
-    cfg = config.load_config()
+    cfg = person_view.hidden(config.load_config())
     screen = str(datum.get("tela") or "")
     speeches = [t for src, t in messages if src == "eu"]
     manual = schema.MANUAL.block(speeches, option_tools._tool_options({}, cfg, tastes.without_disliked(data_files.read_json(settings.OFFERS, {}) or {}))) if manual_do_app.how(speeches[-1]) else ""

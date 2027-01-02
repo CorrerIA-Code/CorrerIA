@@ -1,4 +1,5 @@
 /* Trocar por similar, tamanho e comparar. */
+import { priceTimes } from "../helpers/how-much.js";
 import { dueDateTxt } from "../components/custom-field.js";
 import { IC_PICK, icPick } from "../components/icons.js";
 import { itSearching } from "../components/nav.js";
@@ -7,7 +8,7 @@ import { $, arr, brl } from "../core/boot.js";
 import { newChip, histScreen, putEntry } from "../core/navigation.js";
 import { renderAddFields } from "../core/new-from-correria.js";
 import { isTracking } from "../core/save.js";
-import { D, G, DEPARTMENTS, state } from "../core/state.js";
+import { D, G, DEPARTMENTS, state, FAIR } from "../core/state.js";
 import { brDate, norm } from "../helpers/format.js";
 import { activeCategory } from "../helpers/offers.js";
 import { ICON_SIMILAR, SVG_ESC, openLink, chooseButton, withDiscount, isChoice, isYes, stockOf, stockDays, shippingTxt, sameQ, itemOf, purchaseLink, measurementTxt, unitName, perUnit, whoConsumes, yesSavedAt, similarTo, timeTxt, watchedHtml } from "../helpers/price-math.js";
@@ -92,7 +93,7 @@ function howTxt(j, b){ return j.n === 1 ? (j.o.emb || measurementTxt(j.o.q, b)) 
 function whereText(o){ return G[o.id].nome + (o.online ? ',' + shippingTxt(o, true) : ''); }
 // quantas unidades do item: o − e o + do cartão (1 de começo, até 99); multiplica o total, a economia e o roteiro
 export function qtyOf(it){ var n = Math.round(Number(it && it.qtd)); return n >= 2 && n <= 99 ? n : 1; }
-export function timesOf(it, es){ return es && (es.q || es.sim) ? 1 : qtyOf(it); }
+export function timesOf(it, es){ return es && (es.q || es.sim) ? 1 : priceTimes(it); }
 // o − e o + (de 1 a 99), no começo dos botões do cartão
 export function qtySelector(x){
   var n = qtyOf(x.it);
@@ -108,21 +109,21 @@ export function choicesHtml(ops, v){
   return chunks(ops.map(function(o){ return html`<button type="button" data-v="${o[0]}" aria-pressed="${o[0] === v}">${icPick(o[2])}<span>${o[1]}</span></button>`; }));
 }
 // Sem escolha, o setor é o das lojas em que o item mais aparece
-function sectorOptions(cs){ return [['', 'Automático', T_IC.zap]].concat(cs.map(function(c){ return [c, DEPARTMENTS[c], IC_PICK[c]]; })); }
+function sectorOptions(cs){ return [['', 'Automático', T_IC.zap]].concat(cs.map(function(c){ return [c, DEPARTMENTS[c], IC_PICK[c]]; }), [[FAIR, 'Feira', desenhoSvg(icons.LEAF)]]); }
 export function renderSectorAdd(){  // antes do Adicionar: Automático, Mercado, Farmácia ou Pet shop (cada item pode ser de um lugar)
-  var v = DEPARTMENTS[$('new-aisle').value] ? $('new-aisle').value : '', cs = enabledDepartments();
-  $('add-where').hidden = cs.length < 2;  // O campo Onde comprar da janela Novo item
-  if (v && cs.indexOf(v) < 0) cs.push(v);
+  var v = DEPARTMENTS[$('new-aisle').value] || $('new-aisle').value === FAIR ? $('new-aisle').value : '', cs = enabledDepartments();
+  $('add-where').hidden = false;  // O campo Onde comprar da janela Novo item
+  if (v && v !== FAIR && cs.indexOf(v) < 0) cs.push(v);
   $('new-aisle').value = v;
   draw(choicesHtml(sectorOptions(cs), v), $('new-aisle-choice'));
   renderAddFields();
 }
 export function putSectorAdd(v){ $('new-aisle').value = v; renderSectorAdd(); }
+export function whereChoices(s){ var cs = enabledDepartments(); if (s && s !== FAIR && cs.indexOf(s) < 0) cs.push(s); return choicesHtml(sectorOptions(cs), s); }
 export function departmentSelector(x){
-  var s = DEPARTMENTS[x.it.setor] ? x.it.setor : '';
-  if (!s && enabledDepartments().length < 2) return '';
+  var s = DEPARTMENTS[x.it.setor] || x.it.setor === FAIR ? x.it.setor : '';
   // As mesmas opções do Onde comprar ao adicionar. Os mesmos botões da janela Novo item
-  var cs = enabledDepartments(); if (s && cs.indexOf(s) < 0) cs.push(s);
+  var cs = enabledDepartments(); if (s && s !== FAIR && cs.indexOf(s) < 0) cs.push(s);
   return html`<div class="group i-where"><h3>${svgT('store')}Onde comprar</h3><div class="seg choices" data-setor="${x.i}" role="group" aria-label="Onde comprar ${x.it.produto}">${choicesHtml(sectorOptions(cs), s)}</div></div>`;
 }
 // ===== Comparar com IA. Em Comparar, as opções dos cartões (a melhor compra, as lojas, os tamanhos, os similares, de um item ou de vários) ficam

@@ -139,6 +139,11 @@ CORRERIA_TOOLS = [
                   "Com um parecido na lista (Leite e Leite integral 1 L), nada entra: pergunte se é o mesmo e chame de novo com e_o_mesmo ou sao_dois. Servem também para o item que "
                   "a economia_lista diz que pode ser o mesmo que outro.",
      "entrada": schema._obj({"produto": schema.PRODUCT,
+                      "quanto": {"type": "string", "description": "Quanto comprar, com a medida: «1,5 kg», «600 g», «2 dúzias». Em unidades inteiras, a quantidade."},
+                      "recado": {"type": "string", "maxLength": 200, "description": "Um recado para quem vai comprar: «o da tampa azul», «bem maduro»."},
+                      "a_partir": {"type": "string", "description": "Só entra na lista neste dia (AAAA-MM-DD) ou, todo ano, neste mês («dezembro»); vazio, entra já."},
+                      "sem_pressa": {"type": "boolean", "description": "true: a casa quer comprar um dia, sem pressa; fica fora do total e do Roteiro."},
+                      "quem_pediu": {"type": "string", "description": "O nome de quem pediu para pôr, se a pessoa disse."},
                       "e_o_mesmo": {"type": "string", "description": "O nome do item que já está na lista, quando a pessoa disse que é o mesmo: fica só ele."},
                       "sao_dois": {"type": "boolean", "description": "true quando a pessoa disse que são dois itens diferentes: entra como outro item."},
                       "lista": {"type": "string", "description": "O nome da lista pronta, como \"Compra semanal\" (opcional: sem dizer, vai para a lista padrão)."}},
@@ -216,11 +221,16 @@ CORRERIA_TOOLS = [
                       "nota": {"type": "boolean", "description": "true quando a foto é uma nota ou cupom de compra: devolve a loja, o dia, o total "
                                                                  "e o preço de cada item, dizendo os que estão na lista."}})},
     {"nome": "mudar_item", "titulo": "Mudar item da lista", "grava": True, "apaga": False,
-     "descricao": "Muda a quantidade de um item da lista (1 a 99), onde comprar (o setor: mercado, farmácia ou pet shop; "
-                  "automatico volta ao que o EconomIA escolhe), o nome dele, de quanto em quanto tempo ele volta e, com as listas prontas, passa o item para outra lista (sai das outras), "
+     "descricao": "Muda a quantidade de um item da lista (1 a 99), onde comprar (o setor: mercado, farmácia, pet shop ou feira, que fica sem preço; "
+                  "automatico volta ao que o EconomIA escolhe), o nome dele, quanto com a medida, o recado, de quanto em quanto tempo ele volta, quando entra na lista, o sem pressa e o acabou e, com as listas prontas, passa o item para outra lista (sai das outras), "
                   "como na lista da tela (o Selecionar muda vários: chame uma vez para cada item).",
      "entrada": schema._obj({"produto": schema.DO_ITEM, "quantidade": {"type": "integer", "minimum": 1, "maximum": 99},
-                      "setor": {"type": "string", "enum": ["mercado", "farmacia", "petshop", "automatico"]},
+                      "quanto": {"type": "string", "description": "Quanto comprar, com a medida: «1,5 kg», «600 g», «2 dúzias». Em unidades inteiras, a quantidade."},
+                      "recado": {"type": "string", "maxLength": 200, "description": "Um recado para quem vai comprar: «o da tampa azul», «bem maduro»."},
+                      "a_partir": {"type": "string", "description": "Só entra na lista neste dia (AAAA-MM-DD) ou, todo ano, neste mês («dezembro»); vazio, entra já."},
+                      "sem_pressa": {"type": "boolean", "description": "true: a casa quer comprar um dia, sem pressa; fica fora do total e do Roteiro."},
+                      "acabou": {"type": "boolean", "description": "true: o item que estava em casa acabou (ou o que esperava é para já), e volta para comprar."},
+                      "setor": {"type": "string", "enum": ["mercado", "farmacia", "petshop", "feira", "automatico"]},
                       "lista": {"type": "string", "description": "O nome da lista pronta para onde o item vai (só com as listas ligadas)."},
                       "novo_nome": {"type": "string", "description": "Corrige o nome do item, com a marca ou o tamanho; as compras continuam com ele."},
                       "volta_a_cada": {"type": "integer", "minimum": 0, "maximum": 365, "description": "De quanto em quanto tempo o item volta (a Reposição dele); 0 tira."},
@@ -287,6 +297,9 @@ CORRERIA_TOOLS = [
                       "beneficios_a_cada_dias": {"type": "integer", "minimum": 0, "maximum": money.EVERY_LIMIT},
                       "avisar_lojas_novas": {"type": "boolean"}, "avisar_beneficios_novos": {"type": "boolean"},
                       "mercados_que_entregam": {"type": "boolean"}, "distancia_entrega_km": {"type": "number", "minimum": 1, "maximum": region.DELIVERY_MAX},
+                      "dias_de_mercado": {"type": "array", "items": {"type": "string"}, "description": "Os dias da semana em que a casa vai ao mercado, como sábado."},
+                      "dias_de_feira": {"type": "array", "items": {"type": "string"}, "description": "Os dias da feira: nela, o que se compra na feira sobe para o alto da lista."},
+                      "quem_so_pede": {"type": "array", "items": {"type": "string"}, "description": "Os nomes de quem só pede: o que põem na lista espera o sim de outra pessoa."},
                       "avisar_item_que_baixou": {"type": "boolean"}, "avisar_quando_baixar_pct": {"type": "integer", "minimum": 1, "maximum": 90, "description": "Quanto abaixo da média o item precisa estar."}, "icms_do_remedio": {"type": "string", "description": "Como «20,5». Vazio: o da tabela."}})},
     {"nome": "esconder_oferta", "titulo": "Esconder uma oferta", "grava": True, "apaga": False,
      "descricao": "Esconde uma oferta (o Esconder da tela: vai para Escondidas) pelo produto e, se houver mais de uma, a loja; com "

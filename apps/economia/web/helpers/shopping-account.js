@@ -1,7 +1,8 @@
 /* A conta da compra, uma só: para cada item, o que levar, quantos, em qual loja e quanto dá; para a lista, as lojas e o total. A mesma do
    app/services/shopping_account.py, que responde à Conversa, ao CorrerIA e ao sensor: mudou uma, mude a outra (o tests/test_same_bill.py compara as duas). */
+import { priceTimes, amountTxt } from "./how-much.js";
 import { G } from "../core/state.js";
-import { qtyOf, timesOf } from "../screens/compare.js";
+import { timesOf } from "../screens/compare.js";
 import { choiceOf, costOf, orderLines, pricesOf, rightOnes, storeMeasure, sumOf } from "./price-math.js";
 
 var FIRST_ONES = 16;  // as lojas que mais aparecem com bom preço; a mais barata de cada item entra sempre, também fora delas
@@ -10,12 +11,12 @@ var MAX_SETS = 8000;  // até quantas combinações de lojas a conta olha uma a 
 /* O que levar de um item: n unidades, e p, onde, do mais barato ao mais caro; com uma escolha da pessoa (o es), só ela. y é onde a conta põe o item, e v,
    quanto dá. Vale a quantidade pedida: o pacote que compensa mais é uma sugestão (o pack-offer.js), e não entra na conta. */
 export function takeOf(it, prices){
-  var all = prices || pricesOf(it.produto, qtyOf(it)), es = choiceOf(it, all), n = timesOf(it, es), p = es ? [es.y] : rightOnes(all), y = p[0] || null;
+  var all = prices || pricesOf(it.produto, priceTimes(it)), es = choiceOf(it, all), n = timesOf(it, es), p = es ? [es.y] : rightOnes(all), y = p[0] || null;
   return {it:it, n:n, p:p, es:es, y:y, v:y ? costOf(y, n) : 0};
 }
 /* Onde sai o item e por quanto, na linha da lista resumida */
 export function takeTxt(t){
-  return [!t.es && storeMeasure(t.it.produto), t.n > 1 && t.n + ' ×', G[t.y.id].nome, t.es && t.es.emb].filter(Boolean).join(' · ');
+  return [!t.es && storeMeasure(t.it.produto), amountTxt(t.it, t.n), G[t.y.id].nome, t.es && t.es.emb].filter(Boolean).join(' · ');
 }
 
 /* A compra nestas lojas: cada item na mais barata delas */

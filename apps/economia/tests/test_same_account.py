@@ -67,7 +67,7 @@ class SameAccount(Scenario):
                 self.assertEqual(there["resumida"], rows[0] if rows else [], name)
                 self.assertEqual((item_record.pace(item) or {}).get("media"), there["ritmo"], name)
                 chosen += mine["escolha"]
-            plan, there = shopping_account.itinerary(book, only_missing=False), screen["roteiro"]
+            plan, there = shopping_account.itinerary(book), screen["roteiro"]
             self.maxDiff = 2000
             self.assertEqual(sorted([x["item"]["produto"], x["item"]["n"], x["loja"]["loja"], x["valor"]] for x in plan["linhas"]), sorted(there["linhas"]))
             self.assertEqual((plan["total"], len(plan["fora"]), len(plan["sem_preco"])), (there["total"], there["fora"], there["sem"]))
