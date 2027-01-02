@@ -49,6 +49,7 @@ import "./components/selection.js";
 import "./screens/paid-price.js";
 import "./screens/list-item.js";
 import "./screens/list-events.js";
+import "./screens/clear-prices.js";
 import "./screens/list-photo.js";
 import "./components/suggestions.js";
 import "./screens/flyers.js";

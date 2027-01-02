@@ -75,7 +75,7 @@ import threading
 import urllib.request
 from shared import voice_input
 
-from services import purchase_photos
+from services import cleared_prices, purchase_photos
 from services import charts_economia as charts
 from ai import conversation, meaning, memory, reading, requests_economia as requests, speech, usage
 from assistant import run as assistant_run
@@ -953,7 +953,7 @@ class Panel(Request):
             if datum is None:
                 return None
             try:
-                return self.submit(200, shopping_list.clear_item_price((datum or {}).get("produto")))
+                return self.submit(200, cleared_prices.answer(datum or {}))
             except ValueError as e:
                 return self.submit(400, {"erro": str(e)})
         if route == "/api/avaliar":  # O Avaliar (de_novo: pergunta outra vez, mesmo com a guardada)

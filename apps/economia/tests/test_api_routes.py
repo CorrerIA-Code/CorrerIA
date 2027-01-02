@@ -380,7 +380,8 @@ class Config(RouteList):
         stored = (S.SIMILAR, S.SEARCHED_ONES, S.BRANDS, S.SIMILAR_FILE)
         for file in stored:
             S.write_json(file, {"leite integral": {"x": 1}, "cafe pilao 500 g": {"x": 2}})
-        self.assertEqual(self.asks("POST", "/api/limpar-preco", {"produto": "  Leite   integral "}), (200, {"ok": True, "produto": "Leite integral"}))
+        st, r = self.asks("POST", "/api/limpar-preco", {"produto": "  Leite   integral "})
+        self.assertEqual((st, r["ok"], r["produto"]), (200, True, "Leite integral"))
         of = S.read_json(S.OFFERS)
         self.assertEqual([i["produto"] for i in of["lista"]], ["Café Pilão 500 g"])
         self.assertEqual(of["relatorio"], {"sem_preco": ["Arroz"], "sugestoes": {"Arroz": ["Arroz 5 kg"]}})

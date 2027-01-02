@@ -5,16 +5,12 @@ from datetime import datetime
 
 from ai import meaning
 from assistant import common
-from data import config, files as data_files
+from data import config
 from helpers import dates, text_economia as text
-from matching import loose, vocabulary
-from search import brands, silent_stores
+from matching import vocabulary
 from services import item_record, restock
-import settings
-import state
 from stores import direct as stores_direct
 from assistant import schema
-from shared.text_sizes import NAME
 
 
 def match_item(it, names):
@@ -78,43 +74,6 @@ def pace_info(item):
 
 def list_names(cfg):
     return [config.name_of_item(i) for i in (cfg.get("lista") or []) if config.name_of_item(i)]
-
-
-def clear_item_price(product):
-    """Limpa os preços e o histórico de busca de um item para voltar a ficar 'Sem preço'."""
-    name = " ".join(str(product or "").split())[:NAME]
-    k = text.norm(name)
-    if not k:
-        raise ValueError("Mande o produto.")
-    of = data_files.read_json(settings.OFFERS, {}) or {}
-    if isinstance(of, dict):
-        changed = False
-        if isinstance(of.get("lista"), list):
-            new_one = [i for i in of["lista"] if text.norm((i or {}).get("produto") or "") != k]
-            if len(new_one) != len(of["lista"]):
-                of["lista"] = new_one
-                changed = True
-        rel = of.get("relatorio")
-        if isinstance(rel, dict):
-            if isinstance(rel.get("sem_preco"), list):
-                sp = [x for x in rel["sem_preco"] if text.norm(x) != k]
-                if len(sp) != len(rel["sem_preco"]):
-                    rel["sem_preco"] = sp
-                    changed = True
-            if isinstance(rel.get("sugestoes"), dict):
-                sugs = {sk: sv for sk, sv in rel["sugestoes"].items() if text.norm(sk) != k}
-                if len(sugs) != len(rel["sugestoes"]):
-                    rel["sugestoes"] = sugs
-                    changed = True
-        if changed:
-            data_files.write_json(settings.OFFERS, of)
-    for file in (loose.SIMILAR, silent_stores.SEARCHED_ONES, brands.BRANDS, state.SIMILAR_FILE):
-        reg = data_files.read_json(file, {}) or {}
-        if isinstance(reg, dict):
-            new_record = {rk: rv for rk, rv in reg.items() if text.norm(rk) != k}
-            if len(new_record) != len(reg):
-                data_files.write_json(file, new_record)
-    return {"ok": True, "produto": name}
 
 
 def _singularize(w):

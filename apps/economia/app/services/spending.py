@@ -4,7 +4,7 @@ import re
 import secrets
 import threading
 
-from data import config, files as data_files
+from data import files as data_files
 from helpers import dates, money, text_economia as text
 from services import item_record
 from services.number_options import history_since

@@ -53,7 +53,7 @@ Em cada item da lista:
 - **− e +** escolhem quantas unidades (de 1 a 99). O total, a economia e o Roteiro contam a quantidade. Online, o frete é um só para todas, e a loja mais barata pode mudar com a quantidade.
 - **Comprei hoje**: com **Desfazer** e **Quanto pagou?**.
 - **Buscar item**, no que ficou sem preço, ou **Buscar de novo**. Dá para tocar em vários: o que não começa na hora fica **Na fila**. No **Buscar ofertas**, a IA procura 8 dos itens sem preço, e o aviso do fim diz quantos ficaram de fora.
-- **Tirar da lista** põe o item no **Histórico**, com as compras; um toque ali traz de volta. **Limpar lista**, no fim, tira todos, com **Desfazer**. O item que volta fica **Sem preço** até uma busca nova. Nada sai do **Histórico** sozinho: para achar um item antigo, escreva o nome em **Item**.
+- **Tirar da lista** põe o item no **Histórico**, com as compras; um toque ali traz de volta. **Limpar lista**, no fim, tira todos, com **Desfazer**. O item que volta fica **Sem preço** até uma busca nova. O **X** ao lado do preço limpa os preços daquele item em todas as lojas, e o **X** de um item do **Histórico** apaga as compras dele: os dois com **Desfazer**. Nada sai do **Histórico** sozinho: para achar um item antigo, escreva o nome em **Item**.
 
 **Quanto pagou?** vem com a loja e o preço que a lista mostra e as lojas em botões. Com 2 ou mais, o preço é o de cada um. Ele vai para o **Histórico de preços** e para os gastos. A loja pode ficar em branco. Sem conexão, ele espera no aparelho e conta uma vez só, mesmo que a resposta se perca no caminho. O mesmo item em duas lojas no mesmo dia são duas compras.
 
@@ -556,10 +556,9 @@ Só para quem já tem a chave de desenvolvedor: o Mercado Livre recusa os cadast
 
 Em **Mais › Gráficos**. Cada um responde uma pergunta, com uma frase em verde no que está bom e em vermelho no que pede atenção.
 
-- **Pago acima do menor preço**: as compras dos últimos 12 meses que saíram no menor preço do dia (até 2% acima) e as outras, quanto você pagou a mais e em quais itens.
-- **Economia de verdade**: o que você pagou contra a média das lojas no mesmo dia, na mesma unidade.
+- **Pago acima do menor preço**: as compras dos últimos 12 meses que saíram no menor preço do dia (até 2% acima) e as outras, quanto você pagou a mais, vezes quantos vieram, e em quais itens.
+- **Economia de verdade**: o que você pagou contra a média das lojas no mesmo dia, na mesma unidade, vezes quantos vieram.
 - **Gasto por mês e por loja**: as 3 lojas onde você mais gasta e as **Outras**, contra a média dos 3 meses antes. A compra que você anotou e a nota dela contam uma vez, mesmo com a loja escrita de dois jeitos: a nota com o mesmo total ou os mesmos itens no mesmo dia. Dali em diante, o EconomIA já sabe qual loja é aquela razão social.
-- **Pago a mais** e **Economia de verdade** contam quantas unidades vieram em cada compra.
 - **A inflação da sua casa**: o preço dos mesmos itens no último ano e o que mais puxou. O que você compra mais pesa mais. Aparece com 3 itens com preço em 2 meses.
 - **Reposição: real × planejada**: os itens com 2 compras ou mais. O que acaba antes fica em vermelho: diminua o intervalo.
 - **Combustível** (com os **Postos**): a gasolina e o etanol na sua cidade. Embaixo, qual dos dois abastecer no seu carro (o número fica em **Mais › Configurações › Opções › Combustíveis**).

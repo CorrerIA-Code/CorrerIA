@@ -1,13 +1,14 @@
 /* Lista: os cliques. */
+import { clearsPrices } from "./clear-prices.js";
 import { searchPrice } from "../api/search.js";
-import { errorMsg, toast } from "../api/server.js";
-import { SIMILAR, SEARCHED_ONES, searchItem } from "../components/nav.js";
+import { toast } from "../api/server.js";
+import { searchItem } from "../components/nav.js";
 import { changeList } from "../components/selection.js";
 import { openPhotoLb } from "../components/window.js";
 import { $, arr } from "../core/boot.js";
 import { everything } from "../core/navigation.js";
 import { save } from "../core/save.js";
-import { D, G, MODE, DEPARTMENTS, state } from "../core/state.js";
+import { G, DEPARTMENTS, state } from "../core/state.js";
 import { brDate, daysUntil, norm } from "../helpers/format.js";
 import { isChoice, isYes, sameQ, itemOf, inSector, itemName, departmentOf, swapForSimilar } from "../helpers/price-math.js";
 import { travar } from "../shared/lit.js";
@@ -98,30 +99,7 @@ $('wish').addEventListener('click', function(e){
     everything(); return;
   }
   if (b.dataset.desescolher != null){ togglesChoice(b.dataset); return; }
-  if (b.dataset.limparPreco != null){
-    var il = state.lista[Number(b.dataset.limparPreco)];
-    if (!il) return;
-    var prodL = il.produto, kL = norm(prodL);
-    var clearLocal = function(){
-      var hadEsc = state.lista.filter(function(it){ return norm(it.produto) === kL && it.escolha; }).map(function(it){ return delete it.escolha; }).length;
-      if (D && Array.isArray(D.lista)) D.lista = D.lista.filter(function(it){ return norm(it.produto) !== kL; });
-      if (D && D.relatorio){
-        if (Array.isArray(D.relatorio.sem_preco)) D.relatorio.sem_preco = D.relatorio.sem_preco.filter(function(x_){ return norm(x_) !== kL; });
-        if (D.relatorio.sugestoes) Object.keys(D.relatorio.sugestoes).forEach(function(sk){ if (norm(sk) === kL) delete D.relatorio.sugestoes[sk]; });
-      }
-      [SIMILAR, SEARCHED_ONES, SAVED_YES].forEach(function(m_){ if (m_) Object.keys(m_).forEach(function(rk){ if (norm(rk) === kL) delete m_[rk]; }); });
-      if (hadEsc) save(false);
-      everything();
-      toast('Preços limpos: ' + prodL);
-    };
-    if (MODE === 'addon'){
-      fetch('api/limpar-preco', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({produto:prodL})})
-        .then(function(r){ return r.json().then(function(j){ if (!r.ok) throw new Error(j.erro || 'Não consegui limpar. Tente de novo.'); return j; }); })
-        .then(clearLocal)
-        .catch(function(err){ toast(errorMsg(err)); });
-    } else clearLocal();
-    return;
-  }
+  if (b.dataset.limparPreco != null){ var il = state.lista[Number(b.dataset.limparPreco)]; if (il) clearsPrices(il.produto); return; }
   if (b.dataset.verFoto){ openPhotoLb(b.dataset.verFoto, b.dataset.verTit || '', b.dataset.verSub); return; }
   if (b.dataset.buscapreco != null){ searchPrice(state.lista[Number(b.dataset.buscapreco)].produto); return; }
   if (b.dataset.buscaitem != null){ searchItem(state.lista[Number(b.dataset.buscaitem)].produto); return; }

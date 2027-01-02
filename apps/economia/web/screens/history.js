@@ -1,4 +1,5 @@
 /* O histórico da lista. */
+import { changeList } from "../components/selection.js";
 import { toast } from "../api/server.js";
 import { $, arr } from "../core/boot.js";
 import { tidiesTiles } from "../core/new-from-correria.js";
@@ -83,7 +84,11 @@ $('histBtn').addEventListener('click', function(){ if (!HIST_OPEN) closePanels('
 $('new-item').addEventListener('input', function(){ if (HIST_OPEN) renderHist(); });
 $('hist-list').addEventListener('click', function(e){
   var rm = e.target.closest('[data-hist-rm]');
-  if (rm){ var t = state.historico[Number(rm.dataset.histRm)]; state.historico.splice(Number(rm.dataset.histRm), 1); save('"' + t.produto + '" saiu do histórico'); renderHist(); return; }
+  if (rm){
+    var t = state.historico[Number(rm.dataset.histRm)]; if (!t) return;
+    changeList(function(){ state.historico.splice(state.historico.indexOf(t), 1); return '"' + t.produto + '" saiu do histórico'; });  // as compras dele voltam no Desfazer
+    return;
+  }
   var b = e.target.closest('[data-hist]'); if (!b) return;
   var h = state.historico[Number(b.dataset.hist)]; if (!h) return;
   if (goesOnList(h.produto) === null){ toast(byBlocked()); return; }
