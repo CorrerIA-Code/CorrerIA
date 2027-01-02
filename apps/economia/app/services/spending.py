@@ -46,6 +46,8 @@ def _note_paid(product, data, price, store, count):
 # prazo que a casa escolheu. A fonte «nota» é o total de uma nota lida; «item», um preço pago (o comprei); «compra», o total de uma compra de vários itens (o
 # Comprar agora). lojas: {a razão social da nota: a loja como a casa a chama}. pedidos: {o carimbo da tela: o id}, para o que chega duas vezes.
 # No mesmo dia e loja, a nota vale pelo todo (graficos.gasto). Sem o registro, ele começa dos preços pagos. Nunca segura o pedido.
+# quem leva o gasto a outro módulo (o house_expenses.py): gid(fonte) dá o número da compra lá; wrote(), depois de cada gravação do registro
+FOLLOWERS = {"gid": lambda _source: "", "wrote": lambda: None}
 EXPENSES = os.path.join(settings.DATA, "gastos.json")
 
 
@@ -115,6 +117,9 @@ def _expense_record(data, store, total, source, product="", products=None):
             store = str(before[0].get("loja") or "")
         new_item = {"loja": store, "total": round(float(total), 2), "fonte": source, **({"produto": str(product)[:NAME]} if product else {}),
                     **({"produtos": products} if products else {})}
+        gid = FOLLOWERS["gid"](source)
+        if gid:
+            new_item["gid"] = gid
         they_leave = _meets_receipt(g, es, new_item)
         store = new_item["loja"]
         if source == "nota" and any(e.get("fonte") == "nota" and text.norm(e.get("loja")) == text.norm(store) and e.get("total") == round(total, 2) for e in es):
@@ -129,6 +134,7 @@ def _expense_record(data, store, total, source, product="", products=None):
 def _expenses_write(g, today):
     cutoff = history_since(today)
     data_files.write_json(EXPENSES, {**g, "versao": 1, "dias": {d: g["dias"][d] for d in sorted(g["dias"]) if d >= cutoff}}, mode=0o600)
+    FOLLOWERS["wrote"]()
 
 
 # O «Quanto pagou?» do Comprei hoje e do Comprar agora (POST /api/pago). De um item, o preço de cada um e o gasto, vezes a quantidade; de

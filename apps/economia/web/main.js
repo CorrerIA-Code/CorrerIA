@@ -135,6 +135,7 @@ import "./screens/restock-rhythm.js";
 import "./screens/restock-list.js";
 import "./screens/to-restock.js";
 import "./screens/settings-extras.js";
+import "./screens/expense-option.js";
 import "./screens/restock-form.js";
 import "./screens/item-back.js";
 import "./screens/stores.js";

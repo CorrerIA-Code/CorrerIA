@@ -349,3 +349,5 @@ html:not(.no-ai) .only-no-ai{display:none!important}
 .dog-grams .lbl-t{font-size:14px;margin-bottom:7px;color:var(--muted)}
 #dogs-size > .hint{margin-top:8px}
 .keep-days .people{align-items:end;margin-top:14px}
+.expense-cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.expense-cats label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--muted)}

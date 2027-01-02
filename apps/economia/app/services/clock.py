@@ -8,7 +8,7 @@ from typing import Callable, NamedTuple
 from ai import usage
 from data import config
 from helpers import dates
-from integrations import home_assistant, inventory, sensors
+from integrations import home_assistant, house_expenses, inventory, sensors
 from search import on_its_own
 from services import away, fuel, generics, list_sync, notices, restock, restock_rhythm
 import settings
@@ -50,6 +50,7 @@ TASKS = (
     Task("tabela da Anvisa", after(generics, "cmed_right_away")),
     Task("sensores da lista", after(sensors, "sensors_iteration")),
     Task("o InventarIA", _waiting_purchase),
+    Task("as compras no GerencIA", after(house_expenses, "settle_expenses")),
 )
 # à parte: uma tarefa lenta das outras não atrasa a lista do Home Assistant
 LIST = (Task("lista do Home Assistant", after(list_sync, "sync_and_note")),)

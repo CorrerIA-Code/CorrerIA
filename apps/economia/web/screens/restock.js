@@ -1,4 +1,5 @@
 /* A reposição. */
+import { renderExpenseOp } from "./expense-option.js";
 import { renderAway } from "./away.js";
 import { lookAhead } from "../helpers/next-trip.js";
 import { restockUpcoming, RESTOCK_KEPT, restockSources, consOf, postponedTo, repFromName } from "../helpers/restock-days.js";
@@ -85,7 +86,7 @@ export function renderRestockOptions(){
   if (!$('option-rep-cron')) return;
   $('option-recipes').checked = state.repor.memoria;
   $('option-rep-enters').checked = state.repor.entra;
-  renderLimitOp(); renderHomeOp(); renderAllergyOp(); renderGenericOp(); renderPhotosOp();
+  renderLimitOp(); renderExpenseOp(); renderHomeOp(); renderAllergyOp(); renderGenericOp(); renderPhotosOp();
   var f = restockSources();
   [['cronologia', 'option-rep-cron', 'remédio', 'remédios', 'O CronologIA não está nesta casa.', 'Os remédios do CronologIA entram na escolha da Reposição.'],
    ['inventario', 'option-rep-inv', 'consumível', 'consumíveis', 'O InventarIA não está nesta casa.', 'Os consumíveis do InventarIA entram na escolha da Reposição.']].forEach(function(x){

@@ -478,6 +478,14 @@ Ligue **Limite do mercado** em **Mais › Configurações › Opções › Lista
 
 Contam os itens das paradas em mercado e os do online que não são de farmácia nem de pet shop. Se passa do limite, **Deixar para depois** mostra primeiro o que dura mais: marque e toque em **Tirar da lista**. Num pedido online, o frete só sai da conta com o último item dele. A compra entra na conta quando o gasto for lançado no GerencIA.
 
+### A compra vira gasto no GerencIA
+
+Ligue **A compra vira gasto** em **Mais › Configurações › Opções › Lista de compras** (desligado de início). O que você responde no **Quanto pagou?** entra no GerencIA como gasto, na categoria da loja. A categoria de cada tipo de loja o EconomIA acha pelo nome, e dá para trocar ali mesmo.
+
+- Corrigiu o preço, desfez ou apagou a compra? O gasto de lá muda junto.
+- GerencIA fechado: o gasto fica guardado e vai quando ele voltar.
+- A nota fiscal fica de fora: quem a lê, o InventarIA ou o CorrerIA, já lança o gasto.
+
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/store.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Lojas
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/lojas.webp" width="260" alt="As Lojas"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/loja-acoes.webp" width="260" alt="As ações de uma loja"></p>

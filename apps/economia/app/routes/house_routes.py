@@ -1,5 +1,6 @@
 """O que a tela lê por um endereço só: cada rota e a função que responde, com o que veio no endereço e quem pede."""
 from data import config, files as data_files
+from integrations import house_expenses
 from routes import purchase_routes
 from services import dog_food, generics, keeping, person_view, season, swaps, tastes
 import settings
@@ -16,4 +17,9 @@ def care_read(query, who):
     return {"epoca": season.season_for_screen(generics.home_state_code(config.load_config())), "validade": {k: keeping.KEEPING[k] for k in ("tipos", "outro", "nunca")}, "racao": dict(dog_food.DOGS)}
 
 
-READS = {"/api/cuidados": care_read, "/api/compras": purchase_routes.purchases_read, "/api/trocas": swaps_read}
+def expense_read(_query, _who):
+    """A opção A compra vira gasto: as categorias do GerencIA e a de cada tipo de loja."""
+    return house_expenses.expense_option()
+
+
+READS = {"/api/gasto": expense_read, "/api/cuidados": care_read, "/api/compras": purchase_routes.purchases_read, "/api/trocas": swaps_read}

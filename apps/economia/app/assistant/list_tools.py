@@ -274,7 +274,7 @@ def _bought_one(a, cfg, cons, notify):
     item, did_pay = cfg["lista"][i], ""
     if total:  # o preço vale também para uma compra já anotada: a nota chegou depois
         done["pagos"] = [spending.pay_item(done["produto"], data, store, total, price, n or round(total / price, 3))]
-        did_pay = _paid_txt(total, price, n, weight, store)
+        did_pay = _paid_txt(total, price, n, weight, store) + (" O EconomIA já lança este gasto no GerencIA: não lance de novo." if restock.restock_enabled(cfg, "gasto") else "")
     if data == today:
         purchase_record.remember(done)
     changed = done["nova"] or done["listas"] or done.get("rep")

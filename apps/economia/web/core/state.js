@@ -276,6 +276,7 @@ export function normalizes(c){
       return r;
     }),
     repor: {fora:awayOf((c.repor || {}).fora), entra:(c.repor || {}).entra === true, cronologia:(c.repor || {}).cronologia === true, inventario:(c.repor || {}).inventario === true, memoria:(c.repor || {}).memoria === true, sair:(c.repor || {}).sair === true,
+      gasto:(c.repor || {}).gasto === true, gasto_cats:(function(o){ var out = {}; ['mercados', 'farmacias', 'petshops', 'online'].forEach(function(k){ if (o && typeof o === 'object' && o[k]) out[k] = String(o[k]).slice(0, 80); }); return out; })((c.repor || {}).gasto_cats),
       limite:(c.repor || {}).limite === true, limite_cat:String((c.repor || {}).limite_cat || '').slice(0, NAME),
       casa:(c.repor || {}).casa === true, sem_casa:(c.repor || {}).sem_casa === true, sem_generico:(c.repor || {}).sem_generico === true, alergia:(c.repor || {}).alergia === true, sem_alergia:(c.repor || {}).sem_alergia === true, generico:(c.repor || {}).generico === true, fotos:(c.repor || {}).fotos === true,
       icms:/^\d{1,2}(\.\d)?$/.test(String((c.repor || {}).icms || '')) ? String(c.repor.icms) : undefined},  // o do remédio, no lugar do da tabela

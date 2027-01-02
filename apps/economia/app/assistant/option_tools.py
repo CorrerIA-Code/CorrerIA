@@ -93,7 +93,7 @@ HOUSE = (
     _house_option("backup_sozinho", "backup_auto", start=True))
 RESTOCKING = (
     _switch("remedios_do_cronologia", "repor", "cronologia"), _switch("consumiveis_do_inventario", "repor", "inventario"), _switch("reposicao_entra_sozinha", "repor", "entra"),
-    _switch("receitas_do_memoria", "repor", "memoria"), _switch("limite_do_mercado", "repor", "limite"), _switch("ja_tem_em_casa", "repor", "casa", read=lambda cfg: restock.restock_enabled(cfg, "casa")),
+    _switch("receitas_do_memoria", "repor", "memoria"), _switch("limite_do_mercado", "repor", "limite"), _switch("compra_vira_gasto", "repor", "gasto"), _switch("ja_tem_em_casa", "repor", "casa", read=lambda cfg: restock.restock_enabled(cfg, "casa")),
     _switch("alergias_da_familia", "repor", "alergia", read=food_rules.switched), _switch("remedio_mais_barato", "repor", "generico", read=lambda cfg: restock.restock_enabled(cfg, "generico")),
     _switch("foto_do_que_compram", "repor", "fotos"), _switch("hora_de_sair_do_cronologia", "repor", "sair"))
 OUTSIDE = (
