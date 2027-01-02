@@ -10,7 +10,9 @@ import sys
 
 NAME = os.environ.get("BROWSER", "")
 PERMISSIONS = {"geolocation", "notifications"}  # as que os três têm
-# no celular, o módulo só aceita o foco num campo que a pessoa tocou (o phone-keyboard.js), e o fill() destes dois põe o foco sem tocar
+# o microfone e a câmera de mentira do Firefox, como as opções do Chromium; o WebKit do Playwright não tem nenhum
+FAKE_DEVICES = {"media.navigator.streams.fake": True, "media.navigator.permission.disabled": True}
+# no celular, o módulo só aceita o foco num campo que a pessoa tocou (o phone-keyboard.js), e o fill() e o press() destes dois põem o foco sem tocar
 TOUCH = "(e) => e.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true }))"
 
 
@@ -21,7 +23,8 @@ def swap(api):
         setattr(cls, method, lambda self, *args, **options: original(self, *args, **clean(options)))
 
     def launch(options):
-        return {k: v for k, v in options.items() if k not in ("args", "channel", "ignore_default_args", "chromium_sandbox")}
+        options = {k: v for k, v in options.items() if k not in ("args", "channel", "ignore_default_args", "chromium_sandbox")}
+        return {**options, "firefox_user_prefs": FAKE_DEVICES} if NAME == "firefox" else options
 
     def context(options):
         if NAME == "firefox":
@@ -38,12 +41,15 @@ def swap(api):
     api.BrowserContext.grant_permissions = lambda self, permissions, **options: grant(self, [p for p in permissions if p in PERMISSIONS], **options)
 
     if api.__name__ == "playwright.sync_api":
-        fill = api.Locator.fill
+        def touched(method):
+            original = getattr(api.Locator, method)
 
-        def touched(self, value, **options):
-            self.evaluate(TOUCH, timeout=options.get("timeout"))
-            fill(self, value, **options)
-        api.Locator.fill = touched
+            def write(self, value, **options):
+                self.evaluate(TOUCH, timeout=options.get("timeout"))
+                original(self, value, **options)
+            setattr(api.Locator, method, write)
+        for method in ("fill", "press", "press_sequentially", "type"):
+            touched(method)
 
 
 class Finder(importlib.abc.MetaPathFinder):
