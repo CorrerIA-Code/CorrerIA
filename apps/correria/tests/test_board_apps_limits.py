@@ -3,7 +3,7 @@ import datetime
 import json
 import unittest
 
-from board import apps as Q, leisure
+from board import apps as Q, leisure, lines
 
 DAY = datetime.date(2026, 11, 9)  # uma segunda-feira
 NOW = datetime.datetime(2026, 11, 9, 12, 0, tzinfo=datetime.timezone.utc)
@@ -38,6 +38,13 @@ class EightLines(unittest.TestCase):
         rows = Q._do_app("resolvia", self.app(8, 13), filter_sel=every)
         self.assertEqual(names(rows), [f"Tarefa {k}" for k in range(7)] + ["Pode haver mais: veja no ResolvIA"])
         self.assertEqual(names(Q._do_app("resolvia", self.app(9, 20), filter_sel=every))[-1], "E mais 2")
+
+    def test_the_ninth_line(self):
+        """Nove linhas viram sete e «E mais 2»; uma a menos que o módulo disse ter já é uma lista cortada; zero reais não é negativo."""
+        rows = [{"nome": str(n)} for n in range(9)]
+        self.assertEqual((names(lines._with_more(rows[:8])), names(lines._with_more(rows))), (list("01234567"), [*"0123456", "E mais 2"]))
+        self.assertEqual([lines._did_cut({"linhas": [{"texto": "a"}], "total": n}) for n in (1, 2)], [False, True])
+        self.assertEqual([lines._brl(v) for v in (0, -.5, 1234.5)], ["R$ 0,00", "-R$ 0,50", "R$ 1.234,50"])
 
     def test_the_news_of_the_topics(self):
         """Oito novidades cabem inteiras; com nove, sete e o «E mais 2», e cada assunto com ao menos uma."""
