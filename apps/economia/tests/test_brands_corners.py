@@ -114,6 +114,27 @@ class Brands(unittest.TestCase):
         (cat, _), = blended
         self.assertEqual((cat["id"], cat["lojas"][0]["site"]), ("farmacias", "https://sol.example"))
 
+    def test_what_is_kept(self):
+        """O arquivo só crescia, e era lido inteiro a cada foto: 14 MB com 150 itens. Agora sai o que passou de um mês e o que a casa não tem mais."""
+        ago = lambda days: (datetime.now(timezone.utc) - timedelta(days=days)).isoformat()  # noqa: E731
+        row = lambda fid: {"linhas": [{"foto": fid}], "fotos": {fid: f"https://sol.example/{fid}.jpg"}}  # noqa: E731
+        self.S.write_json(self.B.BRANDS, {"leite": {"em": ago(29), **row("a")}, "arroz": {"em": ago(31), **row("b")}, "feijao": {"em": ago(2), **row("c")}, "sal": {"em": ago(0.5), **row("d")},
+                                          "cha": {"em": ago(20), **row("e")}, "cafe": {"em": ago(20), **row("f")}, "torta": 3})
+        cfg = {"lista": [{"produto": "Leite"}, {"produto": "Arroz"}, {"produto": "Café"}], "historico": [{"produto": "Chá"}]}
+        self.B.store_brands("Café", {"item": "Café", "em": ago(0), **row("g")}, cfg)
+        kept = self.S.read_json(self.B.BRANDS)
+        self.assertEqual((list(kept), [v for v in kept.values() if "fotos" in v]), (["leite", "sal", "cha", "cafe"], []))
+        self.assertEqual(sorted(self.S.read_json(self.B.PHOTO_URLS)), ["a", "d", "e", "g"])
+        self.B.store_brands("Café", {"item": "Café", "em": ago(0), "linhas": []}, cfg)
+        self.assertEqual(sorted(self.S.read_json(self.B.PHOTO_URLS)), ["a", "d", "e"], "a foto sai com a linha")
+
+    def test_the_photo_an_older_version_kept(self):
+        fid = "a" * 16
+        self.S.write_json(self.B.PHOTO_URLS, {})
+        self.S.write_json(self.B.BRANDS, {"cafe": {"fotos": {fid: "https://sol.example/foto.jpg"}}})
+        self.swap(self.B.web, "_data_opener", mock.Mock(open=lambda req, timeout: io.BytesIO(b"GIF89a")))
+        self.assertEqual(self.B.brand_photo(fid), (b"GIF89a", "image/gif"))
+
     def test_the_photo(self):
         webp = b"RIFF\x00\x00\x00\x00WEBP"
         self.assertEqual([self.B._photo_bytes_type(d) for d in (webp, b"<html><body>erro", b"RIFF", b"\xff\xd8\xff", b"GIF89a")], ["image/webp", None, None, "image/jpeg", "image/gif"])

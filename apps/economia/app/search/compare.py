@@ -172,8 +172,9 @@ def comparisons():
 
 
 def store_comparison(oid, datum):
-    every_one = comparisons()
-    every_one.pop(oid, None)
+    """Guarda a comparação desta oferta e tira as de mais de um mês e, depois de um dia, as das ofertas que já saíram."""
+    offers = {o.get("id") for c in (data_files.read_json(settings.OFFERS, {}) or {}).get("categorias") or [] if isinstance(c, dict) for o in c.get("ofertas") or [] if isinstance(o, dict)}
+    every_one = {k: v for k, v in comparisons().items() if k != oid and isinstance(v, dict) and dates.is_within(v.get("em"), 30 if k in offers else 1)}
     every_one[oid] = datum
     data_files.write_json(COMPARISONS, every_one)
 

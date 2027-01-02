@@ -759,7 +759,7 @@ class NoneMarked(Base):
         self.assertEqual((S.search_serpapi_shopping(self.cfg(), ["online"]), self.outside()), ([], []), "cada item gasta uma busca do plano")
         S.search_serpapi_shopping(self.cfg(mkts=["magalu"]), ["online"])
         self.assertEqual(len(self.outside()), 1)
-        S.write_json(S.SERPAPI_CACHE, {})
+        S.serpapi.forget_answers()
         self.offers({"categorias": [category("mercados", [("merc-mercado-solaris", "Mercado Solaris", 0.5)])]})
         S.search_serpapi_shopping(self.cfg(["mercados", "online"]), ["mercados", "online"])
         self.assertEqual(len(self.outside()), 2, "a loja do bairro")

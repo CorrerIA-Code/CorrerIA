@@ -1,4 +1,5 @@
 """O SerpApi no limite: a conta do mês, o que fica guardado, a nota 4, o preço de antes e as lojas do bairro. Lojas inventadas (Mercado Lua, Farmácia Luz)."""
+import os
 import unittest
 from unittest import mock
 
@@ -10,9 +11,9 @@ CFG = {"cep": CEP, "online": {"marketplaces": ["amazon", "mercadolivre"]}, "list
 class Base(OneServer):
     def setUp(self):
         S = self.S
-        self.P = S.serpapi
+        self.P, self.A = S.serpapi, S.serpapi_answers
         S.write_secrets({"serpapi": {"key": "k"}})
-        S.write_json(self.P.SERPAPI_CACHE, {})
+        self.P.forget_answers()
 
 
 class Account(Base):
@@ -30,11 +31,11 @@ class Account(Base):
     def test_testing_keeps_what_was_kept(self):
         """O Testar grava a conta do mês e não apaga os preços já guardados."""
         S = self.S
-        S.write_json(self.P.SERPAPI_CACHE, {"amazon|cafe|": {"em": 5, "dados": {"x": 1}}})
+        self.A.store("amazon|cafe|", {"x": 1})
         self.swap(self.P, serpapi_ask=lambda url, params: {"total_searches_left": 30, "searches_per_month": 100})
         self.assertEqual(self.P.serpapi_account()["usadas"], 70)
         kept = S.read_json(self.P.SERPAPI_CACHE)
-        self.assertEqual((kept["amazon|cafe|"]["dados"], kept["_conta"]["restam"]), ({"x": 1}, 30))
+        self.assertEqual((self.A.read("amazon|cafe|"), kept["_conta"]["restam"]), ({"x": 1}, 30))
 
     def test_the_answers(self):
         """Sem resultados não é erro; a frase que fala da chave é a da chave recusada."""
@@ -51,23 +52,33 @@ class Account(Base):
     def test_the_kept_answer(self):
         """Na mesma meia jornada, o preço guardado vale sem gastar outra busca; passou, pergunta de novo. E outro CEP é outra pergunta."""
         S, asked = self.S, []
-        now = self.P.time.time()
-        S.write_json(self.P.SERPAPI_CACHE, {"amazon|cafe|01001-000": {"em": now - 3600, "dados": {"organic_results": [{"title": "Café Sol"}]}}})
+        now = self.A.time.time()
+        S.write_json(self.P.SERPAPI_CACHE, {"_conta": {"mes": 100, "usadas": 7}, "velha": {"em": now - 13 * 3600, "dados": {}}, "torta": 3, "amazon|cafe|01001-000": {"em": now - 3600, "dados": {"organic_results": [{"title": "Café Sol"}]}}})
         self.swap(self.P, serpapi_ask=lambda url, params: asked.append(params.get("delivery_zip")) or {"organic_results": []})
         self.assertEqual(self.P.serpapi_amazon_products("Café", "01001-000"), [{"title": "Café Sol"}])
         self.assertEqual(asked, [])
         self.assertEqual(self.P.serpapi_amazon_products("Café", "01000-000"), [])
         self.assertEqual(self.P.serpapi_amazon_products("Café"), [])
         self.assertEqual(asked, ["01000-000", None])
-        self.assertEqual(sorted(k for k in S.read_json(self.P.SERPAPI_CACHE) if k != "_conta"), ["amazon|cafe|", "amazon|cafe|01000-000", "amazon|cafe|01001-000"])
+        self.assertEqual(len(os.listdir(self.A.ANSWERS)), 3)
+        self.assertEqual(S.read_json(self.P.SERPAPI_CACHE), {"_conta": {"mes": 100, "usadas": 9}}, "no arquivo de antes, que tinha tudo, fica só a conta do mês")
 
     def test_the_oldest_goes_out(self):
         """Cheio, sai o guardado há mais tempo, esteja onde estiver."""
-        S = self.S
-        self.swap(self.P, SERPAPI_MAX_CACHE=3)
-        S.write_json(self.P.SERPAPI_CACHE, {"b": {"em": 20}, "c": {"em": 30}, "a": {"em": 10}})
-        self.P._serpapi_store("d", {})
-        self.assertEqual(sorted(S.read_json(self.P.SERPAPI_CACHE)), ["b", "c", "d"])
+        self.swap(self.A, MOST=3)
+        now = self.A.time.time()
+        for key, age in (("b", 20), ("c", 10), ("a", 30)):
+            self.A.store(key, {"de": key}, now - age)
+        self.A.store("d", {})
+        self.assertEqual([self.A.read(k) for k in "abcd"], [None, {"de": "b"}, {"de": "c"}, {}])
+
+    def test_what_is_no_longer_good_goes_out(self):
+        """Depois de meio dia ninguém lê a resposta: ela não fica ocupando a casa."""
+        now = self.A.time.time()
+        self.A.store("b", {}, now - self.A.KEPT_FOR - 1)
+        self.assertEqual(os.listdir(self.A.ANSWERS), [])
+        self.A.store("c", {})
+        self.assertEqual(len(os.listdir(self.A.ANSWERS)), 1)
 
     def test_who_is_without_an_answer(self):
         """A consulta que só um item teve recusada não marca os outros; a chave recusada marca os que faltavam."""

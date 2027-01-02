@@ -143,7 +143,7 @@ A chamada do SDK oficial (IOP): `POST https://api-sg.aliexpress.com/sync?app_key
 
 ### SerpApi: Amazon Brasil, Google Shopping Brasil e Mercado Livre
 
-Chave e opções (`amazon`, `shopping`, `ml`) ficam em `segredos.json` sob `serpapi`. Cache de 12 h em `/data/serpapi_cache.json` (`SERPAPI_TTL`, até `SERPAPI_MAX_CACHE` = 300 itens + `_conta` com a cota mensal). `testar_serpapi` chama `GET /account` (`SERPAPI_ACCOUNT`, 0 buscas gastas) e guarda `usadas`, `restam`, `mes` e `renova`. `search_serpapi_shopping` (`engine=google_shopping`, `google_domain=google.com.br`, `gl=br`, `hl=pt`) busca preços para os marketplaces ativos e para lojas físicas acompanhadas que ainda não vieram do site (`_physical_shopping`), rodando antes das APIs diretas para que estas prevaleçam. `search_serpapi_amazon` (`engine=amazon`, `amazon_domain=amazon.com.br`, `language=pt_BR`, `delivery_zip` pelo CEP) roda quando `serpapi_amazon_enabled(cfg)` está ativa, usa frete `0` para itens Prime com assinatura `prime`, extrai link direto `/dp/<ASIN>/` e tira a Amazon da IA (`online_mkts`). `OFERTAS_SERPAPI` e `OFERTAS_SERPAPI_CONTA` trocam os endereços nos testes.
+Chave e opções (`amazon`, `shopping`, `ml`) ficam em `segredos.json` sob `serpapi`. As respostas valem 12 h e ficam uma por arquivo em `/data/serpapi/` (`serpapi_answers.py`: `KEPT_FOR`, até `MOST` = 300; o que passou sai a cada gravação); `/data/serpapi_cache.json` tem só a `_conta`, a cota do mês, e o de uma versão antiga, com tudo junto, é dividido na primeira consulta (`split`). `testar_serpapi` chama `GET /account` (`SERPAPI_ACCOUNT`, 0 buscas gastas) e guarda `usadas`, `restam`, `mes` e `renova`. `search_serpapi_shopping` (`engine=google_shopping`, `google_domain=google.com.br`, `gl=br`, `hl=pt`) busca preços para os marketplaces ativos e para lojas físicas acompanhadas que ainda não vieram do site (`_physical_shopping`), rodando antes das APIs diretas para que estas prevaleçam. `search_serpapi_amazon` (`engine=amazon`, `amazon_domain=amazon.com.br`, `language=pt_BR`, `delivery_zip` pelo CEP) roda quando `serpapi_amazon_enabled(cfg)` está ativa, usa frete `0` para itens Prime com assinatura `prime`, extrai link direto `/dp/<ASIN>/` e tira a Amazon da IA (`online_mkts`). `OFERTAS_SERPAPI` e `OFERTAS_SERPAPI_CONTA` trocam os endereços nos testes.
 
 O **Mercado Livre** (`search_serpapi_ml`, `engine=mercado_libre`, só produto novo, pelo filtro que a própria resposta diz: o `shared/python/mercado_livre_condition.py`, com os códigos no `mercado_livre_condicao.json`): roda com `serpapi_ml_enabled(cfg)` (a chave, a opção `ml` e o `mercadolivre` em `online.marketplaces`) e tira o Mercado Livre da IA. Sem a opção guardada, `serpapi_ml_option` liga só com a Amazon e o Google Shopping ligados. A propaganda (`/mclics/`, `click1.`) fica de fora, e o link sai sem o rastro do «#» (`_link_ml`). A Amazon e o Mercado Livre usam o mesmo `_search_serpapi_store`. O `_serpapi_shipping` lê o grátis com condição («em pedidos acima de R$ 79») como `carrinho`. Quando o limite acaba no meio, `_api_stopped` anota os itens que faltavam como sem resposta, e o `_what_stays` guarda o preço de antes deles, também o do Google Shopping. O **Testar agora** das duas lojas pergunta ao SerpApi (`SERPAPI_STORES`), 1 busca do plano, guardada por 12 horas.
 
@@ -751,7 +751,7 @@ em cada oferta) manda `POST api/comparar` com o `id` da oferta; o servidor acha 
   tamanho da oferta (`offer_size`: `unidade` do preço por quilo, `tamanho` ou o tamanho no nome): outro tamanho
   vale pelo preço por quilo, litro ou unidade e leva `quantidade`/`unidade`; medidas diferentes ficam de fora. Online
   conta o frete (`total_value`); frete no carrinho vira `carrinho`.
-- Guarda em `/data/comparacoes.json` (`{id: {em, produto, preco, precos}}`, todas, porque cada uma gastou a IA), que
+- Guarda em `/data/comparacoes.json` (`{id: {em, produto, preco, precos, sem_resposta}}`; sai a de mais de um mês e, depois de um dia, a da oferta que saiu), que
   o `api/estado` devolve em `comparacoes`. O `avisos` do `state.SEARCH` diz o resultado ("mais barato em Mercado Sol.", "a oferta é o menor
   preço."; sem preço nas outras lojas, nenhum aviso, só o que houve com a IA se ela falhou, 1.108.0). Sem preço, o
   `compareBlock` não mostra nada.
@@ -1131,7 +1131,7 @@ produtos, `home_list`, `filter_section`; sem nada, `relax_vtex` e `parecido`), e
 mais barato: o mesmo produto em várias lojas é uma linha (o EAN ou o `norm` do nome), com o menor preço, a loja, as lojas
 (preço, link, categoria, site), `quantidade`, `unidade` e `por_unidade` (pelo `name_size`, também no "6x1L" e no "com 30 unidades") e a foto (o
 `search_vtex` agora devolve `marca` e `foto`, o `imageUrl` do item). Ordem: a unidade da maioria primeiro, do menor preço por
-unidade. Fica em `/data/marcas.json` (`store_brands`, uma por item). «Não achei» só com alguma loja
+unidade. Fica em `/data/marcas.json` (`store_brands`, uma por item; sai a de mais de um mês e, depois de um dia, a do que não está na lista, no Histórico nem na Reposição), com os endereços das fotos à parte, em `/data/marcas_fotos.json`. «Não achei» só com alguma loja
 respondendo; sem nenhuma, `DID_NOT_REPLY`; sem loja no CEP, o aviso de Mais › Lojas. O erro fica em `BRAND_ERRORS` (o tempo
 do `ITEM_GUARD`). O `showSearch` trata a `marcas` como a `itens` (o erro fica na janela).
 

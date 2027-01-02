@@ -1,6 +1,8 @@
 """Comparar preço: uma oferta procurada nas outras lojas, como o Buscar item (primeiro os sites, a IA só quando faltam preços), sem entrar na lista.
 A loja da própria oferta fica de fora; outro tamanho vale pelo preço por quilo, litro ou unidade; o resultado fica em comparacoes.json e volta no
 api/estado."""
+from datetime import datetime, timedelta, timezone
+
 from support import Scenario, category, prod
 from fake_ha import Err
 
@@ -172,11 +174,12 @@ class Compare(Scenario):
         self.offers(dict(OFFERS, categorias=["lixo"] + OFFERS["categorias"]))
         self.assertEqual(S.find_offer("o-protetor")[0::2], ("farmacias", "Farmácia Azul"))
 
-    def test_guarda_todas(self):
-        S = self.S
-        for i in range(5):
-            S.store_comparison(f"o-{i}", {"em": f"2026-11-0{i + 1}T10:00:00-03:00", "precos": []})
-        S.store_comparison("o-2", {"em": "2026-11-09T10:00:00-03:00", "precos": []})
-        self.assertEqual(list(S.comparisons()), ["o-0", "o-1", "o-3", "o-4", "o-2"], "cada uma gastou a IA: nenhuma sai")
+    def test_what_is_kept(self):
+        """Cada uma gastou a IA: fica um mês, com a oferta ainda nas ofertas; a da que saiu, um dia."""
+        S, ago = self.S, lambda days: (datetime.now(timezone.utc) - timedelta(days=days)).isoformat()
+        self.offers({"categorias": [category("mercados", [("merc-a", "A", 1.0)], offers=[offer(f"o-{i}", "merc-a", "Café", 5, 6) for i in range(3)])]})
+        S.write_json(S.COMPARISONS, {"o-0": {"em": ago(29)}, "o-1": {"em": ago(31)}, "o-2": {"em": ago(2)}, "saiu": {"em": ago(2)}, "saiu-hoje": {"em": ago(0.5)}, "sem-dia": {}, "torta": 3})
+        S.store_comparison("o-2", {"em": ago(0), "precos": []})
+        self.assertEqual(list(S.comparisons()), ["o-0", "saiu-hoje", "o-2"])
         S.write_json(S.COMPARISONS, {})
         self.assertEqual(S.comparisons(), {})
