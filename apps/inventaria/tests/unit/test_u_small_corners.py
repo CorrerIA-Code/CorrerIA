@@ -2,12 +2,15 @@
 import os
 import unittest
 import unittest.mock as mock
+from datetime import date
 
+from _ask import ask
 from _boot import UnitBase
 
 from data import tables
 from integrations import notebook
-from services import deleted, news_settings, split_receipt as split
+from routes import manual
+from services import deleted, news_settings, photos, split_receipt as split, year_inventaria
 import settings
 
 
@@ -53,6 +56,36 @@ class Small(UnitBase):
     def test_the_state_of_the_notebook(self):
         """O estado do Notebook é o do CorrerIA, na pasta que os módulos dividem."""
         self.assertEqual(notebook.NB_STATE_FILE, os.path.join(os.path.dirname(settings.SHARE_DIR.rstrip("/")), "correria", "notebook", "estado.json"))
+
+    def test_a_photo_for_the_report(self):
+        """Até 8 MB justos; maior que isso, a foto não entra no Relatório."""
+        name = "20261104-100000-abcdef.jpg"
+        for size, goes in ((8 * 1024 * 1024, True), (8 * 1024 * 1024 + 1, False)):
+            with open(os.path.join(settings.PHOTOS_DIR, name), "wb") as f:
+                f.truncate(size)
+            self.assertEqual(bool(photos.photo_path(name)), goes, size)
+
+    def test_the_manual_with_the_search_off(self):
+        """Com a procura desligada, a resposta guardada não aparece; ligada, sim, menos a do item sem modelo."""
+        item = {"brand": "Orion", "model": "X1"}
+        kept = {"em": "2026-11-01T10:00:00", "r": {"manual": {}}, "fonte": "correria"}
+        with mock.patch.object(manual.manual_recall, "search_item", lambda iid: item), mock.patch.object(manual.web_search, "do_cache", lambda *a: dict(kept)):
+            for mode, model, found in (("correria", "X1", True), ("desligado", "X1", False), ("correria", "", False)):
+                item["model"] = model
+                with mock.patch.object(manual.manual_recall, "search_mode", lambda mode=mode: mode):
+                    self.assertEqual(ask("GET", "/api/manual?item=sal-007")[1], {**kept, "cache": True} if found else {"r": None}, (mode, model))
+
+
+class Year(unittest.TestCase):
+    def year(self, rooms, sold=()):
+        """Um item por cômodo dito, cadastrado em 2026, e as vendas do ano."""
+        names = {"a": "Sala", "b": "Cozinha"}
+        return year_inventaria.of_home([{"id": k, "name": v} for k, v in names.items()], [{"room": r, "createdAt": "2026-03-01"} for r in rooms], [{"soldAt": d} for d in sold], 2026, date(2026, 11, 4))["mais"]
+
+    def test_one_or_many(self):
+        self.assertEqual(self.year("ab", ["2026-01-02"]), ["Onde mais entrou coisa foi Cozinha: 1 item.", "1 item vendido."])
+        self.assertEqual(self.year("aab", ["2026-01-02", "2026-02-02", "2025-12-31"]), ["Onde mais entrou coisa foi Sala: 2 itens.", "2 itens vendidos."])
+        self.assertEqual(self.year("aa"), [], "um cômodo só não é notícia")
 
 
 if __name__ == "__main__":
