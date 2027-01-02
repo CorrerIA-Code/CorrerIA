@@ -10,13 +10,14 @@ import path from "node:path";
 import { tmpDir, fakeLog, ROOT } from "./_helpers.mjs";
 
 const HOME = tmpDir();
-Object.assign(process.env, { DATA_DIR: path.join(HOME, "data"), SHARE_DIR: path.join(HOME, "share", "memoria"), MEMORIA_DEV: "1", MEMORIA_URL_INTERNA: "http://exemplo:8099" });
+Object.assign(process.env, { DATA_DIR: path.join(HOME, "data"), SHARE_DIR: path.join(HOME, "share", "memoria"), MEMORIA_DEV: "1", MEMORIA_URL_INTERNA: "http://exemplo:8099", MEMORIA_MAX_IMPORT: "200" });
 for (const d of [process.env.DATA_DIR, process.env.SHARE_DIR]) fs.mkdirSync(d, { recursive: true });
 const C = await import("../rootfs/app/services/context.js");
 const W = await import("../rootfs/app/services/wiring.js");
 const N = await import("../rootfs/app/integrations/notebook-screen.js");
 const P = await import("../rootfs/app/routes/photos.js");
 const { handleReport } = await import("../rootfs/app/routes/report.js");
+const { handleImport } = await import("../rootfs/app/routes/data.js");
 const { pages } = await import("../rootfs/app/routes/ai.js");
 const { appsDialogs } = await import("../rootfs/app/integrations/app-windows.js");
 const { needsBrowser, renderedPage } = await import("../rootfs/app/integrations/rendered-page.js");
@@ -188,6 +189,15 @@ describe("as fotos e o relatório", () => {
   });
   it("os desenhos dos emojis: até três milhões de bytes", async () => {
     assert.deepEqual([await send(3_000_000), await send(3_000_001)], [200, 413]);
+  });
+
+  it("um arquivo importado do tamanho máximo ainda entra", async () => {
+    const house = JSON.stringify({ blocks: [], pages: [], app: {} });
+    for (const [size, code] of [[200, 200], [201, 413]]) {
+      const res = answer();
+      await handleImport(Object.assign(Readable.from([Buffer.from(house.padEnd(size))]), { headers: {} }), res);
+      assert.equal(res.code, code, String(size));
+    }
   });
 
   it("o relatório sai na cor da tela", () => {
