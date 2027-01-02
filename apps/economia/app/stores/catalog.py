@@ -130,12 +130,6 @@ def _shown(p):
     return dict(r, url=p.url) if p.url else r  # o link do produto, para o Abrir na loja
 
 
-def product_ld(x):
-    """Um Product do schema.org com estoque: {nome, marca, preco, disponivel} ou None."""
-    p = published_price.product(x)
-    return _shown(p) if p and p.stock is not False else None
-
-
 def produtos_publicados(html_txt):
     """Os produtos com preço e estoque que a página publica para os buscadores."""
     return [_shown(p) for p in published_price.read(html_txt).products if p.name and p.stock is not False]

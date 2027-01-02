@@ -35,29 +35,6 @@ class Asking(unittest.TestCase):
         self.swap(self.R, "ai_hubs", lambda cfg=None: [{"id": "central.a", "pesquisar": True}, {"id": "central.b"}])
         self.assertEqual([self.R.hub_research(e) for e in ("central.a", "central.b", "central.c", "ai_task.x")], [True, False, False, False])
 
-    def old_option(self, stale, conv, researches=False, token="x", api="http://supervisor/core/api"):
-        """A tarefa de IA que morava na aba Configuração do Home Assistant."""
-        asked = []
-        self.swap(self.S, "AI_OPTION", self.S.AI_OPTION)
-        self.swap(self.R.settings, "HA_API", api)
-        self.swap(self.R.settings, "AI_OPTION", self.S.DATA + "/nao-existe-" + str(len(self.log)) + stale + conv)
-        self.swap(self.R.home_assistant, "ha_token", lambda: token)
-        self.swap(self.R.central_ai, "is_central", lambda ent: ent.startswith("central."))
-        self.swap(self.R, "hub_research", lambda ent, cfg=None: researches)
-        self.swap(self.R.urllib.request, "urlopen", lambda req, timeout: asked.append(1) or io.BytesIO(json.dumps({"data": {"options": {"ai_task_entity": stale}}}).encode()))
-        self.S.write_config({"ia": {"conversa": conv} if conv else {}})
-        self.R.migrate_ai_option()
-        ai = self.S.load_config().get("ia") or {}
-        return len(asked), ai.get("conversa") or "", ai.get("busca") or ""
-
-    def test_the_option_of_before(self):
-        agent = "conversation.gemini"
-        self.assertEqual(self.old_option(agent, "central.a", researches=True), (1, "central.a", ""), "a escolhida já pesquisa")
-        self.assertEqual(self.old_option(agent, "central.b"), (1, "central.b", agent))
-        self.assertEqual(self.old_option("ai_task.x", ""), (1, "ai_task.x", ""))
-        self.assertEqual(self.old_option("ai_task.x", "", api="http://casa.example/api")[0], 0, "fora do Supervisor não há o que ler")
-        self.assertEqual(self.old_option("ai_task.x", "", token="")[0], 0)
-
     def asks(self, entity, files):
         used, sent = [], []
         self.swap(self.R.options, "is_ai_enabled", lambda cfg=None: True)

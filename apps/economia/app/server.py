@@ -1048,8 +1048,7 @@ def main():
     threading.Thread(target=ACCESS.loop, daemon=True).start()  # Quem abre, para os outros apps e o menu do Home Assistant
     correria.publish_to_correria()  # o endereço e a versão de agora (ou apaga o arquivo, se desligado)
     purchases.publish_integration()  # O das compras (o InventarIA e o CronologIA), com algum deles ligado em Opções › Reposição
-    meaning.gemini_migrate()  # A chave própria do Gemini saiu
-    threading.Thread(target=requests.migrate_ai_option, daemon=True).start()  # A opção da aba Configuração saiu (à parte: o Supervisor pode demorar)
+    meaning.delete_gemini_key()
     tastes.home_tastes(already=True)  # Já lendo, para a primeira página vir com os amados e os odiados
     settings.log(f"painel no ar na porta {settings.PORT}; dados em {settings.DATA}")
     Server(("0.0.0.0", settings.PORT), Panel).serve_forever()

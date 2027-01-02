@@ -50,7 +50,6 @@ class Check(Scenario):
 
     def test_the_versions_of_the_services(self):
         """Cada pedido leva a versão de agora, sem reiniciar."""
-        from ai import embeddings
         from integrations import postal_code, tomtom
         from stores import sites
         from shared import api_versions, key_domains
@@ -59,17 +58,16 @@ class Check(Scenario):
         def opens(req, timeout=0):
             opened.append(req.full_url)
             raise OSError("sem rede")
-        now = dict(google_places="v3", google_routes="v4", gemini="v2beta", tomtom_search="3", tomtom_routing="2", tomtom_orbis_geocode="7", tomtom_orbis_routing="8", brave_search="v2", brasilapi_postal_code="v3")
-        with mock.patch.dict(api_versions._now, now), mock.patch.object(key_domains, "_opener", lambda _service: mock.Mock(open=opens)), mock.patch.dict(os.environ, SENTIDO_GEMINI=""):
-            for call in (lambda: S.google_post("https://places.googleapis.com/{v}/places:searchText", {}, "k", "places.id"), lambda: S._routes_post("https://routes.googleapis.com/directions/{v}:computeRoutes", {}, "k", "x"),
-                         lambda: embeddings.via_gemini(["leite"], "k", "gemini-embedding-001")):
+        now = dict(google_places="v3", google_routes="v4", tomtom_search="3", tomtom_routing="2", tomtom_orbis_geocode="7", tomtom_orbis_routing="8", brave_search="v2", brasilapi_postal_code="v3")
+        with mock.patch.dict(api_versions._now, now), mock.patch.object(key_domains, "_opener", lambda _service: mock.Mock(open=opens)):
+            for call in (lambda: S.google_post("https://places.googleapis.com/{v}/places:searchText", {}, "k", "places.id"), lambda: S._routes_post("https://routes.googleapis.com/directions/{v}:computeRoutes", {}, "k", "x")):
                 with self.assertRaises(Exception):
                     call()
             with mock.patch.object(sites, "BRAVE", "https://api.search.brave.com/res/{v}/web/search"), self.assertRaises(Exception):
                 sites.brave_search("mercado", "k")
             with mock.patch.object(postal_code, "BRASILAPI", ""), mock.patch.object(postal_code.web, "_data_opener", mock.Mock(open=opens)):
                 postal_code.cep_address("01001000")
-        self.assertEqual([url.split("/")[3:5] for url in opened], [["v3", "places:searchText"], ["directions", "v4:computeRoutes"], ["v2beta", "models"], ["res", "v2"], ["api", "cep"]])
+        self.assertEqual([url.split("/")[3:5] for url in opened], [["v3", "places:searchText"], ["directions", "v4:computeRoutes"], ["res", "v2"], ["api", "cep"]])
         self.assertTrue(opened[-1].endswith("/cep/v3/01001000"))
         def refuses(_service, request, new=False):
             opened.append(request.headers["Tomtom-api-version"] if new else urlsplit(request.full_url).path.split("/")[-4:-1] if "geocode" in request.full_url else request.full_url.split("/calculateRoute")[0][-1])

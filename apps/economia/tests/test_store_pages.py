@@ -107,8 +107,8 @@ class ProductPage(Scenario):
         low = {"@type": "Product", "name": "Ração", "offers": {"@type": "AggregateOffer", "lowPrice": "89,90"}}
         self.assertEqual(S.page_price(LD.format(json.dumps(low)))["preco"], 89.9)
         outside = {"@type": "Product", "name": "Ração", "offers": {"lowPrice": 89.9, "availability": "https://schema.org/OutOfStock", "price": None}}
-        self.assertIsNone(S.product_ld(outside))
-        self.assertIsNone(S.product_ld({"@type": "Offer"}))
+        self.assertEqual(S.produtos_publicados(LD.format(json.dumps(outside))), [])
+        self.assertEqual(S.produtos_publicados(LD.format(json.dumps({"@type": "Offer"}))), [])
 
     def test_bloco_quebrado_e_lista_de_dados(self):
         h = LD.format("{x") + LD.format(json.dumps([{"@type": "Product", "name": "Café", "offers": {"price": 17}}]))

@@ -66,54 +66,6 @@ class CallAI(Scenario):
         self.assertEqual(ha.ai_calls[-1]["entity_id"], "ai_task.velha", "fotos: a IA de fotos")
         self.assertEqual(ha.ai_calls[-1]["attachments"][0]["media_content_id"], "media-source://x")
 
-    def _migrate(self, option, **ia):
-        """A casa que vem da versão de antes, com esta opção na aba Configuração do Home Assistant; devolve as escolhas."""
-        S = self.S
-        if os.path.exists(S.AI_OPTION):
-            os.remove(S.AI_OPTION)
-        self.ha.options = {"ai_task_entity": option} if option is not None else {}
-        self.config(**({"ia": ia} if ia else {}))
-        S.migrate_ai_option()
-        return S.load_config().get("ia")
-
-    def test_a_opcao_antiga_passa_para_dentro_do_app(self):
-        """A «Tarefa de IA (opcional)» da aba Configuração do Home Assistant saiu. Quem a preencheu continua com a mesma IA, uma vez só; o que já foi
-        escolhido no app fica."""
-        S, ha = self.S, self.ha
-        S.HA_API = ha.base + "/core/api"  # como no Home Assistant: http://supervisor/core/api
-        self.assertEqual(self._migrate("ai_task.velha"), {"conversa": "ai_task.velha"}, "uma tarefa de IA: a de conversar, que vale para as outras")
-        self.assertEqual((S.ai_conversation(), S.chosen_ai("busca"), S.chosen_ai("fotos")), ("ai_task.velha",) * 3)
-        self.assertEqual(ha.requests_of("/addons/self/info")[-1][2].get("Authorization"), "Bearer " + ha.token)
-        # uma vez só: escolher «Automático» depois não traz a opção de volta, nem pergunta de novo ao Supervisor
-        n = len(ha.requests_of("/addons/self/info"))
-        self.config(ia={"conversa": "", "voz": "stt.x"})
-        rev = S.load_config()["rev"]
-        S.migrate_ai_option()
-        self.assertEqual((S.load_config()["ia"], S.load_config()["rev"], len(ha.requests_of("/addons/self/info"))), ({"conversa": "", "voz": "stt.x"}, rev, n))
-        # um assistente de conversa só servia para buscar
-        self.assertEqual(self._migrate("conversation.gemini", voz="stt.x"), {"voz": "stt.x", "busca": "conversation.gemini"})
-        self.assertEqual((S.ai_conversation(), S.chosen_ai("busca")), ("", "conversation.gemini"))
-        # o que já foi escolhido no app vale
-        self.assertEqual(self._migrate("ai_task.velha", conversa="ai_task.claude"), {"conversa": "ai_task.claude"})
-        self.assertEqual(self._migrate("conversation.gemini", busca="ai_task.claude"), {"busca": "ai_task.claude"})
-        # sem nada preenchido, nada muda, e fica anotado que já foi lida
-        for blank in ("", None):
-            self.assertIsNone(self._migrate(blank))
-            self.assertTrue(os.path.exists(S.AI_OPTION))
-
-    def test_a_opcao_antiga_sem_resposta_fica_para_depois(self):
-        S, ha = self.S, self.ha
-        self.assertIsNone(self._migrate("ai_task.velha"), "fora do Supervisor (o endereço é outro): nada")
-        self.assertFalse(os.path.exists(S.AI_OPTION))
-        S.HA_API = "http://127.0.0.1:9/core/api"
-        self.assertIsNone(self._migrate("ai_task.velha"))
-        self.assertFalse(os.path.exists(S.AI_OPTION), "sem resposta: tenta de novo na próxima vez que abrir")
-        self.assertTrue(any("opção antiga da IA: não consegui ler" in str(m) for m in self.log), self.log)
-        S.HA_API = ha.base + "/core/api"
-        strip(S, S.CONFIG)
-        S.migrate_ai_option()
-        self.assertFalse(exists(S, S.CONFIG) or os.path.exists(S.AI_OPTION), "a casa ainda sem nada gravado: não cria uma pela metade")
-
     def test_a_aba_configuracao_do_home_assistant_fica_vazia(self):
         """Como nos outros sete apps, tudo se escolhe dentro do app."""
         from pathlib import Path

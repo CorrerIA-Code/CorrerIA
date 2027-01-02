@@ -778,7 +778,7 @@ em cada oferta) manda `POST api/comparar` com o `id` da oferta; o servidor acha 
 
 Como nos outros apps da família, **Mais › Configurações › Integrações › IA** tem a IA **Para conversar** (`ia.conversa`,
 `ai_conversation()`: só tarefa de IA; vazia, a preferida do Home Assistant. A opção antiga `ai_task_entity`, da aba Configuração
-do Home Assistant, saiu na 1.144.0: `migrate_ai_option()` passa uma vez o que estava lá para cá), **Para ler fotos e PDFs** (`ia.fotos`) e **Para pesquisar na internet** (`ia.busca`, a busca das ofertas,
+do Home Assistant, saiu na 1.144.0), **Para ler fotos e PDFs** (`ia.fotos`) e **Para pesquisar na internet** (`ia.busca`, a busca das ofertas,
 que pode ser um assistente de conversa com a Pesquisa Google). `chosen_ai(uso)`: a de fotos ou de pesquisar vazia é a
 de conversar. A Conversa vai pela de conversar; com um arquivo (`uso="conversa-fotos"`), pela de fotos, se for tarefa de IA;
 o **Vale a pena?** (`uso="avaliar"`), pela de pesquisar, se for tarefa de IA.
@@ -1328,10 +1328,7 @@ São mais dados para o CorrerIA: o `mensal` do
 ## <img src="icons/sparkles.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Comparar pelo sentido (embeddings do Gemini)
 
 
-- `app/ai/embeddings.py` (só biblioteca padrão, sem nada do app: pode virar arquivo igual): `via_gemini(texts, key, model)`, só para a calibragem à mão (POST
-  `…/v1beta/models/<MODELO>:batchEmbedContents`, `x-goog-api-key`, `taskType` SEMANTIC_SIMILARITY, `outputDimensionality`
-  768; `SENTIDO_GEMINI` no ambiente troca o endereço nos testes), `via_correria(texts, central,
-  key, app)` («Embeddings pelo CorrerIA v1»: POST `<url><rota>` e, de reserva, o `ip_url`, com `Authorization: Bearer` a
+- `app/ai/embeddings.py` (só biblioteca padrão, sem nada do app: pode virar arquivo igual): `via_correria(texts, central, key, app)` («Embeddings pelo CorrerIA v1»: POST `<url><rota>` e, de reserva, o `ip_url`, com `Authorization: Bearer` a
   chave do `share/economia/correria.json` e `X-App: economia`; `{"textos", "tipo"}` → `{"modelo", "dim", "vetores"}`; 401 e
   403, 429 com `espera`, 503 com `erro`), `SemanticError` (`code`, `waits`), `Cache` (`/data/sentido.json`, 600, o
   sha256 do modelo, da dimensão e do texto normalizado → float16 em base64, as 4.000 mais novas) e `vectors(texts, ask_for,
@@ -1471,8 +1468,8 @@ O contrato é a «Central do CorrerIA (v1)» do `contract-central.md` da skill `
 - Gemini sem a chave própria: `GEMINI_MODES = ("correria", "desligado")`; `_hub_reason(cfg, central)` dá o que fazer
   (`ENABLE_CORRERIA_HERE`, `ENABLE_IN_CORRERIA`) ou ""; o `semantic_status` e o `good_price_state` dão `escolha`, `modo`,
   `correria: {ok, msg}` e `erro`; o «chave» de antes vale como sem escolha. `screen_gemini_error(e)` põe o `SemanticError` na
-  tela (429 com a espera, 401, 403 e 503, o resto). `gemini_migrate()` no `main()`: o «chave» vira «correria» ou
-  «desligado» e a chave sai do `segredos.json`. O PUT `/api/integracoes` aceita só os `GEMINI_MODES`; o
+  tela (429 com a espera, 401, 403 e 503, o resto). `delete_gemini_key()` no `main()`:
+  a chave própria que ficou de uma versão antiga sai do `segredos.json`. O PUT `/api/integracoes` aceita só os `GEMINI_MODES`; o
   GET e o PUT não têm mais `gemini`; o testar só tem `sentido` (`testar_sentido()`, «Pronto para comparar.»).
 - Página: `reloadsGemini()` depois de ligar ou desligar o CorrerIA.
 - O Adicionar: `#add-top` e `#tabAdd` dizem sempre «Adicionar»; a tela do Mais troca só o `aria-label`
@@ -1536,7 +1533,7 @@ O contrato é a «Central do CorrerIA (v1)» do `contract-central.md` da skill `
   `call_ai_task("EconomIA: preço bom",..., uso="busca")` (o JSON `{min, max, tipico, resumo, fontes}` e o
   `NO_SEARCH_RULE`); o `SearchError` vira o `_GOOD_PRICE["erro"]` (o `QuotaError` espera 600 s); as fontes passam pelo
   `url_ok`, sem repetir, até 4. `good_price_mode(cfg)` é «ia» com o Usar IA; `good_price_state` dá `{modo, erro}`. O PUT
-  `/api/integracoes` não grava mais o `preco_bom`; o `gemini_migrate` só migra o `sentido`.
+  `/api/integracoes` não grava mais o `preco_bom`.
 - Achar parecidos: `semantic_mode` é None também sem o Usar IA. Na página, o `#ai-direction` (Gemini pelo CorrerIA ou Nenhuma)
   e o `#sentSt` no `#ai-detail`; `renderSemantic(j)` (sem a central, `disabled` e o motivo), `sentSt(msg, ok)` (sem texto, o
   `SENT_TXT`), o `change` grava `{sentido}` e testa (`testaSentido`); o Verificar de novo também. Saíram o `#iaGemini`, os
