@@ -152,5 +152,57 @@ class Options(Base):
             options.write_card_order({key: ["não existe"] * 51})
 
 
+class UsageSensor(Base):
+    def setUp(self):
+        super().setUp()
+        self.U = importlib.import_module("ai.usage")
+        self.sent, self.removed = [], []
+        self.swap(self.U.dates, "today_br", lambda: "2026-06-20")
+        self.swap(self.U.home_assistant, "ha_token", lambda: "x")
+        self.swap(self.U.home_assistant, "ha_api", lambda method, path, *a: self.sent.append((method, path)))
+        self.swap(self.U.sensors, "publishes_list_sensors", lambda *a: None)
+        self.swap(self.U, "remove_usage_of_sensor", lambda *a: self.removed.append(1))
+        self.swap(self.U.options, "enabled_sensors", lambda cfg: True)
+        self.ai = True
+        self.swap(self.U.options, "is_ai_enabled", lambda *a: self.ai)
+        self.swap(self.U, "_sensor_day", {"dia": "", "ligado": True, "uso": True})
+
+    def test_only_with_the_ai_on(self):
+        self.U.publishes_usage_sensor()
+        self.assertEqual(self.sent, [("POST", "/states/" + self.U.SENSOR_USAGE)])
+        self.ai = False
+        self.U.publishes_usage_sensor()
+        self.assertEqual(self.sent[1:], [("DELETE", "/states/" + self.U.SENSOR_USAGE)], "sem a IA, ele sai do Home Assistant")
+
+    def test_the_error_of_the_day(self):
+        """Uma linha por dia no Registro."""
+        def broken(*_):
+            raise OSError("fora do ar")
+        self.swap(self.U.home_assistant, "ha_api", broken)
+        for _ in range(2):
+            self.U.publishes_usage_sensor()
+            self.assertEqual(self.log, ["sensor de uso da IA: fora do ar"])
+
+
+class Texts(Base):
+    def test_how_long_a_link_can_be(self):
+        text = importlib.import_module("helpers.text_economia")
+        for size, ok in ((599, True), (600, False)):
+            link, bare = "https://sol.example/".ljust(size, "x"), "sol.example/".ljust(size, "x")
+            self.assertEqual((text.url_ok(link), text.source_ok(link), text.source_ok(bare)), (ok, link if ok else None, "https://" + bare if ok else None), size)
+
+    def test_the_day_of_a_moment(self):
+        """O que já é só um dia fica como está; o instante em UTC vira o dia da casa."""
+        dates = importlib.import_module("helpers.dates")
+        self.assertEqual([dates.day_of(v) for v in ("2026-06-18", "2026-06-18T12:00:00+00:00", "torto", None)], ["2026-06-18", "2026-06-18", "", ""])
+
+    def test_every_limit_at_once(self):
+        """Os limites de todos os tipos podem vir juntos; um tipo que não existe, não."""
+        quota, kept = importlib.import_module("integrations.google_quota"), {}
+        self.assertEqual(quota._keep(kept, "mapa", ("dia", "mes"), {"dia": 10, "mes": 100}), "")
+        self.assertEqual(kept, {"mapa": {"dia": 10, "mes": 100}})
+        self.assertEqual(quota._keep(kept, "mapa", ("dia", "mes"), {"dia": 10, "ano": 5}), "Não entendi o limite.")
+
+
 if __name__ == "__main__":
     unittest.main()
