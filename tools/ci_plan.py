@@ -73,8 +73,8 @@ def changed_extras(files):
 
 
 def follows(files, texts=None):
-    """As ações do site, da demonstração e do Android que olham algum destes arquivos (o paths do push de cada uma). Quando quem leva o main é a
-    própria ação de publicar, o GitHub não dispara as outras: é ela que chama estas."""
+    """As ações do site, da demonstração e do Android que olham algum destes arquivos (o paths do push de cada uma); com uma versão nova, as três. Quando
+    quem leva o main é a própria ação de publicar, o GitHub não dispara as outras: é ela que chama estas."""
     out = []
     for name in ("site.yml", "demo.yml", "android.yml"):
         if texts is None:
@@ -86,8 +86,8 @@ def follows(files, texts=None):
         paths = re.findall(r'"([^"]+)"', re.search(r"(?m)^    paths:.*$", push.group(1)).group(0)) if push else []
         if any(fnmatch.fnmatchcase(f, p.replace("**", "*")) for f in files for p in paths):
             out.append(name)
-    if "demo.yml" not in out and any(re.fullmatch(r"apps/\w+/config\.yaml", f) for f in files):  # uma versão nova: a demonstração mostra os módulos
-        out.append("demo.yml")
+    if any(re.fullmatch(r"apps/\w+/config\.yaml", f) for f in files):  # uma versão nova: o site roda com ela, a demonstração a mostra, e o aplicativo leva a demonstração
+        out = ["site.yml", "demo.yml", "android.yml"]
     if {"demo.yml", "android.yml"} <= set(out):  # o aplicativo leva a demonstração dentro: espera a nova
         out = [x for x in out if x not in ("demo.yml", "android.yml")] + ["demo.yml -f android=true"]
     return out

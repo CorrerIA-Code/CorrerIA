@@ -96,8 +96,9 @@ class AfterMain(unittest.TestCase):
         self.assertEqual(ci_plan.follows(["site/app/server.mjs"]), ["site.yml"])
         self.assertEqual(ci_plan.follows(["android/phone/src/x.kt", "apps/gerencia/app/x.py"]), ["android.yml"])
         self.assertEqual(ci_plan.follows(["apps/gerencia/app/x.py", "docs/topics/gerencia/x.md", "website/x"]), [])
-        self.assertEqual(ci_plan.follows(["apps/gerencia/app/x.py", "apps/gerencia/config.yaml"]), ["demo.yml"], "versão nova: a demonstração mostra o módulo")
-        self.assertEqual(ci_plan.follows(["android/x.kt", "apps/gerencia/config.yaml"]), ["demo.yml -f android=true"], "o aplicativo leva a demonstração nova dentro")
+        every = ["site.yml", "demo.yml -f android=true"]  # o aplicativo leva a demonstração nova dentro: a ação dela o chama no fim
+        self.assertEqual(ci_plan.follows(["apps/gerencia/app/x.py", "apps/gerencia/config.yaml"]), every, "versão nova de um módulo: os três")
+        self.assertEqual(ci_plan.follows(["android/x.kt", "site/x", "apps/gerencia/config.yaml"]), every, "cada um, uma vez só")
         self.assertEqual(ci_plan.follows(["site/demo/x.js", "android/x.kt"]), ["site.yml", "demo.yml -f android=true"])
         self.assertEqual(ci_plan.follows(["site/x"], {"site.yml": 'on:\n  push:\n    branches: [main]\n    paths: ["outra/**"]\n  pull_request:\n    paths: ["site/**"]\n'}), [], "vale o do push")
 
