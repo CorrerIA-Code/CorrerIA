@@ -1,7 +1,7 @@
 /* A janela Abasteci: anotar, corrigir e apagar um abastecimento. */
 import { toast } from "../api/server.js";
 import { comma } from "../components/custom-field.js";
-import { IC_PICK } from "../components/icons.js";
+import { IC_PICK, drawIcon } from "../components/icons.js";
 import { bIc } from "../components/title-icons.js";
 import { DLG, closeDialog, dialogBody, openDialog, photoJn } from "../components/window.js";
 import { $, brl } from "../core/boot.js";
@@ -11,7 +11,7 @@ import { COMB_KINDS, state } from "../core/state.js";
 import { todayISO, total, yearDate } from "../helpers/format.js";
 import { GAS, LITER_RANGE, prettyName, readRefuels } from "../helpers/refuels.js";
 import * as icons from "../shared/icon-set.js";
-import { desenhoSvg, html, nothing } from "../shared/lit.js";
+import { html, nothing } from "../shared/lit.js";
 import { refuse } from "../shared/refuse-field.js";
 import { choicesHtml } from "./compare.js";
 import { COMB, combSel, loadsFuel } from "./fuel.js";
@@ -20,7 +20,7 @@ import { readDate } from "./restock-form.js";
 var OTHER = '#outro';
 // o que a janela mostra: o abastecimento aberto (null: novo), o combustível, o dia, o posto e o carro escolhidos
 var F = null;
-function icon(d){ return html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(d)}</svg>`; }
+function icon(d){ return drawIcon(d); }
 function decimal(v){ v = String(v || '').replace(/[^\d.,]/g, ''); return Number(v.indexOf(',') >= 0 ? v.replace(/\./g, '').replace(',', '.') : v) || 0; }
 function wholeKm(v){ return Number(String(v || '').split(',')[0].replace(/\D/g, '')) || 0; }
 

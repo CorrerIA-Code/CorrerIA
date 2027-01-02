@@ -1,7 +1,7 @@
 /* As contas do preço de um item: escolher a oferta, comparar a unidade e o ritmo. */
 import { toast } from "../api/server.js";
 import { DUE_DATE_MAX } from "../components/custom-field.js";
-import { IC_PICK } from "../components/icons.js";
+import { IC_PICK, drawIcon } from "../components/icons.js";
 import { SIMILAR, SEARCHED_ONES } from "../components/nav.js";
 import { arr, brl } from "../core/boot.js";
 import { newChip, everything } from "../core/navigation.js";
@@ -153,9 +153,9 @@ export function purchaseLink(id, product, link){
 export function openLink(l, cls, inside, more){
   return html`<a class="${cls}" href="${l.url}" target="_blank" rel="noopener" ${attrs(more || null)}>${inside}</a>`;
 }
-export var ICO_OPEN = html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.EXTERNAL_LINK)}</svg>`;
-export var IC_MEDICINE = html`<svg viewBox="0 0 24 24" aria-hidden="true">${IC_PICK.farmacias}</svg>`, IC_TAKE = html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.FILE_TEXT)}</svg>`;
-export function linkArrow(l){ return html`<span class="i-open">${l.achado ? 'Abrir' : 'Procurar'} <svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.EXTERNAL_LINK)}</svg></span>`; }
+export var ICO_OPEN = drawIcon(icons.EXTERNAL_LINK);
+export var IC_MEDICINE = drawIcon(IC_PICK.farmacias), IC_TAKE = drawIcon(icons.FILE_TEXT);
+export function linkArrow(l){ return html`<span class="i-open">${l.achado ? 'Abrir' : 'Procurar'} ${drawIcon(icons.EXTERNAL_LINK)}</span>`; }
 // O preço que não veio na última busca diz o dia em que foi visto. A última é a de todos (gerado_em) ou a só do item (o preço mais novo dele); a que
 // passa da meia-noite é uma só: 1 hora de folga. O servidor faz a mesma conta para o CorrerIA (vistos_antes)
 export function watchedAt(product, id){
@@ -249,8 +249,7 @@ export function searchedBlock(product, foot){
   var t = wantedTxt(product);
   if (!t && !foot) return '';
   var k = norm(product) + '|proc';
-  return html`<details class="i-detail i-searching" data-det="${k}" ?open=${live(!!(DET_OPEN[k]))}><summary><svg
-    class="detail-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.SEARCH)}</svg>Procurado em</summary><div
+  return html`<details class="i-detail i-searching" data-det="${k}" ?open=${live(!!(DET_OPEN[k]))}><summary>${drawIcon(icons.SEARCH, 'detail-ic')}Procurado em</summary><div
     class="i-size">${t}${foot ? html`<p class="i-sub i-foot">${foot}</p>` : ''}</div></details>`;
 }
 // O desconto fixo da loja (Mais › Lojas › Desconto: o cartão da loja, o cashback): sai do preço, não do frete, e vale em tudo (o mais barato, o
@@ -381,7 +380,7 @@ export function whoConsumes(it){
 }
 export function sameQ(a, b){ return Math.abs(a - b) <= b * 0.01; }
 // "Escolher esse": a pessoa fixa uma loja (e um tamanho) para o item, mesmo que não seja o mais barato
-export var SVG_ESC = html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.CHECK)}</svg>`;
+export var SVG_ESC = drawIcon(icons.CHECK);
 export function isChoice(it, id, q, obs){
   var e = it.escolha, info = itemOf(it.produto), q0 = info && info.base ? Number(info.base.quantidade) : null;
   if (!e || e.rede !== id || e.sim) return false;

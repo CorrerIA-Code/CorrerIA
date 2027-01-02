@@ -1,6 +1,6 @@
 /* As listas de compras e a janela delas. */
 import { toast } from "../api/server.js";
-import { IC_PICK, icPick } from "../components/icons.js";
+import { IC_PICK, icPick, drawIcon } from "../components/icons.js";
 import { renderSide } from "../components/nav.js";
 import { bIc, svgT } from "../components/title-icons.js";
 import { DLG, openDialog, dialogBody, closeDialog, photoJn } from "../components/window.js";
@@ -11,7 +11,7 @@ import { LIST_ICONS, NONE_OF_THEM, state, ui } from "../core/state.js";
 import { saveUI } from "../core/theme.js";
 import { cuts, norm } from "../helpers/format.js";
 import * as icons from "../shared/icon-set.js";
-import { draw, desenhoSvg, html, live, nothing, chunks, valorVivo } from "../shared/lit.js";
+import { draw, html, live, nothing, chunks, valorVivo } from "../shared/lit.js";
 import { refuse } from "../shared/refuse-field.js";
 import { addList } from "./item-window.js";
 import { renderList, setBOUGHTOPEN, setRESOPEN } from "./list.js";
@@ -102,7 +102,7 @@ export function renderLists(){
   $('listasWrap').hidden = !on;
   if (!on){ draw(nothing, $('lists-bar')); draw(nothing, $('lists-extra')); return; }
   var n = function(id){ return state.lista.filter(function(it){ return asList(it, id); }).length; };
-  draw(chunks([hasNone() ? html`<button type="button" class="pick" data-la="" aria-pressed="${!a}">${icPick(IC_PICK.lista)}<span>Nenhuma</span> <small class="num">${n('')}</small></button>` : '', state.listas.map(function(l){ return html`<button type="button" class="pick" data-la="${l.id}" aria-pressed="${a === l.id}" title=${l.padrao ? 'Lista padrão' : nothing}>${icPick(icList(l.id))}<span>${l.nome}</span> <small class="num">${n(l.id)}</small></button>`; }), html`<button type="button" class="pick list-new" data-lnova="1"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.PLUS)}</svg>Nova lista</button>`]), $('lists-bar'));
+  draw(chunks([hasNone() ? html`<button type="button" class="pick" data-la="" aria-pressed="${!a}">${icPick(IC_PICK.lista)}<span>Nenhuma</span> <small class="num">${n('')}</small></button>` : '', state.listas.map(function(l){ return html`<button type="button" class="pick" data-la="${l.id}" aria-pressed="${a === l.id}" title=${l.padrao ? 'Lista padrão' : nothing}>${icPick(icList(l.id))}<span>${l.nome}</span> <small class="num">${n(l.id)}</small></button>`; }), html`<button type="button" class="pick list-new" data-lnova="1">${drawIcon(icons.PLUS)}Nova lista</button>`]), $('lists-bar'));
   var ed = LIST_ED, h = '';
   // A Nova lista, o Editar, o Apagar lista e o Mover itens abrem numa janela da família (o título com o ícone, os campos com título que fecham, as
   // escolhas numa grade do mesmo tamanho, o botão verde na largura, sem o Cancelar: o X, o toque fora e o Voltar fecham); embaixo da barra ficam só
@@ -123,16 +123,16 @@ export function renderLists(){
   draw(h, $('lists-extra'));
 }
 export var IC_L = {
-  tag:html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.TAG)}</svg>`,
-  smile:html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.SMILE)}</svg>`,
-  seta:html`<svg class="arrow" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.CHEVRON_DOWN)}</svg>`,
-  para:html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.ARROW_RIGHT)}</svg>`,
-  lista:html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.LIST)}</svg>`,
-  mais:html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.PLUS)}</svg>`,
-  ok:html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.CHECK)}</svg>`,
-  lixo:html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.TRASH)}</svg>`,
-  todos:html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.CHECK_CHECK)}</svg>`,
-  opcoes:html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.TOGGLE_RIGHT)}</svg>`  // o desenho da aba Opções
+  tag:drawIcon(icons.TAG),
+  smile:drawIcon(icons.SMILE),
+  seta:drawIcon(icons.CHEVRON_DOWN, 'arrow'),
+  para:drawIcon(icons.ARROW_RIGHT),
+  lista:drawIcon(icons.LIST),
+  mais:drawIcon(icons.PLUS),
+  ok:drawIcon(icons.CHECK),
+  lixo:drawIcon(icons.TRASH),
+  todos:drawIcon(icons.CHECK_CHECK),
+  opcoes:drawIcon(icons.TOGGLE_RIGHT)  // o desenho da aba Opções
 };
 // um campo da janela que fecha pelo título; fechado, o escolhido ao lado (o aparelho lembra os fechados)
 function listField(k, ic, tit, val, body){

@@ -1,5 +1,6 @@
 /* Comprar agora e mandar a lista. */
 import { backup, toast } from "../api/server.js";
+import { drawIcon } from "../components/icons.js";
 import { changeList } from "../components/selection.js";
 import { bIc } from "../components/title-icons.js";
 import { DLG, openPhotoLb, openDialog, closeDialog } from "../components/window.js";
@@ -52,7 +53,7 @@ export function openPurchase(id){
   openDialog('Compra em ' + c.nome, '', html`<div class="purchase-list${c.hasPhotos ? ' with-photo' : ''}" id="purchase-list" role="group" aria-label="Itens da compra"></div><div
     class="row-form window-actions purchase-footer"><p class="purchase-tot num" id="purchase-tot" aria-live="polite"></p><button type="button" class="btn" id="purchase-end">${bIc('check')}Terminar</button></div>`, purchaseClick);
   document.querySelector('#window .window').classList.add('purchase');
-  draw(html`<svg viewBox="0 0 24 24" aria-hidden="true">${IC_BASKET}</svg>`, $('window-ic'));
+  draw(drawIcon(IC_BASKET), $('window-ic'));
   DLG.aoFechar = function(){ clearTimeout(purchaseT); setPURCHASE(null); screenOn(false); renderItinerary(); };
   renderPurchaseRows(); renderPurchaseFoot(); screenOn(true);
 }

@@ -1,13 +1,14 @@
 /* A avaliação do produto e a dica do amado. */
 import { errorMsg, toast } from "../api/server.js";
 import { shortWhen } from "../components/ai-usage.js";
+import { drawIcon } from "../components/icons.js";
 import { ICO_NOTICE } from "../components/nav.js";
 import { DLG, openDialog, dialogBody } from "../components/window.js";
 import { $, arr } from "../core/boot.js";
 import { MODE } from "../core/state.js";
 import { norm } from "../helpers/format.js";
 import * as icons from "../shared/icon-set.js";
-import { draw, desenhoSvg, asText, html, intercalar, doMerge, nothing } from "../shared/lit.js";
+import { draw, asText, html, intercalar, doMerge, nothing } from "../shared/lit.js";
 import { ICO_LOVED } from "./benefits.js";
 import { tasteButton, brandTaste } from "./brands.js";
 import { iaOn } from "./settings-options.js";
@@ -17,7 +18,7 @@ import { iaOn } from "./settings-options.js";
    tudo com o link de onde veio. Guardada 30 dias (Avaliar de novo pergunta outra vez); o Amar e o Odiar marcam no InventarIA, como no Escolher a
    marca. */
 var AV_DIALOG = null;
-export var ICO_STAR = html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.STAR)}</svg>`;
+export var ICO_STAR = drawIcon(icons.STAR);
 var AV_COMP = {melhor:'Melhor que o de agora', igual:'Igual ao de agora', pior:'Pior que o de agora'};
 export function rateButton(name, current){
   if (!iaOn() || !name) return '';
@@ -82,7 +83,7 @@ function tasteRating(name){
 function htmlReview(a){
   var j = a.dado || {}, advances = j.estado === 'buscando' || j.estado === 'novo', v = j.veredito, h = doMerge(html`<p class="notice-prod"><b>${a.produto}</b>${
     a.atual ? html`<small>Comparado com «${a.atual}», o item de agora</small>` : ''}</p>`);
-  if (advances) h = doMerge(h, html`<p class="hint brand-moving" role="status"><svg class="brand-rotate" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.ROTATE_CW)}</svg><span>Procurando as avaliações de ${a.produto} na internet. Leva cerca de 1 minuto.</span></p>`);
+  if (advances) h = doMerge(h, html`<p class="hint brand-moving" role="status">${drawIcon(icons.ROTATE_CW, 'brand-rotate')}<span>Procurando as avaliações de ${a.produto} na internet. Leva cerca de 1 minuto.</span></p>`);
   else if (j.estado === 'erro') h = doMerge(h, html`<p class="hint err" role="alert">${j.msg || 'A avaliação falhou. Tente de novo.'}</p>`);
   else {
     h = doMerge(h, j.erro ? html`<p class="hint err" role="status">${j.erro}</p>` : '');  // a última tentativa falhou: fica a guardada

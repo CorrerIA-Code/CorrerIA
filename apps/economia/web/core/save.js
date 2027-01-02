@@ -1,5 +1,6 @@
 /* Salvar as mudanças: juntar com o que outra pessoa mudou, a fila e o Desfazer. */
 import { BASE, QUEUE, OUT_MARK, OFFLINE, RECORDING, IC_OFFLINE, KEY_PEND, UNSAVED, SAVE_ERROR, backup, isEqual, mergeThree, saveT, noHA, setBASE, setQUEUE, setRECORDING, setTOSAVE, setSAVEERROR, setSaveT, has, toast } from "../api/server.js";
+import { drawIcon } from "../components/icons.js";
 import { norm, todayISO } from "../helpers/format.js";
 import { radiusOf } from "../helpers/offers.js";
 import { dataAs, renderBackups } from "../screens/backups.js";
@@ -131,7 +132,7 @@ export function storePend(){
 export function renderUnsaved(){
   var m = $('by-save'), n = UNSAVED;
   m.hidden = !n;
-  draw(n ? html`<div class="route-notice ra-line ra-err"><svg class="ra-ic" viewBox="0 0 24 24" aria-hidden="true">${SAVE_ERROR ? desenhoSvg(icons.CIRCLE_ALERT) : IC_OFFLINE}</svg><span class="ra-t">${
+  draw(n ? html`<div class="route-notice ra-line ra-err">${drawIcon(SAVE_ERROR ? desenhoSvg(icons.CIRCLE_ALERT) : IC_OFFLINE, 'ra-ic')}<span class="ra-t">${
     SAVE_ERROR ? 'O ' + ofHome().onde + ' não gravou' : OUT_MARK === 'app' ? 'O EconomIA não respondeu' : OUT_MARK === 'sessao' ? OFFLINE.sessao[0].slice(0, -1) : 'Sem conexão'}: ${n}${n === 1 ? ' mudança' : ' mudanças'} por salvar.</span></div>` : '', m);
 }
 export function save(msg){  // devolve a promessa (o Buscar similares busca depois de gravar)

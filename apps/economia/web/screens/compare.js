@@ -1,6 +1,6 @@
 /* Trocar por similar, tamanho e comparar. */
 import { dueDateTxt } from "../components/custom-field.js";
-import { IC_PICK, icPick } from "../components/icons.js";
+import { IC_PICK, icPick, drawIcon } from "../components/icons.js";
 import { itSearching } from "../components/nav.js";
 import { T_IC, svgT } from "../components/title-icons.js";
 import { $, arr, brl } from "../core/boot.js";
@@ -12,7 +12,7 @@ import { brDate, norm } from "../helpers/format.js";
 import { activeCategory } from "../helpers/offers.js";
 import { ICON_SIMILAR, SVG_ESC, openLink, chooseButton, withDiscount, isChoice, isYes, stockOf, stockDays, shippingTxt, sameQ, itemOf, purchaseLink, measurementTxt, unitName, perUnit, whoConsumes, yesSavedAt, similarTo, timeTxt, watchedHtml } from "../helpers/price-math.js";
 import * as icons from "../shared/icon-set.js";
-import { attrs, draw, desenhoSvg, html, live, nothing, chunks } from "../shared/lit.js";
+import { attrs, draw, html, live, nothing, chunks } from "../shared/lit.js";
 import { YES_NAME } from "./benefits.js";
 import { itemFromList } from "./chat.js";
 import { DET_OPEN } from "./list-item.js";
@@ -48,14 +48,14 @@ export function similarBlock(x, p){
     // O Pôr na lista, o Trocar por este e o Avaliar viram botões com ícone, lado a lado e do mesmo tamanho (o Escolher fica ao lado do nome, para a
     // linha dos três caber)
     return html`<li class=${cls || nothing} ${attrs(cmpAttr(x.it.produto, s.nome, G[s.rede].nome, pr, q, bu))}>${openLink(purchaseLink(s.rede, s.nome, s.fonte), 'size-a', html`<b>${s.nome}</b><span>${G[s.rede].nome} · ${measurementTxt(q, bu)}</span><span>${brl.format(pr)}</span><span class="pu">${perUnit(pr, q, bu)}</span>${s.site_novo ? newChip(s.site_novo) : ''}`)}${yesButton(x.it, s)}<div
-      class="i-buttons yes-actions"><button type="button" class="ghost big yes-b" data-simpor="${x.i}" data-sim-nome="${s.nome}" aria-pressed="${naL}"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(naL ? icons.MINUS : icons.PLUS)}</svg>${naL ? 'Tirar da lista' : 'Pôr na lista'}</button><button
-      type="button" class="ghost big yes-b" data-simtroca="${x.i}" data-sim-nome="${s.nome}"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.ARROW_RIGHT_LEFT)}</svg>Trocar por este</button>${
+      class="i-buttons yes-actions"><button type="button" class="ghost big yes-b" data-simpor="${x.i}" data-sim-nome="${s.nome}" aria-pressed="${naL}">${drawIcon(naL ? icons.MINUS : icons.PLUS)}${naL ? 'Tirar da lista' : 'Pôr na lista'}</button><button
+      type="button" class="ghost big yes-b" data-simtroca="${x.i}" data-sim-nome="${s.nome}">${drawIcon(icons.ARROW_RIGHT_LEFT)}Trocar por este</button>${
       iaOn() ? html`<button type="button" class="ghost big yes-b only-ai" data-avaliar="${s.nome}" data-avaliar-atual="${x.it.produto}">${ICO_STAR}Avaliar</button>` : ''}</div></li>`;
   }));
   var note = ref && b && ss[0].unidade === b.unidade ? 'O item pedido sai ' + perUnit(best.v, Number(b.quantidade), b) + ' (' + G[best.id].nome + ').' : '';
   var howMany = !ref ? '' : nAccount ? (nAccount === 1 ? '1 sai' : nAccount + ' saem') + ' mais em conta que o item. ' : 'Nenhum sai mais em conta que o item agora. ';
   var wasSaved = yesSavedAt(x.it);
-  return html`<details class="i-detail" data-det="${k}" ?open=${live(!!(DET_OPEN[k]))}><summary><svg class="detail-ic" viewBox="0 0 24 24" aria-hidden="true">${ICON_SIMILAR}</svg>Similares (${ss.length})</summary><div
+  return html`<details class="i-detail" data-det="${k}" ?open=${live(!!(DET_OPEN[k]))}><summary>${drawIcon(ICON_SIMILAR, 'detail-ic')}Similares (${ss.length})</summary><div
     class="i-size"><p class="i-sub">${wasSaved ? 'Da busca de ' + brDate(wasSaved) + '. ' : ''}${howMany}Mesma seção da loja, do mais barato por ${unit} para o mais caro. ${note}</p><ul class="size-list yes-list num">${lis}</ul>${moreOf(k, ss, 6)}</div></details>`;
 }
 // as listas compridas (os similares e os tamanhos de um item) abrem com as primeiras; o Mostrar mais traz todas

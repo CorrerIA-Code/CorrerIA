@@ -1,6 +1,7 @@
 /* As chaves e os testes dos serviços de fora. */
 import { errorMsg, read, noHA, toast } from "../api/server.js";
 import { enableDueDate, comma } from "../components/custom-field.js";
+import { drawIcon } from "../components/icons.js";
 import { CFG_Q, applySearchCfg } from "../components/search-box.js";
 import { $, arr } from "../core/boot.js";
 import { everything } from "../core/navigation.js";
@@ -9,7 +10,7 @@ import { D, MODE, state } from "../core/state.js";
 import { marketBrand } from "../helpers/offers.js";
 import { manages } from "../shared/home-assistant.js";
 import * as icons from "../shared/icon-set.js";
-import { draw, desenhoSvg, html, nothing } from "../shared/lit.js";
+import { draw, html, nothing } from "../shared/lit.js";
 import { renderSemantic } from "./ai-settings.js";
 import { GR, renderCharts } from "./charts.js";
 import { noResponseTxt, tryHere } from "./fuel.js";
@@ -304,7 +305,7 @@ export function quotasChartHtml(so){
   rows.sort(function(a, b){ return b.pct - a.pct; });
   var nAl = rows.filter(function(x){ return x.alerta; }).length;
   var summary = nAl ? (nAl + ' perto do limite') : (rows.length + (rows.length === 1 ? ' integração configurada' : ' integrações configuradas'));
-  return html`<section class="panel g-block${so ? ' only' : ''}" id="gr-cotas" data-g="cotas" aria-labelledby="gr-cotas-h"><div class="sec-head"><h2 id="gr-cotas-h"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.GAUGE)}</svg></span>Limites das integrações</h2></div><p
+  return html`<section class="panel g-block${so ? ' only' : ''}" id="gr-cotas" data-g="cotas" aria-labelledby="gr-cotas-h"><div class="sec-head"><h2 id="gr-cotas-h"><span class="h-ic" aria-hidden="true">${drawIcon(icons.GAUGE)}</span>Limites das integrações</h2></div><p
     class="g-phrase s-${nAl ? 'ruim' : 'neutro'}">${summary} neste mês.</p><ul
     class="vis-bar">${rows.map(function(x){
       return html`<li class=${x.alerta ? 'atrasado' : nothing}><div class="vis-b-l"><span>${x.nome}</span><b>${x.val}</b></div><span

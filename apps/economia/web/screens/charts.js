@@ -1,6 +1,7 @@
 /* Os Gráficos. */
 import { backup, errorMsg, toast } from "../api/server.js";
 import { appliesFolds } from "../components/folds.js";
+import { drawIcon } from "../components/icons.js";
 import { DLG, openDialog, dialogBody } from "../components/window.js";
 import { $, arr } from "../core/boot.js";
 import { writtenElsewhere } from "../core/save.js";
@@ -27,7 +28,7 @@ var IC_GR = {cesta:desenhoSvg(icons.SHOPPING_BAG), seta:desenhoSvg(icons.TRENDIN
   bomba:desenhoSvg(icons.FUEL),
   lista:desenhoSvg(icons.LIST),
   resumo:desenhoSvg(icons.CHART_PIE)};
-export function icGr(k){ return html`<svg viewBox="0 0 24 24" aria-hidden="true">${IC_GR[k] || IC_GR.lista}</svg>`; }
+export function icGr(k){ return drawIcon(IC_GR[k] || IC_GR.lista); }
 export function loadsCharts(){
   if (MODE !== 'addon'){ GR = GR || {em:todayISO(), resumo:[], blocos:[], itens:[]}; renderCharts(); return; }
   clearTimeout(GR_T);
@@ -104,7 +105,7 @@ var IC_ORD = {
   sliders:desenhoSvg(icons.SLIDERS_HORIZONTAL),
   volta:desenhoSvg(icons.ROTATE_CCW)};
 export var ALL_HIDDEN = html`<p class="hint order-empty">Todos os cartões estão escondidos. Mostre algum em Ordem dos cartões.</p>`;
-export function orderButton(id, screen){ return html`<button type="button" class="order-end" id="${id}" data-ordem="${screen}"><svg class="b-ic" viewBox="0 0 24 24" aria-hidden="true">${IC_ORD.sliders}</svg>Ordem dos cartões</button>`; }
+export function orderButton(id, screen){ return html`<button type="button" class="order-end" id="${id}" data-ordem="${screen}">${drawIcon(IC_ORD.sliders, 'b-ic')}Ordem dos cartões</button>`; }
 // os ids guardados que existem, sem repetir (um desconhecido sai)
 export function cardsOnly(screen, itemList){ return cardsChart(itemList, CARDS[screen]); }
 // a ordem guardada primeiro; um cartão que ela não tem (um novo) vai para o fim
@@ -141,11 +142,11 @@ function bodyOrder(){
   var rows = chunks(ids.map(function(id){
     var b = seenItems[id], off = oc.indexOf(id) >= 0, name = b.titulo;
     return html`<li class="ord-line${off ? ' ord-off' : ''}" data-cartao="${id}"><span class="h-ic" aria-hidden="true">${icGr(b.ic)}</span><b class="ord-name">${name}</b>${
-      ids.length > 1 ? html`<button type="button" class="grip" data-arrasta tabindex="-1" aria-label="Arrastar ${name}" title="Arrastar para mudar a ordem"><svg viewBox="0 0 24 24" aria-hidden="true">${IC_ORD.grip}</svg></button>` : ''}<input
+      ids.length > 1 ? html`<button type="button" class="grip" data-arrasta tabindex="-1" aria-label="Arrastar ${name}" title="Arrastar para mudar a ordem">${drawIcon(IC_ORD.grip)}</button>` : ''}<input
       type="checkbox" class="switch" role="switch" data-mostrar="${id}" aria-label="Mostrar ${name}" .checked=${live(!off)}></li>`;
   }));
   return html`<p class="hint ord-note">${screen === 'relatorio' ? 'A ordem do Relatório e do PDF e quais cartões aparecem, para todos da casa.' : 'A ordem dos Gráficos e quais cartões aparecem, para todos da casa.'}</p><ol class="ord-list">${rows}</ol><div
-    class="row-form window-actions"><button type="button" class="ghost big ord-back" id="ord-back" ?disabled=${order.join() === CARDS[screen].join()}><svg viewBox="0 0 24 24" aria-hidden="true">${IC_ORD.volta}</svg>Voltar à ordem de sempre</button></div>`;
+    class="row-form window-actions"><button type="button" class="ghost big ord-back" id="ord-back" ?disabled=${order.join() === CARDS[screen].join()}>${drawIcon(IC_ORD.volta)}Voltar à ordem de sempre</button></div>`;
 }
 var ORD_SCREEN = 'graficos';  // a tela da janela aberta
 function openOrder(screen){
@@ -157,7 +158,7 @@ function openOrder(screen){
   });
   DLG.ordem = true;
   dialogBody(bodyOrder());
-  draw(html`<svg viewBox="0 0 24 24" aria-hidden="true">${IC_ORD.sliders}</svg>`, $('window-ic'));
+  draw(drawIcon(IC_ORD.sliders), $('window-ic'));
 }
 function storeOrder(k, v){ var change = {}; change[ORD_SCREEN + k] = v; changeOrder(change); }
 function showCard(id, on){

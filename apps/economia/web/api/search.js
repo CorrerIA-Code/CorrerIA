@@ -1,5 +1,6 @@
 /* Pedir e acompanhar a busca de preços. */
 import { renderUsage, setUSAGE } from "../components/ai-usage.js";
+import { drawIcon } from "../components/icons.js";
 import { SEARCHING, SEARCH_IT, searchT, itSearch, itSearching, renderSide, setSEARCHING, setSEARCHIT, setSearchT, setSIMILAR, setSEARCHED } from "../components/nav.js";
 import { $, arr } from "../core/boot.js";
 import { openMore, everything } from "../core/navigation.js";
@@ -14,7 +15,7 @@ import { loadsRoutes } from "../screens/route.js";
 import { renderSync } from "../screens/settings-house.js";
 import { setVIAAPI, setNOANSWER } from "../screens/stores.js";
 import * as icons from "../shared/icon-set.js";
-import { draw, desenhoSvg, html, live, nothing } from "../shared/lit.js";
+import { draw, html, live, nothing } from "../shared/lit.js";
 import { noHA, toast, toastAlone } from "./server.js";
 
 export function searchPrice(name){
@@ -77,8 +78,7 @@ export function showSearch(st, initial){
   if (st.rodando){
     searchButton(!!everything, everything === 'fila' ? 'Na fila' : 'Buscando');
     m.hidden = false; m.className = 'search-msg';
-    draw(html`<div class="route-notice ra-line ra-rotate"><svg
-      class="ra-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.ROTATE_CW)}</svg><span
+    draw(html`<div class="route-notice ra-line ra-rotate">${drawIcon(icons.ROTATE_CW, 'ra-ic')}<span
       class="ra-t">Buscando ${st.etapa || 'ofertas'}</span>${
       st.total > 1 ? html`<span class="ra-n num">${st.atual} de ${st.total}</span>` : ''}</div
       >`, m);
@@ -88,8 +88,7 @@ export function showSearch(st, initial){
   if (!initial && (st.erro || st.terminou_em) && ui.view !== 'ofertas') toast(st.erro ? st.erro : arr(st.avisos).length ? st.avisos[0] : 'Busca concluída');
   if (st.erro){
     m.hidden = false; m.className = 'search-msg err';
-    draw(html`<div class="route-notice ra-line ra-err"><svg
-      class="ra-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.CIRCLE_ALERT)}</svg><span
+    draw(html`<div class="route-notice ra-line ra-err">${drawIcon(icons.CIRCLE_ALERT, 'ra-ic')}<span
       class="ra-t">${st.erro}</span></div
       >`, m);
   }
@@ -98,12 +97,10 @@ export function showSearch(st, initial){
   else if (!initial && st.terminou_em && arr(st.avisos).length){
     var avs = arr(st.avisos);
     m.hidden = false; m.className = 'search-msg ok';
-    draw(avs.length === 1 ? html`<div class="route-notice ra-line"><svg class="ra-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.CIRCLE_ALERT)}</svg><span class="ra-t">${avs[0]}</span></div>`
-      : html`<details class="route-notice" ?open=${live(false)}><summary><svg
-      class="ra-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.CIRCLE_ALERT)}</svg><span
+    draw(avs.length === 1 ? html`<div class="route-notice ra-line">${drawIcon(icons.CIRCLE_ALERT, 'ra-ic')}<span class="ra-t">${avs[0]}</span></div>`
+      : html`<details class="route-notice" ?open=${live(false)}><summary>${drawIcon(icons.CIRCLE_ALERT, 'ra-ic')}<span
       class="ra-t">Avisos da busca</span><span
-      class="ra-n num">${avs.length}${avs.length === 1 ? ' aviso' : ' avisos'}</span><svg
-      class="ra-ch" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.CHEVRON_DOWN)}</svg></summary
+      class="ra-n num">${avs.length}${avs.length === 1 ? ' aviso' : ' avisos'}</span>${drawIcon(icons.CHEVRON_DOWN, 'ra-ch')}</summary
       ><ul class="route-notice-list">${
       avs.map(function(a){ return html`<li>${a}</li>`; })}</ul
       ></details>`, m);

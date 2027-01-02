@@ -1,6 +1,7 @@
 /* Os backups, as versões anteriores e o Importar. */
 import { reloads } from "../api/search.js";
 import { errorMsg, noHA, toast } from "../api/server.js";
+import { drawIcon } from "../components/icons.js";
 import { bIc } from "../components/title-icons.js";
 import { DLG, openDialog, dialogBody, closeDialog } from "../components/window.js";
 import { $, EX, arr } from "../core/boot.js";
@@ -9,7 +10,7 @@ import { DATA, adopts, renderData, didRestore, save } from "../core/save.js";
 import { MODE, state, indexes, setD, setSample } from "../core/state.js";
 import { ofHome } from "../shared/house.js";
 import * as icons from "../shared/icon-set.js";
-import { attrs, desenhoSvg, asText, draw, html, nothing, travar, valorVivo } from "../shared/lit.js";
+import { attrs, asText, draw, html, nothing, travar, valorVivo } from "../shared/lit.js";
 import { backupEvery, HISTORY_NUMBERS, numberFields, USAGE_NUMBERS, VOICE_NUMBERS } from "../shared/number-field.js";
 import { jsonResponse, noResponseTxt, tryHere } from "./fuel.js";
 import { setCOMP } from "./offers.js";
@@ -17,8 +18,8 @@ import { renderSync } from "./settings-house.js";
 
 var fmtDataAs = new Intl.DateTimeFormat('pt-BR', {day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'});
 export function dataAs(iso){ var p = {}; fmtDataAs.formatToParts(new Date(iso)).forEach(function(x){ p[x.type] = x.value; }); return p.day + '/' + p.month + '/' + p.year + ' às ' + p.hour + ':' + p.minute; }
-var ICO_REST = html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.ARCHIVE_RESTORE)}</svg>`;
-var ICO_X = html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.X)}</svg>`;
+var ICO_REST = drawIcon(icons.ARCHIVE_RESTORE);
+var ICO_X = drawIcon(icons.X);
 // chave e i: o botão da linha i leva data-<chave>="i", e na pergunta data-<chave>-sim e data-<chave>-nao
 function restoreRow(name, sub, conf, key, question, i){
   var buildButtonAttrs = function(suffix){ return attrs({['data-' + key + suffix]:i}); };
@@ -97,11 +98,11 @@ export function renderTalkTime(){
 }
 // quantas cópias guardar, de quanto em quanto tempo e quanto deixar livre
 var COPY_ICON = {calendar:icons.CALENDAR, archive:icons.ARCHIVE, database:icons.DATABASE, 'archive-restore':icons.ARCHIVE_RESTORE, gauge:icons.GAUGE, mic:icons.MIC, pencil:icons.PENCIL, activity:icons.ACTIVITY};
-var titleIcon = function(d){ return html`<svg class="t-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(d)}</svg>`; };
+var titleIcon = function(d){ return drawIcon(d, 't-ic'); };
 // os números das Configurações, com a cara do EconomIA
 export function numberLook(redraw){
   return {field:'group deadline', group:'picks', choice:'pick', other:'restock-every single', input:'field num', error:'hint err', redraw:redraw,
-    label:function(name, title){ return html`<h3>${titleIcon(COPY_ICON[name])}${title}</h3>`; }, ic:function(name){ return html`<svg class="b-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(COPY_ICON[name])}</svg>`; },
+    label:function(name, title){ return html`<h3>${titleIcon(COPY_ICON[name])}${title}</h3>`; }, ic:function(name){ return drawIcon(COPY_ICON[name], 'b-ic'); },
     rowIc:function(){ return titleIcon(icons.SLIDERS_HORIZONTAL); }, box:function(fields){ return html`<div class="notice-op"><div class="sub-box">${fields}</div></div>`; }};
 }
 var COPIES = numberFields({html:html, live:valorVivo, save:function(key, n){ state.opcoes[key] = n; renderBackups(); save('Salvo'); },

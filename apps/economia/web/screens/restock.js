@@ -4,7 +4,7 @@ import { houseRhythm, everyOf } from "./restock-rhythm.js";
 import { renderRestockList } from "./restock-list.js";
 import { toast } from "../api/server.js";
 import { DUE_DATES, enableDueDate, renderDueDate } from "../components/custom-field.js";
-import { IC_PICK } from "../components/icons.js";
+import { IC_PICK, drawIcon } from "../components/icons.js";
 import { renderAccount } from "../components/nav.js";
 import { enterSel, changeList, removeFromList } from "../components/selection.js";
 import { bIc } from "../components/title-icons.js";
@@ -169,7 +169,7 @@ export function openLater(){
     closeDialog(); afterWindow(function(){ changeList(function(){ removeFromList(theyLeave, itemList === NONE_OF_THEM ? '' : itemList); return (theyLeave.length === 1 ? '1 item saiu' : theyLeave.length + ' itens saíram') + ' da lista'; }); renderItinerary(); });
   });
   document.querySelector('#window .window').classList.add('purchase');
-  draw(html`<svg viewBox="0 0 24 24" aria-hidden="true">${IC_PICK.relogio}</svg>`, $('window-ic'));
+  draw(drawIcon(IC_PICK.relogio), $('window-ic'));
   foot();
 }
 [['option-rep-cron', 'cronologia'], ['option-rep-inv', 'inventario']].forEach(function(x){

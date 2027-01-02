@@ -2,7 +2,7 @@
 import { offlineQueue, stamp, asksOnce } from "../core/offline-queue.js";
 import { takeOf } from "../helpers/shopping-account.js";
 import { errorMsg, toast } from "../api/server.js";
-import { icPick } from "../components/icons.js";
+import { icPick, drawIcon } from "../components/icons.js";
 import { sugClosing } from "../components/suggestions.js";
 import { T_IC, bIc } from "../components/title-icons.js";
 import { DLG, openDialog, closeDialog, photoJn } from "../components/window.js";
@@ -39,12 +39,12 @@ export function itemPaid(it){
     lojas:paidStores((store ? [store] : []).concat(ps.map(function(y){ return y.id; })), inSector(departmentOf(it.produto)))};
 }
 export function morePaid(c){
-  return MODE === 'addon' ? {rot:'Quanto pagou?', ic:html`<svg class="toast-ic" viewBox="0 0 24 24" aria-hidden="true">${IC_PAID}</svg>`, faz:function(){ openPaid(c); }} : null;
+  return MODE === 'addon' ? {rot:'Quanto pagou?', ic:drawIcon(IC_PAID, 'toast-ic'), faz:function(){ openPaid(c); }} : null;
 }
 // c: {nome, itens:[{produto, qtd, preco?}], data, lojas, loja, msg} e, de um item, n e precos; de uma compra de vários, total
 function openPaid(c){
   setPAID(c); c.mexeu = false;
-  var purchase = c.total != null, v = purchase ? c.total : c.precos[c.loja], noStore = !c.lojas.length, ic = function(d){ return html`<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`; };
+  var purchase = c.total != null, v = purchase ? c.total : c.precos[c.loja], noStore = !c.lojas.length, ic = function(d){ return drawIcon(d); };
   openDialog('Quanto pagou?', '', html`<form class="window-form" id="paid-form" novalidate><p class="hint">${c.nome}</p><div
     class="window-field"><label class="window-heading" for="paid-price">${ic(T_IC.tag)}${purchase ? 'Total' : c.n > 1 ? 'Preço de cada um' : 'Preço'}</label><div
     class="brl"><input class="field num" id="paid-price" type="text" inputmode="decimal" maxlength="12" autocomplete="off" enterkeyhint="done" aria-required="true" placeholder="0,00" .value=${valorVivo(brlTxt(v))}></div><p

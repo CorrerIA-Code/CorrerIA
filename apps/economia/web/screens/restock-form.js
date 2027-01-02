@@ -5,7 +5,7 @@ import { measuredDays, houseRhythm, itemOfRestock } from "./restock-rhythm.js";
 import { leaveSel } from "../components/selection.js";
 import { toast } from "../api/server.js";
 import { RESTOCK_UNIT } from "../components/custom-field.js";
-import { IC_PICK } from "../components/icons.js";
+import { IC_PICK, drawIcon } from "../components/icons.js";
 import { SUG_SOURCES, sugClosing } from "../components/suggestions.js";
 import { bIc } from "../components/title-icons.js";
 import { DLG, openDialog, closeDialog, photoJn } from "../components/window.js";
@@ -16,7 +16,7 @@ import { cap, state, ui } from "../core/state.js";
 import { saveUI } from "../core/theme.js";
 import { cuts, todayISO, norm, brDate, yearDate } from "../helpers/format.js";
 import * as icons from "../shared/icon-set.js";
-import { draw, desenhoSvg, html, chunks } from "../shared/lit.js";
+import { draw, html, chunks } from "../shared/lit.js";
 import { refuse } from "../shared/refuse-field.js";
 import { freeOf, htmlFree } from "./benefits.js";
 import { choicesHtml } from "./compare.js";
@@ -162,7 +162,7 @@ function renderSeveral(){
   box.dataset.sujo = RESTOCK_SEVERAL.map(function(x){ return x.nome; }).join('|');
   draw(chunks(RESTOCK_SEVERAL.map(function(x, i){
     return html`<div class="field restock-varies"><span class="restock-several-n">${x.nome}</span><button type="button" class="hist-more hist-remove" data-rep-tira="${i}"
-      aria-label="Tirar ${x.nome}" title="Tirar"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.X)}</svg></button></div>`;
+      aria-label="Tirar ${x.nome}" title="Tirar">${drawIcon(icons.X)}</button></div>`;
   })), box);
   $('restock-name').placeholder = RESTOCK_SEVERAL.length ? 'Mais um item (opcional)' : 'Ex.: Filtro de água, Ração 15 kg';
 }

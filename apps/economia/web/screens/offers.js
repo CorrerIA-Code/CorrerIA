@@ -3,7 +3,7 @@ import { offerAllergy } from "./settings-extras.js";
 import { followSearch, showSearch, reloads } from "../api/search.js";
 import { noHA, toast } from "../api/server.js";
 import { markTabs } from "../components/folds.js";
-import { IC_PICK, icPick } from "../components/icons.js";
+import { IC_PICK, icPick, drawIcon } from "../components/icons.js";
 import { clearHighlight, highlight } from "../components/nav.js";
 import { T_IC, onOpen, bIc, groupIcons } from "../components/title-icons.js";
 import { DLG, openDialog, dialogBody } from "../components/window.js";
@@ -48,15 +48,13 @@ export function renderScreenOffers(){
   var active = D.categorias.filter(function(c){ return state.categorias.indexOf(c.id) >= 0; });
   if (!active.some(function(c){ return c.id === ui.aba; })) ui.aba = active[0].id;
   setCAT(active.filter(function(c){ return c.id === ui.aba; })[0]);
-  draw(chunks(active.map(function(c){ var p = IC_PICK[c.id]; return html`<button type="button" role="tab" data-cat="${c.id}" aria-selected="${c.id === CAT.id}">${p ? html`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>` : ''}<span>${c.nome}</span></button>`; })), $('cats'));
+  draw(chunks(active.map(function(c){ var p = IC_PICK[c.id]; return html`<button type="button" role="tab" data-cat="${c.id}" aria-selected="${c.id === CAT.id}">${p ? drawIcon(p) : ''}<span>${c.nome}</span></button>`; })), $('cats'));
   $('cats').hidden = active.length < 2; markTabs();
   var sp = noPrices(CAT);
   $('no-prices').hidden = !sp.length;
-  draw(sp.length ? html`<details class="route-notice" ?open=${live(false)}><summary><svg
-    class="ra-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.CIRCLE_ALERT)}</svg><span
+  draw(sp.length ? html`<details class="route-notice" ?open=${live(false)}><summary>${drawIcon(icons.CIRCLE_ALERT, 'ra-ic')}<span
     class="ra-t">Sem preços</span><span
-    class="ra-n num">${sp.length}${sp.length === 1 ? ' loja' : ' lojas'}</span><svg
-    class="ra-ch" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.CHEVRON_DOWN)}</svg></summary
+    class="ra-n num">${sp.length}${sp.length === 1 ? ' loja' : ' lojas'}</span>${drawIcon(icons.CHEVRON_DOWN, 'ra-ch')}</summary
     ><ul class="route-notice-list">${
     sp.map(function(l){ return html`<li>${G[l.rede].nome}</li>`; })}</ul
     ><div class="i-buttons route-notice-actions"><button
@@ -226,7 +224,7 @@ export function renderDeals(){
 }
 export var HIDDEN_OPEN = false, OVERDUE_OPEN = false, OF_ACTIONS = {};
 export function setOVERDUEOPEN(v) { return (OVERDUE_OPEN = v); }  // abertas só até sair do app
-export var IC_ACTIONS = html`<svg class="detail-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.SLIDERS_HORIZONTAL)}</svg>`;  // o das Ações, no item do Agora e na oferta
+export var IC_ACTIONS = drawIcon(icons.SLIDERS_HORIZONTAL, 'detail-ic');  // o das Ações, no item do Agora e na oferta
 // As Ações da oferta e da loja: um botão que mostra o resto embaixo (no item do Agora, a linha que dobra)
 export function actionsButton(cls, id, opened){
   return html`<button type="button" class="ghost big ic-btn ${cls} opener-actions" data-acoes="${id}" aria-expanded="${!!opened}">${IC_ACTIONS}Ações</button>`;
@@ -254,12 +252,12 @@ function offerRow(o, oc){
       ? html`<button type="button" class="ghost big ic-btn d-btn" data-act="perfil">Ajustar no perfil</button>`
       : html`<button type="button" class="ghost big ic-btn d-btn" data-act="mostrar" data-id="${id}" data-tag=${oc.tag || nothing} data-termo=${oc.termo || nothing}>Mostrar de novo</button>`;
   } else {
-    action = chunks([openLink(offerLink(o), 'ghost big ic-btn d-btn d-abrir', html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.EXTERNAL_LINK)}</svg>Abrir na loja`), actionsButton('d-btn', id, OF_ACTIONS[id])]);
+    action = chunks([openLink(offerLink(o), 'ghost big ic-btn d-btn d-abrir', html`${drawIcon(icons.EXTERNAL_LINK)}Abrir na loja`), actionsButton('d-btn', id, OF_ACTIONS[id])]);
     // O que não é ir à loja fica nas Ações, com o nome e o ícone das Ações do item do Agora; abrem embaixo
-    if (OF_ACTIONS[id]) rest = html`<button type="button" class="ghost big ic-btn d-btn" data-act="comparar" data-id="${id}" ?disabled=${COMPARING[id]}><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.SEARCH)}</svg>${COMPARING[id] ? (COMPARING[id] === 'fila' ? 'Na fila' : 'Comparando…') : 'Comparar preço'}</button>${
-      iaOn() ? html`<button type="button" class="ghost big ic-btn d-btn only-ai" data-act="avaliar" data-id="${id}"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.MESSAGE_SQUARE)}</svg>Vale a pena?</button>` : ''}${
-      PB_ON ? html`<button type="button" class="ghost big ic-btn d-btn" data-act="precobom" data-id="${id}" ?disabled=${PB_ASKS[id]}><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.TAG)}</svg>Esse preço está bom?</button>` : ''}<button
-      type="button" class="ghost big ic-btn d-btn" data-act="menu" data-id="${id}" aria-expanded="${openMenu === id}"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.EYE_OFF)}</svg>Não mostrar</button>`;
+    if (OF_ACTIONS[id]) rest = html`<button type="button" class="ghost big ic-btn d-btn" data-act="comparar" data-id="${id}" ?disabled=${COMPARING[id]}>${drawIcon(icons.SEARCH)}${COMPARING[id] ? (COMPARING[id] === 'fila' ? 'Na fila' : 'Comparando…') : 'Comparar preço'}</button>${
+      iaOn() ? html`<button type="button" class="ghost big ic-btn d-btn only-ai" data-act="avaliar" data-id="${id}">${drawIcon(icons.MESSAGE_SQUARE)}Vale a pena?</button>` : ''}${
+      PB_ON ? html`<button type="button" class="ghost big ic-btn d-btn" data-act="precobom" data-id="${id}" ?disabled=${PB_ASKS[id]}>${drawIcon(icons.TAG)}Esse preço está bom?</button>` : ''}<button
+      type="button" class="ghost big ic-btn d-btn" data-act="menu" data-id="${id}" aria-expanded="${openMenu === id}">${drawIcon(icons.EYE_OFF)}Não mostrar</button>`;
   }
   var menu = '';
   if (!oc && openMenu === id && openTerm === id){
@@ -339,7 +337,7 @@ function compare(id){
 // Abrir na loja. E, primeiro, desde quando o site existe, que não pede chave: sem a do SerpApi, só ele
 export var RECLAME_ON = false, RA = null, RA_COLOR = {ra1000:'seal', great:'seal', good:'seal', bad:'warn', not_recommended:'warn', suspended:'warn'};
 export function setRECLAMEON(v) { return (RECLAME_ON = v); }
-var ICO_SHIELD = html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.SHIELD_CHECK)}</svg>`;
+var ICO_SHIELD = drawIcon(icons.SHIELD_CHECK);
 function reclameOn(){ return INTEG && INTEG.serpapi ? !!INTEG.serpapi.tem_chave : RECLAME_ON; }  // a chave que entrou ou saiu agora já vale
 function openComplaint(id, store){
   var c = COMP[id] || {}, p = arr(c.precos).filter(function(x){ return x.loja === store; })[0], o = tabOffers().filter(function(x){ return idOf(x) === id; })[0];
@@ -371,7 +369,7 @@ function asksReclame(){  // o que ainda falta (no Tentar de novo, só o que não
   if (a.nota) asks('dado', 'api/reclame-aqui', 'Não consegui ler o Reclame Aqui. Tente de novo.');
   renderReclame();
 }
-function raMoves(t){ return html`<p class="hint brand-moving" role="status"><svg class="brand-rotate" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.ROTATE_CW)}</svg><span>${t}</span></p>`; }
+function raMoves(t){ return html`<p class="hint brand-moving" role="status">${drawIcon(icons.ROTATE_CW, 'brand-rotate')}<span>${t}</span></p>`; }
 function storeSite(s){
   if (!s) return raMoves('Vendo desde quando o site existe…');
   if (s.msg) return html`<p class="hint err" role="alert">${s.msg}</p>`;

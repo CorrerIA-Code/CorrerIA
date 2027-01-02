@@ -1,13 +1,14 @@
 /* Os cupons. */
 import { errorMsg, read, noHA } from "../api/server.js";
 import { openCam, camCan } from "../components/barcode.js";
+import { drawIcon } from "../components/icons.js";
 import { onOpen, bIc } from "../components/title-icons.js";
 import { $, arr } from "../core/boot.js";
 import { isTracking, save } from "../core/save.js";
 import { CAT, G, MODE, state, sourceLink } from "../core/state.js";
 import { cuts, brDate, daysUntil, todayISO, norm, total, validity } from "../helpers/format.js";
 import * as icons from "../shared/icon-set.js";
-import { draw, desenhoSvg, asText, html, live, nothing, chunks, travar, valorVivo } from "../shared/lit.js";
+import { draw, asText, html, live, nothing, chunks, travar, valorVivo } from "../shared/lit.js";
 import { renderHero } from "./home.js";
 import { ICO_MORE, noteLeftOut, shrinksAll } from "./list-photo.js";
 import { setSELLUNDO, toastUndo } from "./list.js";
@@ -32,7 +33,7 @@ export function renderCoupons(){
   var ticket = function(c, i){
     var v = validity(c);
     var stub = c.codigo
-      ? html`<code class="code" id="code-${i}">${c.codigo}</code><button type="button" class="copy" data-code="${c.codigo}" data-target="code-${i}"><svg class="b-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.COPY)}</svg>Copiar</button>`
+      ? html`<code class="code" id="code-${i}">${c.codigo}</code><button type="button" class="copy" data-code="${c.codigo}" data-target="code-${i}">${drawIcon(icons.COPY, 'b-ic')}Copiar</button>`
       : html`<span class="lock">${c.meu ? 'Já está no app da loja' : 'Sem código próprio'}</span>`;
     return html`<article class="ticket ${c.status}"><div
       class="t-main"><p class="t-network">${G[c.rede].nome}${c.meu ? html` <span class="chip seal">Seu cupom</span>` : ''}</p><p class="t-ben num">${c.beneficio}</p><p class="t-cond num">${c.condicao}${sourceLink(c.fonte) ? html` · ${sourceLink(c.fonte)}` : ''}</p></div><div

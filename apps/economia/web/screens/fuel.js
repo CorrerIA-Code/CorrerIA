@@ -1,4 +1,5 @@
 /* O preço dos combustíveis. */
+import { drawIcon } from "../components/icons.js";
 import { save } from "../core/save.js";
 import { noHA, toast } from "../api/server.js";
 import { comma } from "../components/custom-field.js";
@@ -80,7 +81,7 @@ function shopsFound(c, q){
 }
 function surveyCard(c, has){
   var anpLink = html`<a class="site" href="${c.fonte || COMB_EX.fonte}" target="_blank" rel="noopener noreferrer">ANP</a>`;
-  return html`<section class="panel" id="combustivel" aria-labelledby="h-comb"><div class="sec-head"><h2 id="h-comb"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true">${T_IC.refresh}</svg></span>Pesquisa da ANP</h2></div>${c.erro && has && !c.buscando
+  return html`<section class="panel" id="combustivel" aria-labelledby="h-comb"><div class="sec-head"><h2 id="h-comb"><span class="h-ic" aria-hidden="true">${drawIcon(T_IC.refresh)}</span>Pesquisa da ANP</h2></div>${c.erro && has && !c.buscando
     ? html`<p class="hint err" id="fuel-error" role="status">${c.erro}${c.buscado_em ? ' Os preços são da última leitura, de ' + brDate(fmtDayISO.format(new Date(c.buscado_em))) + '.' : ''}</p>` : nothing}<p
     class="sec-meta" id="fuel-hint">${c.buscando ? 'Buscando os preços…' : has ? html`${c.raio_km ? 'Postos a até ' + comma(c.raio_km) + ' km de casa' : 'Postos de ' + asText(c.cidade)} na pesquisa semanal da ${anpLink}. Nem todo posto entra toda semana.${c.aviso ? ' ' + asText(c.aviso) : ''}`
       : c.erro || html`Os preços dos postos da cidade, pela pesquisa semanal da ${anpLink}.`}</p><div
@@ -106,9 +107,9 @@ $('fuel-search').addEventListener('input', function(){ COMB_Q = this.value; rend
 // Quem recebe (as pessoas da casa, pelo api/avisos/pessoas) e o Testar no meu celular
 export var AV_PEOPLE, AV_ORDER = null;
 var USERS_PATHS = desenhoSvg(icons.USERS);
-export var IC_USERS = html`<svg viewBox="0 0 24 24" aria-hidden="true">${USERS_PATHS}</svg>`, ICON_USERS_BUTTON = html`<svg class="b-ic" viewBox="0 0 24 24" aria-hidden="true">${USERS_PATHS}</svg>`;
-export var IC_PERSON = html`<svg class="b-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.USER)}</svg>`;
-export var IC_SEND = html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.SEND)}</svg>`;
+export var IC_USERS = drawIcon(USERS_PATHS), ICON_USERS_BUTTON = drawIcon(USERS_PATHS, 'b-ic');
+export var IC_PERSON = drawIcon(icons.USER, 'b-ic');
+export var IC_SEND = drawIcon(icons.SEND);
 export function noticePeople(){
   if (AV_ORDER || AV_PEOPLE !== undefined) return;
   if (MODE !== 'addon'){ AV_PEOPLE = {pessoas:[{id:'person.ana', nome:'Ana', celular:true, eu:true}, {id:'person.beto', nome:'Beto', celular:false, eu:false}]}; return; }

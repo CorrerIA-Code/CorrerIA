@@ -1,6 +1,7 @@
 /* Ler um encarte. */
 import { reloads } from "../api/search.js";
 import { errorMsg, noHA, read } from "../api/server.js";
+import { drawIcon } from "../components/icons.js";
 import { SUG_SOURCES, encSel, encT, renderEnc, setEncSel, setEncT, sugClosing } from "../components/suggestions.js";
 import { T_IC } from "../components/title-icons.js";
 import { DLG, openDialog, closeDialog } from "../components/window.js";
@@ -8,7 +9,7 @@ import { $, arr } from "../core/boot.js";
 import { CAT, D, G, MODE } from "../core/state.js";
 import { activeCategory } from "../helpers/offers.js";
 import * as icons from "../shared/icon-set.js";
-import { draw, desenhoSvg, html, travar } from "../shared/lit.js";
+import { draw, html, travar } from "../shared/lit.js";
 import { noteLeftOut, shrinksAll } from "./list-photo.js";
 import { storeDist } from "./route.js";
 
@@ -34,9 +35,9 @@ $('flyer-prev').addEventListener('click', function(e){ var b = e.target.closest(
 var ENC_BOX = $('flyer-box');
 export function openEnc(){
   var content = html`<div class="window-form"><p class="hint">Escolha as fotos ou os prints do encarte para a IA ler os preços.</p><div
-    class="row-form"><label class="ghost big" for="flyer-file" id="flyer-btn"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.IMAGE)}</svg>Escolher fotos</label></div>${ENC_BOX}</div>`;
+    class="row-form"><label class="ghost big" for="flyer-file" id="flyer-btn">${drawIcon(icons.IMAGE)}Escolher fotos</label></div>${ENC_BOX}</div>`;
   openDialog('Encarte ou print de preços', '', content, null, true);
-  draw(html`<svg viewBox="0 0 24 24" aria-hidden="true">${T_IC.image}</svg>`, $('window-ic'));  // o do Mandar encarte
+  draw(drawIcon(T_IC.image), $('window-ic'));  // o do Mandar encarte
   DLG.aoFechar = function(){ sugClosing(); $('flyer-sec').appendChild(ENC_BOX); };  // a leitura começada segue, e a caixa diz o resultado
 }
 // A leitura de agora: o Fechar da caixa larga a de antes, e o que ela trouxer não mexe nas fotos novas

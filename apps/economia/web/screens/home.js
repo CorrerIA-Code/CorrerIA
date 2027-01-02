@@ -1,4 +1,5 @@
 /* A tela Agora. */
+import { drawIcon } from "../components/icons.js";
 import { isRunningOut } from "../helpers/running-out.js";
 import { appliesFolds } from "../components/folds.js";
 import { SEARCHED_ONES } from "../components/nav.js";
@@ -42,7 +43,7 @@ export function opportunities(){
   });
   return o;
 }
-var SVG = function(d){ return html`<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`; };
+var SVG = function(d){ return drawIcon(d); };
 var ICON_DEFAULT = {
   rota:SVG(desenhoSvg(icons.ROUTE)),
   caixa:SVG(desenhoSvg(icons.BOX)),
@@ -54,8 +55,7 @@ function oppRow(kind, goTo, cat, iconName, title, sub, value, label){
   return html`<button type="button" class="opp${kind ? ' ' + kind : ''}" data-ir="${goTo}" data-cat=${cat || nothing}><span
     class="opp-ic">${iconName}</span><span
     class="opp-txt"><b>${title}</b>${sub ? html`<small>${sub}</small>` : ''}</span><span
-    class="opp-val num"><strong>${value}</strong><small>${label}</small></span><svg
-    class="opp-arrow" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.CHEVRON_RIGHT)}</svg></button>`;
+    class="opp-val num"><strong>${value}</strong><small>${label}</small></span>${drawIcon(icons.CHEVRON_RIGHT, 'opp-arrow')}</button>`;
 }
 // nada em nenhuma lista, no Histórico nem na Reposição, nada marcado nas listas e o perfil como veio (1 adulto, nada mais)
 function reallyNew(){
@@ -112,7 +112,7 @@ function drawHero(){
   if (o.paraVoce) chips.push(oppRow('neutro', 'ofertas', '', ICON_DEFAULT.etiqueta, 'Ofertas para você', state.perfil.interesses.length ? 'Combinam com ' + names(state.perfil.interesses.map(function(t){ return LABEL_TAG[t] || t; })) : 'Combinam com o perfil da casa', String(o.paraVoce), o.paraVoce > 1 ? 'ofertas' : 'oferta'));
   if (o.cupom) chips.push(oppRow('deal', 'ofertas', o.cupom.cat, ICON_DEFAULT.cupom, o.cupom.c.codigo ? 'Cupom ' + o.cupom.c.codigo : 'Seu cupom', G[o.cupom.c.rede].nome + ' · ' + o.cupom.c.beneficio, o.cupom.n === 0 ? 'Hoje' : o.cupom.n + (o.cupom.n > 1 ? ' dias' : ' dia'), o.cupom.n === 0 ? 'vence' : 'para vencer'));
   // O cabeçalho das Oportunidades
-  draw(chips.length ? html`<div class="sec-head opps-h"><h2 id="h-opps"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.TARGET)}</svg></span>Oportunidades</h2></div>${chips}` : '', $('heroChips'));
+  draw(chips.length ? html`<div class="sec-head opps-h"><h2 id="h-opps"><span class="h-ic" aria-hidden="true">${drawIcon(icons.TARGET)}</span>Oportunidades</h2></div>${chips}` : '', $('heroChips'));
   $('heroChips').hidden = !chips.length;
   appliesFolds();  // As Oportunidades fecham pelo título, como os outros cartões
 }

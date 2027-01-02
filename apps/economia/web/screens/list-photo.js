@@ -1,13 +1,14 @@
 /* Ler a lista de uma foto ou de um texto. */
 import { errorMsg, noHA, read } from "../api/server.js";
 import { CODE_ID, openCod } from "../components/barcode.js";
+import { drawIcon } from "../components/icons.js";
 import { setVoiceRec, voiceRec } from "../components/voice.js";
 import { $, arr } from "../core/boot.js";
 import { MODE, state } from "../core/state.js";
 import { norm } from "../helpers/format.js";
 import { splitMessage } from "../helpers/split-message.js";
 import * as icons from "../shared/icon-set.js";
-import { draw, desenhoSvg, html, live, nothing, chunks, travar, valorVivo } from "../shared/lit.js";
+import { draw, html, live, nothing, chunks, travar, valorVivo } from "../shared/lit.js";
 import { HIST_OPEN, isElsewhere, renderHist, setHISTOPEN } from "./history.js";
 import { likeOnList, sameAsk } from "./same-question.js";
 import { homeOf } from "./settings-extras.js";
@@ -19,7 +20,7 @@ import { HOME_VOICE, stopSpeech, renderRecording } from "./speak.js";
 export var photosSel = [], readingT = null;
 function noAi(){ return document.documentElement.classList.contains('no-ai'); }
 export function setReadingT(v) { return (readingT = v); }
-export var ICO_MORE = html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.PLUS)}</svg>`;
+export var ICO_MORE = drawIcon(icons.PLUS);
 /* O Colar mensagem, o Histórico e o Código de barras abrem e fecham no mesmo toque, com o quadrinho marcado enquanto aberto (aria-expanded); abrir
    um fecha os outros (e a caixa das fotos). O Voltar do celular fecha só a caixa aberta (o popstate da janela). O Escolher fotos e o Falar saem da
    janela (a câmera, os arquivos, a janela Falar) e ficam como eram. E a caixa não tem mais o Fechar: o Novo item abre sempre com tudo fechado

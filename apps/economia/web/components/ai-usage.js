@@ -5,7 +5,8 @@ import { brDate, fmtDayISO, todayISO, total } from "../helpers/format.js";
 import { renderAI } from "../screens/ai-settings.js";
 import { IA_CENTRAL, usageBars, usageCost, weekday, usageDay, usageLegend, aiNotes, usageNoteList, boardsUsage, lastUsage, usdRequest, chosenUsage, todayUsage, usageSeconds } from "../shared/ai-usage.js";
 import * as icons from "../shared/icon-set.js";
-import { draw, desenhoSvg, html, chunks, renderAfter } from "../shared/lit.js";
+import { draw, html, chunks, renderAfter } from "../shared/lit.js";
+import { drawIcon } from "./icons.js";
 
 // IA do Home Assistant
 export var AIS = null, IA_ST = {busca:null, fotos:null};
@@ -36,7 +37,7 @@ export function aiName(id){
   var t = (AIS && arr(AIS.tarefas).concat(arr(AIS.agentes))) || [], x = t.filter(function(y){ return y.id === id; })[0];
   return x ? x.nome : String(id || '').replace(/^[a-z_]+\./, '').replace(/_/g, ' ');
 }
-var IC_USAGE = html`<svg class="t-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.WALLET)}</svg>`;
+var IC_USAGE = drawIcon(icons.WALLET, 't-ic');
 export var USAGE_APP = {grade:'usage-tiles', quadro:'usage-tile', rotulo:'k', nota:'usage-remark', lista:'usage-cost num', mil:thousandTokens, toque:function(d){ return {'data-dia':d}; },
   dia:function(d){ return weekday(d) + ', ' + brDate(d); }, ic:function(){ return IC_USAGE; }};
 export function loadsUsage(){

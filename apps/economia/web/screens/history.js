@@ -1,4 +1,5 @@
 /* O histórico da lista. */
+import { drawIcon } from "../components/icons.js";
 import { newItem, KEPT_FIELDS } from "../helpers/price-math.js";
 import { changeList } from "../components/selection.js";
 import { toast } from "../api/server.js";
@@ -8,7 +9,7 @@ import { save } from "../core/save.js";
 import { DEPARTMENTS, state } from "../core/state.js";
 import { brDate, todayISO, norm } from "../helpers/format.js";
 import * as icons from "../shared/icon-set.js";
-import { draw, desenhoSvg, html, chunks } from "../shared/lit.js";
+import { draw, html, chunks } from "../shared/lit.js";
 import { hasAll } from "./ai-memory.js";
 import { qtyOf } from "./compare.js";
 import { addList } from "./item-window.js";
@@ -75,7 +76,7 @@ export function renderHist(){
     // o tirar do histórico no mesmo padrão do +, com o ícone de tirar
     return html`<li class="hist-row"><button type="button" class="hist-add" data-hist="${i}"><b>${x.produto}</b><small>${sub}</small></button><button
       type="button" class="hist-more" data-hist="${i}" aria-label="Pôr ${x.produto} na lista">+</button><button
-      type="button" class="hist-more hist-remove" data-hist-rm="${i}" tabindex="-1" aria-label="Tirar ${x.produto} do histórico" title="Tirar do histórico"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.X)}</svg></button></li>`;
+      type="button" class="hist-more hist-remove" data-hist-rm="${i}" tabindex="-1" aria-label="Tirar ${x.produto} do histórico" title="Tirar do histórico">${drawIcon(icons.X)}</button></li>`;
   })), $('hist-list'));
 }
 $('histBtn').addEventListener('click', function(){ if (!HIST_OPEN) closePanels('hist'); HIST_OPEN = !HIST_OPEN; renderHist(); });

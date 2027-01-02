@@ -2,6 +2,7 @@
 import { reloads } from "../api/search.js";
 import { errorMsg, toast } from "../api/server.js";
 import { shortWhen } from "../components/ai-usage.js";
+import { drawIcon } from "../components/icons.js";
 import { TASTE_UNDO, ICO_LOVE, ICO_HATE, BRANDS_DLG, setTASTEUNDO } from "../components/nav.js";
 import { DLG, openPhotoLb, dialogBody, closeDialog } from "../components/window.js";
 import { $, arr, brl, paintLater } from "../core/boot.js";
@@ -11,7 +12,7 @@ import { state, setToastT, toastT } from "../core/state.js";
 import { norm } from "../helpers/format.js";
 import { ofHistory, markSince, measurementTxt, unitName } from "../helpers/price-math.js";
 import * as icons from "../shared/icon-set.js";
-import { draw, desenhoSvg, asText, html, doMerge, keyed, keyedRow, keyedRows, travar, valorVivo } from "../shared/lit.js";
+import { draw, asText, html, doMerge, keyed, keyedRow, keyedRows, travar, valorVivo } from "../shared/lit.js";
 import { foldTxt, hasAll } from "./ai-memory.js";
 import { ICO_LOVED } from "./benefits.js";
 import { itemFromList } from "./chat.js";
@@ -86,11 +87,11 @@ export function filterBrands(){
 export function htmlBrands(m){
   var j = m.dado || {}, name = m.item, ls = arr(j.linhas), advances = j.estado === 'fila' || j.estado === 'buscando', q = m.q || '', h = '';
   if (ls.length){
-    h = doMerge(h, html`<div class="search-quick"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.SEARCH)}</svg><input
+    h = doMerge(h, html`<div class="search-quick">${drawIcon(icons.SEARCH)}<input
       type="search" id="brand-search-in" class="field" placeholder="Procurar" aria-label="Procurar nas opções" autocomplete="off" enterkeyhint="search" .value=${valorVivo(q)}><button
-      type="button" class="search-x" id="brand-search-x" data-marca-bx aria-label="Limpar a busca" ?hidden=${!q}><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.X)}</svg></button></div>`);
+      type="button" class="search-x" id="brand-search-x" data-marca-bx aria-label="Limpar a busca" ?hidden=${!q}>${drawIcon(icons.X)}</button></div>`);
   }
-  if (advances) h = doMerge(h, html`<p class="hint brand-moving" role="status"><svg class="brand-rotate" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.ROTATE_CW)}</svg><span>${
+  if (advances) h = doMerge(h, html`<p class="hint brand-moving" role="status">${drawIcon(icons.ROTATE_CW, 'brand-rotate')}<span>${
     j.estado === 'fila' ? 'Na fila: a busca das marcas de ' + asText(name) + ' começa quando a de agora terminar.' : 'Buscando ' + asText(name.toLowerCase()) + ' nas lojas com busca no site. Leva cerca de 1 minuto.'}</span></p>`);
   else h = doMerge(h, (j.estado === 'erro') ? html`<p class="hint err" role="alert">${j.msg || 'A busca falhou. Tente de novo.'}</p>` : '');
   h = doMerge(h, j.aviso_gostos ? html`<p class="hint">${j.aviso_gostos}</p>` : '');  // Os amados e os odiados não vêm: diz por quê
@@ -101,7 +102,7 @@ export function htmlBrands(m){
   } else if (j.em && !advances && j.estado !== 'erro'){
     h = doMerge(h, html`<p class="hint">Não achei ${m.troca ? 'um genérico igual' : name} nas lojas com busca no site${arr(j.lojas).length ? ' (' + asText(j.lojas.join(', ')) + ')' : ''}.${m.troca ? '' : ' Tente com outro nome.'} ${didNotReply(j.sem_resposta)}</p>`);
   }
-  h = doMerge(h, (j.em && (ls.length || !advances)) ? html`<p class="hint brand-info"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.INFO)}</svg><span>${arr(j.lojas).length ? 'Em ' + asText(j.lojas.join(', ')) + ' · ' : ''}busca de ${shortWhen(j.em)}.${ls.length ? ' ' + didNotReply(j.sem_resposta) : ''}</span></p>` : '');
+  h = doMerge(h, (j.em && (ls.length || !advances)) ? html`<p class="hint brand-info">${drawIcon(icons.INFO)}<span>${arr(j.lojas).length ? 'Em ' + asText(j.lojas.join(', ')) + ' · ' : ''}busca de ${shortWhen(j.em)}.${ls.length ? ' ' + didNotReply(j.sem_resposta) : ''}</span></p>` : '');
   return html`<div class="brand-body">${h}<div class="row-form window-actions"><button type="button" class="ghost big" data-marcas="de-novo" ?disabled=${advances}>Buscar de novo</button></div></div>`;
 }
 function rowOf(m, key){ return arr(m.dado.linhas).filter(function(l){ return l.chave === key; })[0]; }
@@ -164,7 +165,7 @@ export function brandTaste(l, g, b){
 }
 function toastTaste(msg, undo){
   var t = $('toast');
-  draw(keyed({}, html`${msg} <button type="button" class="link toast-a" id="taste-undo"><svg class="toast-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.UNDO_2)}</svg>Desfazer</button>`), t);
+  draw(keyed({}, html`${msg} <button type="button" class="link toast-a" id="taste-undo">${drawIcon(icons.UNDO_2, 'toast-ic')}Desfazer</button>`), t);
   t.hidden = false; t.classList.add('with-action'); setTASTEUNDO(undo);
   clearTimeout(toastT); setToastT(setTimeout(function(){ t.hidden = true; t.classList.remove('with-action'); }, 7000));
 }

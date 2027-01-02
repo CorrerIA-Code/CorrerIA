@@ -3,7 +3,7 @@ import { noHA, toast } from "../api/server.js";
 import { shortWhen } from "../components/ai-usage.js";
 import { comma } from "../components/custom-field.js";
 import { markTabs } from "../components/folds.js";
-import { IC_PICK, icPick } from "../components/icons.js";
+import { IC_PICK, icPick, drawIcon } from "../components/icons.js";
 import { T_IC, onOpen, bIc, groupIcons } from "../components/title-icons.js";
 import { DLG, openDialog, closeDialog, photoJn } from "../components/window.js";
 import { $, toggles, arr, strip } from "../core/boot.js";
@@ -15,7 +15,7 @@ import { cuts, brDate, km, norm } from "../helpers/format.js";
 import { marketBrand, radiusOf, setFollows } from "../helpers/offers.js";
 import { DISCOUNT_NAME, discountKey, discountOf, discountName, pctTxt } from "../helpers/price-math.js";
 import * as icons from "../shared/icon-set.js";
-import { draw, desenhoSvg, asText, html, doMerge, keyedRow, keyedRows, live, chunks, valorVivo } from "../shared/lit.js";
+import { draw, asText, html, doMerge, keyedRow, keyedRows, live, chunks, valorVivo } from "../shared/lit.js";
 import { hasAll } from "./ai-memory.js";
 import { BEN_BATCH, CLUB_OPEN, CLUB_SEARCH, SVG_CLUB, subscriptionHtml, benefitsHtml, searchBenefits, clubHtml, scheduleOf, storeName, setLOVED } from "./benefits.js";
 import { choicesHtml } from "./compare.js";
@@ -46,7 +46,7 @@ function instaOf(l){
 }
 function instaChip(l){
   var h = instaOf(l);
-  return h ? html`<a class="src map-a" href="https://www.instagram.com/${h}/" target="_blank" rel="noopener" aria-label="Abrir o Instagram de ${G[l.rede].nome}"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.INSTAGRAM)}</svg>@${h}</a>` : '';
+  return h ? html`<a class="src map-a" href="https://www.instagram.com/${h}/" target="_blank" rel="noopener" aria-label="Abrir o Instagram de ${G[l.rede].nome}">${drawIcon(icons.INSTAGRAM)}@${h}</a>` : '';
 }
 export function mktOf(name){
   var n = norm(name);
@@ -65,10 +65,10 @@ function siteOf(l){
 }
 function siteChip(l){ return siteTag(siteOf(l), G[l.rede].nome); }
 function siteTag(u, name){
-  return u ? html`<a class="src map-a" href="${u}" target="_blank" rel="noopener" aria-label="Abrir o site de ${name}"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.GLOBE)}</svg>${host(u)}</a>` : '';
+  return u ? html`<a class="src map-a" href="${u}" target="_blank" rel="noopener" aria-label="Abrir o site de ${name}">${drawIcon(icons.GLOBE)}${host(u)}</a>` : '';
 }
 function siteButton(l){
-  return html`<button type="button" class="ghost big ic-btn store-btn" data-site="${l.rede}"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.GLOBE)}</svg>${siteOf(l) ? 'Trocar site' : 'Adicionar site'}</button>`;
+  return html`<button type="button" class="ghost big ic-btn store-btn" data-site="${l.rede}">${drawIcon(icons.GLOBE)}${siteOf(l) ? 'Trocar site' : 'Adicionar site'}</button>`;
 }
 // botão Mapa: abre a loja no Google Maps (pelo lugar do Google, pelas coordenadas ou pelo endereço)
 function mapUrl(l, name){
@@ -80,7 +80,7 @@ function mapUrl(l, name){
 }
 function mapChip(l, name){
   var u = mapUrl(l, name);
-  return u ? html`<a class="src map-a" href="${u}" target="_blank" rel="noopener" aria-label="Abrir ${name} no mapa"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.MAP_PIN)}</svg>Mapa</a>`
+  return u ? html`<a class="src map-a" href="${u}" target="_blank" rel="noopener" aria-label="Abrir ${name} no mapa">${drawIcon(icons.MAP_PIN)}Mapa</a>`
     : '';  // Sem o «Sem localização» (ao lado do «0,6 km», confundia; o grupo das que não estão no mapa já diz)
 }
 var isSiteOpen = null, SITE_TYPED = null, INAT_OPEN = {};  // SITE_TYPED: o que se escreve no site da loja (a busca que acaba pinta as lojas de novo)
@@ -155,7 +155,7 @@ export function renderStores(){
   var active = storeKinds();
   // abas por tipo de loja; procurando pelo nome, vale a lista inteira
   var tab = active.some(function(c){ return c.id === ui.lojasAba; }) ? ui.lojasAba : (active[0] || {}).id;
-  draw(chunks(active.map(function(c){ var p = IC_PICK[c.id]; return html`<button type="button" role="tab" data-loja-aba="${c.id}" aria-selected="${c.id === tab && !STORE_TERM}">${p ? html`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>` : ''}<span>${c.nome}</span></button>`; })), $('stores-tabs'));
+  draw(chunks(active.map(function(c){ var p = IC_PICK[c.id]; return html`<button type="button" role="tab" data-loja-aba="${c.id}" aria-selected="${c.id === tab && !STORE_TERM}">${p ? drawIcon(p) : ''}<span>${c.nome}</span></button>`; })), $('stores-tabs'));
   $('stores-tabs').hidden = active.length < 2; markTabs();
   var allActive = active;
   if (!STORE_TERM) active = active.filter(function(c){ return c.id === tab; });
@@ -263,8 +263,7 @@ var SOURCE_LABEL = {site:['seal', 'Preço pelo site'], paginas:['seal', 'Preço 
 var TESTING = null, OPEN_SOURCE = {}, STORE_ACTIONS = {};
 function testButton(l, cid){
   if (!/^(farmacias|mercados|petshops|online)$/.test(cid)) return '';
-  return html`<button type="button" class="ghost big ic-btn store-btn" data-testar="${l.rede}" data-cat="${cid}" ?disabled=${TESTING}><svg
-    viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.ROTATE_CW)}</svg>${TESTING === l.rede ? 'Testando…' : 'Testar agora'}</button>`;
+  return html`<button type="button" class="ghost big ic-btn store-btn" data-testar="${l.rede}" data-cat="${cid}" ?disabled=${TESTING}>${drawIcon(icons.ROTATE_CW)}${TESTING === l.rede ? 'Testando…' : 'Testar agora'}</button>`;
 }
 function removeButton(i){ return html`<button type="button" class="ghost big risk store-btn rm" data-loja="${i}">${IC_L.lixo}Tirar</button>`; }
 // Os botões da loja no padrão do app, juntos no fim da linha (dois por linha no celular): Sou do clube, Benefícios do clube, Testar agora e o site
@@ -286,8 +285,8 @@ function storeButtons(c, l, cid, mi){
   return chunks([bs.length ? html`<span class="store-buttons" data-choice-grid>${bs}</span>` : '', opened && rest.length ? html`<span class="store-buttons" data-choice-grid>${rest}</span>` : '']);
 }
 // o Desconto da linha da loja; com um, «Desconto 5%»
-var SVG_PCT = html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.PERCENT)}</svg>`;
-var SVG_CARD = html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.CREDIT_CARD)}</svg>`;
+var SVG_PCT = drawIcon(icons.PERCENT);
+var SVG_CARD = drawIcon(icons.CREDIT_CARD);
 var DISCOUNT_PCTS = [2, 3, 5, 10];
 // o desconto fixo que a casa já pôs nesta loja
 function findStoreDiscount(l){
@@ -406,7 +405,7 @@ function deliveryButton(l){
   var e = l.entrega; if (!e || e.atende) return '';
   var yes = simDelivery(l.rede);
   return html`<button type="button" class="ghost big ic-btn store-btn brand-mark" data-entrega="${l.rede}" aria-pressed="${yes}" aria-label="${'Entrega no meu CEP: ' + G[l.rede].nome}">${
-    yes ? html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.SQUARE_CHECK)}</svg>` : html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.SQUARE)}</svg>`}Entrega aqui</button>`;
+    yes ? drawIcon(icons.SQUARE_CHECK) : drawIcon(icons.SQUARE)}Entrega aqui</button>`;
 }
 // A que não respondeu nas duas últimas buscas ou mais (o servidor conta: anota_mudas); os preços que aparecem são os de antes, cada um com o dia
 // dele

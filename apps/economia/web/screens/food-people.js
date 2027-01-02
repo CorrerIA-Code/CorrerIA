@@ -1,5 +1,6 @@
 /* O que cada um não pode comer, num lugar só: Não pode e Evita, por pessoa ou para a casa toda. As alergias do CronologIA aparecem aqui e se mudam lá. */
 import { toast } from "../api/server.js";
+import { drawIcon } from "../components/icons.js";
 import { bIc } from "../components/title-icons.js";
 import { closeDialog, openDialog } from "../components/window.js";
 import { $, arr } from "../core/boot.js";
@@ -7,7 +8,7 @@ import { save } from "../core/save.js";
 import { MODE, state } from "../core/state.js";
 import { cuts, norm } from "../helpers/format.js";
 import * as icons from "../shared/icon-set.js";
-import { chunks, desenhoSvg, draw, html } from "../shared/lit.js";
+import { chunks, draw, html } from "../shared/lit.js";
 import { refuse } from "../shared/refuse-field.js";
 import { joinWithAnd } from "./lists.js";
 import { renderList } from "./list.js";
@@ -40,8 +41,8 @@ export function summaryOf(p){
 // a casa toda é o que some das Ofertas; as Restrições de antes acompanham, para quem ainda as lê
 function keepOldField(){ var h = state.comida.filter(function(p){ return !p.nome; })[0]; state.perfil.restricoes = h ? h.nao_pode.filter(function(k){ return ['lactose', 'gluten', 'vegetariano', 'acucar'].indexOf(k) >= 0; }) : []; }
 function fromCronologia(){ return MODE === 'addon' ? arr(ALLERG && ALLERG.de_la) : []; }
-var IC_TRASH = html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.TRASH)}</svg>`;
-var ARROW = html`<svg class="restock-go" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.CHEVRON_RIGHT)}</svg>`;
+var IC_TRASH = drawIcon(icons.TRASH);
+var ARROW = drawIcon(icons.CHEVRON_RIGHT, 'restock-go');
 export function renderFoodPeople(){
   var el = $('food-people'); if (!el || !state) return;
   var theirs = fromCronologia(), mine = state.comida;
@@ -77,7 +78,7 @@ function openPerson(i){
     }
     if (e.target.closest('#food-delete')){ var name = p.nome || HOUSE; state.comida.splice(DRAFT.i, 1); closeDialog(); changed(name + ' saiu da lista'); }
   });
-  draw(html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.BAN)}</svg>`, $('window-ic'));
+  draw(drawIcon(icons.BAN), $('window-ic'));
   drawWindow();
   $('food-window').addEventListener('submit', function(e){ e.preventDefault(); savePerson(); });
 }

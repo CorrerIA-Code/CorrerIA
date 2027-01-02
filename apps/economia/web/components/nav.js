@@ -20,6 +20,7 @@ import { asksGenerics } from "../screens/settings-extras.js";
 import { openSection } from "../screens/speak.js";
 import * as icons from "../shared/icon-set.js";
 import { draw, desenhoSvg, html, doMerge, nothing, valorVivo } from "../shared/lit.js";
+import { drawIcon } from "./icons.js";
 import { DLG, openDialog } from "./window.js";
 
 // o ícone do app ao lado do nome (no alto e na barra lateral), como nos outros apps: o cupom fiscal do ícone
@@ -95,7 +96,7 @@ function foldsSide(){
 dressSide();
 export function renderSide(){
   var el = $('sidebar'); if (!el || !state || !D) return;
-  var v = ui.view, svgL = function(k){ return html`<svg viewBox="0 0 24 24" aria-hidden="true">${IC_SIDE[k]}</svg>`; };
+  var v = ui.view, svgL = function(k){ return drawIcon(IC_SIDE[k]); };
   // O data-caminho do new-tab.js: a Reposição na barra, antes do Mais, marcada quando aberta (e o Mais, não): os Gráficos e o Relatório também, como
   // no GerencIA
   var inBar = v === 'mais' && MORE_SIDE.indexOf(ui.maisTela) >= 0;
@@ -107,7 +108,7 @@ export function renderSide(){
     link('lista')}${link('roteiro')}${link('ofertas')}${link('reposicao')}${link('graficos')}${link('relatorio')}${link('mais')}</nav>`);  // O Buscar ofertas vai para o alto
   var to = itemsToBuy();
   h = doMerge(h, html`<div class="side-h"><span>Para comprar</span><small>${to.length}</small></div>`,
-    html`<div class="search-quick side-find"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.SEARCH)}</svg><input type="search" id="side-search-in" class="field" placeholder="Procurar" aria-label="Procurar nos itens para comprar" autocomplete="off" enterkeyhint="search" .value=${valorVivo(SIDE_Q)}><button type="button" class="search-x" id="side-search-x" tabindex="-1" aria-label="Limpar a busca" ?hidden=${!SIDE_Q}><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.X)}</svg></button></div>`,
+    html`<div class="search-quick side-find">${drawIcon(icons.SEARCH)}<input type="search" id="side-search-in" class="field" placeholder="Procurar" aria-label="Procurar nos itens para comprar" autocomplete="off" enterkeyhint="search" .value=${valorVivo(SIDE_Q)}><button type="button" class="search-x" id="side-search-x" tabindex="-1" aria-label="Limpar a busca" ?hidden=${!SIDE_Q}>${drawIcon(icons.X)}</button></div>`,
     html`<div class="side-items" id="side-items" data-results>${to.map(function(x){
       var p = pricesOf(x.it.produto, qtyOf(x.it)), k = norm(x.it.produto);  // O preço que a lista mostra (a sua escolha, o tamanho que compensa ou o mais barato)
       return html`<button type="button" class="side-item" data-resultado data-lado-item="${k}" data-bt="${foldTxt(x.it.produto)}" title="${x.it.produto}"><span class="sl-name">${x.it.produto}</span>${
@@ -166,9 +167,9 @@ export function itNothing(name){ var e = SEARCH_IT[norm(name)]; return e && e.es
    (com o Desfazer); o coração e o polegar para baixo marcam no InventarIA, e o mesmo toque tira. */
 export var BRANDS_DLG = null, TASTE_UNDO = null;
 export function setTASTEUNDO(v) { return (TASTE_UNDO = v); }
-export var ICO_LOVE = html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.HEART)}</svg>`;
-export var ICO_HATE = html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.THUMBS_DOWN)}</svg>`;
-export var ICO_NOTICE = html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.TRIANGLE_ALERT)}</svg>`;
+export var ICO_LOVE = drawIcon(icons.HEART);
+export var ICO_HATE = drawIcon(icons.THUMBS_DOWN);
+export var ICO_NOTICE = drawIcon(icons.TRIANGLE_ALERT);
 export function searchItem(name){
   if (MODE !== 'addon' || !state.cep || itSearching(name)){ searchPrice(name); return; }
   // Buscar item abre direto o Escolher a marca (sem so_generico); Buscar preço chama searchPrice direto

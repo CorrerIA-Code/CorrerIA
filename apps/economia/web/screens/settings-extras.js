@@ -4,7 +4,7 @@ import { renderFoodPeople } from "./food-people.js";
 import * as icms from "../../app/tables/medicine-icms.json";
 import { searchPrice } from "../api/search.js";
 import { errorMsg, noHA, toast, toastAlone } from "../api/server.js";
-import { icPick } from "../components/icons.js";
+import { icPick, drawIcon } from "../components/icons.js";
 import { ICO_NOTICE, openMarks } from "../components/nav.js";
 import { changeList } from "../components/selection.js";
 import { T_IC } from "../components/title-icons.js";
@@ -15,7 +15,7 @@ import { afterWrite, save } from "../core/save.js";
 import { D, MODE, state } from "../core/state.js";
 import { yearDate, todayISO, norm } from "../helpers/format.js";
 import * as icons from "../shared/icon-set.js";
-import { draw, desenhoSvg, asText, html, doMerge, chunks, travar } from "../shared/lit.js";
+import { draw, asText, html, doMerge, chunks, travar } from "../shared/lit.js";
 import { shrinks } from "./list-photo.js";
 import { renderList } from "./list.js";
 import { joinWithAnd } from "./lists.js";
@@ -116,7 +116,7 @@ $('option-house').addEventListener('change', function(){
    pessoa põe (fica em /data/fotos-item e ganha da outra) ===== */
 export var PHOTOS = null, PHOTOS_T = 0, PHOTOS_REQUESTING = false, PHOTOS_K = '', PHOTOS_WAIT = false, PHOTO_FOR = null, NEW_PHOTO = '', PHOTO_GOES = null;
 export function setNEWPHOTO(v) { return (NEW_PHOTO = v); }
-var IC_CAMERA = html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.CAMERA)}</svg>`;
+var IC_CAMERA = drawIcon(icons.CAMERA);
 // {id, src, tit, sub} do item, ou null
 export function photoOf(it){
   if (!it || !state.repor.fotos) return null;

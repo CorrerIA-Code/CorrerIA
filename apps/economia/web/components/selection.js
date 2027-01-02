@@ -15,7 +15,7 @@ import { morePaid, itemPaid } from "../screens/paid-price.js";
 import { renderRestock, putAll } from "../screens/restock.js";
 import * as icons from "../shared/icon-set.js";
 import { draw, desenhoSvg, html } from "../shared/lit.js";
-import { IC_PICK, icPick } from "./icons.js";
+import { IC_PICK, icPick, drawIcon } from "./icons.js";
 import { renderSide } from "./nav.js";
 import { T_IC, bIc } from "./title-icons.js";
 import { DLG, openDialog, afterWindow, closeDialog, photoJn } from "./window.js";
@@ -49,7 +49,7 @@ export function renderSel(){
    numa grade até a borda do campo, a escolhida cheia na cor do app; embaixo, o Tirar da lista (ou o Tirar desta lista) e o Salvar, do mesmo tamanho.
    Mudou algo e fechou: «Salvar as mudanças?». */
 var IC_SAME = desenhoSvg(icons.EQUAL);
-var IC_WHERE = html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.STORE)}</svg>`;
+var IC_WHERE = drawIcon(icons.STORE);
 function altBody(){
   var alt = SELL.alt, otherOnes = state.listas.filter(function(l){ return l.id !== currentList(); });
   var labelText = currentList() ? 'Mover para a lista' : 'Pôr na lista';

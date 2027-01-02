@@ -1,9 +1,13 @@
 /* Os ícones. */
 import { arr } from "../core/boot.js";
 import * as icons from "../shared/icon-set.js";
-import { desenhoSvg, html } from "../shared/lit.js";
+import { desenhoSvg, html, nothing } from "../shared/lit.js";
 
 export function peopleOf(v){ return arr(v).filter(function(x, i, a){ return /^person\.[a-z0-9_]+$/.test(x) && a.indexOf(x) === i; }); }
+// Um ícone da página: o desenho (o texto do icon-set ou o que o desenhoSvg já fez dele) e, se houver, a classe
+export function drawIcon(drawing, cls){
+  return html`<svg class=${cls || nothing} viewBox="0 0 24 24" aria-hidden="true">${typeof drawing === 'string' ? desenhoSvg(drawing) : drawing}</svg>`;
+}
 // O desenho do ícone (o miolo do <svg>) de cada escolha em botões
 export var IC_PICK = {cal:desenhoSvg(icons.CALENDAR), nunca:desenhoSvg(icons.X),
   comb:desenhoSvg(icons.FUEL), gas:desenhoSvg(icons.FLAME), carro:desenhoSvg(icons.CAR),
@@ -33,4 +37,4 @@ export var IC_TAG = {skincare:desenhoSvg(icons.DROPLET),
 // o desenho que a página já traz noutro lugar (o do título, o da linha do Mais)
 export function cloneIcon(el){ return el ? Array.from(el.children, function(x){ return x.cloneNode(true); }) : ''; }
 export function icPick(d){  // O emoji de uma lista entra no lugar do ícone (o icList)
-  return !d ? '' : typeof d !== 'string' ? html`<svg class="pick-ic" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>` : html`<span class="pick-emoji" aria-hidden="true">${d}</span>`; }
+  return !d ? '' : typeof d !== 'string' ? drawIcon(d, 'pick-ic') : html`<span class="pick-emoji" aria-hidden="true">${d}</span>`; }
