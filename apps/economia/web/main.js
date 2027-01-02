@@ -91,6 +91,7 @@ import "./screens/item-back.js";
 import "./screens/stores.js";
 import "./screens/benefits.js";
 import "./screens/settings-look.js";
+import "./screens/price-sources.js";
 import "./screens/integrations.js";
 import "./screens/google-limits.js";
 import "./screens/ai-settings.js";
