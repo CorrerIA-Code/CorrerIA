@@ -93,7 +93,7 @@ class ListTop(unittest.TestCase):
         t = read_screen()
         body = _function(t, "renderGroupBy")
         self.assertIn("$('list-upper').hidden = !ok", body, "sem o Agrupar por (selecionando, lista vazia), sem o cartão")
-        item_list = _function(t, "renderList")
+        item_list = _function(t, "drawList")
         self.assertLess(item_list.index("renderGroupBy(items)"), item_list.index("if (!items.length && allItems.length)"),
                         "com a lista vazia também (antes ficava o da última vez)")
 

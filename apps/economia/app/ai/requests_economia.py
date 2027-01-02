@@ -8,52 +8,14 @@ import urllib.request
 from datetime import datetime
 
 from ai import meaning, memory, usage
-from data import config, files as data_files
+from data import config
 from helpers import dates, text_economia as text
 from integrations import correria_economia as correria, home_assistant, web as web_mod
 from services import options
 import settings
-import state
 import contextlib
 
 # ---------- IA do Home Assistant ----------
-def migrate_ai_option():
-    """Ao iniciar: a antiga «Tarefa de IA (opcional)» da aba Configuração do Home Assistant passa, uma vez só, para o Para conversar (uma
-    tarefa de IA) ou o Para pesquisar na internet (um assistente de conversa) das Integrações, se nada foi escolhido lá. O Supervisor regrava o
-    options.json sem o que o config.yaml não declara: o valor vem do que ele guarda do app (/addons/self/info)."""
-    root, sup, _ = settings.HA_API.partition("/core/api")
-    token = home_assistant.ha_token()
-    if not sup or not token or os.path.exists(settings.AI_OPTION):
-        return
-    try:
-        req = urllib.request.Request(root + "/addons/self/info", headers={"Authorization": "Bearer " + token})
-        with urllib.request.urlopen(req, timeout=10) as r:
-            stale = str(((json.loads(web_mod._read_it(r).decode("utf-8")).get("data") or {}).get("options") or {}).get("ai_task_entity") or "").strip()
-    except (OSError, ValueError, AttributeError) as e:
-        settings.log(f"opção antiga da IA: não consegui ler ({e}); fica para a próxima vez que o EconomIA abrir")
-        return
-    try:
-        if stale:
-            with state.cfg_lock:
-                c = config.load_config()
-                if not c.get("rev"):  # a casa ainda não gravou nada: fica para quando ela existir
-                    return
-                ia = c.get("ia") if isinstance(c.get("ia"), dict) else {}
-                conv = str(ia.get("conversa") or "").strip()
-                if stale.startswith("ai_task.") and not conv:
-                    c["ia"] = dict(ia, conversa=stale)
-                elif not str(ia.get("busca") or "").strip() and (not conv or (central_ai.is_central(conv) and not hub_research(conv, c))):
-                    c["ia"] = dict(ia, busca=stale)
-                else:
-                    stale = ""
-                if stale:
-                    config.write_config(c)
-                    settings.log(f"opção antiga da IA: {stale} passou para as Configurações do EconomIA")
-        data_files.write_json(settings.AI_OPTION, {"em": dates.now()})
-    except (OSError, config.UnreadableData) as e:
-        settings.log(f"opção antiga da IA: não consegui guardar ({e}); fica para a próxima vez que o EconomIA abrir")
-
-
 def anthropic_how_search():
     return (f"Na Anthropic, marque \"{ai_errors.ha_search('anthropic')}\" na engrenagem da tarefa de IA escolhida em Para pesquisar na internet "
             "(a do assistente de conversa não vale para ela).")
@@ -116,7 +78,7 @@ def conversation_ai(web=False, photos=False):
     web, a do CorrerIA só vale quando ele pesquisa; senão, a padrão do Home Assistant."""
     if web or photos:
         ent = str(((config.load_config().get("ia") or {}).get("busca" if web else "fotos")) or "").strip()
-        if ent.startswith("ai_task.") or (photos and central_ai.is_central(ent)) or (web and central_ai.is_central(ent)):
+        if ent.startswith("ai_task.") or central_ai.is_central(ent):
             return ent
     conv = ai_conversation()
     return "" if web and central_ai.is_central(conv) and not hub_research(conv) else conv

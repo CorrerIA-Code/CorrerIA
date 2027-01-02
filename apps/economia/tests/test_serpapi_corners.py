@@ -84,9 +84,9 @@ class Account(Base):
         """A consulta que só um item teve recusada não marca os outros; a chave recusada marca os que faltavam."""
         for error, want in (("SerpApi recusou a consulta. x", ["b"]), ("O SerpApi recusou a chave.", ["b", "c", "d"])):
             failed = []
-            self.swap(self.P.silent_stores, _searched=lambda n, s, r, failed=failed: failed.append(n))
+            self.swap(self.P.store_apis.silent_stores, _searched=lambda n, s, r, failed=failed: failed.append(n))
             error = error if "consulta" not in error else self.P.keys.SERVICE_LIST["serpapi"] + " recusou a consulta. x"
-            self.P._api_stopped(self.P.SerpApiError(error), ["a", "b", "c", "d"], 1, "Amazon")
+            self.P.store_apis._api_stopped(self.P.SerpApiError(error), ["a", "b", "c", "d"], 1, "Amazon")
             self.assertEqual(failed, want)
 
 
@@ -97,8 +97,8 @@ class Prices(Base):
         def build(name, by_store, shipping=None):
             self.built.append((by_store, shipping))
             return {"produto": name}, []
-        self.swap(self.P.search_direct, build_item=build)
-        self.swap(self.P.results, normalize=lambda cid, raw, cfg: (cid, raw))
+        self.swap(self.P.store_apis.search_direct, build_item=build)
+        self.swap(self.P.store_apis.results, normalize=lambda cid, raw, cfg: (cid, raw))
 
     def find(self, **kw):
         return {"nome": "Café Sol 500 g", "preco": 20.0, "de": None, "link": None, "frete": 0, "nota": None, **kw}
@@ -107,7 +107,7 @@ class Prices(Base):
         """A nota 4 entra, a 3,9 não; e o preço de antes igual ao de agora não é desconto."""
         for row, want in ((self.find(nota=4.0), (20.0, None)), (self.find(nota=3.9), None), (self.find(de=20.0), (20.0, None)), (self.find(de=25.0), (20.0, 25.0)), (self.find(nome=None), None), (self.find(preco=None), None)):
             self.built.clear()
-            self.P._search_serpapi_store(CFG, ["Café"], "Amazon", lambda cfg, name, row=row: [row])
+            self.P.store_apis.search_items(CFG, ["Café"], "Amazon", lambda cfg, name, row=row: [row])
             got = [(c["preco"], c["de"]) for by, _ in self.built for c in by["Amazon"]]
             self.assertEqual(got, [want] if want else [], row)
 
@@ -127,8 +127,8 @@ class Prices(Base):
         """Desligado, nenhuma consulta é gasta."""
         def gone(*a, **k):
             raise AssertionError("perguntou")
-        self.swap(self.P, _search_serpapi_store=gone, serpapi_shopping_products=gone, serpapi_ml_enabled=lambda cfg: False, serpapi_shopping_enabled=lambda cfg=None: False)
-        self.assertEqual((self.P.search_serpapi_ml(CFG), self.P.search_serpapi_shopping(CFG, ["online"])), ([], []))
+        self.swap(self.P, SERPAPI_STORES={"mercadolivre": ("Mercado Livre", "o", lambda cfg: False, gone)}, serpapi_shopping_products=gone, serpapi_shopping_enabled=lambda cfg=None: False)
+        self.assertEqual((self.P.search_serpapi_store("mercadolivre", CFG), self.P.search_serpapi_shopping(CFG, ["online"])), ([], []))
 
     def near(self):
         S = self.S

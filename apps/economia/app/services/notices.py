@@ -21,7 +21,7 @@ NOTICES = phone_notices.Notices(lambda method, full_path, body=None: home_assist
 
 
 # As lojas e os benefícios novos que nenhum celular recebeu ({lojas ou ben: {linha: o dia em que apareceu}}): o Home Assistant fora do ar na hora
-# do aviso. O sync_loop tenta de novo por PENDING_DAYS dias
+# do aviso. O relógio (clock.py) tenta de novo por PENDING_DAYS dias
 PENDING = os.path.join(settings.DATA, "avisos_pendentes.json")
 PENDING_DAYS, RETRY_SECONDS = 3, 600
 FOUND = {"lojas": (phone_notices.stores_text, "economia-lojas", "Lojas novas"), "ben": (phone_notices.benefits_text, "economia-beneficios", "Benefícios dos clubes")}

@@ -7,6 +7,7 @@ import threading
 import urllib.error
 import urllib.request
 
+from gemini_vectors import via_gemini
 from support import Scenario
 
 MODEL = "gemini-embedding-001"
@@ -85,14 +86,14 @@ class Transport(Scenario):
         fake_gemini(self.stores, requests)
         c = sen.Cache(os.path.join(self.folder, "vet.json"))
         texts = [f"Produto {i}" for i in range(250)] + ["Produto 1", "  "]
-        out = sen.vectors(texts, lambda batch: sen.via_gemini(batch, "chave-teste", MODEL), c, MODEL)
+        out = sen.vectors(texts, lambda batch: via_gemini(batch, "chave-teste", MODEL), c, MODEL)
         self.assertEqual(len(out), 250)
         self.assertEqual([len(b["requests"]) for _, b in requests], [100, 100, 50], "de 100 em 100")
         hdr, body = requests[0]
         self.assertEqual(hdr.get("X-Goog-Api-Key") or hdr.get("x-goog-api-key"), "chave-teste")
         self.assertEqual(body["requests"][0], {"model": "models/gemini-embedding-001", "content": {"parts": [{"text": "Produto 0"}]},
                                                 "taskType": "SEMANTIC_SIMILARITY", "outputDimensionality": 768})
-        sen.vectors(texts, lambda batch: sen.via_gemini(batch, "chave-teste", MODEL), c, MODEL)
+        sen.vectors(texts, lambda batch: via_gemini(batch, "chave-teste", MODEL), c, MODEL)
         self.assertEqual(len(requests), 3, "o mesmo nome não é pedido de novo")
         self.assertAlmostEqual(math.sqrt(sum(x * x for x in out["Produto 0"])), 1.0, places=5)
 
@@ -112,18 +113,18 @@ class Transport(Scenario):
         for code, msg in ((403, r"recusou a chave \(403\)"), (500, "erro 500")):
             fake_gemini(self.stores, [], code)
             with self.assertRaisesRegex(sen.SemanticError, msg) as e:
-                sen.via_gemini(["leite"], "x", MODEL)
+                via_gemini(["leite"], "x", MODEL)
             self.assertEqual(e.exception.code, code)
         self.stores.route_list[EMB] = lambda p: (429, {"error": {}})
         with self.assertRaises(sen.SemanticError) as e:
-            sen.via_gemini(["leite"], "x", MODEL)
+            via_gemini(["leite"], "x", MODEL)
         self.assertEqual((e.exception.code, e.exception.waits), (429, 30), "sem Retry-After, 30 s")
         self.stores.route_list[EMB] = lambda p: {"embeddings": [{"values": []}]}
         with self.assertRaisesRegex(sen.SemanticError, "sem os vetores"):
-            sen.via_gemini(["leite"], "x", MODEL)
+            via_gemini(["leite"], "x", MODEL)
         os.environ["SENTIDO_GEMINI"] = "http://127.0.0.1:9/nada"
         with self.assertRaisesRegex(sen.SemanticError, "Sem conexão"):
-            sen.via_gemini(["leite"], "x", MODEL)
+            via_gemini(["leite"], "x", MODEL)
 
     def test_pelo_correria(self):
         sen, requests = self.S.embeddings, []
@@ -245,26 +246,16 @@ class Choice(Scenario):
         self.assertEqual((S.semantic_mode(S.load_config()), S.semantic_status(S.load_config())["escolha"]), ("correria", ""), "a chave de antes: o CorrerIA")
         self.assertFalse(hasattr(S, "_gemini_tela") or hasattr(S, "gemini_chave"), "sem a leitura da chave")
 
-    def test_a_migracao_da_chave_propria(self):
-        """Ao iniciar, a chave própria do Gemini sai. Quem a escolheu passa ao CorrerIA, quando a central dele oferece o uso; senão, Desligado. A
-        chave guardada é apagada; as outras ficam."""
+    def test_a_chave_propria_de_antes_e_apagada(self):
+        """A chave própria do Gemini saiu: a que ficou de uma versão antiga é apagada ao abrir, e as outras ficam."""
         S = self.S
         S.write_secrets({"gemini": {"key": "AIza-teste-1234"}, "brave": {"key": "b"}})
-        self.config(correria=True, sentido="chave", preco_bom="chave")
-        self.central()  # com os embeddings, sem o buscar
-        rev = S.load_config()["rev"]
-        S.gemini_migrate()
-        c = S.load_config()
-        self.assertEqual((c["sentido"], c["preco_bom"]), ("correria", "chave"), "o sentido tem a central; 1.125.0: o preço bom não tem mais escolha")
+        S.delete_gemini_key()
         self.assertEqual(S.secret_keys(), {"brave": {"key": "b"}}, "só a chave do Gemini sai")
-        self.assertIn("Gemini: a chave própria foi apagada (1.121.0)", self.log)
-        self.assertGreater(c["rev"], rev)
-        rev, n = c["rev"], len(self.log)
-        S.gemini_migrate()
-        self.assertEqual((S.load_config()["rev"], len(self.log)), (rev, n), "de novo: nada muda")
-        self.config(sentido="chave")  # sem o CorrerIA: desligado
-        S.gemini_migrate()
-        self.assertEqual(S.load_config()["sentido"], "desligado")
+        self.assertIn("Gemini: a chave própria foi apagada", self.log)
+        n = len(self.log)
+        S.delete_gemini_key()
+        self.assertEqual(len(self.log), n, "sem ela, nada a fazer")
 
     def test_the_model_that_changed(self):
         """O CorrerIA trocou de modelo: os vetores de um e de outro não se misturam, e sem as medidas do novo a comparação é pelas letras."""
@@ -298,7 +289,7 @@ class Choice(Scenario):
         asked = []
         fake_gemini(self.stores, asked)
         self.stores.route_list["/gemini/models/gemini-embedding-2:batchEmbedContents"] = self.stores.route_list[EMB]
-        self.S.embeddings.via_gemini(["Leite"], "x", "gemini-embedding-2")
+        via_gemini(["Leite"], "x", "gemini-embedding-2")
         self.assertEqual(asked[0][1]["requests"][0], {"model": "models/gemini-embedding-2", "content": {"parts": [{"text": "task: sentence similarity | query: Leite"}]}, "outputDimensionality": 768})
 
     def test_pelo_correria(self):

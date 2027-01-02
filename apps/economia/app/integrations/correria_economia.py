@@ -12,7 +12,7 @@ from helpers import dates
 from integrations import serpapi, shopee
 from services import fair_price, fuel, options, restock
 import settings
-from shared import app_link
+from shared import app_link, safe_files
 
 # O CorrerIA usa a lista e as ofertas pelas ferramentas daqui, que só leem e gravam, com as regras da tela e sem a IA. Com Mais ›
 # Configurações › Integrações › CorrerIA ligado, o share/economia/correria.json diz onde elas estão e a chave (o contrato, igual em todos os
@@ -73,12 +73,7 @@ def note_screen(header):
             return
         SCREEN["caminho"] = p
         try:
-            os.makedirs(settings.DATA, exist_ok=True)
-            tmp = settings.SCREEN_PATH + ".tmp"
-            with open(tmp, "w", encoding="utf-8") as f:
-                f.write(p)
-            os.chmod(tmp, 0o600)
-            os.replace(tmp, settings.SCREEN_PATH)
+            safe_files.write(settings.SCREEN_PATH, p, 0o600)
         except OSError as e:
             settings.log(f"não consegui guardar o endereço da tela ({e})")
     publish_to_correria()
@@ -157,12 +152,7 @@ def publish_to_correria(cfg=None):
                      "novos": correria_new(cfg), "recursos": features(cfg)}
             if SCREEN["caminho"]:  # sem saber ainda, sem a chave
                 body["tela"] = SCREEN["caminho"]
-            os.makedirs(settings.SHARE, exist_ok=True)
-            tmp = settings.CORRERIA_FILE + ".tmp"
-            with open(tmp, "w", encoding="utf-8") as f:
-                json.dump(body, f, ensure_ascii=False, indent=1)
-            os.chmod(tmp, 0o600)
-            os.replace(tmp, settings.CORRERIA_FILE)
+            safe_files.write(settings.CORRERIA_FILE, json.dumps(body, ensure_ascii=False, indent=1), 0o600)
         except OSError as e:
             settings.log(f"CorrerIA: não consegui gravar {settings.CORRERIA_FILE} ({e})")
 

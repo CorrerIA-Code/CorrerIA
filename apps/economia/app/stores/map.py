@@ -6,7 +6,7 @@ import urllib.request
 from datetime import datetime, timedelta, timezone
 
 from data import files as data_files
-from helpers import dates, text_economia as text
+from helpers import dates, money, text_economia as text
 from integrations import google_quota, home_assistant, keys, overpass, web
 from services import official_tables
 import settings
@@ -67,39 +67,18 @@ def osm_stores(lat, lon, radius_m, cats, kinds=None):
 GOOGLE_MUTED = "O Google não respondeu. Tente de novo."
 
 
+KEY_REFUSED = "O Google recusou a chave. Confira em Mais › Configurações › Integrações › Mais fontes de preço."
+REQUEST_REFUSED = "O Google recusou o pedido. Veja o motivo no Registro do EconomIA."
+
+
 def google_stores(lat, lon, radius_m, cats, key):
     out = []
     for cat in cats:
         body = {"includedTypes": GOOGLE_KINDS.get(cat, []), "maxResultCount": official_tables.google_fits("lojas_perto"), "rankPreference": "DISTANCE", "languageCode": "pt-BR",
                  "locationRestriction": {"circle": {"center": {"latitude": lat, "longitude": lon}, "radius": float(radius_m)}}}
-        if not body["includedTypes"]:
-            continue
-        req = urllib.request.Request(api_versions.address("google_places", GOOGLE_PLACES), data=json.dumps(body).encode(), method="POST", headers={
-            "Content-Type": "application/json", "X-Goog-Api-Key": key,
-            "X-Goog-FieldMask": "places.id,places.displayName,places.shortFormattedAddress,places.formattedAddress,places.location,places.businessStatus,places.websiteUri,places.primaryType"})
-        google_quota.check("lojas")
-        try:
-            with key_domains.open_with_key("google", req, timeout=25) as r:
-                d = json.loads(web._read_it(r, 4_000_000).decode("utf-8") or "{}")
-            google_quota.count("lojas")
-        except urllib.error.HTTPError as e:
-            try:
-                msg = (json.loads(web._read_it(e, 100_000).decode("utf-8") or "{}").get("error") or {}).get("message")
-            except (ValueError, OSError):
-                msg = None
-            raise settings.SearchError(settings.with_reason(GOOGLE_MUTED if e.code >= 500 else "O Google recusou a chave. Confira em Mais › Configurações › Integrações › Mais fontes de preço.",
-                                       f"{e.code}: {msg or ''}")) from e
-        for pl in d.get("places") or []:
-            if pl.get("businessStatus") == "CLOSED_PERMANENTLY":
-                continue
-            name = names.pretty_name((pl.get("displayName") or {}).get("text"))
-            loc = pl.get("location") or {}
-            if not name or loc.get("latitude") is None or not names.of_category(cat, name, pl.get("primaryType")):
-                continue
-            out.append({"nome": name, "categoria": cat, "endereco": text.clipped_text(pl.get("shortFormattedAddress") or pl.get("formattedAddress"), 90),
-                        "distancia_km": names.km_between(lat, lon, loc["latitude"], loc["longitude"]), "fonte": "Google",
-                        "lat": round(float(loc["latitude"]), 6), "lon": round(float(loc["longitude"]), 6), "place_id": text.clipped_text(pl.get("id"), 200),
-                        "site": names.site_store(pl.get("websiteUri")), "social": names.social_store(pl.get("websiteUri"))})
+        if body["includedTypes"]:
+            d = google_post(GOOGLE_PLACES, body, key, PLACE_FIELDS.replace("places.types,", ""), refused=KEY_REFUSED)
+            out += [row for row in (_place_row(pl, cat, lat, lon) for pl in d.get("places") or []) if row]
     return out
 
 
@@ -112,7 +91,7 @@ WHOLESALE_EXCLUDED = re.compile(r"\b(materia\w*|constru\w*|tintas?|embalage\w*|p
 WHOLESALE_KINDS = {"wholesaler", "warehouse_store", "food_store", "discount_store"}
 
 
-def google_post(url, body, key, fields, timeout=25):
+def google_post(url, body, key, fields, timeout=25, refused=REQUEST_REFUSED):
     google_quota.check(google_quota.kind_of(fields))
     req = urllib.request.Request(api_versions.address("google_places", url), data=json.dumps(body).encode(), method="POST", headers={
         "Content-Type": "application/json", "X-Goog-Api-Key": key, "X-Goog-FieldMask": fields})
@@ -126,24 +105,27 @@ def google_post(url, body, key, fields, timeout=25):
             msg = (json.loads(web._read_it(e, 100_000).decode("utf-8") or "{}").get("error") or {}).get("message")
         except (ValueError, OSError):
             msg = None
-        raise settings.SearchError(settings.with_reason(GOOGLE_MUTED if e.code >= 500 else "O Google recusou o pedido. Veja o motivo no Registro do EconomIA.", f"{e.code}: {msg or ''}")) from e
+        raise settings.SearchError(settings.with_reason(GOOGLE_MUTED if e.code >= 500 else refused, f"{e.code}: {msg or ''}")) from e
 
 
 PLACE_FIELDS = ("places.id,places.displayName,places.shortFormattedAddress,places.formattedAddress,places.location,"
                 "places.businessStatus,places.websiteUri,places.types,places.primaryType")
 
 
-def _place_row(pl, cat, lat, lon, radius_m):
-    """A loja de um lugar do Google, ou None: sem nome, fechada, longe ou de outro tipo."""
+def _place_row(pl, cat, lat, lon, radius_m=None):
+    """A loja de um lugar do Google, ou None: sem nome, fechada ou de outro tipo. radius_m: também a distância e os tipos do lugar, para a busca por palavra,
+    que traz de tudo."""
     loc, types = pl.get("location") or {}, set(pl.get("types") or [])
     name = names.pretty_name((pl.get("displayName") or {}).get("text"))
-    if not name or loc.get("latitude") is None or pl.get("businessStatus") == "CLOSED_PERMANENTLY":
+    if not name or loc.get("latitude") is None or pl.get("businessStatus") == "CLOSED_PERMANENTLY" or not names.of_category(cat, name, pl.get("primaryType")):
         return None
-    km, kinds = names.km_between(lat, lon, loc["latitude"], loc["longitude"]), set(GOOGLE_KINDS.get(cat, []))
-    agro = cat == "petshops" and AGRO.search(text.norm(name))
-    wholesale = cat == "mercados" and (CASH_AND_CARRY.search(text.norm(name)) or store_list.WHOLESALERS & set(text.norm(name).split())) and not WHOLESALE_EXCLUDED.search(text.norm(name)) and WHOLESALE_KINDS & types
-    if km * 1000 > radius_m or (kinds and not kinds & types and not agro and not wholesale) or not names.of_category(cat, name, pl.get("primaryType")):
-        return None
+    km = names.km_between(lat, lon, loc["latitude"], loc["longitude"])
+    if radius_m is not None:
+        kinds, words = set(GOOGLE_KINDS.get(cat, [])), text.norm(name)
+        agro = cat == "petshops" and AGRO.search(words)
+        wholesale = cat == "mercados" and (CASH_AND_CARRY.search(words) or store_list.WHOLESALERS & set(words.split())) and not WHOLESALE_EXCLUDED.search(words) and WHOLESALE_KINDS & types
+        if km * 1000 > radius_m or (kinds and not kinds & types and not agro and not wholesale):
+            return None
     return {"nome": name, "categoria": cat, "endereco": text.clipped_text(pl.get("shortFormattedAddress") or pl.get("formattedAddress"), 90),
             "distancia_km": km, "fonte": "Google", "lat": round(float(loc["latitude"]), 6), "lon": round(float(loc["longitude"]), 6),
             "place_id": text.clipped_text(pl.get("id"), 200), "site": names.site_store(pl.get("websiteUri")), "social": names.social_store(pl.get("websiteUri"))}
@@ -189,13 +171,7 @@ def google_site(name, lat, lon, key):
     """O site de uma loja pelo Google (Text Search), para as que o mapa trouxe sem site: {site, place_id} ou {}."""
     body = {"textQuery": name, "maxResultCount": 3, "languageCode": "pt-BR",
              "locationBias": {"circle": {"center": {"latitude": lat, "longitude": lon}, "radius": 500.0}}}
-    req = urllib.request.Request(api_versions.address("google_places", GOOGLE_TEXT), data=json.dumps(body).encode(), method="POST", headers={
-        "Content-Type": "application/json", "X-Goog-Api-Key": key,
-        "X-Goog-FieldMask": "places.id,places.displayName,places.location,places.websiteUri"})
-    google_quota.check("lojas")
-    with key_domains.open_with_key("google", req, timeout=20) as r:
-        d = json.loads(web._read_it(r, 2_000_000).decode("utf-8") or "{}")
-    google_quota.count("lojas")
+    d = google_post(GOOGLE_TEXT, body, key, "places.id,places.displayName,places.location,places.websiteUri", timeout=20)
     for pl in d.get("places") or []:
         loc = pl.get("location") or {}
         if loc.get("latitude") is None or not names.same_store(name, (pl.get("displayName") or {}).get("text") or ""):
@@ -258,10 +234,7 @@ def map_stores(cfg, cats, force=False):
     except Exception as e:  # noqa: BLE001
         settings.log(f"mapa: sem a localização da Casa no Home Assistant ({e})")
         return {}
-    try:
-        radius_m = int(float(cfg.get("raio_km") or 2) * 1000)
-    except (TypeError, ValueError):
-        radius_m = 2000
+    radius_m = int(money.home_radius(cfg) * 1000)
     g = google_key()
     key = f"v6,{lat:.4f},{lon:.4f},{radius_m},{','.join(sorted(cats))},{'g' if g else 'o'}"
     memo = data_files.read_json(MAP_STORES, {}) or {}

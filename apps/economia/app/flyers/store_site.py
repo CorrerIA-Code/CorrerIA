@@ -131,10 +131,9 @@ def read_flyer(store, cfg):
             settings.log(f"encarte de {store['nome']}: li {i} de {len(data)} arquivo(s): {e}")
             more = True
             break
-    replies = [r for r in replies if isinstance(r, dict)]
-    r = {"validade": next((r["validade"] for r in replies if r.get("validade")), None), **{k: [x for r in replies for x in r.get(k) or []] for k in ("ofertas", "lista")}}
+    r = joined(replies)
     settings.log(f"encarte de {store['nome']}: {len(data)} arquivo(s)")
-    val = dates.data_ok((r or {}).get("validade")) if isinstance(r, dict) else None
+    val = dates.data_ok(r["validade"])
     if val and val < dates.today_br():
         raise settings.SearchError(f"o encarte do site é antigo: venceu em {datetime.fromisoformat(val).strftime('%d/%m/%Y')}")
     cat, partial = results.normalize(store["categoria"], flyer_raw(store, r), cfg)
@@ -142,6 +141,12 @@ def read_flyer(store, cfg):
         for l in cat["lojas"]:
             l["encarte_mais"] = True
     return cat, partial
+
+
+def joined(replies):
+    """As respostas da IA por um encarte lido em partes, como uma só."""
+    replies = [r for r in replies if isinstance(r, dict)]
+    return {"validade": next((r["validade"] for r in replies if r.get("validade")), None), **{k: [x for r in replies for x in r.get(k) or []] for k in ("ofertas", "lista")}}
 
 
 def flyer_raw(store, r):

@@ -12,7 +12,6 @@ from integrations import correria_economia as correria, keys
 from matching import item_name, loose, same_item, vocabulary
 from services import options
 import settings
-import state
 
 # Comparar pelo sentido (os vetores do Gemini, pelo CorrerIA). O transporte fica no embeddings.py; aqui, a escolha, o cache, o Uso da IA e a
 # regra. Sem nada ligado (ou com erro), a comparação é a das letras.
@@ -52,19 +51,13 @@ def screen_gemini_error(e):
     return "O Gemini pelo CorrerIA não respondeu. Tente de novo."
 
 
-def gemini_migrate():
-    """Ao iniciar: quem escolheu a antiga chave própria do Gemini passa ao Pelo CorrerIA, quando a central dele oferece o uso; senão,
-    Desligado. A chave em /data/segredos.json é apagada."""
-    with state.cfg_lock:
-        c = config.load_config()
-        if c.get("sentido") == "chave":  # o Esse preço está bom? não tem escolha: usa a IA de pesquisar
-            c["sentido"] = "desligado" if _hub_reason(c, hub_semantic()) else "correria"
-            config.write_config(c)
+def delete_gemini_key():
+    """Ao iniciar: a chave própria do Gemini que ficou de uma versão antiga, e que nada mais usa, é apagada."""
     sec = keys.secret_keys()
     if "gemini" in sec:
         sec.pop("gemini")
         keys.write_secrets(sec)
-        settings.log("Gemini: a chave própria foi apagada (1.121.0)")
+        settings.log("Gemini: a chave própria foi apagada")
 
 
 def hub_semantic():
@@ -132,6 +125,11 @@ def semantic_vectors(cfg, texts, mode=None):
     _SEMANTIC["medidas"] = model_lifecycle.measures(used["modelo"])
     _SEMANTIC["erro"] = None if _SEMANTIC["medidas"] else NOT_MEASURED
     return out if _SEMANTIC["medidas"] else None
+
+
+def comparing_now(cfg):
+    """O jeito de comparar agora: muda quando o sentido liga ou desliga, e quando o Gemini para de responder ou volta."""
+    return semantic_mode(cfg), time.time() < _SEMANTIC["espera_ate"], _SEMANTIC["erro"]
 
 
 def _meaning_of(cfg):

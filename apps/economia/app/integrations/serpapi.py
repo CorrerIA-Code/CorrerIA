@@ -9,8 +9,7 @@ from ai import search_prompts
 from data import files as data_files
 from helpers import dates, money, text_economia as text
 from integrations import aliexpress, keys, serpapi_answers, shopee, store_rating, web
-from matching import item_name, size
-from search import answers, direct as search_direct, results, silent_stores
+from search import silent_stores, store_apis
 from services import restock, shopping_list
 import settings
 import state
@@ -25,7 +24,7 @@ SERPAPI_MUTED = "O SerpApi não respondeu. Tente de novo."
 ML_NOT_SEPARATED = "O Mercado Livre não separou os produtos novos dos usados: os preços dele ficam de fora hoje."
 
 
-class SerpApiError(Exception):
+class SerpApiError(settings.StoreApiError):
     pass
 
 
@@ -202,25 +201,6 @@ def serpapi_amazon_products(search_term, cep=None):
     return [x for x in (d.get("organic_results") or []) if isinstance(x, dict)]
 
 
-def _api_stopped(e, name_list, i, source, serv="serpapi"):
-    """O erro na consulta do item i: anota que a fonte não respondeu por ele e diz se a busca para aqui (a chave recusada, o limite acabado,
-    sem resposta). Parando, os itens que faltavam também ficam sem resposta, e o preço de antes deles continua."""
-    settings.log(f"{serv} {'' if source == keys.SERVICE_LIST[serv][2:] else source + ' '}'{name_list[i]}': {e}")
-    keys.note_refusal(serv, {"ok": False, "msg": str(e)})
-    to = not str(e).startswith(keys.SERVICE_LIST[serv] + " recusou a consulta")
-    if to:
-        answers.note_unanswered(source, answers.PRICES_STAY)
-    for n in name_list[i:] if to else name_list[i:i + 1]:
-        silent_stores._searched(n, source, "falhou")
-    return to
-
-
-def _api_came(serv, n):
-    """Veio preço: a chave que um teste de antes deu como recusada voltou a valer."""
-    if n:
-        keys.note_refusal(serv, {"ok": True})
-
-
 def names_worth_asking(cfg, items=None):
     """Os itens que valem uma consulta do plano: os pedidos ou, na busca de tudo, os que falta comprar. Os já comprados ficam com o preço de antes."""
     if items:
@@ -230,39 +210,6 @@ def names_worth_asking(cfg, items=None):
     return [n for n in every_one if text.norm(n) in missing]
 
 
-def _search_serpapi_store(cfg, name_list, store, findings):
-    """Uma consulta por item numa loja só, a Amazon ou o Mercado Livre. achados(cfg, item): [{"nome", "preco", "de", "link",
-    "frete", "nota"}]; ficam os com nome e preço, as palavras do item e a nota de 4 para cima. Devolve [(categoria, parcial)]."""
-    raw_list, raw_offers, n = [], [], 0
-    for i, name in enumerate(name_list):
-        try:
-            came_list = list(findings(cfg, name))
-        except SerpApiError as e:
-            if _api_stopped(e, name_list, i, store):
-                break
-            continue
-        cands = []
-        for x in came_list:
-            pn, price, src = str(x["nome"] or "").strip(), x["preco"], x["de"]
-            if not pn or not price or (x["nota"] is not None and x["nota"] < 4.0) or not item_name.combines(name, pn):
-                continue
-            cands.append({"nome": pn[:80], "preco": price, "de": src if src and src > price else None, "tam": size.name_size(pn),
-                          "link": x["link"], "frete": x["frete"]})
-        silent_stores._searched(name, store, "achou" if cands else "nada")
-        if cands:
-            n += 1
-            ent, ofs = search_direct.build_item(name, {store: cands}, shipping="carrinho")
-            raw_list.append(ent)
-            raw_offers += ofs
-    settings.log(f"serpapi {store}: {n} de {len(name_list)} item(ns) com preço")
-    _api_came("serpapi", n)
-    if not raw_list:
-        return []
-    cat, partial = results.normalize("online", {"lojas": [], "cupons": [], "ofertas": raw_offers, "lista": raw_list, "_via": "api"},
-                              dict(cfg, lista=[{"produto": x} for x in name_list]))
-    return [(cat, partial)]
-
-
 def _amazon_finds(cfg, name):
     has_prime = "prime" in ((cfg.get("online") or {}).get("assinaturas") or [])
     for x in serpapi_amazon_products(name, serpapi_cep(cfg)):
@@ -270,15 +217,6 @@ def _amazon_finds(cfg, name):
         yield {"nome": x.get("title"), "preco": money.number(x.get("extracted_price")) or money.number(x.get("price")), "de": money.number(x.get("extracted_old_price")),
                "nota": money.number(x.get("rating")), "frete": _serpapi_shipping(x.get("delivery"), bool(x.get("prime")), has_prime),
                "link": text.source_ok(x.get("link_clean") or (f"https://www.amazon.com.br/dp/{asin}/" if len(asin) == 10 else x.get("link")))}
-
-
-def search_serpapi_amazon(cfg, items=None):
-    """Preço de cada item da lista na Amazon Brasil, pelo SerpApi. Devolve [(categoria, parcial)]."""
-    name_list = names_worth_asking(cfg, items)
-    if not name_list or not serpapi_amazon_enabled(cfg):
-        return []
-    state.SEARCH["etapa"] = "preços na Amazon"
-    return _search_serpapi_store(cfg, name_list, "Amazon", _amazon_finds)
 
 
 def _ml_search(params):
@@ -320,16 +258,18 @@ def _ml_finds(cfg, name):
                "de": money.number(src.get("extracted")) or money.number(src.get("raw")), "frete": _serpapi_shipping(x.get("shipping"), free_of_charge=("gratis",))}
 
 
-def search_serpapi_ml(cfg, items=None):
-    """O preço de cada item da lista no Mercado Livre, pelo SerpApi, sem o cadastro de desenvolvedor."""
+# o nome, o artigo dela, se está ligada e o que ela acha
+SERPAPI_STORES = {"amazon": ("Amazon", "a", serpapi_amazon_enabled, _amazon_finds), "mercadolivre": ("Mercado Livre", "o", serpapi_ml_enabled, _ml_finds)}
+
+
+def search_serpapi_store(mkt, cfg, items=None):
+    """O preço de cada item da lista na Amazon ou no Mercado Livre, pelo SerpApi. Devolve [(categoria, parcial)]."""
+    name, article, is_enabled, findings = SERPAPI_STORES[mkt]
     name_list = names_worth_asking(cfg, items)
-    if not name_list or not serpapi_ml_enabled(cfg):
+    if not name_list or not is_enabled(cfg):
         return []
-    state.SEARCH["etapa"] = "preços no Mercado Livre"
-    return _search_serpapi_store(cfg, name_list, "Mercado Livre", _ml_finds)
-
-
-SERPAPI_STORES = {"amazon": ("da Amazon", serpapi_amazon_enabled, _amazon_finds), "mercadolivre": ("do Mercado Livre", serpapi_ml_enabled, _ml_finds)}
+    state.SEARCH["etapa"] = f"preços n{article} {name}"
+    return store_apis.search_items(cfg, name_list, name, findings)
 
 
 def via_api():
@@ -366,6 +306,19 @@ def serpapi_shopping_products(search_term):
     return [x for x in (d.get("shopping_results") or []) if isinstance(x, dict)]
 
 
+def _shopping_finds(mkts, physical, name):
+    """Os anúncios das lojas que a casa acompanha: os marketplaces marcados e as lojas físicas."""
+    for x in serpapi_shopping_products(name):
+        store = _shopping_store(x.get("source"))
+        mk = names.mkt_id(store) if store else None
+        where = ("online", store_list.MARKETPLACES[mk]) if mk in mkts else None if mk or not store else physical.get(names.store_key(store))
+        if not where or (not mk and names.two_formats(store, where[1])):
+            continue
+        yield {"nome": x.get("title"), "preco": money.number(x.get("extracted_price")) or money.number(x.get("price")), "de": money.number(x.get("extracted_old_price")),
+               "nota": money.number(x.get("rating")), "link": text.source_ok(x.get("product_link") or x.get("link")), "onde": where,
+               "frete": _serpapi_shipping(x.get("delivery")) if where[0] == "online" else None}
+
+
 def search_serpapi_shopping(cfg, cats, items=None, already=None):
     """Preços do Google Shopping Brasil (SerpApi) para os marketplaces ativos e lojas físicas acompanhadas."""
     name_list = names_worth_asking(cfg, items)
@@ -376,56 +329,7 @@ def search_serpapi_shopping(cfg, cats, items=None, already=None):
     if not mkts and not physical:
         return []  # Nenhuma loja aproveitaria o resultado, e cada item gasta uma busca do plano
     state.SEARCH["etapa"] = "preços no Google Shopping"
-    by_cat = {}  # cat_id -> (raw_list, raw_offers)
-    n = 0
-    for i, name in enumerate(name_list):
-        try:
-            ps = serpapi_shopping_products(name)
-        except SerpApiError as e:
-            if _api_stopped(e, name_list, i, "Google Shopping"):
-                break
-            continue
-        groups = {}  # cat_id -> {loja: [cands]}
-        for x in ps:
-            pn = str(x.get("title") or "").strip()
-            price = money.number(x.get("extracted_price")) or money.number(x.get("price"))
-            note = money.number(x.get("rating"))
-            store = _shopping_store(x.get("source"))
-            if not pn or not price or not store or (note is not None and note < 4.0) or not item_name.combines(name, pn):
-                continue
-            mk = names.mkt_id(store)
-            if mk:
-                if mk not in mkts:
-                    continue
-                cid, target = "online", store_list.MARKETPLACES[mk]
-            else:
-                pair = physical.get(names.store_key(store))
-                if not pair or names.two_formats(store, pair[1]):
-                    continue
-                cid, target = pair
-            src = money.number(x.get("extracted_old_price"))
-            src = src if src and src > price else None
-            link = text.source_ok(x.get("product_link") or x.get("link"))
-            cand = {"nome": pn[:80], "preco": price, "de": src, "tam": size.name_size(pn), "link": link}
-            if cid == "online":
-                cand["frete"] = _serpapi_shipping(x.get("delivery"))
-            groups.setdefault(cid, {}).setdefault(target, []).append(cand)
-        silent_stores._searched(name, "Google Shopping", "achou" if groups else "nada")
-        if groups:
-            n += 1
-            for cid, by_network in groups.items():
-                ent, ofs = search_direct.build_item(name, by_network, shipping="carrinho" if cid == "online" else None)
-                lb, ob = by_cat.setdefault(cid, ([], []))
-                lb.append(ent)
-                ob += ofs
-    settings.log(f"serpapi shopping: {n} de {len(name_list)} item(ns) com preço")
-    _api_came("serpapi", n)
-    out = []
-    cfg_l = dict(cfg, lista=[{"produto": x} for x in name_list])
-    for cid, (lb, ob) in by_cat.items():
-        if lb:
-            out.append(results.normalize(cid, {"lojas": [], "cupons": [], "ofertas": ob, "lista": lb, "_via": "api"}, cfg_l))
-    return out
+    return store_apis.search_items(cfg, name_list, "Google Shopping", lambda _, name: _shopping_finds(mkts, physical, name))
 
 
 def testar_serpapi():

@@ -35,7 +35,7 @@ class Sentences(OneServer):
 
     def test_a_service_that_stopped(self):
         """A Shopee que para no meio ficava só no Registro."""
-        stop = self.S.serpapi._api_stopped
+        stop = self.S._api_stopped
         self.assertFalse(stop(Exception("A Shopee recusou a consulta."), ["Café"], 0, "Shopee", "shopee"))
         self.assertEqual(self.S._silent_notice(), [], "a recusa de uma consulta é uma resposta")
         stop(Exception("A Shopee não respondeu."), ["Café"], 0, "Shopee", "shopee")

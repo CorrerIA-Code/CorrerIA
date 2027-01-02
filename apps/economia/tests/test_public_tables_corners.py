@@ -52,13 +52,13 @@ class Medicine(Base):
 
     def test_a_number_in_a_dose(self):
         for text, number in (("50.000", 50_000), ("2.5", 2.5), ("0.125", 0.125), ("1,5", 1.5), ("1.000,5", 1000.5), ("20", 20)):
-            self.assertEqual(self.F._number(text), number, text)
+            self.assertEqual(self.F.read_doses(text + " mg")[0][0][0] / 1000, number, text)
 
     def test_the_dose_of_a_liquid(self):
         """Por um mililitro é a própria dose; por dois, não dá para comparar."""
-        self.assertEqual(self.F._doses("gotas 20 mg/1 ml"), [("mcg", 20_000)])
-        self.assertEqual(self.F._doses("gotas 20 mg/ml"), [("mcg", 20_000)])
-        self.assertIsNone(self.F._doses("gotas 20 mg/2 ml"))
+        self.assertEqual(self.F._doses("gotas 20 mg/1 ml")[0], [("mcg", 20_000)])
+        self.assertEqual(self.F._doses("gotas 20 mg/ml")[0], [("mcg", 20_000)])
+        self.assertIsNone(self.F._doses("gotas 20 mg/2 ml")[0])
 
     def test_the_salt_and_what_it_is(self):
         """O sal fica à parte; quando só há ele, é o próprio remédio."""

@@ -67,10 +67,12 @@ class WithoutAi(Base):
         self.swap(W.options, "option", lambda name, cfg: False)
         self.swap(W.serpapi, "serpapi_shopping_enabled", lambda cfg: True)
         self.swap(W.serpapi, "search_serpapi_shopping", lambda *a, **k: [({"id": "online", "redes": [{"nome": "Mar"}]}, {"Café": {}})])
-        for module, on, search, name in ((W.serpapi, "serpapi_amazon_enabled", "search_serpapi_amazon", "Amazon"), (W.serpapi, "serpapi_ml_enabled", "search_serpapi_ml", "Mercado Livre"),
-                                         (W.shopee, "shopee_enabled", "search_shopee", "Shopee"), (W.aliexpress, "aliexpress_enabled", "search_aliexpress", "AliExpress")):
+        for module, on, search, name in ((W.shopee, "shopee_enabled", "search_shopee", "Shopee"), (W.aliexpress, "aliexpress_enabled", "search_aliexpress", "AliExpress")):
             self.swap(module, on, lambda cfg: True)
             self.swap(module, search, found(name))
+        for on in ("serpapi_amazon_enabled", "serpapi_ml_enabled"):
+            self.swap(W.serpapi, on, lambda cfg: True)
+        self.swap(W.serpapi, "search_serpapi_store", lambda mkt, *a, **k: found({"amazon": "Amazon", "mercadolivre": "Mercado Livre"}[mkt])())
         self.swap(W.weekly, "flyer_stores", lambda cfg, cats, already: self.known.append(already))
         self.swap(W.weekly, "search_flyers", lambda cfg, stores, only_stored: self.stored.append(only_stored) or ([], {}))
 

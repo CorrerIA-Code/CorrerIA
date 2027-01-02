@@ -5,12 +5,12 @@ O arquivo: separado por ponto e vírgula, com «Estado - Sigla», «Municipio»,
 (DD/MM/AAAA), «Valor de Venda» (vírgula decimal) e «Bandeira». O nome dele não está aqui: a página dos dados abertos diz, embaixo de «Quatro últimas semanas»."""
 import html
 import re
-import unicodedata
 import urllib.parse
 import urllib.request
 from datetime import date, timedelta
 
 from integrations import web
+from shared.text import fold_symbols
 
 LIMIT = 40 * 1024 * 1024  # o arquivo tem uns 4 MB; bem mais que isso não é ele
 MAX_PAGE = 4 * 1024 * 1024
@@ -29,8 +29,7 @@ NICKNAMES = {"alcool": "etanol", "aditivada": "gasolina aditivada", "gasolina co
 
 
 def key(s):
-    s = unicodedata.normalize("NFKD", str(s or "")).encode("ascii", "ignore").decode().lower()
-    return re.sub(r"\s+", " ", re.sub(r"[^a-z0-9 -]", " ", s)).strip()
+    return " ".join(re.sub(r"[^a-z0-9 -]", " ", fold_symbols(s)).split())
 
 
 def product(v):

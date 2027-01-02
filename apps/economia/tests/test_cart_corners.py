@@ -37,7 +37,7 @@ class Cart(unittest.TestCase):
         self.S.write_json(self.S.OFFERS, {"lista": [{"produto": n, "links": {"sol": f"https://sol.example/{n.lower()}/p"}} for n in ("Arroz", "Leite")]})
         self.swap(self.C, "vtex_sku", lambda key, link: "101" if "arroz" in link else "102")
         body = {"items": [{"id": i, "quantity": 1, "listPrice": was, "sellingPrice": 1000, "price": 1000, "availability": "available"} for i, was in (("101", 1050), ("102", 1000))]}
-        self.swap(self.C.web, "http_post_json", lambda *a, **k: body)
+        self.swap(self.C.web, "http_json", lambda *a, **k: body)
         got = self.C.simulate_cart({"cep": CEP}, "merc-sol", [{"produto": "Arroz", "quantidade": 1}, {"produto": "Leite", "quantidade": 1}])
         self.assertEqual([(r["produto"], r["preco"], r.get("de")) for r in got["itens"]], [("Arroz", 10, 10.5), ("Leite", 10, None)])
 

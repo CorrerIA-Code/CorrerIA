@@ -157,6 +157,17 @@ def similar_txt(p):
 # Nunca. Qualquer número até este; as opções prontas ficam na tela
 EVERY_LIMIT = 365
 RADIUS_MAX = 100  # km da casa até as lojas de perto: quem mora no sítio compra longe
+
+
+def home_radius(cfg):
+    """Até quantos km da casa vão as lojas de perto."""
+    try:
+        radius = float((cfg or {}).get("raio_km") or 2)
+    except (TypeError, ValueError):
+        return 2.0
+    return radius if radius == radius else 2.0
+
+
 COUNT_LIMIT = 200  # o maior número num campo de quantos por vez (services/options.py); mais que isso é Sem limite
 
 
@@ -193,12 +204,6 @@ def br_price(v):
 def _pct(o):
     src, by = number(o.get("preco_normal")), number(o.get("preco_oferta"))
     return round(100 * (src - by) / src) if src and by and src > by else 0
-
-
-def _median(xs):
-    s = sorted(xs)
-    n = len(s)
-    return round(s[n // 2] if n % 2 else (s[n // 2 - 1] + s[n // 2]) / 2, 2)
 
 
 def _brl3(v):

@@ -3,6 +3,7 @@ import os
 import time
 import urllib.request
 from datetime import datetime, timedelta
+from statistics import median
 
 from ai import meaning, requests_economia as requests, usage
 from data import files as data_files
@@ -129,7 +130,7 @@ def good_price(cfg, product, price, extent=None):
         return {"ok": False, "msg": GOOD_PRICE_DISABLED}
     extent = _product_size(product, extent)
     hs = _product_hist(product, meaning._meaning_of(cfg), extent)
-    hist = {"media": money._median(hs), "dias": len(hs), "menor": min(hs)} if len(hs) >= GOOD_PRICE_HIST_MIN else None
+    hist = {"media": round(median(hs), 2), "dias": len(hs), "menor": min(hs)} if len(hs) >= GOOD_PRICE_HIST_MIN else None
     web = web_range(cfg, product, extent)
     ref = (hist or {}).get("media") or (web or {}).get("tipico")
     if not ref:

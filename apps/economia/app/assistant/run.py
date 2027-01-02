@@ -106,13 +106,8 @@ def use_tool(name, arguments, client="CorrerIA", attachment=None, attachments=No
         list_before = list_sync._list_ha_sees(cfg)
         text, change_info = TOOL_IMPL[name](a, cfg, of, **outside)
         if change_info:
-            try:
-                versions.store_version("auto")
-            except OSError as e:
-                settings.log(f"versão anterior: {e}")
-            config.write_config(cfg, by="CorrerIA")
             changes_list = change_info if isinstance(change_info, list) else [change_info]  # O comprei de vários itens devolve um de cada
-            settings.log(f"CorrerIA ({client}): {name} {'; '.join(m['produto'] for m in changes_list)}")
+            versions.write_keeping_last(cfg, "CorrerIA", f"CorrerIA ({client}): {name} {'; '.join(m['produto'] for m in changes_list)}")
     notices = outside.get("notify") or []
     for _, con, until in [x for x in notices if x[0] == "desfazer" and len(x) == 3]:
         inventory.inventaria_desfazer(con, until)

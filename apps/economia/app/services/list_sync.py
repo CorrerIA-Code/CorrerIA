@@ -3,15 +3,13 @@ import threading
 import time
 from datetime import datetime, timedelta
 
-from ai import usage
 from data import config, files as data_files, old_names
 from helpers import dates, text_economia as text
-from integrations import home_assistant, inventory, sensors
-from services import fuel, generics, item_record, notices, purchase_record, restock, restock_rhythm, running_out, same_question, shopping_list
+from integrations import home_assistant, inventory
+from services import item_record, purchase_record, restock, running_out, same_question, shopping_list
 import settings
 import state
 from shared.text_sizes import NAME
-from stores import benefits, home_mark, routine, site_age
 
 _sync_lock = threading.Lock()
 MANY_GONE_WAIT = 180
@@ -227,37 +225,14 @@ def _sync_list():
     state.SYNC.update({"ultima": dates.now(), "erro": None, "chegaram": state.SYNC["chegaram"] + len(changes), "enviados": state.SYNC["enviados"] + did_send})
 
 
-def sync_loop():
-    while True:
-        if usage._sensor_day["dia"] != dates.today_br() and home_assistant.ha_token():
-            usage.publishes_usage_sensor()
-        try:
-            fuel.fuel_right_away()  # O Buscar o preço a cada
-        except Exception as e:  # noqa: BLE001
-            settings.log(f"combustível na hora: {e}")
-        # O Encontrar lojas a cada e o Procurar os benefícios a cada, com o aviso que nenhum celular recebeu; os sites que ficaram para depois; a tabela da
-        # Anvisa, uma vez por semana
-        for immediately in (home_mark.mark_what_is_kept, restock_rhythm.due_on_the_spot, routine.stores_on_the_spot, benefits.ben_right_away, notices.notify_pending, site_age.sites_on_the_spot, generics.cmed_right_away):
-            try:
-                immediately()
-            except Exception as e:  # noqa: BLE001
-                settings.log(f"{immediately.__name__}: {e}")
-        try:
-            sensors.sensors_iteration()  # A volta depois de o Home Assistant reiniciar
-        except Exception as e:  # noqa: BLE001
-            settings.log(f"sensores da lista: {e}")
-        try:
-            if inventory._inv_queue() and restock.restock_enabled(config.load_config(), "inventario"):  # A compra que espera o InventarIA voltar
-                inventory.consumiveis_inventaria()
-        except Exception as e:  # noqa: BLE001
-            settings.log(f"o InventarIA: {e}")
-        try:
-            sync_list()
-        except settings.SearchError as e:
-            state.SYNC["erro"] = str(e)
-        except Exception as e:  # noqa: BLE001
-            state.SYNC["erro"] = settings.with_reason(state.NO_SYNC, e)
-        time.sleep(settings.SYNC_INTERVAL)
+def sync_and_note():
+    """Uma volta do relógio: a falha fica para a tela da lista do Home Assistant."""
+    try:
+        sync_list()
+    except settings.SearchError as e:
+        state.SYNC["erro"] = str(e)
+    except Exception as e:  # noqa: BLE001
+        state.SYNC["erro"] = settings.with_reason(state.NO_SYNC, e)
 
 
 def _list_ha_sees(cfg):

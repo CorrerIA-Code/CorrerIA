@@ -59,18 +59,11 @@ class Base(unittest.TestCase):
     def loop(self, seconds=600):
         """Uma volta do laço do servidor, tantos segundos depois."""
         S = self.S
-
-        class End(Exception):
-            pass
-
-        def to(_):
-            raise End
         self.passed += seconds
         for name in ("fuel_right_away", "publishes_list_sensors", "sync_list", "publishes_usage_sensor", "sites_on_the_spot", "cmed_right_away"):
             setattr(S, name, lambda: None)
-        S.time = clock(S.time, sleep=to, monotonic=lambda: self.passed)
-        with self.assertRaises(End):
-            S.sync_loop()
+        S.time = clock(S.time, monotonic=lambda: self.passed)
+        S.clock.turn(S.clock.TASKS + S.clock.LIST)
 
     def pending(self):
         return self.S.read_json(os.path.join(self.S.DATA, "avisos_pendentes.json"))
@@ -558,7 +551,7 @@ class InLoop(Base):
         S.ben_right_away = line_break
         self.loop()
         self.assertEqual(tickets_list, ["lojas"])
-        self.assertIn("line_break: caiu", self.log)
+        self.assertIn("benefícios das lojas: caiu", self.log)
 
 
 if __name__ == "__main__":

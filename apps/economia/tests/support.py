@@ -332,12 +332,12 @@ integrations.cronologia integrations.google_routes integrations.tomtom integrati
 integrations.mercado_livre integrations.overpass integrations.postal_code integrations.purchases integrations.quotas
 integrations.sensors integrations.serpapi integrations.serpapi_answers integrations.shopee integrations.store_rating integrations.web matching.barcodes matching.item_name matching.loose
 matching.match matching.sections matching.size matching.suggestions matching.vocabulary search.brands search.compare search.direct matching.same_item services.same_question services.fuel_choice services.fuel_chart services.refuels services.kitchen_gas assistant.fuel_tools
-search.focused search.merge search.queue search.results search.run search.silent_stores search.without_ai services.allergy services.at_home services.cleared_prices ai.chat_tools services.cheapest services.shopping_account
+search.focused search.merge search.queue search.results search.run search.silent_stores search.without_ai search.store_apis services.allergy services.at_home services.cleared_prices ai.chat_tools services.cheapest services.shopping_account
 services.ethanol services.fair_price services.fuel services.generics services.list_sync services.month_limit services.notices services.number_options services.numbers
 services.offers services.options services.popular_pharmacy services.price_drop services.price_history services.receipt services.restock services.food_rules services.allergy_rules services.restock_rhythm services.running_out services.item_record services.item_wait services.item_fields services.person_view services.purchase_record
 services.reviews services.shopping_list services.spending services.tastes services.what_changed settings state stores.benefits stores.cart stores.catalog
 stores.direct stores.home_mark stores.house_stores stores.known_stores stores.find stores.map stores.names stores.offers_page stores.price_test stores.region stores.routine stores.site_age
-stores.sites stores.store_list stores.turns shared.usage_days shared.app_link shared.http_app shared.internet services.official_tables services.farmacia_popular integrations.google_quota"""
+stores.sites stores.store_list stores.turns shared.usage_days shared.app_link shared.http_app shared.internet services.official_tables services.farmacia_popular services.clock integrations.google_quota"""
 
 
 # A casa dos testes já tem duas lojas com preço direto (as redes falsas do FakeStores), com o site conferido há pouco: o módulo não traz nenhuma

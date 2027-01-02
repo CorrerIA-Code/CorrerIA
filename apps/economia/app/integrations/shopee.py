@@ -6,9 +6,9 @@ import urllib.request
 
 from ai import search_prompts
 from helpers import money, text_economia as text
-from integrations import keys, serpapi, web
-from matching import match, size
-from search import direct as search_direct, results, silent_stores
+from integrations import keys, web
+from matching import match
+from search import silent_stores, store_apis
 from services import official_tables, shopping_list
 import settings
 from shared import key_domains
@@ -21,7 +21,7 @@ import state
 SHOPEE_MUTED = "A Shopee não respondeu. Tente de novo."
 
 
-class ShopeeError(Exception):
+class ShopeeError(settings.StoreApiError):
     pass
 
 
@@ -89,38 +89,19 @@ def testar_shopee():
     return {"ok": True, "msg": f"Pronta. Exemplo: {str(x.get('productName') or '')[:60]} por {money.br_price(money.number(x.get('priceMin')) or 0)}."}
 
 
+def _shopee_finds(cfg, name):
+    nodes = shopee_products(name)
+    matches = match.home_list(name, [str(x.get("productName") or "").strip() for x in nodes], translate=False) if nodes else []
+    for x, ok in zip(nodes, matches):
+        if ok and not (match.SIMPLE_FOUND.get(text.norm(name)) and match.over_qualified(name, {"nome": str(x.get("productName") or "").strip()})):
+            yield {"nome": x.get("productName"), "preco": money.number(x.get("priceMin")), "nota": money.number(x.get("ratingStar")) or None,
+                   "link": text.source_ok(x.get("productLink")) or text.source_ok(x.get("offerLink"))}
+
+
 def search_shopee(cfg, items=None):
     """Preço de cada item da lista na Shopee, pela Open API do Shopee Afiliados. Devolve [(categoria, parcial)]."""
     names = items or shopping_list.list_names(cfg)
     if not names or not shopee_enabled(cfg):
         return []
     state.SEARCH["etapa"] = "preços na Shopee"
-    raw_list, n = [], 0
-    for i, name in enumerate(names):
-        try:
-            nodes = shopee_products(name)
-        except ShopeeError as e:
-            if serpapi._api_stopped(e, names, i, "Shopee", "shopee"):
-                break
-            continue
-        cands = []
-        matches = match.home_list(name, [str(x.get("productName") or "").strip() for x in nodes], translate=False) if nodes else []
-        for x, ok in zip(nodes, matches):
-            pn = str(x.get("productName") or "").strip()
-            price, note = money.number(x.get("priceMin")), money.number(x.get("ratingStar")) or 0
-            if not pn or not price or (note and note < 4.5) or not ok or (match.SIMPLE_FOUND.get(text.norm(name)) and match.over_qualified(name, {"nome": pn})):
-                continue
-            cands.append({"nome": pn[:80], "preco": price, "de": None, "tam": size.name_size(pn),
-                          "link": text.source_ok(x.get("productLink")) or text.source_ok(x.get("offerLink"))})
-        silent_stores._searched(name, "Shopee", "achou" if cands else "nada")
-        if cands:
-            n += 1
-            ent, _ = search_direct.build_item(name, {"Shopee": cands}, shipping="carrinho")
-            raw_list.append(ent)
-    settings.log(f"shopee: {n} de {len(names)} item(ns) com preço")
-    serpapi._api_came("shopee", n)
-    if not raw_list:
-        return []
-    cat, partial = results.normalize("online", {"lojas": [], "cupons": [], "ofertas": [], "lista": raw_list, "_via": "api"},
-                              dict(cfg, lista=[{"produto": x} for x in names]))
-    return [(cat, partial)]
+    return store_apis.search_items(cfg, names, "Shopee", _shopee_finds, "shopee", lowest_grade=4.5, fits=lambda *_: True)

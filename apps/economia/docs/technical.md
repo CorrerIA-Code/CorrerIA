@@ -143,9 +143,9 @@ A chamada do SDK oficial (IOP): `POST https://api-sg.aliexpress.com/sync?app_key
 
 ### SerpApi: Amazon Brasil, Google Shopping Brasil e Mercado Livre
 
-Chave e opções (`amazon`, `shopping`, `ml`) ficam em `segredos.json` sob `serpapi`. As respostas valem 12 h e ficam uma por arquivo em `/data/serpapi/` (`serpapi_answers.py`: `KEPT_FOR`, até `MOST` = 300; o que passou sai a cada gravação); `/data/serpapi_cache.json` tem só a `_conta`, a cota do mês, e o de uma versão antiga, com tudo junto, é dividido na primeira consulta (`split`). `testar_serpapi` chama `GET /account` (`SERPAPI_ACCOUNT`, 0 buscas gastas) e guarda `usadas`, `restam`, `mes` e `renova`. `search_serpapi_shopping` (`engine=google_shopping`, `google_domain=google.com.br`, `gl=br`, `hl=pt`) busca preços para os marketplaces ativos e para lojas físicas acompanhadas que ainda não vieram do site (`_physical_shopping`), rodando antes das APIs diretas para que estas prevaleçam. `search_serpapi_amazon` (`engine=amazon`, `amazon_domain=amazon.com.br`, `language=pt_BR`, `delivery_zip` pelo CEP) roda quando `serpapi_amazon_enabled(cfg)` está ativa, usa frete `0` para itens Prime com assinatura `prime`, extrai link direto `/dp/<ASIN>/` e tira a Amazon da IA (`online_mkts`). `OFERTAS_SERPAPI` e `OFERTAS_SERPAPI_CONTA` trocam os endereços nos testes.
+Chave e opções (`amazon`, `shopping`, `ml`) ficam em `segredos.json` sob `serpapi`. As respostas valem 12 h e ficam uma por arquivo em `/data/serpapi/` (`serpapi_answers.py`: `KEPT_FOR`, até `MOST` = 300; o que passou sai a cada gravação); `/data/serpapi_cache.json` tem só a `_conta`, a cota do mês, e o de uma versão antiga, com tudo junto, é dividido na primeira consulta (`split`). `testar_serpapi` chama `GET /account` (`SERPAPI_ACCOUNT`, 0 buscas gastas) e guarda `usadas`, `restam`, `mes` e `renova`. `search_serpapi_shopping` (`engine=google_shopping`, `google_domain=google.com.br`, `gl=br`, `hl=pt`) busca preços para os marketplaces ativos e para lojas físicas acompanhadas que ainda não vieram do site (`_physical_shopping`), rodando antes das APIs diretas para que estas prevaleçam. `search_serpapi_store("amazon", cfg)` (`engine=amazon`, `amazon_domain=amazon.com.br`, `language=pt_BR`, `delivery_zip` pelo CEP) roda quando `serpapi_amazon_enabled(cfg)` está ativa, usa frete `0` para itens Prime com assinatura `prime`, extrai link direto `/dp/<ASIN>/` e tira a Amazon da IA (`online_mkts`). `OFERTAS_SERPAPI` e `OFERTAS_SERPAPI_CONTA` trocam os endereços nos testes.
 
-O **Mercado Livre** (`search_serpapi_ml`, `engine=mercado_libre`, só produto novo, pelo filtro que a própria resposta diz: o `shared/python/mercado_livre_condition.py`, com os códigos no `mercado_livre_condicao.json`): roda com `serpapi_ml_enabled(cfg)` (a chave, a opção `ml` e o `mercadolivre` em `online.marketplaces`) e tira o Mercado Livre da IA. Sem a opção guardada, `serpapi_ml_option` liga só com a Amazon e o Google Shopping ligados. A propaganda (`/mclics/`, `click1.`) fica de fora, e o link sai sem o rastro do «#» (`_link_ml`). A Amazon e o Mercado Livre usam o mesmo `_search_serpapi_store`. O `_serpapi_shipping` lê o grátis com condição («em pedidos acima de R$ 79») como `carrinho`. Quando o limite acaba no meio, `_api_stopped` anota os itens que faltavam como sem resposta, e o `_what_stays` guarda o preço de antes deles, também o do Google Shopping. O **Testar agora** das duas lojas pergunta ao SerpApi (`SERPAPI_STORES`), 1 busca do plano, guardada por 12 horas.
+O **Mercado Livre** (`search_serpapi_store("mercadolivre", cfg)`, `engine=mercado_libre`, só produto novo, pelo filtro que a própria resposta diz: o `shared/python/mercado_livre_condition.py`, com os códigos no `mercado_livre_condicao.json`): roda com `serpapi_ml_enabled(cfg)` (a chave, a opção `ml` e o `mercadolivre` em `online.marketplaces`) e tira o Mercado Livre da IA. Sem a opção guardada, `serpapi_ml_option` liga só com a Amazon e o Google Shopping ligados. A propaganda (`/mclics/`, `click1.`) fica de fora, e o link sai sem o rastro do «#» (`_link_ml`). A Amazon, o Mercado Livre, o Google Shopping, a Shopee e o AliExpress passam pelo mesmo laço, o `search_items` do `search/store_apis.py`. O `_serpapi_shipping` lê o grátis com condição («em pedidos acima de R$ 79») como `carrinho`. Quando o limite acaba no meio, `_api_stopped` anota os itens que faltavam como sem resposta, e o `_what_stays` guarda o preço de antes deles, também o do Google Shopping. O **Testar agora** das duas lojas pergunta ao SerpApi (`SERPAPI_STORES`), 1 busca do plano, guardada por 12 horas.
 
 ### Preços online e de quando são
 
@@ -156,7 +156,7 @@ Preço online: `{preco, frete, prazo_dias, obs}`; `frete: null` com `carrinho: t
 As ações `ai_task.generate_data` e `conversation.process` não devolvem tokens nem custo. O add-on conta cada chamada em documento `uso_ia` (por dia): tipo (`busca`, `itens`, `encarte`, `fotos`, `cupons`, `teste`), entidade, resultado (`ok`, `cota`, `formato`, `erro`), segundos, imagens e tokens estimados (caracteres do pedido e da resposta ÷ 4).
 Com `config.sensores` ligado (vem desligado; na tela, **Criar sensores**, com a lista `#sensors-list` num `.sub-box` embaixo), a cada chamada e na virada do dia publica `sensor.economia_ia_hoje` pela API de estados do HA: o estado é o número de chamadas de hoje (`state_class: total_increasing`) e os atributos trazem `erros`, `cota_excedida`, `tokens_texto_estimados`, `imagens`, `por_tipo`, `ultimos_7_dias`, `este_mes` e `ultima_chamada`. O sensor some se o HA reiniciar e volta no minuto seguinte. Desligado, o add-on apaga o sensor (`DELETE /api/states/...`) ao iniciar e quando a opção muda.
 
-Os sensores da lista: `list_states(cfg, of)` monta `sensor.economia_melhor_loja` e `binary_sensor.economia_oferta`. A melhor loja usa o `by_store` da conta da compra, com a lista toda e sem as online: entre as lojas do Roteiro, vence a que tem preço de mais itens e, empatado, o menor total; `economia` soma `(média das lojas − preço lá) × qtd` nos itens dela. A oferta usa `_live_offers` (sem as escondidas e as de `nunca`) e a regra do `economia_preco`: todas as palavras do item (com mais de 2 letras e sem os números) no nome da oferta. `publishes_list_sensors` (no `sync_loop`, a cada minuto, e depois do `publishes_usage_sensor`) só manda quando o corpo muda (`_sensor_list["sig"]`) ou a cada 15 minutos; `remove_usage_of_sensor` apaga todos. O `list_states` monta também o `sensor.economia_hora_de_repor` (`restock_time_state(cfg, hoje)`: os `restock_items` com `restock_next <= hoje` fora da lista, a conta do `hora_de_repor` do `charts_data`; `itens` com `desde` e `proximos_7_dias` com `quando`, inteiros até onde o Home Assistant guarda: o `sensor_lists.fit`) e, com o `gas_stations_on`, o `sensor.economia_gasolina` (`gas_state(hoje)`: o `graficos.combustivel` do `COMB_MONTH`, R$/L sem `device_class`, `etanol`, `abasteca_com` pelo número do carro da casa (`ethanol.py`) e `variacao_mes` só com o mês de antes seguido). O `_publishes_list_sensors` guarda em `_sensor_list["pub"]` o que mandou e apaga o que saiu do `list_states` (a gasolina sem os Postos; forçado, também o que ficou de antes); o PUT do `/api/config` manda de novo, forçado, quando o `postos` muda com os sensores ligados. O `sync_loop` chama o `sensors_iteration(agora)`: a cada `CHECK_SENSORS` (300 s), um GET do primeiro de `sent_sensors()` (em ordem alfabética, com o `sensor.economia_ia_hoje` quando `_sensor_day["uso"]`); o 404 zera o `sig` e chama o `publishes_usage_sensor` (o da IA e os da lista, na hora); outro erro espera a volta seguinte. O cartão **Sensores** da página não tem o `only-ai`: os da lista não dependem da IA; o `#sensors-gas` some com o `noStations`.
+Os sensores da lista: `list_states(cfg, of)` monta `sensor.economia_melhor_loja` e `binary_sensor.economia_oferta`. A melhor loja usa o `by_store` da conta da compra, com a lista toda e sem as online: entre as lojas do Roteiro, vence a que tem preço de mais itens e, empatado, o menor total; `economia` soma `(média das lojas − preço lá) × qtd` nos itens dela. A oferta usa `_live_offers` (sem as escondidas e as de `nunca`) e a regra do `economia_preco`: todas as palavras do item (com mais de 2 letras e sem os números) no nome da oferta. `publishes_list_sensors` (no relógio (`services/clock.py`), a cada minuto, e depois do `publishes_usage_sensor`) só manda quando o corpo muda (`_sensor_list["sig"]`) ou a cada 15 minutos; quais ofertas são itens da lista é contado de novo só quando os itens, as ofertas à vista ou o dia mudam (`_list_offers`); `remove_usage_of_sensor` apaga todos. O `list_states` monta também o `sensor.economia_hora_de_repor` (`restock_time_state(cfg, hoje)`: os `restock_items` com `restock_next <= hoje` fora da lista, a conta do `hora_de_repor` do `charts_data`; `itens` com `desde` e `proximos_7_dias` com `quando`, inteiros até onde o Home Assistant guarda: o `sensor_lists.fit`) e, com o `gas_stations_on`, o `sensor.economia_gasolina` (`gas_state(hoje)`: o `graficos.combustivel` do `COMB_MONTH`, R$/L sem `device_class`, `etanol`, `abasteca_com` pelo número do carro da casa (`ethanol.py`) e `variacao_mes` só com o mês de antes seguido). O `_publishes_list_sensors` guarda em `_sensor_list["pub"]` o que mandou e apaga o que saiu do `list_states` (a gasolina sem os Postos; forçado, também o que ficou de antes); o PUT do `/api/config` manda de novo, forçado, quando o `postos` muda com os sensores ligados. O relógio (`services/clock.py`) chama o `sensors_iteration(agora)`: a cada `CHECK_SENSORS` (300 s), um GET do primeiro de `sent_sensors()` (em ordem alfabética, com o `sensor.economia_ia_hoje` quando `_sensor_day["uso"]`); o 404 zera o `sig` e chama o `publishes_usage_sensor` (o da IA e os da lista, na hora); outro erro espera a volta seguinte. O cartão **Sensores** da página não tem o `only-ai`: os da lista não dependem da IA; o `#sensors-gas` some com o `noStations`.
 Com `config.usar_ia` em `false`, nenhuma chamada de IA sai: `/api/buscar`, `/api/ler-lista` e `/api/voz` respondem 400.
 
 ### A conta da compra
@@ -348,7 +348,7 @@ O servidor só aceita conexões do ingress (`172.30.32.2`). Para testar fora do 
 
 ## <img src="icons/newspaper.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Página de ofertas do site (sem IA)
 
-Para lojas sem busca direta e sem sitemap, `testa_preco_loja` lê a página do site (a de `lojas.adicionar` com o mesmo nome vale mais que a do mapa; sem caminho, a inicial) com `site_offers`: `read_offers_page` respeita o `robots.txt` (`robots.is_allowed` com o caminho), guarda o resultado em `/data/paginas_ofertas.json` por 12 horas e devolve até 3 links do mesmo site com "oferta" ou "promo" no caminho; o primeiro também é lido se a página trouxe menos de 60 produtos. `page_offers` tenta, nesta ordem: `Product` do schema.org (também dentro de `ItemList`/`@graph`, sem os fora de estoque, via `product_ld`); dados em `<script>` (`JSON_NAME` + `PRICE_JSON` vizinhos, na ordem em que aparecem; `sellingPrice`/`bestPrice` inteiros em centavos); e o texto (`page_blocks` junta "R$" + "159" + ",90" e marca `<del>/<s>` como riscado; `offers_text` fecha um cartão a cada nome de produto novo, descarta parcelas e frete, e o riscado ou "De R$" vira `preco_normal`). Achou: `como: "ofertas_site"`, com `url` e `nome`. Na busca, `search_offer_pages` (até 8 lojas, logo depois das páginas de produto) passa as ofertas por `prices_by_offer` e devolve a categoria com `_via: "site"` e até 20 ofertas.
+Para lojas sem busca direta e sem sitemap, `testa_preco_loja` lê a página do site (a de `lojas.adicionar` com o mesmo nome vale mais que a do mapa; sem caminho, a inicial) com `site_offers`: `read_offers_page` respeita o `robots.txt` (`robots.is_allowed` com o caminho), guarda o resultado em `/data/paginas_ofertas.json` por 12 horas e devolve até 3 links do mesmo site com "oferta" ou "promo" no caminho; o primeiro também é lido se a página trouxe menos de 60 produtos. `page_offers` tenta, nesta ordem: `Product` do schema.org (também dentro de `ItemList`/`@graph`, sem os fora de estoque, pelo `produtos_publicados`); dados em `<script>` (`JSON_NAME` + `PRICE_JSON` vizinhos, na ordem em que aparecem; `sellingPrice`/`bestPrice` inteiros em centavos); e o texto (`page_blocks` junta "R$" + "159" + ",90" e marca `<del>/<s>` como riscado; `offers_text` fecha um cartão a cada nome de produto novo, descarta parcelas e frete, e o riscado ou "De R$" vira `preco_normal`). Achou: `como: "ofertas_site"`, com `url` e `nome`. Na busca, `search_offer_pages` (até 8 lojas, logo depois das páginas de produto) passa as ofertas por `prices_by_offer` e devolve a categoria com `_via: "site"` e até 20 ofertas.
 
 A página que abriu sem preço nenhum (`page_browser.lacks_price`) vai ao Leitor de página do CorrerIA (`integrations/page_browser.py`), aqui, no `product_price` e no `read_flyer`: até 10 por hora (`PACE`). O `read` devolve o HTML pronto e o que guardar junto da resposta vazia: nada a mais; `navegador`, com o leitor desligado (`is_stale` a descarta quando ele liga); ou `None`, para não guardar (o limite do dia, ocupado). O HTML pronto passa pelas mesmas leituras e pela mesma validade.
 
@@ -629,7 +629,7 @@ O que se compra de tempos em tempos. Tudo na página (a configuração inteira v
   "Ligue Usar consumíveis no InventarIA"), sem proxy e com 6 s de espera. Com a chave de Opções desligada, nada é lido nem
   chamado. Na configuração, só o nome escolhido e a `origem`.
 - **Com o InventarIA fechado**: `consumiveis_inventaria` devolve a última resposta (`INV_READ`, com o `aviso`), e o
-  `_inventaria_compra` guarda a compra ou o Desfazer na `INV_QUEUE`, com o dia (`em`); o `sync_loop` pergunta a cada
+  `_inventaria_compra` guarda a compra ou o Desfazer na `INV_QUEUE`, com o dia (`em`); o relógio (`services/clock.py`) pergunta a cada
   minuto enquanto há fila, e ela vai antes de uma leitura nova. A página lê as fontes de novo ao voltar para o app
   (`repCameBack`, no máximo uma vez por minuto) e a cada 10 minutos.
 - **A compra anotada no InventarIA**: `restock_since` (na página, `restockSince`) conta do `dura_ate` menos a duração, se é
@@ -780,7 +780,7 @@ em cada oferta) manda `POST api/comparar` com o `id` da oferta; o servidor acha 
 
 Como nos outros apps da família, **Mais › Configurações › Integrações › IA** tem a IA **Para conversar** (`ia.conversa`,
 `ai_conversation()`: só tarefa de IA; vazia, a preferida do Home Assistant. A opção antiga `ai_task_entity`, da aba Configuração
-do Home Assistant, saiu na 1.144.0: `migrate_ai_option()` passa uma vez o que estava lá para cá), **Para ler fotos e PDFs** (`ia.fotos`) e **Para pesquisar na internet** (`ia.busca`, a busca das ofertas,
+do Home Assistant, saiu na 1.144.0), **Para ler fotos e PDFs** (`ia.fotos`) e **Para pesquisar na internet** (`ia.busca`, a busca das ofertas,
 que pode ser um assistente de conversa com a Pesquisa Google). `chosen_ai(uso)`: a de fotos ou de pesquisar vazia é a
 de conversar. A Conversa vai pela de conversar; com um arquivo (`uso="conversa-fotos"`), pela de fotos, se for tarefa de IA;
 o **Vale a pena?** (`uso="avaliar"`), pela de pesquisar, se for tarefa de IA.
@@ -949,7 +949,7 @@ Testes: `tests/test_fuel_radius.py` (uma ANP e um Overpass de mentira, cidades i
 - **Etanol vale até quantos % da gasolina**: `config.etanol_ate` (50 a 100; vazio, o `ETHANOL_LIMIT`), o `#option-ethanol`. O `services/ethanol.py` lê e
   decide nos Gráficos, no Relatório, no `abasteca_com` do sensor e no `economia_combustivel`; o `economia_mudar_opcoes` muda (`etanol_compensa_ate_pct`).
 - **O preço a cada**: `config.comb_cada` (0 a 365, `EVERY_LIMIT`; `comb_each(cfg)`; os prontos são 7, 15 e 30, e o **Outro** é da 1.144.0), o `#option-fuel-every` de Opções ›
-  Combustíveis. O `fuel_right_away()` roda no `sync_loop`: com um prazo, os postos ligados e o CEP, começa a
+  Combustíveis. O `fuel_right_away()` roda no relógio (`services/clock.py`): com um prazo, os postos ligados e o CEP, começa a
   busca (`_comb_start`) quando o `/data/combustivel.json` é de outra cidade ou passou do prazo.
 - **Só o mapa**: com a ANP em dia e sem o mapa do raio, a busca é `map_only` (o `fuel_fetch(..., map_only=True)` lê o
   mapa e só baixa a ANP se ele trouxe uma cidade que ela não tem). A ferramenta `combustivel` pede com `mapa=False`: o mapa
@@ -979,8 +979,8 @@ Testes: `tests/test_fuel_radius.py` (`OnTheSpot`), `tests/test_named_discount.py
 - **Config**: `lojas_cada` (`each_store(cfg)`; os prontos são 7, 15 e 30) e `ben_cada` (`ben_each(cfg)`; 30, 60 e 90), de 0 a
   365, `lojas_aviso`/`ben_aviso` e `lojas_para`/`ben_para` (os `person.*`). O `notify(cfg, k, message, group,
   channel, full_path)` manda só com a chave ligada e alguém escolhido. As lojas e os benefícios vão pelo `notify_found`: o que nenhum celular
-  recebeu espera em `avisos_pendentes.json`, e o `notify_pending`, no `sync_loop`, tenta de novo de 10 em 10 minutos, por 3 dias.
-- **Encontrar lojas a cada**: o `stores_on_the_spot()` no `sync_loop`, fora de uma busca, do teste das lojas e de outra
+  recebeu espera em `avisos_pendentes.json`, e o `notify_pending`, no relógio (`services/clock.py`), tenta de novo de 10 em 10 minutos, por 3 dias.
+- **Encontrar lojas a cada**: o `stores_on_the_spot()` no relógio (`services/clock.py`), fora de uma busca, do teste das lojas e de outra
   rodada (`ROUTINE`), quando o `/data/lojas_mapa.json` passou do prazo; numa thread, o `run_stores_routine`: o `refresh_map_stores({})`
   e as lojas com endereço acompanhadas depois menos as de antes (`tracked_store_names`) vão para o aviso
   (`economia-lojas`). O mapa que falhou espera `STORES_WAIT_H` 6 horas.
@@ -1110,7 +1110,7 @@ mais solto (`relaxed_terms`: sem o tamanho e a embalagem; a marca e o tipo; só 
 as restrições e as palavras menos a primeira); o achado assim fica em `/data/parecidos.json` por loja (`store_similar`; o
 achado pelo nome tira a marca), vem no `/api/estado` (`parecidos`) e o card diz **Parecido**. Não ensina o código de barras nem
 a seção. Fora do Buscar item (a busca de tudo, o Comparar) não relaxa: seriam centenas de pedidos a mais. E o «não achei» só
-quando alguma loja respondeu: o `http_json`, o `http_post_json` e o `download` contam as respostas (`RESPONSES`); sem nenhuma, o
+quando alguma loja respondeu: o `http_json` e o `download` contam as respostas (`RESPONSES`); sem nenhuma, o
 item fica com o erro `DID_NOT_REPLY`. Testes: `test_search_queue`, `ec_cov_item_search`.
 
 ### O Novo item, o Mover itens e a Preparação
@@ -1330,10 +1330,7 @@ São mais dados para o CorrerIA: o `mensal` do
 ## <img src="icons/sparkles.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Comparar pelo sentido (embeddings do Gemini)
 
 
-- `app/ai/embeddings.py` (só biblioteca padrão, sem nada do app: pode virar arquivo igual): `via_gemini(texts, key, model)`, só para a calibragem à mão (POST
-  `…/v1beta/models/<MODELO>:batchEmbedContents`, `x-goog-api-key`, `taskType` SEMANTIC_SIMILARITY, `outputDimensionality`
-  768; `SENTIDO_GEMINI` no ambiente troca o endereço nos testes), `via_correria(texts, central,
-  key, app)` («Embeddings pelo CorrerIA v1»: POST `<url><rota>` e, de reserva, o `ip_url`, com `Authorization: Bearer` a
+- `app/ai/embeddings.py` (só biblioteca padrão, sem nada do app: pode virar arquivo igual): `via_correria(texts, central, key, app)` («Embeddings pelo CorrerIA v1»: POST `<url><rota>` e, de reserva, o `ip_url`, com `Authorization: Bearer` a
   chave do `share/economia/correria.json` e `X-App: economia`; `{"textos", "tipo"}` → `{"modelo", "dim", "vetores"}`; 401 e
   403, 429 com `espera`, 503 com `erro`), `SemanticError` (`code`, `waits`), `Cache` (`/data/sentido.json`, 600, o
   sha256 do modelo, da dimensão e do texto normalizado → float16 em base64, as 4.000 mais novas) e `vectors(texts, ask_for,
@@ -1473,8 +1470,8 @@ O contrato é a «Central do CorrerIA (v1)» do `contract-central.md` da skill `
 - Gemini sem a chave própria: `GEMINI_MODES = ("correria", "desligado")`; `_hub_reason(cfg, central)` dá o que fazer
   (`ENABLE_CORRERIA_HERE`, `ENABLE_IN_CORRERIA`) ou ""; o `semantic_status` e o `good_price_state` dão `escolha`, `modo`,
   `correria: {ok, msg}` e `erro`; o «chave» de antes vale como sem escolha. `screen_gemini_error(e)` põe o `SemanticError` na
-  tela (429 com a espera, 401, 403 e 503, o resto). `gemini_migrate()` no `main()`: o «chave» vira «correria» ou
-  «desligado» e a chave sai do `segredos.json`. O PUT `/api/integracoes` aceita só os `GEMINI_MODES`; o
+  tela (429 com a espera, 401, 403 e 503, o resto). `delete_gemini_key()` no `main()`:
+  a chave própria que ficou de uma versão antiga sai do `segredos.json`. O PUT `/api/integracoes` aceita só os `GEMINI_MODES`; o
   GET e o PUT não têm mais `gemini`; o testar só tem `sentido` (`testar_sentido()`, «Pronto para comparar.»).
 - Página: `reloadsGemini()` depois de ligar ou desligar o CorrerIA.
 - O Adicionar: `#add-top` e `#tabAdd` dizem sempre «Adicionar»; a tela do Mais troca só o `aria-label`
@@ -1538,7 +1535,7 @@ O contrato é a «Central do CorrerIA (v1)» do `contract-central.md` da skill `
   `call_ai_task("EconomIA: preço bom",..., uso="busca")` (o JSON `{min, max, tipico, resumo, fontes}` e o
   `NO_SEARCH_RULE`); o `SearchError` vira o `_GOOD_PRICE["erro"]` (o `QuotaError` espera 600 s); as fontes passam pelo
   `url_ok`, sem repetir, até 4. `good_price_mode(cfg)` é «ia» com o Usar IA; `good_price_state` dá `{modo, erro}`. O PUT
-  `/api/integracoes` não grava mais o `preco_bom`; o `gemini_migrate` só migra o `sentido`.
+  `/api/integracoes` não grava mais o `preco_bom`.
 - Achar parecidos: `semantic_mode` é None também sem o Usar IA. Na página, o `#ai-direction` (Gemini pelo CorrerIA ou Nenhuma)
   e o `#sentSt` no `#ai-detail`; `renderSemantic(j)` (sem a central, `disabled` e o motivo), `sentSt(msg, ok)` (sem texto, o
   `SENT_TXT`), o `change` grava `{sentido}` e testa (`testaSentido`); o Verificar de novo também. Saíram o `#iaGemini`, os
@@ -1667,7 +1664,7 @@ Nada de recurso novo: o que falhava e o que estava fora do padrão da família.
 - O `config.yaml` diz o Home Assistant mais velho em que o app funciona inteiro (`homeassistant: "2025.8.0"`), igual nos 8 e na
   Instalação do `README.md`.
 - O `Dockerfile` diz a imagem de base (no `FROM`). A opção de IA da
-  aba **Configuração** do Home Assistant saiu: o `migrate_ai_option()` passa a escolha para dentro do app, uma vez.
+  aba **Configuração** do Home Assistant saiu.
 - As ferramentas recusam o argumento que não existe e dizem os que valem (`check_arguments`). A `reposicao` marca o que já
   está no Para repor (`restock_in_now`) e o que já está na lista, e termina com o que está acabando no InventarIA.
 
@@ -1789,7 +1786,7 @@ O `open_sources` do `base_e2e.py` abre o cartão e as linhas pedidas.
   plataforma de lojas (`PLATFORMS`: a data é a dela, e uma loja de ontem pareceria antiga) não serve. `store_since(nome, link)`, da
   janela, tenta ainda o do marketplace com esse nome.
 - **Quando pergunta**: nunca ao abrir a tela. No fim do Buscar ofertas (até 6 sites, `SITES_BATCH`), do Buscar item (só os dele) e do
-  Comparar preço (os achados), e o resto no laço do servidor, 3 por minuto (`sites_on_the_spot`), fora de uma busca. O guardado do site antigo vale
+  Comparar preço (os achados), e o resto no relógio do servidor, 3 por minuto (`sites_on_the_spot`), fora de uma busca. O guardado do site antigo vale
   um ano; o do novo e o que não se sabe, 30 dias; o vencido continua valendo quando o registro não responde.
 - **A marca** é posta na leitura (`mark_new_sites`, no começo do `without_disliked`), só nas redes `onli-`: no item, o preço vai para o
   `a_parte` como `novo`, com o dia em `sites_novos`, e o `unusual` é refeito sem ele, porque perto de um preço falso o certo parecia
@@ -1859,7 +1856,7 @@ Testes: `test_official_tables` e `ec_tables`; os do robô, em `shared/tests/test
 ## <img src="icons/pill.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;O mesmo remédio, mais barato
 
 - **A fonte**: a página de preços da CMED no site da Anvisa (`cmed_prices`, na tabela `service-addresses`). `find_link` acha a planilha pelo que o link diz que é («PMC», ou «preço máximo ao consumidor»), no texto ou no nome do arquivo, e pega a mais nova, só do mesmo site; a data e a hora do nome são a `versao`. Sem um dia no nome, vale o dia em que ela chegou, com um código do nome. O robô confere toda semana a página e as colunas (`cmed-fields`). O robots.txt é conferido (`aggreg_allows`) para a página e para o arquivo.
-- **Quando**: `cmed_start(cfg)`, no laço do servidor (`cmed_right_away`) e no `POST /api/genericos`, só com `repor.generico`: sem a base, ou 7 dias (`CMED_DAYS`) depois da última conferência. A mesma versão não baixa de novo. Um erro fica em `CMED["erro"]` (a chave mostra) e espera 6 horas; com mais de 60 dias (`cmed.OLD_DAYS`), a chave, a linha do remédio e a IA dizem o dia da tabela (`velha`, `tabela_velha`); ligar a chave tenta na hora (`de_novo`). A base de antes segue valendo.
+- **Quando**: `cmed_start(cfg)`, no relógio do servidor (`cmed_right_away`) e no `POST /api/genericos`, só com `repor.generico`: sem a base, ou 7 dias (`CMED_DAYS`) depois da última conferência. A mesma versão não baixa de novo. Um erro fica em `CMED["erro"]` (a chave mostra) e espera 6 horas; com mais de 60 dias (`cmed.OLD_DAYS`), a chave, a linha do remédio e a IA dizem o dia da tabela (`velha`, `tabela_velha`); ligar a chave tenta na hora (`de_novo`). A base de antes segue valendo.
 - **A leitura** (`_cmed_download`): a planilha (até 60 MB) vai para `/data/cmed-obra`; `python3 -I cmed.py planilha base versao` lê num processo à parte, sem o token e com 15 minutos no máximo, e o servidor troca a base de uma vez. A planilha tem uns 80 MB abertos, com 340 mil textos: `_chunks` lê o XML em partes de 256 KB, com teto por parte (`OPEN_MAX`), e `_Texts` guarda os textos num bloco só. As colunas são achadas pelo nome (`_header`).
 - **A apresentação** (`presents`): «50 MG COM REV CT BL AL PLAS OPC X 30» → dose, forma e quantidade. A que não se entende inteira fica sem dose e não casa com nada; a de duas cartelas («CT 2 BL X 14») fica sem quantidade.
 - **O remédio** (`Base.query(name, ean, rates)`): pelo código, a apresentação dele; pelo nome, a marca (`_brand`) ou as palavras da substância (`actives`: a água não conta, o sal conta), com a dose e a forma que o nome diz (`_choose_method`: sem dizer XR ou mastigável, a comum). Com `+` sem a segunda dose, palavra de outro princípio ativo, animal ou manipulado: `None`.

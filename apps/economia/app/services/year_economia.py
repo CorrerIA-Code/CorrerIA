@@ -7,26 +7,20 @@ from services import charts_economia as G
 
 def of_home(expenses, paid_items, price_values, year, today, money=False):
     """gastos: o gastos.json; pagos e precos: o pagos.json e o precos_dia.json; hoje: AAAA-MM-DD."""
-    a = str(year)
+    a, called = str(year), (expenses or {}).get("lojas") or {}
     days = {d: es for d, es in ((expenses or {}).get("dias") or {}).items() if G._data_ok(d) and isinstance(es, list) and es}
     months, stores, by_month, spelled, n = {}, {}, {}, {}, 0
     for d in sorted(x for x in days if x[:4] == a):
-        groups = {}
-        for e in days[d]:
-            t = G.num(e.get("total")) if isinstance(e, dict) else None
-            if t and t > 0:
-                g = groups.setdefault(G.norm(e.get("loja")), {"nome": " ".join(str(e.get("loja") or "").split()), "nota": 0.0, "item": 0.0})
-                g["nota" if e.get("fonte") == "nota" else "item"] += t
-        for k, g in groups.items():  # a nota lida vale pelo todo, como nos Gráficos
+        for k, (said, paid) in G.purchases_of_day(days[d], called).items():
             n += 1
             months[d[:7]] = months.get(d[:7], 0) + 1
-            by_month[d[:7]] = by_month.get(d[:7], 0) + (g["nota"] or g["item"])
-            if g["nome"]:
-                name = spelled.setdefault(k, g["nome"])  # a mesma loja escrita de dois jeitos é uma só
+            by_month[d[:7]] = by_month.get(d[:7], 0) + paid
+            if said:
+                name = spelled.setdefault(k, said)  # a mesma loja escrita de dois jeitos é uma só
                 stores[name] = stores.get(name, 0) + 1
     more, items = [], {}
     if len(stores) > 1:
-        x = min(stores, key=lambda k: (-stores[k], G.norm(k)))
+        x = min(stores, key=lambda k: (-stores[k], G.item_key(k)))
         more.append(f"A loja mais visitada foi {x}: {stores[x]} {'compra' if stores[x] == 1 else 'compras'}.")
     for k, ls in (paid_items or {}).items():
         v = sum(1 for x in ls if isinstance(x, list) and x and str(x[0])[:4] == a) if isinstance(ls, list) else 0
@@ -34,7 +28,7 @@ def of_home(expenses, paid_items, price_values, year, today, money=False):
             h = (price_values or {}).get(k)
             items[(h.get("nome") if isinstance(h, dict) else "") or k] = v
     if items:
-        x = min(items, key=lambda k: (-items[k], G.norm(k)))
+        x = min(items, key=lambda k: (-items[k], G.item_key(k)))
         more.append(f"O que mais veio para casa foi {x}: {items[x]} vezes.")
     out = {"app": "economia", "ano": year, "desde": max(min(days, default=today), f"{a}-01-01"), "ate": today if today[:4] == a else f"{a}-12-31",
            "feito": {"n": n, "um": "compra", "muitos": "compras"}, "pessoas": {}, "meses": months, "mais": more}

@@ -10,20 +10,17 @@ import base64
 import hashlib
 import json
 import math
-import os
 import struct
 import threading
 import urllib.error
 import urllib.request
-import contextlib
 
-from shared import api_versions, key_domains
+from shared import safe_files
 
 DIM = 768
-KIND, TAKES_TASK, TASK_TEXT = "SEMANTIC_SIMILARITY", "gemini-embedding-001", "task: sentence similarity | query: "  # só esse modelo aceita o tipo à parte; nos outros, vai no texto
+KIND = "SEMANTIC_SIMILARITY"
 BATCH = 100  # os textos por pedido, no CorrerIA que ainda não diz quantos cabem (o de agora diz, no limites do central.json)
 MAX_TEXT = 2000
-GEMINI = "https://generativelanguage.googleapis.com/{v}"  # a versão vem da tabela (shared/api_versions.py); SENTIDO_GEMINI no ambiente troca (os testes)
 _NO_PROXY = urllib.request.build_opener(urllib.request.ProxyHandler({}))  # a central fica dentro do Home Assistant
 
 
@@ -64,31 +61,6 @@ def _waits(e, default_value=30):
     except (TypeError, ValueError):
         s = default_value
     return max(1.0, min(s, 3600.0)), d if isinstance(d, dict) else {}
-
-
-def via_gemini(texts, key, model, dim=DIM, timeout=20):
-    """A chave do Gemini (só a calibragem à mão, tests/llm/embeddings.py): um batchEmbedContents (até LOTE textos).
-    → (modelo, [vetores])."""
-    one = (lambda t: {"content": {"parts": [{"text": t}]}, "taskType": KIND}) if model == TAKES_TASK else (lambda t: {"content": {"parts": [{"text": TASK_TEXT + t}]}})
-    body = {"requests": [{"model": f"models/{model}", **one(clean_text(t)), "outputDimensionality": dim} for t in texts[:BATCH]]}
-    base = api_versions.address("gemini", os.environ.get("SENTIDO_GEMINI") or GEMINI)
-    req = urllib.request.Request(f"{base}/models/{model}:batchEmbedContents", data=json.dumps(body).encode("utf-8"), method="POST",
-                                 headers={"Content-Type": "application/json", "x-goog-api-key": key})
-    try:
-        with key_domains.open_with_key("google", req, timeout=timeout) as r:
-            d = json.loads(r.read(20_000_000).decode("utf-8") or "{}")
-    except urllib.error.HTTPError as e:
-        if e.code == 429:
-            raise SemanticError("O Gemini pediu para esperar (limite da chave).", 429, _waits(e)[0]) from e
-        if e.code in (400, 401, 403):
-            raise SemanticError(f"O Gemini recusou a chave ({e.code}). Confira a chave no Google AI Studio.", e.code) from e
-        raise SemanticError(f"O Gemini respondeu com erro {e.code}.", e.code) from e
-    except (OSError, ValueError) as e:
-        raise SemanticError("Sem conexão com o Gemini.") from e
-    vs = [x.get("values") for x in (d.get("embeddings") or []) if isinstance(x, dict)]
-    if len(vs) != len(body["requests"]) or not all(isinstance(v, list) and v for v in vs):
-        raise SemanticError("O Gemini respondeu sem os vetores.")
-    return model, vs
 
 
 def via_correria(texts, central, key, app, timeout=20):
@@ -159,12 +131,7 @@ class Cache:
                 d[k] = base64.b64encode(struct.pack(f"<{len(v)}e", *unit_price(v))).decode("ascii")
             for k in list(d)[:-self.MAX]:
                 del d[k]
-            tmp = self.file + ".tmp"
-            with open(tmp, "w", encoding="utf-8") as f:
-                json.dump({"versao": 1, "v": d}, f)
-            with contextlib.suppress(OSError):
-                os.chmod(tmp, 0o600)
-            os.replace(tmp, self.file)
+            safe_files.write(self.file, json.dumps({"versao": 1, "v": d}), 0o600)
 
 
 def batch_of(central):

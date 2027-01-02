@@ -2,11 +2,10 @@
 import json
 import os
 import re
-import urllib.request
 
 from data import config, files as data_files
 from helpers import dates, text_economia as text
-from integrations import inventory, web
+from integrations import inventory
 from matching import size, vocabulary
 from shared import open_facts
 from stores import direct as stores_direct
@@ -88,32 +87,20 @@ def _open_facts(ean):
     return (name, open_facts.base_name(p)) if name else None
 
 
+def _said_by_inventaria(get, route):
+    d = json.loads(get(route).decode("utf-8", "replace") or "{}")
+    if not isinstance(d, dict) or not (d.get("ok") is False or (d.get("ok") and text.clipped_text(d.get("nome"), 120))):
+        raise ValueError("resposta sem o produto")
+    return d
+
+
 def _ean_inventaria(ean):
     """Consulta o EAN no InventarIA conectado (aproveita cache local de EAN, Open Facts e chave da SI5 Global)."""
-    j = inventory._integration_of("inventario") or {}
-    key = str(j.get("chave") or "").strip()
-    if not key:
+    _, d, _ = inventory.ask_module("inventario", "ean/" + ean, timeout=8, read=_said_by_inventaria)
+    if not d or not d.get("ok"):
         return None
-    for base in (j.get("url"), j.get("ip_url")):
-        if not re.match(r"https?://[^\s/]+", str(base or "")):
-            continue
-        req = urllib.request.Request(
-            str(base).rstrip("/") + "/api/integracao/ean/" + ean,
-            headers={"Authorization": "Bearer " + key, "X-App": "EconomIA", "Accept": "application/json"},
-        )
-        try:
-            with inventory._NO_PROXY.open(req, timeout=8) as r:
-                d = json.loads(web._read_it(r, 200_000).decode("utf-8", "replace") or "{}")
-        except (urllib.error.HTTPError, OSError, ValueError):
-            continue
-        if isinstance(d, dict) and d.get("ok"):
-            name = text.clipped_text(d.get("nome"), 120) or ""
-            if name:
-                source = text.clipped_text(d.get("fonte"), 40) or "InventarIA"
-                return {"nome": name, "fonte": f"{source} (InventarIA)" if source != "InventarIA" else "InventarIA"}
-        if isinstance(d, dict) and d.get("ok") is False:
-            return None
-    return None
+    source = text.clipped_text(d.get("fonte"), 40) or "InventarIA"
+    return {"nome": text.clipped_text(d["nome"], 120), "fonte": f"{source} (InventarIA)" if source != "InventarIA" else "InventarIA"}
 
 
 def product_by_ean(ean, cfg):

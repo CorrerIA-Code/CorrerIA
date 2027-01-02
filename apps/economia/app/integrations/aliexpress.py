@@ -7,9 +7,8 @@ import urllib.request
 
 from ai import search_prompts
 from helpers import money, text_economia as text
-from integrations import keys, serpapi, web
-from matching import item_name, size
-from search import direct as search_direct, results, silent_stores
+from integrations import keys, web
+from search import silent_stores, store_apis
 from services import official_tables, shopping_list
 import settings
 from shared import home_country, key_domains
@@ -25,7 +24,7 @@ ALIEXPRESS_MUTED = "O AliExpress não respondeu. Tente de novo."
 ALIEXPRESS_REFUSAL = "O AliExpress recusou a consulta. Veja o motivo no Registro do EconomIA."
 
 
-class AliExpressError(Exception):
+class AliExpressError(settings.StoreApiError):
     pass
 
 
@@ -118,36 +117,15 @@ def aliexpress_enabled(cfg):
     return aliexpress_ready() and "aliexpress" in search_prompts.marked_mkts(cfg)
 
 
+def _aliexpress_finds(cfg, name):
+    for x in aliexpress_products(name):
+        yield {"nome": x.get("product_title"), "preco": aliexpress_price(x), "nota": aliexpress_grade(x), "link": text.source_ok(x.get("product_detail_url"))}
+
+
 def search_aliexpress(cfg, items=None):
     """Preço de cada item da lista no AliExpress, pela API de afiliados. Devolve [(categoria, parcial)], como a Shopee."""
     names = items or shopping_list.list_names(cfg)
     if not names or not aliexpress_enabled(cfg):
         return []
     state.SEARCH["etapa"] = "preços no AliExpress"
-    raw_list, n = [], 0
-    for i, name in enumerate(names):
-        try:
-            ps = aliexpress_products(name)
-        except AliExpressError as e:
-            if serpapi._api_stopped(e, names, i, "AliExpress", "aliexpress"):
-                break
-            continue
-        cands = []
-        for x in ps:
-            pn = str(x.get("product_title") or "").strip()
-            price, note = aliexpress_price(x), aliexpress_grade(x)
-            if not pn or not price or (note is not None and note < 90) or not item_name.combines(name, pn):
-                continue
-            cands.append({"nome": pn[:80], "preco": price, "de": None, "tam": size.name_size(pn), "link": text.source_ok(x.get("product_detail_url"))})
-        silent_stores._searched(name, "AliExpress", "achou" if cands else "nada")
-        if cands:
-            n += 1
-            ent, _ = search_direct.build_item(name, {"AliExpress": cands}, shipping="carrinho")
-            raw_list.append(ent)
-    settings.log(f"aliexpress: {n} de {len(names)} item(ns) com preço")
-    serpapi._api_came("aliexpress", n)
-    if not raw_list:
-        return []
-    cat, partial = results.normalize("online", {"lojas": [], "cupons": [], "ofertas": [], "lista": raw_list, "_via": "api"},
-                              dict(cfg, lista=[{"produto": x} for x in names]))
-    return [(cat, partial)]
+    return store_apis.search_items(cfg, names, "AliExpress", _aliexpress_finds, "aliexpress", lowest_grade=90)

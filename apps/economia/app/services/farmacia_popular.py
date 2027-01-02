@@ -7,50 +7,27 @@ Com o código de barras do item, ele decide. Sem o código, decide o nome, e só
 import copy
 import functools
 import re
-import unicodedata
 
 from services import official_tables
+from services.medicine_names import OTHER_MEDICINE, cleaned, read_doses
 
 TABLE = "popular-pharmacy"
 MONTHS = ("janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro")
 
-_NUM = r"(?:\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:[.,]\d+)?)"
-_UNI = {"mcg": 1, "ug": 1, "μg": 1, "mg": 1000, "g": 1_000_000, "ui": 0}
-# «25 mg», «250/25 mg» (os dois em mg) e a concentração de um líquido, «20 mg/2 ml»
-_DOSE = re.compile(rf"((?:{_NUM}\s*[/+]\s*)*)({_NUM})\s*(mcg|ug|μg|mg|g|ui)(?![a-z0-9])(?:\s*/\s*({_NUM})?\s*(?:ml|l|g)(?![a-z]))?")
 _PERCENT = re.compile(r"\d\s*%")
 # o sal do princípio ativo (maleato, succinato…): não precisa estar no nome, mas, se estiver, tem de ser o da lista
 _SALT = re.compile(r"\w{3,}ato|brometo|iodeto|cloreto")
-# o fim do nome de outros princípios ativos: com um deles, é uma combinação, que não está na lista
-_OTHER = re.compile(r"\w*(?:sartana|pril|gliptina|gliflozina|statina|tiazida|dipino|olol|formina|glitazona|terol|sona|solona|mida|talidona|lorida|pirida"
-                    r"|mibe|fibrato|dopa|serazida|lactona|tropio|amol|onida|diol|gestrel|sterona|lukaste|parina)|hctz?|composto|plus|duo")
 # a insulina que não é a humana, o remédio de bicho e o manipulado ficam fora do programa
 _OUT = {"glargina", "lispro", "asparte", "detemir", "degludeca", "glulisina", "vet", "veterinario", "veterinaria", "pet", "cao", "caes", "cachorro",
          "cachorros", "gato", "gatos", "canino", "felino", "manipulado", "manipulada", "manipulados"}
 
 
-def _cleaned(t):
-    t = unicodedata.normalize("NFKD", str(t or "").lower().replace("microgramas", "mcg").replace("miligramas", "mg"))
-    return "".join(c for c in t if not unicodedata.combining(c))
-
-
-def _number(n):
-    if "," in n or (re.fullmatch(r"\d{1,3}(\.\d{3})+", n) and not n.startswith("0")):
-        n = n.replace(".", "").replace(",", ".")
-    return float(n)
-
-
 def _doses(t):
-    """As doses de um nome já limpo, em ordem: [("mcg", 50000.0)]. None quando há uma que não dá para comparar (20 mg/2 ml, 0,5%)."""
-    if _PERCENT.search(t):
-        return None
-    out = []
-    for before, num, uni, by in _DOSE.findall(t):
-        if by and _number(by) != 1:
-            return None
-        for n in [*re.findall(_NUM, before), num]:
-            out.append(("ui", _number(n)) if uni == "ui" else ("mcg", round(_number(n) * _UNI[uni], 3)))
-    return sorted(out)
+    """As doses de um nome já limpo, em ordem, e o texto sem elas. None no lugar das doses quando há uma que não dá para comparar (20 mg/2 ml, 0,5%)."""
+    found, rest = read_doses(t)
+    if _PERCENT.search(t) or any(by not in (None, 1) for _, _, by, _ in found):
+        return None, rest
+    return sorted((unit, round(amount, 3)) for amount, unit, _, _ in found), rest
 
 
 def _words(t):
@@ -67,10 +44,10 @@ def _prepare(updated):
     d = copy.deepcopy(official_tables.TABLES.data(TABLE))
     by_code = {}
     for r in d["remedios"]:
-        t = _cleaned(r["nome"].split(", ")[0])  # sem o «3 cartelas com 21 comprimidos»
-        r["doses"], r["ativos"], r["sais"] = _doses(t), set(), set()
+        t = cleaned(r["nome"].split(", ")[0])  # sem o «3 cartelas com 21 comprimidos»
+        r["doses"], r["ativos"], r["sais"] = _doses(t)[0], set(), set()
         for part in t.split(" + "):
-            ps = _words(_DOSE.sub(" ", part)) - {"de", "potassica", "sodio"}
+            ps = _words(read_doses(part)[1]) - {"de", "potassica", "sodio"}
             salts = {p for p in ps if _SALT.fullmatch(p)}
             r["ativos"] |= (ps - salts) or ps  # o alendronato é o próprio princípio ativo
             r["sais"] |= salts
@@ -87,8 +64,9 @@ def list_month():
 
 
 def _by_name(name):
-    t = _cleaned(name)
-    doses, ps = _doses(t), _words(_DOSE.sub(" ", t))
+    t = cleaned(name)
+    doses, rest = _doses(t)
+    ps = _words(rest)
     if not doses or ps & _OUT:
         return []
     did_find = []
@@ -96,7 +74,7 @@ def _by_name(name):
         if r["doses"] != doses or not r["ativos"] <= ps or ("+" in t and len(r["doses"]) == 1):
             continue
         rest = ps - r["ativos"] - r["sais"]
-        if not any(_SALT.fullmatch(p) or _OTHER.fullmatch(p) for p in rest):
+        if not any(_SALT.fullmatch(p) or OTHER_MEDICINE.fullmatch(p) for p in rest):
             did_find.append(r)
     larger = max((len(r["ativos"]) for r in did_find), default=0)  # a insulina humana regular, antes da insulina humana
     return [r for r in did_find if len(r["ativos"]) == larger]

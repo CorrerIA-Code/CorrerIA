@@ -44,26 +44,16 @@ def download(url, limit, timeout=25):
     return datum, kind
 
 
-def http_json(url, timeout=15):
-    req = urllib.request.Request(url, headers={"User-Agent": browser_agent.phone(), "Accept": "application/json", "Accept-Language": "pt-BR,pt;q=0.9"})
+def http_json(url, timeout=15, body=None):
+    """O que um site responde em JSON; com o body, mandando ele."""
+    sends = {"data": json.dumps(body).encode("utf-8"), "method": "POST"} if body is not None else {}
+    req = urllib.request.Request(url, **sends, headers={"User-Agent": browser_agent.phone(), "Accept": "application/json", "Accept-Language": "pt-BR,pt;q=0.9",
+                                                        **({"Content-Type": "application/json"} if sends else {})})
     try:
         with _data_opener.open(req, timeout=timeout) as r:  # o site da loja: só a internet
             d = _read_it(r, 4_000_000)
     except OSError:
         queue._count_source(False)  # A loja que não respondeu não vira «não achei»
-        raise
-    queue._count_source(True)
-    return json.loads(d.decode("utf-8") or "null")
-
-
-def http_post_json(url, body, timeout=20):
-    req = urllib.request.Request(url, data=json.dumps(body).encode("utf-8"), method="POST", headers={
-        "User-Agent": browser_agent.phone(), "Accept": "application/json", "Content-Type": "application/json", "Accept-Language": "pt-BR,pt;q=0.9"})
-    try:
-        with _data_opener.open(req, timeout=timeout) as r:  # o site da loja: só a internet
-            d = _read_it(r, 4_000_000)
-    except OSError:
-        queue._count_source(False)
         raise
     queue._count_source(True)
     return json.loads(d.decode("utf-8") or "null")

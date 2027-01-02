@@ -5,7 +5,7 @@ import os
 import re
 import zipfile
 import zlib
-from datetime import date, datetime, timedelta
+from datetime import date, timedelta
 from xml.sax.saxutils import escape as xml_esc
 
 from ai import search_prompts
@@ -110,10 +110,7 @@ def followed_networks(cfg, of):
     """Nome, tipo e categoria de cada rede das ofertas e quais o usuário acompanha (categoria ligada, perto ou mantida)."""
     stores_cfg = cfg.get("lojas") or {}
     ignore, keep = set(stores_cfg.get("ignorar") or []), set(stores_cfg.get("manter") or [])
-    try:
-        radius = float(cfg.get("raio_km") or 2)
-    except (TypeError, ValueError):
-        radius = 2.0
+    radius = money.home_radius(cfg)
     cats = of.get("categorias") or []
     active = set(cfg.get("categorias") or [c.get("id") for c in cats if isinstance(c, dict)])
     info = {}
@@ -161,14 +158,10 @@ def list_data(cfg=None, of=None):
         rows = book.ranked(prod, n)
         hidden = {"rede", "online", "sem_frete"} | ({"total"} if n == 1 else set())
         ps = [{k: v for k, v in r.items() if k not in hidden} for r in rows]
-        pace = None
-        if len(purchases) >= 2:
-            ds = [datetime.strptime(d, "%Y-%m-%d") for d in purchases]
-            pace = max(1, round(sum((ds[k] - ds[k - 1]).days for k in range(1, len(ds))) / (len(ds) - 1)))
         cmp_ = cheapest.right_ones(ps)
         item = {"produto": prod, "quantidade": n, "mais_barato": cheapest.cheapest(ps), "precos": ps,
                 "economia": (round(money.unit_price(cmp_[-1], n) - money.unit_price(cmp_[0], n), 2) or None) if len(cmp_) > 1 else None,
-                "compras": purchases, "compra_a_cada_dias": pace}
+                "compras": purchases, "compra_a_cada_dias": (item_record.pace(it) or {}).get("media")}
         item.update(item_fields.fields_beside(it, waits.get(text.norm(prod))))
         found = book.found.get(text.norm(prod)) or {}
         if not ps:

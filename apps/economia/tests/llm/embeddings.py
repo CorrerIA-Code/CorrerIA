@@ -12,7 +12,9 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 TABLE = os.path.join(HERE, "..", "..", "..", "..", "shared", "tables", "ai-models.json")
 sys.path.insert(0, os.path.join(HERE, "..", "..", "app"))
+sys.path.insert(0, os.path.join(HERE, ".."))
 from ai import embeddings  # noqa: E402
+from gemini_vectors import via_gemini  # noqa: E402
 
 # (item da lista, nome da oferta): o mesmo produto
 EQUALS = [("Leite integral 1 L", "Leite UHT Integral Bemtal 1 litro"), ("Ovos", "Ovos brancos Corvelo 12 unidades"),
@@ -41,7 +43,7 @@ def main():
     vs = {}
     for i in range(0, len(texts), embeddings.BATCH):
         batch = texts[i:i + embeddings.BATCH]
-        _, v = embeddings.via_gemini(batch, key, model)
+        _, v = via_gemini(batch, key, model)
         vs.update({t: embeddings.unit_price(x) for t, x in zip(batch, v)})
     cos = lambda a, b: embeddings.cosine(vs[a], vs[b])  # noqa: E731
     print(f"Modelo {model}, {embeddings.DIM} números por nome.\n\nO mesmo produto:")

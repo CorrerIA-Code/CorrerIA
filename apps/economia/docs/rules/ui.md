@@ -31,5 +31,5 @@ O aviso no celular vale para as lojas novas e os benefícios novos, em Opções 
 - O **Grupo Nenhum** do Agrupar por é um grupo só, «Itens», com o `#list-fold-all` sempre à vista.
 - O **Exemplo** só existe fora do Home Assistant (`IN_HA`). Sem resposta do servidor, a página diz que está sem conexão e tenta de novo: a lista do exemplo nunca aparece no lugar da casa nem é gravada. A casa nova começa vazia.
 - A cor do app são duas: a `--accent` só em fundo, com a `--on-accent` em cima, e a `--accent-text` em letra, ícone e contorno. No tema claro, trocar uma pela outra não se lê.
-- A IA se escolhe só dentro do app: o `config.yaml` não tem opções (`migrate_ai_option` traz a de uma casa antiga, uma vez).
+- A IA se escolhe só dentro do app: o `config.yaml` não tem opções.
 - Um serviço de preço com chave é uma linha do **Mais fontes de preço** (`#sources > .source`), nunca um cartão solto, e a mensagem que manda ligar diz «… › Integrações › Mais fontes de preço».

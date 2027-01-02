@@ -34,9 +34,6 @@ class Money(Base):
     def test_almost_the_same_size(self):
         self.assertEqual([self.M.same_size(q, 100) for q in (101, 99, 101.5)], [True, True, False])
 
-    def test_the_one_in_the_middle(self):
-        self.assertEqual((self.M._median([5, 1, 4, 2, 3]), self.M._median([1, 2, 3, 10])), (3, 2.5))
-
 
 class FlyerSite(Base):
     def test_the_name_of_a_site(self):

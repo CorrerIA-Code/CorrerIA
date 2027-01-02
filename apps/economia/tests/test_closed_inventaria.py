@@ -277,25 +277,19 @@ class Closed(Scenario):
         S = self.S
         self.config(**home())
         S.consumiveis_inventaria()
-
-        class Arrives(Exception):
-            pass
-        with mock.patch.object(S, "consumiveis_inventaria", wraps=S.consumiveis_inventaria) as le, mock.patch.object(S.time, "sleep", side_effect=Arrives):
-            with self.assertRaises(Arrives):
-                S.sync_loop()
+        with mock.patch.object(S, "consumiveis_inventaria", wraps=S.consumiveis_inventaria) as le:
+            S.clock.turn(S.clock.TASKS + S.clock.LIST)
             self.assertEqual(le.call_count, 0)
             self.inv.is_muted = True
             S.inventaria_comprado("Creme de mãos")
             self.inv.is_muted = False
-            with self.assertRaises(Arrives):
-                S.sync_loop()
+            S.clock.turn(S.clock.TASKS + S.clock.LIST)
             self.assertEqual((le.call_count, self.were()), (1, [("comprado", {"nome": "Creme de mãos"})]))
             S.inventaria_comprado("Creme de mãos")
             self.inv.is_muted = True
             S.inventaria_comprado("Creme de mãos")
             le.side_effect = ValueError("torto")
-            with self.assertRaises(Arrives):
-                S.sync_loop()
+            S.clock.turn(S.clock.TASKS + S.clock.LIST)
         self.assertIn("o InventarIA: torto", "\n".join(self.log) if isinstance(self.log, list) else str(self.log))
 
     def test_ele_voltou_e_a_compra_seguinte_vai_na_hora(self):

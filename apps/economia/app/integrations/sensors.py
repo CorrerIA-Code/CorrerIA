@@ -4,11 +4,11 @@ import threading
 import time
 import urllib.request
 
-from ai import usage
+from ai import meaning, usage
 from data import config, files as data_files
 from helpers import dates, text_economia as text
 from integrations import home_assistant
-from services import fuel, fuel_chart, fuel_choice, numbers, offers, official_tables, options, refuels, running_out, tastes
+from services import fuel, fuel_chart, fuel_choice, numbers, offers, official_tables, options, refuels, running_out, shopping_list, tastes
 import settings
 from shared import sensor_lists
 
@@ -21,6 +21,19 @@ SENSOR_LIST = ("sensor.economia_melhor_loja", "binary_sensor.economia_oferta", S
 CHECK_SENSORS = 300  # 5 minutos
 _sensor_list = {"sig": None, "em": 0.0, "erro": False, "pub": set(), "visto": 0.0}
 _sensors_lock = threading.Lock()
+
+
+_found = {"de": None, "ofertas": ([], set())}
+
+
+def _list_offers(cfg, of):
+    """O offers.list_offers, feito de novo só quando os itens da lista, as ofertas à vista, o dia ou o jeito de comparar mudam: com 60 itens e 900 ofertas são 2 s, e o
+    relógio passa aqui a cada minuto."""
+    src = (shopping_list.list_names(cfg), offers._live_offers(cfg, of)[0], dates.today_br(), meaning.comparing_now(cfg))
+    if _found["de"] != src:
+        _found.update(ofertas=offers.list_offers(cfg, of), de=(*src[:3], meaning.comparing_now(cfg)))
+    found, with_ = _found["ofertas"]
+    return [dict(x) for x in found], with_
 
 
 def list_states(cfg=None, of=None):
@@ -40,7 +53,7 @@ def list_states(cfg=None, of=None):
             segunda={"loja": info[sec[0]]["nome"], "total": round(sec[1]["total"], 2), "itens": sec[1]["itens"]} if sec else None)}
     else:
         best = {"state": "unknown", "attributes": dict(attrs, total=None, itens=0, faltam=len(items))}
-    found, with_ = offers.list_offers(cfg, of)
+    found, with_ = _list_offers(cfg, of)
     offer = {"state": "on" if found else "off", "attributes": {
         "friendly_name": "EconomIA: oferta da lista", "icon": "mdi:sale" if found else "mdi:tag-outline",
         "itens": len(with_), "maior_desconto": found[0]["desconto"] if found else None, "ofertas": found}}

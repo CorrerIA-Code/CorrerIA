@@ -2,7 +2,8 @@
 `ate`, os itens da Reposição na hora de repor e os da lista de compras; de cada um, só o que é de limpeza (is_cleaning ou a categoria
 Limpeza do InventarIA)."""
 import re
-import unicodedata
+
+from helpers import text_economia as text
 
 MORE = 12
 # a palavra inteira, sem acento; o que tem outra vida na casa (escova de dentes, pano de prato novo, sabonete) fica de fora
@@ -18,19 +19,14 @@ NO = re.compile(r"\b(?:facial|rosto|corpo|corporal|banho|intim[oa]|bebe|infantil
                  r"piscina|bolo|cozinhar|combustivel|brinquedo|lente|oculos)\b")
 
 
-def _norm(s):
-    t = unicodedata.normalize("NFD", str(s or "")).encode("ascii", "ignore").decode("ascii").lower()
-    return " ".join(re.sub(r"[^a-z0-9]+", " ", t).split())
-
-
 def is_cleaning(name):
-    n = _norm(name)
+    n = text.norm(name or "")
     return bool(CLEANING_ONES.search(n)) and not NO.search(n)
 
 
 def still_missing(consumables, expired_items, item_list, until, similar):
     """[nomes], no máximo 12, sem repetir: `parecido(nome, nomes)` diz qual dos que já entraram é o mesmo produto."""
-    names = [c["nome"] for c in consumables if (c.get("dura_ate") or "9999") <= until and (_norm(c.get("detalhe")) in ("limpeza", "produtos de limpeza") or is_cleaning(c["nome"]))]
+    names = [c["nome"] for c in consumables if (c.get("dura_ate") or "9999") <= until and (text.norm(c.get("detalhe")) in ("limpeza", "produtos de limpeza") or is_cleaning(c["nome"]))]
     names += [n for n in [*expired_items, *item_list] if is_cleaning(n)]
     out = []
     for n in names:

@@ -6,11 +6,12 @@ folha, que o chart_drawing.py escreve na página e no PDF."""
 import bisect
 import math
 from datetime import date, timedelta
+from statistics import median
 
 from helpers.text_economia import norm as item_key
 from services import ethanol, fuel_chart, restock_chart
 from services.chart_drawing import PDF_COLOR, no_pdf, rgb, spoken, svg
-from services.restock_chart import UNIT_DAYS, _data_ok, _merge_all, _purchases_of, norm, num, pairs, restock, restock_text
+from services.restock_chart import UNIT_DAYS, _data_ok, _merge_all, _purchases_of, num, pairs, restock, restock_text
 from shared import pdf, pdf_parts
 from shared.card_order import visible_cards
 
@@ -87,6 +88,19 @@ def _less(today, days):
 EXPENSE_KINDS = ("mercado", "farmacia", "petshop")
 
 
+def purchases_of_day(entries, called):
+    """{a loja, para comparar: (o nome dela, quanto)} de um dia do registro de gastos. A nota lida vale pelo todo, e os itens dela não somam de novo. called: {a razão
+    social da nota: a loja como a casa a chama}."""
+    groups = {}
+    for e in entries:
+        t = num(e.get("total")) if isinstance(e, dict) else None
+        if t and t > 0:
+            name = called.get(item_key(e.get("loja") or ""), e.get("loja"))
+            g = groups.setdefault(item_key(name or ""), {"nome": " ".join(str(name or "").split()), "nota": 0.0, "item": 0.0})
+            g["nota" if e.get("fonte") == "nota" else "item"] += t
+    return {k: (g["nome"], g["nota"] or g["item"]) for k, g in groups.items()}
+
+
 def expense(expenses, today, store_kind=None):
     """O gasto por mês e por loja, do registro de gastos: {dias: {AAAA-MM-DD: [{loja, total, fonte, produto?}]}}. No mesmo dia e loja, a
     nota lida vale pelo todo, e os itens dela não somam de novo (fonte «nota» × «item»). store_kind(nome) → «mercado», «farmacia»,
@@ -98,15 +112,8 @@ def expense(expenses, today, store_kind=None):
     for d, es in ((expenses or {}).get("dias") or {}).items():
         if not _data_ok(d) or _month(d) not in by_month or not isinstance(es, list):
             continue
-        groups = {}
-        for e in es:
-            t = num(e.get("total")) if isinstance(e, dict) else None
-            if t and t > 0:
-                name = called.get(norm(e.get("loja")), e.get("loja"))
-                g = groups.setdefault(norm(name), {"nome": " ".join(str(name or "").split()), "nota": 0.0, "item": 0.0})
-                g["nota" if e.get("fonte") == "nota" else "item"] += t
-        for k, g in groups.items():
-            v, name = g["nota"] or g["item"], spelled.setdefault(k, g["nome"]) if k else ""
+        for k, (said, v) in purchases_of_day(es, called).items():
+            name = spelled.setdefault(k, said) if k else ""
             by_month[_month(d)][name] = by_month[_month(d)].get(name, 0) + v
             t = store_kind(name) if store_kind and k else None
             if t in EXPENSE_KINDS:
@@ -117,7 +124,7 @@ def expense(expenses, today, store_kind=None):
         for store, v in by_month[m].items():
             if store:
                 total[store] = total.get(store, 0) + v
-    stores = [x for x, _ in sorted(total.items(), key=lambda kv: (-kv[1], norm(kv[0])))[:3]]
+    stores = [x for x, _ in sorted(total.items(), key=lambda kv: (-kv[1], item_key(kv[0])))[:3]]
     rows = []
     for m in months:
         pl = {x: round(by_month[m].get(x, 0), 2) for x in stores}
@@ -168,7 +175,7 @@ def comparisons(paid_items, day_prices):
             media = num(v[2]) if len(v) > 2 else None
             out.append({"data": d, "mes": _month(d), "item": (h.get("nome") or k), "pago": paid, "menor": smaller,
                         "media": media if media and media >= smaller else None, "loja": str(x[2]) if len(x) > 2 else "", "n": num(x[3]) or 1 if len(x) > 3 else 1})
-    return sorted(out, key=lambda c: (c["data"], norm(c["item"])))
+    return sorted(out, key=lambda c: (c["data"], item_key(c["item"])))
 
 
 def paid_above(comps, today):
@@ -224,12 +231,6 @@ def economy_text(e):
     return f"Nos últimos 3 meses, você pagou {brl(-e['v90'])} acima da média das lojas: compare antes de comprar"
 
 
-def _median(xs):
-    s = sorted(xs)
-    n = len(s)
-    return s[n // 2] if n % 2 else (s[n // 2 - 1] + s[n // 2]) / 2
-
-
 def _month_totals(dates, today):
     """Quantas vezes por mês a casa compra, pelas compras do último ano; None com menos de duas. Duas em dias seguidos são uma por
     mês, não trinta."""
@@ -255,7 +256,7 @@ def basket_br(day_prices, rep_items, purchases, today):
             if p and p > 0 and _data_ok(d) and _month(d) in months and d <= today:
                 by.setdefault(_month(d), []).append(p)
         if len(by) > 1:
-            ps[k] = {m: _median(v) for m, v in by.items()}
+            ps[k] = {m: median(v) for m, v in by.items()}
     with_ = [m for m in months if any(m in by for by in ps.values())]
     links = []  # (o mês de antes, o mês, os itens)
     for a, b in reversed(list(zip(with_, with_[1:]))):
@@ -267,13 +268,13 @@ def basket_br(day_prices, rep_items, purchases, today):
         return None
     in_account = {k for _, _, its in links for k in its}
     plans = {item_key(r.get("nome")): (num(r.get("cada")) or 30) * UNIT_DAYS.get(r.get("unidade"), 1) for r in rep_items or []}
-    normal, qty_count = {k: _median(ps[k].values()) for k in in_account}, {}
+    normal, qty_count = {k: median(ps[k].values()) for k in in_account}, {}
     for k in in_account:
         q, plan_data = _month_totals(_purchases_of(k, purchases or {}), today), _purchases_of(k, plans)
         if q or plan_data:
             qty_count[k] = q or UNIT_DAYS["mes"] / plan_data
     known_items = [q * normal[k] for k, q in qty_count.items()]
-    weight = _median(known_items) if known_items else 1
+    weight = median(known_items) if known_items else 1
     qty_count = {k: qty_count.get(k) or weight / normal[k] for k in in_account}
     index, pulled, pct = 1.0, {}, {links[0][0]: 0.0}
     for a, b, its in links:  # o quanto cada item levou o índice para cima ou para baixo soma o total

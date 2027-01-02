@@ -206,19 +206,22 @@ Disallow: /api/*$
 
 
 class ProductPages(Base):
+    def published(self, product):
+        """O que a página com este produto publica para os buscadores."""
+        return next(iter(self.S.produtos_publicados(f'<script type="application/ld+json">{json.dumps(product)}</script>')), None)
+
     def test_produto_ld(self):
-        S = self.S
-        p = S.product_ld({"@type": "Product", "name": "Leite Tirol 1L", "brand": {"name": "Tirol"},
+        p = self.published({"@type": "Product", "name": "Leite Tirol 1L", "brand": {"name": "Tirol"},
                           "offers": {"@type": "Offer", "price": "4.99", "availability": "https://schema.org/InStock"}})
         self.assertEqual(p["preco"], 4.99)
         self.assertTrue(p["disponivel"])
-        without = S.product_ld({"@type": "Product", "name": "X", "offers": {"price": "4.99", "availability": "http://schema.org/OutOfStock"}})
-        self.assertFalse(without and without.get("disponivel"))
-        agg = S.product_ld({"@type": "Product", "name": "Y", "offers": {"@type": "AggregateOffer", "lowPrice": 3.5,
+        without = self.published({"@type": "Product", "name": "X", "offers": {"price": "4.99", "availability": "http://schema.org/OutOfStock"}})
+        self.assertIsNone(without)
+        agg = self.published({"@type": "Product", "name": "Y", "offers": {"@type": "AggregateOffer", "lowPrice": 3.5,
                                                                          "offers": [{"price": 3.5}, {"price": 4.2}]}})
         self.assertEqual(agg["preco"], 3.5)
-        self.assertIsNone(S.product_ld({"@type": "Organization"}))
-        self.assertIsNone(S.product_ld("x"))
+        self.assertIsNone(self.published({"@type": "Organization"}))
+        self.assertIsNone(self.published("x"))
 
     def test_sem_tags(self):
         self.assertEqual(self.S.strip_tags("<p>Leite <b>R$&nbsp;4,99</b></p>"), "Leite R$ 4,99")
