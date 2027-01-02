@@ -39,6 +39,7 @@ O total é o dos produtos, sem o combustível.
 
 Em cada parada, abre a lista daquela loja numa tela só, para marcar com uma mão. O preço de sócio vem com **clube** ao lado, e o item que você escolheu em outra loja mostra quanto custa nesta. O pé mostra quanto já está no carrinho, quanto dá a compra toda e quantos faltam. A tela não apaga. **Terminar** faz o **Comprei hoje** dos marcados, com **Desfazer** e **Quanto pagou?**. Foi em outro dia? **Foi outro dia**, ao lado.
 
+- **Peça o CPF na nota**, no alto, nos estados que têm um programa: parte do imposto volta, a nota dá desconto no IPVA ou concorre a prêmios. O nome do programa abre a página oficial, onde você se cadastra. Vale também na farmácia e no posto. **Não mostrar mais** esconde de vez, para a casa toda. O EconomIA não guarda o seu CPF nem entra na conta de ninguém.
 - **Também levei outra coisa**: o que entrou no carrinho sem estar na lista, pelo nome ou pelo código de barras, com o preço. Fica no histórico como comprado, e no fim a tela diz quanto foi fora da lista.
 - **Vocês costumam levar e não está aqui**: o que a casa compra sempre, não está na lista e já deve ter acabado, com um **+** em cada. Aparece também ao **Mandar a lista**. Precisa de três compras do item.
 - Sem dizer quanto pagou, a compra fica no alto do **Roteiro**, com o **Quanto pagou?**, até você responder ou tirar.

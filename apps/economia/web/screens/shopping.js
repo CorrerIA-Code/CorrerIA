@@ -8,6 +8,7 @@ import { lastPaidTxt } from "../helpers/last-paid.js";
 import { priceTimes } from "../helpers/how-much.js";
 import { forNow } from "../helpers/item-wait.js";
 import { toast } from "../api/server.js";
+import { invoiceNote } from "../components/invoice-note.js";
 import { drawIcon } from "../components/icons.js";
 import { changeList } from "../components/selection.js";
 import { bIc } from "../components/title-icons.js";
@@ -60,7 +61,7 @@ export function openPurchase(id){
   c.fotos = {};
   items.forEach(function(x){ var f = photoOf(stillMissing[x.k]); if (f) c.fotos[x.k] = f; });
   c.hasPhotos = Object.keys(c.fotos).length > 0;
-  openDialog('Compra em ' + c.nome, '', html`<div class="purchase-list${c.hasPhotos ? ' with-photo' : ''}" id="purchase-list" role="group" aria-label="Itens da compra"></div>${tierNoteButton()}<div id="purchase-extra"></div><div id="purchase-forgot"></div><div
+  openDialog('Compra em ' + c.nome, '', html`${invoiceNote()}<div class="purchase-list${c.hasPhotos ? ' with-photo' : ''}" id="purchase-list" role="group" aria-label="Itens da compra"></div>${tierNoteButton()}<div id="purchase-extra"></div><div id="purchase-forgot"></div><div
     class="row-form window-actions purchase-footer"><p class="purchase-tot num" id="purchase-tot" aria-live="polite"></p><button type="button" class="ghost big" id="purchase-other-day">${bIc('history')}Foi outro dia</button><button type="button" class="btn" id="purchase-end">${bIc('check')}Terminar</button></div>`, purchaseClick);
   document.querySelector('#window .window').classList.add('purchase');
   draw(drawIcon(IC_BASKET), $('window-ic'));

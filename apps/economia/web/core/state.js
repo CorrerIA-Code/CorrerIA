@@ -255,7 +255,7 @@ export function normalizes(c){
     opcoes: {itens_sem_preco:(c.opcoes || {}).itens_sem_preco !== false, encartes_auto:(c.opcoes || {}).encartes_auto !== false, lojas_diretas:true, folhetos:(c.opcoes || {}).folhetos !== false,
       folheto_paginas:readLimit(c.opcoes, 'folheto_paginas'), folhetos_busca:readLimit(c.opcoes, 'folhetos_busca'), encartes_busca:readLimit(c.opcoes, 'encartes_busca'),
       baixou_pct:(function(v){ return Number.isInteger(v) && v >= 1 && v <= 90 && v !== DROP_PCT ? v : undefined; })((c.opcoes || {}).baixou_pct),
-      listas:allLists.length > 0 || undefined, backup_auto:(c.opcoes || {}).backup_auto === false ? false : undefined,
+      listas:allLists.length > 0 || undefined, sem_cpf_nota:(c.opcoes || {}).sem_cpf_nota === true || undefined, backup_auto:(c.opcoes || {}).backup_auto === false ? false : undefined,
       ...Object.fromEntries(Object.keys({...COPY_NUMBERS, ...HISTORY_NUMBERS, ...FREE_NUMBERS, ...VOICE_NUMBERS}).map(function(k){ return [k, (c.opcoes || {})[k]]; }))},  // O Criar backup sozinho: só o desligado fica guardado
     // Reposição: o que comprar de novo de tempos em tempos ({id, nome, cada, unidade: dia|semana|mes, desde: o dia em que o tempo começou a contar,
     // origem?: cronologia|inventario}) e as chaves de Opções (repor), desligadas de início

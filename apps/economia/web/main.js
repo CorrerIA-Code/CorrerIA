@@ -67,6 +67,7 @@ import "./screens/new-coupon.js";
 import "./helpers/price-math.js";
 import "./helpers/store-contact.js";
 import "./components/store-calls.js";
+import "./components/invoice-note.js";
 import "./helpers/store-have.js";
 import "./helpers/split-message.js";
 import "./helpers/vouchers.js";

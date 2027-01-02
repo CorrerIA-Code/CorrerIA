@@ -1,7 +1,7 @@
 """Ferramentas: lojas, cupons e clubes."""
 import secrets
 
-from services import spending_limit, vouchers
+from services import invoice_programs, spending_limit, vouchers
 from ai import search_prompts
 from assistant import common, contact_tools, own_price_tools
 from data import config, export
@@ -175,7 +175,7 @@ def _tool_trip(a, cfg, of):
         plan = shopping_account.itinerary(book, **trip)
     if not plan:
         return f"Nenhuma loja onde passa o {vouchers.said(trip['voucher'])} tem preço dos itens desta ida." if trip["voucher"] else "Nenhum item desta ida tem preço. Para buscar os preços, use economia_buscar_agora."
-    rows = ([f"Só nas lojas onde passa o {vouchers.said(trip['voucher'])}."] if trip["voucher"] else []) + plan_rows(plan, book.info) + contact_tools.hours_rows(cfg, of, book.info, plan["lojas"]) + popular_pharmacy.recipe_row(cfg, of, [x["item"]["produto"] for x in plan["linhas"]])
+    rows = ([f"Só nas lojas onde passa o {vouchers.said(trip['voucher'])}."] if trip["voucher"] else []) + plan_rows(plan, book.info) + contact_tools.hours_rows(cfg, of, book.info, plan["lojas"]) + popular_pharmacy.recipe_row(cfg, of, [x["item"]["produto"] for x in plan["linhas"]]) + (invoice_programs.rows_txt(cfg) if plan["lojas"] else [])
     if trip["via"]:
         only = plan["so_la"]
         rows.append(f'Só por onde já passa: {money.br_price(only["total"])}, com {len(only["linhas"])} de {len(plan["linhas"])} itens.')

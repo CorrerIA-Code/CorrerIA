@@ -105,6 +105,10 @@ STEPS = {
         ("As integrações",
          ["Abra [a lista de calendários do Home Assistant](https://www.home-assistant.io/integrations/#calendar).", "Veja se entrou uma integração nova que uma casa do Brasil usaria, e se a nossa lista tem alguma que saiu."],
          [("Os que reconhecemos", "calendarios"), ("As videochamadas", "videochamadas")], None)]),
+    "invoice-programs": ("o que cada estado devolve a quem pede o CPF na nota", [
+        ("Cada programa", ["Abra a página de cada um. Ela tem de ter uma notícia, um sorteio ou um crédito deste ano.", "Veja se o que volta continua igual: parte do imposto, desconto no IPVA ou sorteio.",
+                           "O programa acabou? Tire a linha do estado. Sobrou um estado? É o que não tem programa, ou o que ninguém conseguiu conferir: veja se um deles começou um."],
+         [], ("programas", "nome", "pagina"))]),
     "stores": ("as lojas da internet", [
         ("Cada loja", ["Abra cada uma e veja se ela ainda existe com esse nome e esse endereço."], [], ("lojas", "nome", "site"))]),
     "subscriptions": ("as páginas de preço das assinaturas", [
