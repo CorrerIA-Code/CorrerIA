@@ -12,6 +12,7 @@ import { D, G, DEPARTMENTS, state, FAIR } from "../core/state.js";
 import { brDate, norm } from "../helpers/format.js";
 import { activeCategory } from "../helpers/offers.js";
 import { notBoughtAt } from "../helpers/store-parts.js";
+import { byYield, inYields, yieldUnit } from "../helpers/yield-price.js";
 import { ICON_SIMILAR, SVG_ESC, openLink, chooseButton, costOf, ownPrice, withDiscount, isChoice, isYes, stockOf, stockDays, shippingTxt, sameQ, itemOf, purchaseLink, measurementTxt, unitName, perUnit, whoConsumes, yesSavedAt, similarTo, timeTxt, watchedHtml } from "../helpers/price-math.js";
 import * as icons from "../shared/icon-set.js";
 import { attrs, draw, desenhoSvg, html, live, nothing, chunks } from "../shared/lit.js";
@@ -38,7 +39,9 @@ export function similarBlock(x, p){
   var ref = best && b ? best.v / Number(b.quantidade) : null;
   var pu = function(s){ return withDiscount(s.rede, Number(s.preco)) / Number(s.quantidade); };
   var identical = function(s){ return !b || s.unidade === b.unidade; };
-  var account = function(s){ return !!ref && identical(s) && !s.site_novo && pu(s) < ref * 0.98; };
+  // os dois dizem quanto rendem: vale o preço por lavagem, e não o por litro
+  var byWash = function(s){ return s.rende && best && best.rende && s.rende[1] === best.rende[1]; };
+  var account = function(s){ return !!ref && identical(s) && !s.site_novo && (byWash(s) ? withDiscount(s.rede, Number(s.preco)) / s.rende[0] < best.v / best.rende[0] * 0.98 : pu(s) < ref * 0.98); };
   var ss = allItems.toSorted(function(a, c){ return !!a.site_novo - !!c.site_novo || (Number(identical(c)) - Number(identical(a))) || pu(a) - pu(c); });
   var nAccount = ss.filter(account).length;
   var unit = unitName(ss[0]);
@@ -49,7 +52,7 @@ export function similarBlock(x, p){
     var npS = YES_NAME[norm(s.nome)], iS = npS ? itemFromList(npS) : -1, naL = iS >= 0 && iS !== x.i;
     // O Pôr na lista, o Trocar por este e o Avaliar viram botões com ícone, lado a lado e do mesmo tamanho (o Escolher fica ao lado do nome, para a
     // linha dos três caber)
-    return html`<li class=${cls || nothing} ${attrs(cmpAttr(x.it.produto, s.nome, G[s.rede].nome, pr, q, bu))}>${openLink(purchaseLink(s.rede, s.nome, s.fonte), 'size-a', html`<b>${s.nome}</b><span>${G[s.rede].nome} · ${measurementTxt(q, bu)}</span><span>${brl.format(pr)}</span><span class="pu">${perUnit(pr, q, bu)}</span>${s.site_novo ? newChip(s.site_novo) : ''}`)}${yesButton(x.it, s)}<div
+    return html`<li class=${cls || nothing} ${attrs(cmpAttr(x.it.produto, s.nome, G[s.rede].nome, pr, q, bu))}>${openLink(purchaseLink(s.rede, s.nome, s.fonte), 'size-a', html`<b>${s.nome}</b><span>${G[s.rede].nome} · ${measurementTxt(q, bu)}</span><span>${brl.format(pr)}</span><span class="pu">${s.rende ? perUnit(pr, s.rende[0], yieldUnit(s.rende[1])) : perUnit(pr, q, bu)}</span>${s.site_novo ? newChip(s.site_novo) : ''}`)}${yesButton(x.it, s)}<div
       class="i-buttons yes-actions"><button type="button" class="ghost big yes-b" data-simpor="${x.i}" data-sim-nome="${s.nome}" aria-pressed="${naL}"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(naL ? icons.MINUS : icons.PLUS)}</svg>${naL ? 'Tirar da lista' : 'Pôr na lista'}</button><button
       type="button" class="ghost big yes-b" data-simtroca="${x.i}" data-sim-nome="${s.nome}"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.ARROW_RIGHT_LEFT)}</svg>Trocar por este</button>${
       iaOn() ? html`<button type="button" class="ghost big yes-b only-ai" data-avaliar="${s.nome}" data-avaliar-atual="${x.it.produto}">${ICO_STAR}Avaliar</button>` : ''}</div></li>`;
@@ -70,11 +73,11 @@ $('wish').addEventListener('click', function(e){
 });
 export function sizeOptions(info, p, withNew){  // comNovos: os de um site novo, só para a escolha que a pessoa já fez
   var q0 = Number(info.base.quantidade), ops = [];
-  p.forEach(function(y){ ops.push({y:y, id:y.id, q:q0, total:y.v, preco:y.online ? y.preco : y.v, frete:y.online ? y.frete : 0, carrinho:!!y.carrinho, online:!!y.online, prazo:y.prazo, emb:'', link:y.link || '', obs:y.obs || '', parecido:y.parecido}); });
+  p.forEach(function(y){ ops.push({y:y, id:y.id, q:q0, total:y.v, preco:y.online ? y.preco : y.v, frete:y.online ? y.frete : 0, carrinho:!!y.carrinho, online:!!y.online, prazo:y.prazo, emb:'', link:y.link || '', obs:y.obs || '', parecido:y.parecido, pago:y.pago, rende:y.rende}); });
   arr(info.tamanhos).forEach(function(t){
     var q = Number(t.quantidade), y = ownPrice({id:t.rede, v:Math.round((withDiscount(t.rede, Number(t.preco)) + (Number(t.frete) || 0)) * 100) / 100, frete:Number(t.frete) || 0, online:'frete' in t}, info.produto, {obs:t.embalagem}, 1, false), fr = y.frete, pr = Math.round((y.v - fr) * 100) / 100;
     if (!(q > 0 && pr > 0) || !G[t.rede] || !activeCategory(t.rede) || !isTracking(t.rede) || ((t.site_novo || notBoughtAt(t.rede, info.produto)) && !withNew)) return;
-    ops.push({y:y, id:t.rede, q:q, total:y.v, preco:pr, frete:fr, carrinho:t.frete === null || !!t.carrinho, online:'frete' in t, prazo:t.prazo_dias == null ? null : Number(t.prazo_dias), emb:t.embalagem || '', link:t.fonte || '', novo:t.site_novo});
+    ops.push({y:y, id:t.rede, q:q, total:y.v, preco:pr, frete:fr, carrinho:t.frete === null || !!t.carrinho, online:'frete' in t, prazo:t.prazo_dias == null ? null : Number(t.prazo_dias), emb:t.embalagem || '', link:t.fonte || '', novo:t.site_novo, rende:t.rende});
   });
   var seenItems = {};  // a mesma loja, o mesmo tamanho e o mesmo preço contam uma vez só
   return ops.filter(function(o){ var k = o.id + '|' + o.q + '|' + o.total; if (seenItems[k]) return false; seenItems[k] = 1; return true; });
@@ -90,7 +93,7 @@ function wayFor(Q, ops){
   });
   return m;
 }
-function howTxt(j, b){ return j.n === 1 ? (j.o.emb || measurementTxt(j.o.q, b)) : j.n + ' × ' + measurementTxt(j.o.q, b); }
+function howTxt(j, b){ return j.n === 1 ? (j.o.emb || measurementTxt(j.o.q, b)) : j.n + ' × ' + (j.o.qr && j.o.emb || measurementTxt(j.o.q, b)); }
 function whereText(o){ return G[o.id].nome + (o.online ? ',' + shippingTxt(o, true) : ''); }
 // quantas unidades do item: o − e o + do cartão (1 de começo, até 99); multiplica o total, a economia e o roteiro
 export function qtyOf(it){ var n = Math.round(Number(it && it.qtd)); return n >= 2 && n <= 99 ? n : 1; }
@@ -176,20 +179,28 @@ export function leaveCompare(after){
     try { history.back(); } catch { var f = CMP_RETURN; CMP_RETURN = null; f(); }
   } else if (end) end();
 }
+// só alguns tamanhos dizem quanto rendem: a comparação deles vem à parte, e a dos outros continua por litro ou quilo
+function yieldRows(found){
+  return found ? html`<p class="i-sub">Por ${found.un}, segundo a embalagem:</p><ul class="size-list num">${found.linhas.slice(0, 6).map(function(o){ return html`<li><b>${o.obs || o.emb}</b> <span>${G[o.id].nome}</span> <span>${brl.format(o.total)}</span> <span class="pu">${perUnit(o.total, o.rende[0], yieldUnit(found.un))}</span></li>`; })}</ul>` : '';
+}
 export function bestSize(it, r, p){
   var info = itemOf(it.produto);
-  if (!info || !info.base || !arr(info.tamanhos).length) return null;
+  if (!info || !info.base || !(arr(info.tamanhos).length || p.some(function(y){ return y.rende; }))) return null;
   var b = info.base, q0 = Number(b.quantidade), ops = sizeOptions(info, p);
   if (!(q0 > 0) || ops.length < 2) return null;
+  var rendered = byYield(ops), all = inYields(ops), real = b, sizeTxt = function(o){ return o.emb || (o.qr ? measurementTxt(o.qr, real) + ', ' : '') + measurementTxt(o.q, b); };
+  if (all){ ops = all.ops; b = all.un; q0 = ops[0].q; }
   // O parecido aparece nos tamanhos, mas a conta do que compensa é com o produto certo, quando alguma loja o tem
   var right = p.some(function(y){ return !y.parecido; }) ? ops.filter(function(o){ return !o.parecido; }) : ops;
   var sizeList = [q0];
   right.forEach(function(o){ if (!sizeList.some(function(q){ return sameQ(o.q, q); })) sizeList.push(o.q); });
   sizeList.sort(function(x, y){ return x - y; });
   var js = sizeList.map(function(Q){ return wayFor(Q, right); }).filter(Boolean);
-  if (js.length < 2) return null;
+  // quem rende o mesmo que o de sempre pode ser o mais barato: o de sempre entra na comparação também
+  if (all) js = [{Q:q0, n:1, o:ops[0], total:ops[0].total}].concat(js.filter(function(j){ return j.o !== ops[0]; }));
+  if (js.length < 2 && !all) return null;
   // referência: o tamanho de sempre (a base); sem preço nele, o menor acima dela
-  var ref = js.filter(function(j){ return sameQ(j.Q, q0); })[0] || js.filter(function(j){ return j.Q >= q0 * 0.99; })[0] || js[0];
+  var ref = all ? js[0] : js.filter(function(j){ return sameQ(j.Q, q0); })[0] || js.filter(function(j){ return j.Q >= q0 * 0.99; })[0] || js[0];
   var limit = stockDays(state.cotidiano.estoque);
   // cada compra leva N do de sempre. Sem o ritmo de compra do item (ainda não aprendido), quanto dura vem do tamanho da casa: por semana, o de
   // sempre por pessoa (bebê conta meia; num item de pet shop, por pet). Basta para não sugerir 18 kg de frango a 2 pessoas que compram para o mês; o
@@ -203,7 +214,7 @@ export function bestSize(it, r, p){
   var bestAll = js.toSorted(byPu)[0];
   // quanto custaria a mesma quantidade comprando no tamanho de sempre
   var noRef = function(Q){
-    var j = wayFor(Q, right.filter(function(o){ return sameQ(o.q, ref.Q); }));
+    var j = wayFor(Q, right.filter(function(o){ return all ? o === ref.o : sameQ(o.q, ref.Q); }));
     return j ? {n:j.n, total:j.total, o:j.o} : {n:null, total:Math.round(pu(ref) * Q * 100) / 100};
   };
   var economia = function(j){ return Math.round((noRef(j.Q).total - j.total) * 100) / 100; };
@@ -224,15 +235,15 @@ export function bestSize(it, r, p){
   var nextTip = function(j){ var px = nextOf(j); return px ? {porUn:Math.round(px.pu * 100) / 100, rot:px.rot, total:px.o.total, id:px.o.id, link:px.o.link, obs:px.o.obs || ''} : null; };
   // O que duraria mais que o estoque sai do Comparar tamanhos e fica em Desconsiderados (n), recolhido logo abaixo: dá para ver e até escolher (deu
   // vontade de levar a caixa), sem estar em evidência
-  var outsideOf = function(o){ return !sameQ(o.q, q0) && lasts(o.q) > limit && !isChoice(it, o.id, o.q, o.obs || o.emb); };
+  var outsideOf = function(o){ return !sameQ(o.q, q0) && lasts(o.q) > limit && !isChoice(it, o.id, o.qr || o.q, o.obs || o.emb); };
   var order = ops.toSorted(function(x, y){ return x.total / x.q - y.total / y.q; });
   var theyFit = order.filter(function(o){ return !outsideOf(o); }), outside = order.filter(outsideOf);
   var sizeRow = function(o, i){
-    var chosen = isChoice(it, o.id, o.q, o.obs || o.emb);
-    return html`<li class=${i === 0 || chosen ? (i === 0 ? 'top' : '') + (chosen ? ' chosen' : '') : nothing} ${attrs(cmpAttr(it.produto, o.obs || o.emb || it.produto, G[o.id].nome, o.total, o.q, b))}>${openLink(purchaseLink(o.id, o.obs || (it.produto + (o.emb ? ' ' + o.emb : '')), o.link), 'size-a', html`<b>${o.emb || measurementTxt(o.q, b)}</b><span>${G[o.id].nome}</span><span>${brl.format(o.total)}${o.online ? shippingTxt(o, true) : ''}</span>${watchedHtml(it.produto, o.id)}<span class="pu">${perUnit(o.total, o.q, b)}</span>`)}${
+    var chosen = isChoice(it, o.id, o.qr || o.q, o.obs || o.emb);
+    return html`<li class=${i === 0 || chosen ? (i === 0 ? 'top' : '') + (chosen ? ' chosen' : '') : nothing} ${attrs(cmpAttr(it.produto, o.obs || o.emb || it.produto, G[o.id].nome, o.total, o.q, b))}>${openLink(purchaseLink(o.id, o.obs || (it.produto + (o.emb ? ' ' + o.emb : '')), o.link), 'size-a', html`<b>${sizeTxt(o)}</b><span>${G[o.id].nome}</span><span>${brl.format(o.total)}${o.online ? shippingTxt(o, true) : ''}</span>${watchedHtml(it.produto, o.id)}<span class="pu">${perUnit(o.total, o.q, b)}</span>`)}${
       rateButton(o.obs || (o.emb ? it.produto + ' ' + o.emb : sameQ(o.q, q0) ? it.produto : it.produto + ' (' + measurementTxt(o.q, b) + ')'), it.produto)}${
       // O produto desse tamanho
-      chooseButton(it, o.id, o.q, o.obs || o.emb, (o.emb || measurementTxt(o.q, b)) + ' no ' + G[o.id].nome + ' por ' + brl.format(o.total))}</li>`;
+      chooseButton(it, o.id, o.qr || o.q, o.obs || o.emb, (o.emb || measurementTxt(o.q, b)) + ' no ' + G[o.id].nome + ' por ' + brl.format(o.total))}</li>`;
   };
   var key = 'tam|' + norm(it.produto);
   var det = chunks(firstOf(key, theyFit, 8).map(sizeRow));
@@ -241,7 +252,7 @@ export function bestSize(it, r, p){
   // O que a dica leva: o tamanho escolhido, onde, quanto sai e por quanto de cada medida
   var hintOf = function(x, more){
     echo = nextEcho(x);
-    hint = Object.assign({prox:nextTip(x), id:x.o.id, packs:x.n, q:x.o.q, obs:x.o.obs || x.o.emb, link:x.o.link, txt:howTxt(x, b) + ' por ' + brl.format(x.total), como:howTxt(x, b), total:x.total, online:x.o.online, frete:x.o.frete,
+    hint = Object.assign({prox:nextTip(x), id:x.o.id, packs:x.n, q:x.o.qr || x.o.q, obs:x.o.obs || x.o.emb, link:x.o.link, txt:howTxt(x, b) + ' por ' + brl.format(x.total), como:howTxt(x, b), total:x.total, online:x.o.online, frete:x.o.frete,
       porBase:Math.round(x.total / (x.Q / q0) * 100) / 100, base:measurementTxt(q0, b), porUn:Math.round(x.total / x.Q * 100) / 100, un:unitName(b), q0:q0, b:b, Q:x.Q}, more);
     main = !afternoon(x);
     row = howTxt(x, b) + ' por ' + brl.format(x.total) + ' (' + whereText(x.o) + ') · ' + perUnit(x.total, x.Q, b);
@@ -280,7 +291,7 @@ export function bestSize(it, r, p){
   }
   return {economia:echo, dica:hint, principal:main, n:theyFit.length, lista:det, mais:moreOf(key, theyFit, 8), foraMais:moreOf(key + '|fora', outside, 8), un:unitName(b), fora:detOutside, nFora:outside.length,
     foraTxt:'Duram mais que o seu estoque (até ' + dueDateTxt(stockOf(state.cotidiano.estoque).n, stockOf(state.cotidiano.estoque).un) + (estimated ? ', para ' + who.txt : ', no seu ritmo') + ').',
-    html:html`<div class="i-size">${chip}${main ? '' : html`<p>${row}</p>`}${note.length ? html`<p class="i-note">${note.join(' ')}</p>` : ''}</div>`};
+    html:html`<div class="i-size">${chip}${main ? '' : html`<p>${row}</p>`}${note.length ? html`<p class="i-note">${note.join(' ')}</p>` : ''}${all ? html`<p class="i-note">Por ${b.rotulo}, segundo a embalagem.</p>` : yieldRows(rendered)}</div>`};
 }
 function median(xs){
   var v = xs.filter(function(x){ return x > 0; }).sort(function(a, c){ return a - c; }), n = v.length;

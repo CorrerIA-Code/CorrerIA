@@ -99,6 +99,7 @@ import "./helpers/item-wait.js";
 import "./helpers/last-paid.js";
 import "./helpers/usual-store.js";
 import "./helpers/shelf-price.js";
+import "./helpers/yield-price.js";
 import "./helpers/travel.js";
 import "./helpers/forgotten.js";
 import "./helpers/how-much.js";

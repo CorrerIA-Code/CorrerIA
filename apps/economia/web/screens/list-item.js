@@ -1,5 +1,6 @@
 /* Lista: os detalhes de um item. */
 import { usualOf, usualTxt } from "../helpers/usual-store.js";
+import { yieldTxt } from "../helpers/yield-price.js";
 import { priceTimes } from "../helpers/how-much.js";
 import { isRunningOut } from "../helpers/running-out.js";
 import { shortWhen } from "../components/ai-usage.js";
@@ -65,6 +66,8 @@ export function writeOffChip(x){
 }
 // no item sem preço: onde ele costuma sair mais barato
 export function usualRow(product){ var u = usualOf(product); return u ? html`<p class="i-choice-note num">${usualTxt(u)}</p>` : ''; }
+// embaixo do preço: «R$ 0,64 por lavagem, segundo a embalagem»
+export function yieldRow(y){ return y && y.rende ? html`<p class="i-sub i-tier num">${yieldTxt(y.v, y.rende)}.</p>` : ''; }
 function contraMedia(v, media){
   var pct = media ? Math.round((v - media) / media * 100) : 0;
   return pct === 0 ? 'na média' : Math.abs(pct) + '% ' + (pct < 0 ? 'abaixo' : 'acima') + ' da média';

@@ -132,6 +132,8 @@ function buildsItem(product){
     var v = priceValues[id], t = {rede:id, quantidade:q0, preco:Number(v && typeof v === 'object' ? v.preco : v)};
     if (v && typeof v === 'object' && 'frete' in v){ t.frete = v.frete; if (v.prazo_dias != null) t.prazo_dias = v.prazo_dias; }
     if (v && v.obs) t.embalagem = v.obs;
+    if (v && v.nome) t.nome = v.nome;
+    if (v && v.rende) t.rende = v.rende;
     if (links[id]) t.fonte = links[id];
     if (sn[id]) t.site_novo = sn[id];
     newsT.push(t);
@@ -139,6 +141,8 @@ function buildsItem(product){
   sizeList.forEach(function(t){
     if (t.site_novo || !sameQ(Number(t.quantidade), q)){ newsT.push(t); return; }  // O de um site novo nunca é o de sempre
     newP[t.rede] = 'frete' in t ? {preco:t.preco, frete:t.frete, prazo_dias:t.prazo_dias} : {preco:t.preco, obs:t.embalagem || ''};
+    if (t.nome) newP[t.rede].nome = t.nome;
+    if (t.rende) newP[t.rede].rende = t.rende;
     if (t.fonte) links[t.rede] = t.fonte; else delete links[t.rede];
   });
   return Object.assign(out, {base:Object.assign({}, uncooked.base, {quantidade:q}), precos:newP, tamanhos:newsT, links:links});
@@ -227,6 +231,7 @@ function countsPrices(product, n){
     .map(function(id){
       var x = ownPrice(priceOf(id, item.precos[id]), product, item.precos[id], n);
       x.link = links[id] || '';
+      if (item.precos[id] && item.precos[id].rende) x.rende = item.precos[id].rende;
       if (seenItems[id]){ x.via = seenItems[id].via; x.em = seenItems[id].em; x.ate = seenItems[id].ate || ''; }
       if (x.link && x.via === 'web' && !marketLink(id, x.link)) x.link = '';  // Preço da IA num marketplace: Procurar nele
       if (G[id] && pair.indexOf(G[id].nome) >= 0) x.parecido = true;
@@ -403,7 +408,7 @@ function fmtQ(q){ return String(Math.round(q * 1000) / 1000).replace('.', ','); 
 export function measurementTxt(q, b){
   if (b.unidade === 'L' && q < 1) return fmtQ(q * 1000) + ' ml';
   if (b.unidade === 'kg' && q < 1) return fmtQ(q * 1000) + ' g';
-  if (b.unidade === 'un') return fmtQ(q) + ' ' + (b.rotulo ? b.rotulo + (q > 1 ? 's' : '') : (q > 1 ? 'unidades' : 'unidade'));
+  if (b.unidade === 'un') return fmtQ(q) + ' ' + (b.rotulo ? (q > 1 && b.varios) || b.rotulo + (q > 1 ? 's' : '') : (q > 1 ? 'unidades' : 'unidade'));
   return fmtQ(q) + ' ' + b.unidade;
 }
 export function perUnit(total, q, b){ return brl.format(total / q) + (b.unidade === 'un' ? ' por ' + (b.rotulo || 'unidade') : '/' + b.unidade); }

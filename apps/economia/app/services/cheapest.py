@@ -94,7 +94,7 @@ class Prices:
             if t.get("site_novo") or not money.same_size(float(t["quantidade"]), other):
                 rest.append(t)
             else:
-                prices[t["rede"]] = {k: t.get(k) for k in ("preco", "frete", "prazo_dias") if k == "preco" or "frete" in t} | ({"obs": t["embalagem"]} if t.get("embalagem") and "frete" not in t else {})
+                prices[t["rede"]] = {k: t.get(k) for k in ("preco", "frete", "prazo_dias") if k == "preco" or "frete" in t} | {k: t[k] for k in ("nome", "rende") if t.get(k)} | ({"obs": t["embalagem"]} if t.get("embalagem") and "frete" not in t else {})
         return dict(ent, precos=prices, tamanhos=rest, base=dict(ent["base"], quantidade=other))
 
     def base(self, product):

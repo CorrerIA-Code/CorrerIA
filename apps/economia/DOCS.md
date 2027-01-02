@@ -263,6 +263,12 @@ Pode escrever só o produto. O EconomIA compara as embalagens pelo **preço por 
 
 Quanto dura vem do seu ritmo ou, antes disso, de quem mora na casa. O que passa do estoque fica em **Desconsiderados (n)**: dá para escolher mesmo assim. Quando as lojas só têm embalagens pequenas, a busca procura também a de 5 L ou 5 kg.
 
+### Quanto rende
+
+O amaciante concentrado de 500 ml, que rende 20 lavagens, parece mais caro que o comum de 2 litros, que rende as mesmas 20. Quando o nome do produto diz quanto rende, o item mostra «R$ 0,64 por lavagem, segundo a embalagem»: lavagens, doses, xícaras ou, no papel contado em rolos, metros.
+
+Se todas as opções dizem, a comparação dos tamanhos usa esse número. Se só algumas dizem, elas vêm numa lista à parte, e com uma só não há o que comparar. O número é o da marca, e cada uma mede do seu jeito.
+
 ### Qual sai mais em conta?
 
 Na prateleira, com o pacote de 800 g a R$ 17,90 e o de 1,2 kg a R$ 24,90? Em **Mais › Qual sai mais em conta?** ou no **Comprar agora**, escreva o preço e o tamanho de dois ou três: o EconomIA diz qual sai mais barato por quilo, litro, metro ou unidade, e quanto. A promoção entra na conta: **Leve 3, pague 2**, **A 2ª pela metade** e as outras. Funciona sem internet e sem IA.

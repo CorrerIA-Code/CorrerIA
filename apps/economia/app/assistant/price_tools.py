@@ -11,7 +11,7 @@ from helpers import dates, money, text_economia as text
 from integrations import google_quota, quotas, serpapi, tomtom
 from matching import same_item, size, vocabulary
 from search import answers, brands, compare, focused, queue, run as search_run
-from services import allergy, cheapest, fair_price, generics, numbers, offers, options, popular_pharmacy, price_history, reviews, shopping_list, spending, tastes, usual_store
+from services import allergy, cheapest, fair_price, generics, numbers, offers, options, popular_pharmacy, price_history, reviews, shopping_list, spending, tastes, usual_store, yield_price
 import settings
 from stores import cart, direct as stores_direct, map as map_mod, sites
 from assistant import schema
@@ -130,6 +130,8 @@ def _tool_price(a, cfg, of):
         data = dl.get(text.norm(config.name_of_item(item)))
         if data and data["precos"]:
             rows.append(offers._prices_row(data, of, book.base(data["produto"])))
+            rendered = yield_price.by_yield(book, data["produto"])
+            rows += [yield_price.yield_txt(rendered)] if rendered else []
         else:
             rows.append(f"{config.name_of_item(item)} está na lista, mas " + (tastes.no_price_txt(data) if data and (data.get("so_odiado") or data.get("encarte_vencido")) else "ficou sem preço na última busca") + "." + _who_was_silent(of))
         usual = usual_store.usual_of(book.days.get(text.norm(config.name_of_item(item))))

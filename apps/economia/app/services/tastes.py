@@ -6,7 +6,7 @@ import time
 from data import config
 from helpers import text_economia as text
 from integrations import inventory
-from matching import same_item
+from matching import same_item, yields
 from search import flyer_prices
 from services import restock
 import settings
@@ -193,8 +193,8 @@ def without_disliked(of, cfg=None, tastes=None):
     """As ofertas sem o que a casa odeia: os preços, os outros tamanhos, os similares e as promoções com uma marca ou um produto odiado no
     nome; fica o que a pessoa escreveu no próprio item. O item que só tinha odiados leva o `so_odiado`, com o nome deles. É uma cópia: as
     ofertas guardadas não mudam (tirado o Odiei lá, tudo volta). Já com as de um site novo marcadas, e sem os preços
-    dos encartes vencidos."""
-    of = site_age.mark_new_sites(flyer_prices.without_expired(of))
+    dos encartes vencidos, e com quanto rende o que a embalagem diz (o `rende`)."""
+    of = yields.mark_yields(site_age.mark_new_sites(flyer_prices.without_expired(of)))
     g = home_tastes(cfg) if tastes is None else tastes
     od = g.get("odiados") or []
     if not od or not isinstance(of, dict):
