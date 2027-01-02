@@ -253,7 +253,7 @@ def generics(items, cfg=None, of=None):
             above = [r for r, (v, _) in mine_list.items() if x["maximo"] and x["nome_diz"] and not many and v > x["maximo"] + 0.005]
             cheap = _cheapest_generic(base, x, name, min((v for v, _ in mine_list.values()), default=0), yeses.get(text.norm(name)) or [], farm, brand_list, price_at) if n else None
             out["itens"][name] = {"genericos": n, "receita": x["receita"], "maximo": x["maximo"], "quantos": "" if x["nome_diz"] else x["quantos"], "acima": above,
-                                  "acima_nomes": sorted({mine_list[r][1] for r in above}), "conferir": bool(above) and not x["lab"], "mais_barato": cheap, "busca": x["busca"], "laboratorios": [names.pretty_name(lab) for lab in x["laboratorios"][:MAX_LABS]],
+                                  "acima_nomes": sorted({mine_list[r][1] for r in above}), "conferir": bool(above) and not x["lab"], "mais_barato": cheap, "busca": x["busca"], "laboratorios": [names.pretty_name(lab) for lab in (x.get("laboratorios") or [])[:MAX_LABS]],
                                   **({"tabela_velha": dates.br_date(out["tabela"])} if out["velha"] else {})}
     return out
 

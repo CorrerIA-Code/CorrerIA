@@ -180,6 +180,7 @@ As outras ferramentas:
 
 - `economia_lista`, `economia_preco` e `economia_ofertas` dizem o tamanho, o preço por medida e o dia da busca; o preço de um site com menos de 6 meses vem marcado e fora do mais barato (em `economia_promocoes` e no `binary_sensor.economia_oferta`, não vem). Uma oferta só conta quando é o produto mesmo, pela regra do Buscar item; a de outro tamanho vem à parte. Com mais de um item parecido, a IA traz cada um e pergunta qual. As perguntas de teste ficam em `tests/llm/questions.json`.
 - Os mesmos, com `economia_reposicao`, dizem o que está na lista da Farmácia Popular. `economia_lista` e `economia_preco` dizem também os genéricos, com a chave `remedio_mais_barato` do `economia_mudar_opcoes` (e o `icms_do_remedio`, no lugar do da tabela); a das fotos é a `foto_do_que_compram`.
+- `economia_preciso_hoje` diz a loja mais perto que tem o produto, com o horário e o telefone. `economia_mudar_loja` guarda também o telefone, o horário e os vales que passam na loja; o `so_vale` do `economia_roteiro` fica só nas que aceitam um. O número da carteirinha do clube não sai por ferramenta nenhuma.
 - `economia_lojas` diz desde quando uma loja não responde; `economia_reclame_aqui`, a nota, a reputação e as reclamações; `economia_site_da_loja`, desde quando o site existe; `economia_avaliar_produto`, com `comparar_com`, o Avaliar da tela.
 
 ### OdisseIA

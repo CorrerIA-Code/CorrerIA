@@ -63,6 +63,7 @@ import "./screens/need-today.js";
 import "./screens/store-card.js";
 import "./screens/store-voucher.js";
 import "./screens/store-have.js";
+import "./screens/hide-invoice-note.js";
 import "./screens/new-coupon.js";
 import "./helpers/price-math.js";
 import "./helpers/store-contact.js";

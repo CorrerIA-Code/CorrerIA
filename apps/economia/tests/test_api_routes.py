@@ -155,7 +155,7 @@ class State(RouteList):
     def test_estado_com_o_usuario_do_ingress(self):
         _st, d = self.asks("GET", "/api/estado", hdr={"X-Remote-User-Display-Name": "Davi"})
         self.assertEqual(d["usuario"], "Davi")
-        self.assertEqual(set(d), {"config", "ofertas", "comparacoes", "usuario", "busca", "sync", "uso_ia", "clubes", "nomes_dos_clubes", "lojas_online", "buscas", "similares", "parecidos", "procurados", "precos_dia", "pago_antes", "telas", "correria", "atalho", "carrinho", "amados", "dados", "sem_banco", "sem_resposta", "farmacia_popular", "reclame_aqui", "pela_api", "baixas", "tabelas", "folhetos"})
+        self.assertEqual(set(d), {"config", "ofertas", "comparacoes", "usuario", "busca", "sync", "uso_ia", "clubes", "nomes_dos_clubes", "lojas_online", "buscas", "similares", "parecidos", "procurados", "precos_dia", "pago_antes", "telas", "feriados", "ddi", "cpf_na_nota", "correria", "atalho", "carrinho", "amados", "dados", "sem_banco", "sem_resposta", "farmacia_popular", "reclame_aqui", "pela_api", "baixas", "tabelas", "folhetos"})
         self.assertEqual(d["dados"], {}, "nada a contar do arquivo dos dados")
         self.assertIsNone(self.asks("GET", "/api/estado")[1]["usuario"])
 
