@@ -87,3 +87,12 @@ def _restore(cfg, data):
         return config.write_config(cfg, swap=True, data=data)
     except (OSError, database.DatabaseDamaged) as e:
         raise settings.SearchError(settings.with_reason(settings.NO_RESTORE, e)) from e
+
+
+def photo_ids():
+    """As fotos de item de que alguma versão guardada precisa."""
+    found = set()
+    for name in os.listdir(settings.VERSIONS) if os.path.isdir(settings.VERSIONS) else []:
+        with contextlib.suppress(OSError), open(os.path.join(settings.VERSIONS, name), encoding="utf-8", errors="ignore") as f:
+            found |= set(re.findall(r'"foto":\s*"([0-9a-f]{16})"', f.read()))
+    return found

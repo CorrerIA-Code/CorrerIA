@@ -137,7 +137,7 @@ Ligue em **Mais › Configurações › Opções › Lista de compras** (desliga
 
 - Ela vem do consumível no InventarIA: o item «Xampu» acha o «Xampu Lume 400 ml» de lá.
 - **Mudar o nome**, nas Ações, corrige o nome do item. As compras e a conta de quando acaba continuam com ele.
-- **A sua foto**: em **Foto**, no Novo item, ou em **Pôr foto**, nas Ações. Ela vale no lugar da outra. **Tirar a foto** tira. Ela entra no **Criar backup**, e o **Começar do zero** apaga.
+- **A sua foto**: em **Foto**, no Novo item, ou em **Pôr foto**, nas Ações. Ela vale no lugar da outra. **Tirar a foto** tira. Ela entra no **Criar backup**, mas não no **Exportar**. Depois de um **Começar do zero**, **Restaurar uma versão** traz os itens com a foto.
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/heart.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Amados e odiados
 

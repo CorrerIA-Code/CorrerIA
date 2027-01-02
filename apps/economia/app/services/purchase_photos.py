@@ -76,10 +76,10 @@ def clean(folder, they_stay, now=None):
     return n
 
 
-def stashes(folder, datum, cfg):
-    """Guarda a foto e devolve o id dela. ValueError com o motivo."""
+def stashes(folder, datum, cfg, also=()):
+    """Guarda a foto e devolve o id dela, e tira as que ninguém usa. also: as de que as versões guardadas precisam. ValueError com o motivo."""
     d = le(datum)
-    clean(folder, used(cfg))
+    clean(folder, used(cfg) | set(also))
     os.makedirs(folder, exist_ok=True)
     fid = secrets.token_hex(8)
     writes(folder, fid, d)

@@ -3,6 +3,7 @@ backup e no Começar do zero. Dados inventados."""
 import base64
 import json
 import os
+import shutil
 import sys
 import time
 import unittest
@@ -127,7 +128,8 @@ class InServer(RouteList):
         S.write_config(dict(S.load_config(), cep="01001-000", lista=[{"produto": "Xampu", "foto": fid}, {"produto": "Sal", "foto": "c" * 16}]))
         name = S.create_backup()
         S.reset()
-        self.assertFalse(os.path.exists(S.ITEM_PHOTOS))
+        self.assertEqual(F.opens(S.ITEM_PHOTOS, fid), JPG, "a versão de antes ainda precisa dela")
+        shutil.rmtree(S.ITEM_PHOTOS)  # a máquina nova
         S.restore_backup(name)
         self.assertEqual((F.opens(S.ITEM_PHOTOS, fid), F.opens(S.ITEM_PHOTOS, release)), (JPG, None), "só a de um item vai no backup")
         self.assertEqual(S.load_config()["lista"][0]["foto"], fid)

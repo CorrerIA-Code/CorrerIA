@@ -909,7 +909,7 @@ class Panel(Request):
             datum = datum if isinstance(datum, dict) else {}
             if route == "/api/foto-item":
                 try:
-                    return self.submit(200, {"id": purchase_photos.stashes(backup.ITEM_PHOTOS, datum.get("foto"), config.raw_config())})
+                    return self.submit(200, {"id": purchase_photos.stashes(backup.ITEM_PHOTOS, datum.get("foto"), config.raw_config(), versions.photo_ids())})
                 except ValueError as e:
                     return self.submit(400, {"erro": str(e)})
                 except OSError as e:

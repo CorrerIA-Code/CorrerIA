@@ -3,16 +3,15 @@ import html as html_mod
 import io
 import os
 import re
-import shutil
 import zipfile
 import zlib
-from datetime import datetime
+from datetime import date, datetime, timedelta
 from xml.sax.saxutils import escape as xml_esc
 
 from ai import search_prompts
 from data import backup, config, files as data_files, versions
 from helpers import dates, money, text_economia as text
-from services import cheapest, generics, tastes
+from services import cheapest, generics, item_record, tastes
 import settings
 import state
 from stores import names, region
@@ -34,9 +33,26 @@ def reset():
             for file in versions.OUT_AT_ZERO:
                 with contextlib.suppress(OSError):
                     os.remove(os.path.join(settings.DATA, file))
-    shutil.rmtree(backup.ITEM_PHOTOS, ignore_errors=True)
+    # as fotos dos itens ficam enquanto a versão de antes existir: restaurar traz os itens com elas (purchase_photos.stashes tira as que sobram)
     settings.log("começar do zero: a lista, o perfil e as ofertas saíram")
     return new_item
+
+
+def _dates_in(cell):
+    """(as datas de compra, o que não deu para ler) de uma célula: «05/12/2026, 9/1/2027», «2026-12-05» ou a data que a planilha guarda como número (os dias
+    desde 30/12/1899)."""
+    if re.fullmatch(r"\d{5}(?:\.\d+)?", cell):
+        return [(date(1899, 12, 30) + timedelta(days=int(float(cell)))).isoformat()], ""
+    found, left = [], []
+    for part in re.split(r"[,;\n]+|\s+e\s+|\s{2,}", cell):
+        m = re.fullmatch(r"\s*(?:(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})|(\d{4})-(\d{1,2})-(\d{1,2}))(?:[T ]\d.*)?\s*", part)
+        y, mo, d = ((m[3], m[2], m[1]) if m[1] else (m[4], m[5], m[6])) if m else ("", "", "")
+        day = dates.data_ok(f"{y}-{mo.zfill(2)}-{d.zfill(2)}") if m else None
+        if day:
+            found.append(day)
+        elif part.strip():
+            left.append(part.strip())
+    return sorted(set(found)), ", ".join(left)
 
 
 def read_sheet_file(datum):
@@ -56,7 +72,7 @@ def read_sheet_file(datum):
     rows = []
     for row in re.findall(r"<row[^>]*>(.*?)</row>", xml, re.S):
         cel = {}
-        for ref, attrs, body in re.findall(r'<c r="([A-Z]+)\d+"([^>]*)>(.*?)</c>', row, re.S):
+        for ref, attrs, body in re.findall(r'<c r="([A-Z]+)\d+"([^>]*?)(?:/>|>(.*?)</c>)', row, re.S):  # a célula vazia fecha em si mesma
             if 't="inlineStr"' in attrs:
                 v = html_mod.unescape(re.sub(r"<[^>]+>", "", body))
             elif 't="s"' in attrs:
@@ -73,20 +89,20 @@ def read_sheet_file(datum):
     col, date_list, qty_count = hdr.get("produto"), hdr.get("datas de compra"), hdr.get("quantidade")
     if not col:
         raise settings.SearchError("A planilha não tem a coluna Produto. Use a planilha do Exportar como veio.")
-    items = []
+    items, not_read = [], []
     for cel in rows[1:]:
         name = cel.get(col, "")
         if len(name) < 3:
             continue
-        purchases = []
-        for d in re.findall(r"(\d{2})/(\d{2})/(\d{4})", cel.get(date_list, "") if date_list else ""):
-            purchases.append(f"{d[2]}-{d[1]}-{d[0]}")
+        purchases, unread = _dates_in(cel.get(date_list, "") if date_list else "")
         item = {"produto": name[:NAME], "compras": purchases}
+        if unread:
+            not_read.append({"produto": name[:NAME], "texto": unread[:60]})
         n = config.item_qty({"qtd": cel.get(qty_count)}) if qty_count and cel.get(qty_count) else 1
         if n > 1:
             item["qtd"] = n
         items.append(item)
-    return {"lista": items}
+    return {"lista": items, **({"datas_nao_lidas": not_read} if not_read else {})}
 
 
 # ---------- exportar a lista ----------
@@ -213,12 +229,12 @@ def export_data(fmt_kind):
         raws = {text.norm(config.name_of_item(i)): i for i in cfg.get("lista") or [] if isinstance(i, dict)}
         for i in items:
             uncooked = raws.get(text.norm(i["produto"])) or {}
-            i.update({k: uncooked[k] for k in ("setor", "ean", "similares") if uncooked.get(k)})
+            i.update({k: uncooked[k] for k in item_record.KEPT_FIELDS if k not in ("foto", "qtd") and uncooked.get(k)})  # a foto só vai no Backup
             if with_lists and uncooked.get("listas"):
                 i["listas"] = uncooked["listas"]
         datum = {"app": "EconomIA", "exportado_em": dates.now(), "ultima_busca": last, "lista": items,
                 **({"listas": cfg["listas"]} if with_lists and cfg.get("listas") else {}),
-                **{k: cfg[k] for k in ("historico", "reposicao", "cupons_meus", "abastecimentos", "carros", "perfil", "cotidiano") if cfg.get(k)}}
+                **{k: cfg[k] for k in ("historico", "reposicao", "cupons_meus", "abastecimentos", "carros", "comida", "perfil", "cotidiano") if cfg.get(k)}}
         return data_files.json_bytes(datum, 2), "application/json; charset=utf-8"
     hdr = ["Produto", "Quantidade", "Mais barato em", "Tipo de loja", "Preço", "Economia", "Outras lojas",
            "Compra a cada (dias)", "Última compra", "Datas de compra"]

@@ -1,4 +1,5 @@
 /* O histórico da lista. */
+import { newItem, KEPT_FIELDS } from "../helpers/price-math.js";
 import { changeList } from "../components/selection.js";
 import { toast } from "../api/server.js";
 import { $, arr } from "../core/boot.js";
@@ -6,7 +7,6 @@ import { tidiesTiles } from "../core/new-from-correria.js";
 import { save } from "../core/save.js";
 import { DEPARTMENTS, state } from "../core/state.js";
 import { brDate, todayISO, norm } from "../helpers/format.js";
-import { markSince } from "../helpers/price-math.js";
 import * as icons from "../shared/icon-set.js";
 import { draw, desenhoSvg, html, chunks } from "../shared/lit.js";
 import { hasAll } from "./ai-memory.js";
@@ -19,8 +19,6 @@ import { likeOnList } from "./same-question.js";
 import { renderScreenOffers } from "./offers.js";
 
 // ===== Histórico: o que já esteve na lista (removido ou limpo), do mais comprado para o menos =====
-// O que o item leva para o Histórico e traz de volta (o KEPT_FIELDS do item_record.py); o código e a foto de antes continuam valendo
-var KEPT_FIELDS = ['ean', 'foto', 'similares', 'setor', 'qtd', 'escolha'];
 export function goesToHistory(items){
   var today = todayISO();
   items.forEach(function(it){
@@ -35,15 +33,12 @@ export function goesToHistory(items){
 // two: a pessoa já disse que é outro item. Sem isso, o que se parece com um da lista leva a pergunta junto
 export function goesOnList(name, department, qtyCount, two){  // item novo ou de volta do histórico, com as compras de antes (só com uma lista aberta: canPut)
   if (!canPut()) return null;
-  var target = addList(), k = norm(name), h = state.historico.filter(function(x){ return norm(x.produto) === k; })[0];
-  state.historico = state.historico.filter(function(x){ return norm(x.produto) !== k; });
-  var it = {produto:h ? h.produto : name, compras:h ? h.compras.toSorted() : [], levou:h ? h.levou : undefined, listas:target ? [target] : undefined, desde:markSince()};  // o preço de antes não aparece
-  KEPT_FIELDS.forEach(function(f){ if (h && h[f]) it[f] = h[f]; });
+  var target = addList(), wasThere = state.historico.some(function(x){ return norm(x.produto) === norm(name); }), it = newItem(name, {listas:target ? [target] : undefined});
   if (DEPARTMENTS[department]) it.setor = department;
   if (qtyCount > 0) it.qtd = qtyCount > 1 ? qtyCount : undefined;
   if (!two) it.parecido_com = likeOnList(it.produto) || undefined;
   state.lista.push(it);
-  return !!h;
+  return wasThere;
 }
 // O item que já está em outra lista (ou em nenhuma) entra também na escolhida, com a quantidade maior; devolve o item, ou null
 export function isElsewhere(it){ var target = addList(); return !!it && !!target && !asList(it, target); }

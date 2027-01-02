@@ -405,6 +405,17 @@ export function itemName(name){
     .then(function(j){ return (j && j.nome) || local(); }).catch(local);
 }
 // O item leva as compras que o histórico tem com o nome dele, e elas saem de lá. Antes, no nome trocado, elas se perdiam. No servidor: do_historico
+/* O que o item leva para o Histórico e traz de volta (o KEPT_FIELDS do item_record.py) */
+export var KEPT_FIELDS = ['ean', 'foto', 'similares', 'setor', 'qtd', 'escolha'];
+/* Um item novo da lista, venha de onde vier (o new_item do servidor): com as compras e as escolhas que o Histórico tem dele, que sai de lá, e com o desde,
+   que deixa de fora o preço visto antes. more: o que quem chama já sabe dele, e vale primeiro */
+export function newItem(name, more){
+  var k = norm(name), h = state.historico.filter(function(x){ return norm(x.produto) === k; })[0], it = {produto:h ? h.produto : name, compras:[], desde:markSince()};
+  KEPT_FIELDS.forEach(function(f){ if (h && h[f]) it[f] = h[f]; });
+  Object.keys(more || {}).forEach(function(f){ if (more[f] !== undefined) it[f] = more[f]; });
+  ofHistory(it, name);
+  return it;
+}
 export function ofHistory(it, name){
   var k = norm(name), theirOwn = arr(it.compras), taken = Object.assign({}, it.levou);
   state.historico = state.historico.filter(function(h){
