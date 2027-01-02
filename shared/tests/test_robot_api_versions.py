@@ -3,6 +3,8 @@ import contextlib
 import io
 import json
 import os
+import pathlib
+import re
 import sys
 import tempfile
 import unittest
@@ -90,6 +92,7 @@ class RobotApiVersionsTest(unittest.TestCase):
                           ("api-versions new microsoft_graph v2.0", "Microsoft Graph: saiu a versão v2.0 da API"), ("api-versions new spotify v2", "Spotify: saiu a versão v2 da API")])
         self.assertEqual(failed, [])
         self.assertIn("`safe_browsing` em `tables/api-versions.json`", issues[0]["body"])
+        self.assertIn("na linha `safe_browsing`, troque `v5` por `v6`", issues[0]["body"])
 
     def test_the_ones_told_version_by_version(self):
         """O Gemini usa a de teste: a de teste seguinte conta como nova. As Rotas, pelo manual de cada versão."""
@@ -132,7 +135,16 @@ class RobotApiVersionsTest(unittest.TestCase):
                 issues, failed, _ = self.run_it(lambda name, service=service: name == robot.reading(service))
                 self.assertEqual(([x["mark"] for x in issues], failed), ([f"api-versions new {service} {newer}"], []))
                 self.assertIn(f"Os módulos usam a {ours} (`{service}` em `tables/{table}.json`)", issues[0]["body"])
-                self.assertIn(f"troque só o número em `tables/{table}.json`", issues[0]["body"])
+                self.check_steps(issues[0]["body"], service, ours, newer, table)
+
+    def check_steps(self, text, service, ours, newer, table):
+        self.assertRegex(text, r"(?ms)^### 1\. .+\n1\. .+^### 2\. .+\n1\. .+^### No fim\n- ", "um passo a passo numerado")
+        self.assertIn(f"Em `shared/tables/{table}.json`, na linha `{service}`, troque `{ours}` por `{newer}`", text)
+        self.assertRegex(pathlib.Path(ROOT, "shared", "tables", f"{table}.json").read_text(encoding="utf-8"), rf'(?m)"{service}": ?"[^"\n]*{re.escape(ours)}', "a linha que o passo manda mudar existe")
+        for part in ("](https://", f"/edit/main/tables/{table}.json", f"git grep -lw {service} -- apps site/app/lib", "python3 tools/test.py <módulo>", "**Vai esperar:** feche esta issue", "peça à IA", "**A página não abriu ou não diz:**"):
+            self.assertIn(part, text)
+        for path in re.findall(r"(?<![\w./-])(?:tools|shared|site|\.agents)/[\w./-]*\w", text):
+            self.assertTrue(os.path.exists(os.path.join(ROOT, path)), f"{path} não existe no repositório")
 
     def test_a_new_version_that_can_be_asked_is_proved_first(self):
         """A v3 do CEP saiu e falhava em quase tudo: o robô só avisa quando ela responde a todas as amostras, e então a issue é outra."""
@@ -156,6 +168,7 @@ class RobotApiVersionsTest(unittest.TestCase):
         issues, _, _ = ask(5)
         self.assertEqual([i["mark"] for i in issues], ["api-versions works brasilapi_postal_code v3"], "uma marca nova: a issue fechada antes não a cala")
         self.assertIn("respondeu a todos", issues[0]["body"])
+        self.check_steps(issues[0]["body"], "brasilapi_postal_code", "v2", "v3", "api-versions")
 
     def test_the_new_one_of_ibge_and_steam(self):
         newer = f"v{int(DATA['ibge_maps'][1:]) + 1}"

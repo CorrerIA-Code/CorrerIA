@@ -4,6 +4,7 @@ import functools
 import json
 import re
 
+import by_hand
 import fetch
 
 TABLE, ADDRESSES, NAME = "api-versions", "service-addresses", "Versões das APIs"
@@ -100,6 +101,7 @@ TEST = re.compile(r"v(\d{1,3})beta\d{0,2}")  # só o Gemini: o que os módulos u
 ENDING = r"(?:deprecated|turned down|shut ?down|shut off|sunset|discontinued|retired|removed)"
 WHAT_TO_DO = ("**O que fazer:** leia o que muda e teste com o módulo ligado ao serviço. Se a resposta tem a mesma forma, troque só o número em `tables/{}.json` e ponha o dia de hoje em "
               "`updated`: as casas recebem em até um dia. Se mudou de forma, o código muda primeiro. ")
+WAITS = "Nada muda nas casas até uma pessoa trocar este número."
 
 
 def number(version):
@@ -287,10 +289,10 @@ def review(data, addresses, services=tuple(READ), get=fetch.page):
         read.append(f"{name} {ours}" + (f", e já há a {newest}" if is_new else "") + (f", que respondeu {good} de {asked} pedidos de prova" if asked else "") + (", com o fim marcado" if end else "") + (", e a página indica outra API" if other else ""))
         if asked and good == asked:
             issues.append({"mark": f"api-versions works {service} {newest}", "follows": f"api-versions new {service} ", "title": f"{name}: a versão {newest} da API já responde bem",
-                           "body": f"**Onde:** {where}\n\nO robô pediu {asked} exemplos à {newest}, e ela respondeu a todos. {where_it_is}\n\n{what_to_do}Se for esperar, feche esta issue: esta versão não avisa de novo."})
+                           "body": f"**Onde:** {where}\n\nO robô pediu {asked} exemplos à {newest}, e ela respondeu a todos. {where_it_is} {WAITS}\n\n{by_hand.new_version(name, service, ours, newest, where, table)}"})
         elif is_new and not asked:
             issues.append({"mark": f"api-versions new {service} {newest}", "follows": f"api-versions new {service} ", "title": f"{name}: saiu a versão {newest} da API",
-                           "body": f"**Onde:** {where}\n\n{where_it_is}\n\n{what_to_do}Se for esperar, feche esta issue: esta versão não avisa de novo."})
+                           "body": f"**Onde:** {where}\n\n{where_it_is} {WAITS}\n\n{by_hand.new_version(name, service, ours, newest, where, table)}"})
         if other:
             issues.append({"mark": f"api-versions other {service}", "title": f"{name}: a página indica uma API mais nova, em outro endereço",
                            "body": f"**Onde:** {where}\n\n```\n{other.replace('```', '')}\n```\n\n{where_it_is}\n\n**O que fazer:** leia a página da nova. O endereço muda, e isso é código, não tabela: antes de o "

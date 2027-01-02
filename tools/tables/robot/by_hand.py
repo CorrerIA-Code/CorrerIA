@@ -1,5 +1,5 @@
-"""O passo a passo das issues em que uma pessoa confere: as tabelas que nenhum robô lê (o BY_HAND do update.py) e a página oficial que mudou. Diz o que abrir, onde olhar,
-quanto está na tabela hoje e o que fazer depois, para ninguém precisar conhecer a tabela nem o código. Um endereço só entra aqui depois de aberto ou achado numa busca: nunca de cabeça."""
+"""O passo a passo das issues em que uma pessoa confere: as tabelas que nenhum robô lê (o BY_HAND do update.py), a página oficial que mudou e a versão nova de uma API.
+Diz o que abrir, onde olhar, quanto está na tabela hoje e o que fazer depois, para ninguém precisar conhecer a tabela nem o código. Um endereço só entra aqui depois de aberto ou achado numa busca: nunca de cabeça."""
 import re
 
 META = "https://developers.facebook.com/documentation/business-messaging/whatsapp"
@@ -190,6 +190,27 @@ def _change_code(title):
         "- **O código mudou:** as casas só recebem numa versão nova do módulo. O caminho está em `.agents/skills/release/SKILL.md`. Publicada, feche esta issue.\n"
         "- **Sem mexer no código:** escreva aqui o que você viu e peça à IA para testar e corrigir.\n"
         "- **A página não abriu ou não diz:** escreva isso aqui e não troque nada."]
+
+
+def new_version(name, service, ours, newest, where, table):
+    """O passo a passo de uma versão nova da API de um serviço. service: o nome dele na tabela; where: a página de onde o robô tirou a versão."""
+    return "\n\n".join([
+        numbered("1. Veja o que a nova muda", [
+            f"Abra [a página em que o robô viu a {newest}]({where}) e procure por `{newest}`.",
+            f"Ela não conta o que mudou? Procure na internet por «{name} API {newest} changelog» ou «migration», e fique com a página da própria empresa ou do projeto.",
+            f"Veja três coisas: o que saiu, o que mudou de nome e se a nossa, a {ours}, tem um dia para acabar.",
+            f"A {ours} não tem um dia para acabar, e a {newest} não traz nada que faça falta? Dá para esperar: vá para **No fim**."]),
+        numbered("2. Teste antes de trocar", [
+            f"No [repositório CorrerIA]({PROJECT}), rode `git grep -lw {service} -- apps site/app/lib`: a pasta depois de `apps/` é o módulo que usa o serviço, e `site/` é o CorrerIA sem o Home Assistant, com os testes no `site/README.md`.",
+            f"Em `shared/tables/{table}.json`, na linha `{service}`, troque `{ours}` por `{newest}`, e ponha o dia de hoje em `updated`.",
+            f"Rode `python3 tools/build.py`, `python3 tools/test.py shared` e, para cada módulo da lista, `python3 tools/test.py <módulo>`. Esses testes usam um serviço de mentira: mostram que o módulo aceita o número, não que o serviço responde. Um deles falhou porque o serviço de mentira só atende a {ours}? Troque o número ali também.",
+            "Abra o módulo no computador (o comando está no `AGENTS.md` da pasta dele, em `apps/`), ligue-o ao serviço de verdade e use a parte que depende dele. Tem de aparecer o mesmo que com a versão de hoje."]),
+        f"### No fim\n- **A {newest} funcionou:** [abra a tabela para editar]({EDIT.format(table)}), faça a mesma troca na linha `{service}`, sem mexer nas aspas nem nas vírgulas, e ponha o dia de hoje na linha `updated`, no formato `AAAA-MM-DD`. Toque em **Commit changes**. "
+        "As casas recebem em até um dia. Publique também a troca do repositório CorrerIA (o caminho está em `.agents/skills/release/SKILL.md`) e feche esta issue.\n"
+        "- **A resposta mudou de forma:** não troque o número, porque as casas com o módulo de hoje parariam de ler o serviço. O código aprende a nova primeiro, com uma linha nova na tabela, e a de hoje fica. Escreva aqui o que mudou e deixe esta issue aberta até lá.\n"
+        "- **Vai esperar:** feche esta issue: esta versão não avisa de novo.\n"
+        "- **Sem mexer no arquivo:** escreva aqui o que você viu e peça à IA para testar e trocar a versão.\n"
+        "- **A página não abriu ou não diz:** escreva isso aqui e não troque nada."])
 
 
 def issue(table, content, when, why):
