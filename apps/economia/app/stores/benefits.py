@@ -59,7 +59,7 @@ def club_benefits(datum):
 
 # As lojas e os benefícios de tempos em tempos, com o aviso no celular: o lojas_cada e o ben_cada (dias; o segundo, só com a IA), cada um
 # com o Avisar no celular (lojas_aviso, ben_aviso) e o Quem recebe (lojas_para, ben_para: os person.* do Home Assistant). O
-# sync_loop chama o stores_on_the_spot e o ben_right_away.
+# relógio (services/clock.py) chama o stores_on_the_spot e o ben_right_away.
 BEN_BATCH = 20                  # as lojas de uma vez (a IA é chamada uma vez por loja)
 BEN_CATS = ("farmacias", "mercados", "petshops", "online")
 

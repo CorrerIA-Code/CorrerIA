@@ -127,6 +127,11 @@ def semantic_vectors(cfg, texts, mode=None):
     return out if _SEMANTIC["medidas"] else None
 
 
+def comparing_now(cfg):
+    """O jeito de comparar agora: muda quando o sentido liga ou desliga, e quando o Gemini para de responder ou volta."""
+    return semantic_mode(cfg), time.time() < _SEMANTIC["espera_ate"], _SEMANTIC["erro"]
+
+
 def _meaning_of(cfg):
     """A função textos → vetores para o item_offers (None com tudo desligado: nada roda)."""
     return (lambda texts: semantic_vectors(cfg, texts)) if semantic_mode(cfg) else None

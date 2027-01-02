@@ -87,6 +87,7 @@ from integrations import (
 from matching import barcodes, item_name, loose, suggestions, vocabulary
 from search import brands, compare, focused, queue, results, run as search_run, silent_stores
 from services import (
+    clock,
     allergy, at_home, fair_price, fuel, fuel_choice, generics, list_sync, month_limit, notices,
     numbers, offers, official_tables, options, popular_pharmacy, price_history, restock, reviews, shopping_list,
     spending, tastes, what_changed,
@@ -1042,7 +1043,8 @@ def main():
     settings.log("chave do Home Assistant: " + ("encontrada" if home_assistant.ha_token() else "AUSENTE (a busca e a lista do HA não vão funcionar)"))
     if home_assistant.ha_token():
         home_country.use(lambda: home_assistant.ha_api("GET", "/config", timeout=5))
-    threading.Thread(target=list_sync.sync_loop, daemon=True).start()
+    for tasks in (clock.TASKS, clock.LIST):
+        threading.Thread(target=clock.loop, args=(tasks,), daemon=True).start()
     threading.Thread(target=backup.backup_loop, daemon=True).start()  # O Criar backup sozinho
     threading.Thread(target=official_tables.loop, daemon=True).start()  # Dados › Tabelas, uma vez por semana
     threading.Thread(target=ACCESS.loop, daemon=True).start()  # Quem abre, para os outros apps e o menu do Home Assistant

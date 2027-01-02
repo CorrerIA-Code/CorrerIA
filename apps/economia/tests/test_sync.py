@@ -404,30 +404,20 @@ class Sync(SyncBase):
     def test_laco_de_cada_minuto(self):
         S = self.S
 
-        class Stop(Exception):
-            pass
-
-        def to(_):
-            raise Stop
-        S.time = clock(S.time, sleep=to)
         self.config(sync=self.sync(), lista=[], sensores=True)
-        with self.assertRaises(Stop):
-            S.sync_loop()
+        S.clock.turn(S.clock.TASKS + S.clock.LIST)
         self.assertIn("Pão francês", self.item_list())
         self.assertIsNone(S.SYNC["erro"])
         self.assertIn("sensor.economia_ia_hoje", self.ha.states, "na virada do dia o sensor é publicado")
         S.items_ha = lambda e: [None]
-        with self.assertRaises(Stop):
-            S.sync_loop()
+        S.clock.turn(S.clock.TASKS + S.clock.LIST)
         self.assertEqual(S.SYNC["erro"], "Não consegui sincronizar agora. O EconomIA tenta de novo em um minuto.")
         S.HA_API = "http://127.0.0.1:9/api"
         S.items_ha = lambda e: S.ha_api("POST", "/services/todo/get_items", {})
-        with self.assertRaises(Stop):
-            S.sync_loop()
+        S.clock.turn(S.clock.TASKS + S.clock.LIST)
         self.assertEqual(S.SYNC["erro"], "O Home Assistant não respondeu. Espere um pouco e tente de novo.")
         outside = [m for m in self.log if m.startswith("Home Assistant: POST /services/todo/get_items")]
-        with self.assertRaises(Stop):
-            S.sync_loop()
+        S.clock.turn(S.clock.TASKS + S.clock.LIST)
         self.assertEqual((len(outside), [m for m in self.log if m.startswith("Home Assistant: POST /services/todo/get_items")]), (1, outside),
                          "1.144.0: o motivo no Registro uma vez, não a cada minuto")
 

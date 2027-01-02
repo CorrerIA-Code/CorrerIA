@@ -337,7 +337,7 @@ services.ethanol services.fair_price services.fuel services.generics services.li
 services.offers services.options services.popular_pharmacy services.price_drop services.price_history services.receipt services.restock services.food_rules services.allergy_rules services.restock_rhythm services.running_out services.item_record services.purchase_record
 services.reviews services.shopping_list services.spending services.tastes services.what_changed settings state stores.benefits stores.cart stores.catalog
 stores.direct stores.home_mark stores.house_stores stores.known_stores stores.find stores.map stores.names stores.offers_page stores.price_test stores.region stores.routine stores.site_age
-stores.sites stores.store_list stores.turns shared.usage_days shared.app_link shared.http_app shared.internet services.official_tables services.farmacia_popular integrations.google_quota"""
+stores.sites stores.store_list stores.turns shared.usage_days shared.app_link shared.http_app shared.internet services.official_tables services.farmacia_popular services.clock integrations.google_quota"""
 
 
 # A casa dos testes já tem duas lojas com preço direto (as redes falsas do FakeStores), com o site conferido há pouco: o módulo não traz nenhuma
