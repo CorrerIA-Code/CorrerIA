@@ -88,12 +88,12 @@ async def main():
             car_icon = await pg.evaluate("(c) => ECO_T.normalizes(c).roteiro.carro", {"roteiro": {"carro": "não é um objeto"}})
             check(car_icon == {"ligado": False, "km_l": 10, "combustivel": "gasolina", "litro": None}, f"o carro que não é um objeto: o de início ({car_icon})")
 
-            # -- restock_similar (o Comprei hoje acha o item da Reposição pelo nome igual ou parecido)
-            pair = await pg.evaluate("""(() => { const P = ECO_T.restockSimilar, L = ['Filtro de Água', 'Filtro de água grande', 'Ração de Gato', 'Sabão'];
+            # -- closestName (o Comprei hoje acha o item da Reposição pelo nome, só com certeza)
+            pair = await pg.evaluate("""(() => { const P = ECO_T.closestName, L = ['Filtro de Água', 'Filtro de água grande', 'Ração de Gato', 'Sabão'];
               return [P('filtro de agua', L), P('', L), P('Filtro', L), P('Filtro de água grande azul', L), P('Ração de Cachorro', L), P('Detergente', L), P('Sabão em pó', ['', 'Sabão'])]; })()""")
             check(pair[0] == "Filtro de Água", f"repParecido: o nome igual, sem acento nem maiúscula ({pair[0]})")
             check(pair[1] is None, "repParecido: sem palavras, nada")
-            check(pair[2] == "Filtro de Água", f"repParecido: as palavras dele dentro das do outro, o de menos diferença ({pair[2]})")
+            check(pair[2] is None, f"repParecido: o Filtro pode ser o de água ou o de papel: nenhum é escolhido ({pair[2]})")
             check(pair[3] == "Filtro de água grande", f"repParecido: as palavras do outro dentro das dele ({pair[3]})")
             check(pair[4] is None and pair[5] is None, f"repParecido: a outra palavra ou outra coisa, nada ({pair[4:6]})")
             check(pair[6] == "Sabão", f"repParecido: o nome vazio da lista fica de fora ({pair[6]})")

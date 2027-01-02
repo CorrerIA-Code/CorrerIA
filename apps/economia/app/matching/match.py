@@ -2,7 +2,7 @@
 import re
 
 from helpers import text_economia as text
-from matching import item_name, loose, vocabulary
+from matching import item_name, loose, same_item, vocabulary
 from stores import direct as stores_direct
 
 
@@ -32,10 +32,10 @@ def home_list(item, texts, translate=True, names=None, monday=False):
     sub = (len(it_ws) >= 2 and it_ws[1] not in LINK_WORDS and it_ws[1] not in stores_direct.EMPTY_SEARCHES and not any(ch.isdigit() for ch in it_ws[1])
            and item_name.before_of(it_ws[1]).get(it_ws[0], 0) >= 5)
     out = []
-    for c, pp in zip(hdr, toks):
+    for c, pp, t in zip(hdr, toks, texts):
         # A outra variedade logo depois do tipo, que quase nunca vem com a do item (_other_variety), é outro produto, mesmo com a palavra
         # do item depois: «Macarrão Instantâneo Espaguete» não é «Macarrão espaguete»
-        if not c or _only_denied(pi, pp, it_neg) or (sub and len(it_ws[1]) >= 4 and loose._other_subtype(it_ws, pp) and loose._other_variety(it_ws, pp)):
+        if not c or same_item.lacks_code(item, t) or _only_denied(pi, pp, it_neg) or (sub and len(it_ws[1]) >= 4 and loose._other_subtype(it_ws, pp) and loose._other_variety(it_ws, pp)):
             out.append(False)
             continue
         u, ok, still_missing = set(pp) - set(pi), 1, []  # a palavra associada tem de ser outra, não uma do próprio item

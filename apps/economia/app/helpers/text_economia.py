@@ -35,7 +35,8 @@ _OUT_AZ = re.compile("[^\x00-\xbf\u2000-\u206f\u3000-\u303f\ufe00-\ufe0f]")
 def norm(s):
     """O nome para comparar: sem acento, sem maiúsculas e só com letras e números. O que é só emoji ou noutro alfabeto (japonês, russo) é
     ele mesmo, em minúsculas: vazio, seria igual a qualquer outro assim."""
-    t = unicodedata.normalize("NFD", str(s)).encode("ascii", "ignore").decode("ascii").lower()
+    # o sinal que não é ASCII separa como os outros: o apóstrofo do iPhone («Caixa d’água») sumia, e a mesma compra tinha um nome na tela e outro aqui
+    t = re.sub("[\u0300-\u036f]", "", unicodedata.normalize("NFD", str(s).lower()))
     t = re.sub(r"[^a-z0-9]+", " ", t).strip()
     return t or (" ".join(str(s).lower().split()) if _OUT_AZ.search(str(s)) else "")
 

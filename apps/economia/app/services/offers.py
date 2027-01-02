@@ -5,7 +5,7 @@ from services import farmacia_popular
 from ai import meaning
 from data import config, export
 from helpers import dates, money, text_economia as text
-from matching import match, size, vocabulary
+from matching import match, same_item, size, vocabulary
 from search import compare
 from services import cheapest, popular_pharmacy, restock, shopping_list
 from stores import direct as stores_direct, site_age
@@ -165,11 +165,11 @@ def _in_item_number(item, message):
     """O nome da oferta com as palavras do item no número do item («Ovos brancos», no item «ovo», → «ovo brancos»; «Pães de
     queijo», no «pão», → «pao de queijo»): a palavra inteira não junta o plural das curtas (de 4 letras para cima, o começo
     da palavra já junta «biscoito» e «biscoitos»)."""
-    root = {shopping_list._singularize(w): w for w in text.norm(item).split() if w not in stores_direct.EMPTY_SEARCHES and not any(ch.isdigit() for ch in w)}
+    root = {same_item.singular(w): w for w in text.norm(item).split() if w not in stores_direct.EMPTY_SEARCHES and not any(ch.isdigit() for ch in w)}
     out = []
     for w in str(message or "").split():  # a palavra com hífen fica inteira («Couve-flor» não é «couve flor»)
         n = text.norm(w)
-        out.append(root[shopping_list._singularize(n)] if " " not in n and shopping_list._singularize(n) in root and root[shopping_list._singularize(n)] != n else w)
+        out.append(root[same_item.singular(n)] if " " not in n and same_item.singular(n) in root and root[same_item.singular(n)] != n else w)
     return " ".join(out)
 
 

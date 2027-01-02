@@ -10,7 +10,7 @@ from assistant import common
 from data import config, export, files as data_files
 from helpers import dates, money, text_economia as text
 from integrations import google_quota, quotas, serpapi, tomtom
-from matching import size, vocabulary
+from matching import same_item, size, vocabulary
 from search import brands, compare, focused, queue, run as search_run
 from services import allergy, cheapest, ethanol, fair_price, fuel, generics, numbers, offers, options, popular_pharmacy, price_history, reviews, shopping_list, spending, tastes
 import settings
@@ -86,8 +86,8 @@ def _tool_offers(a, cfg, of):
     every_one = sorted(every_one, key=lambda o: bool(o.get("site_novo")))  # As de um site novo por último, como na tela
     found, other_ones, notice = every_one, [], ""
     if vocabulary.search_words(search):  # A regra do Buscar item (o tipo, a palavra inteira, os compostos e o tamanho)
-        q = set(shopping_list._name_key(" ".join(vocabulary.search_words(search))))
-        loose_items = [o for o in every_one if q <= set(shopping_list._name_key(compare.offer_term(o["produto"])))]  # a palavra inteira no nome
+        q = set(same_item.words(search))
+        loose_items = [o for o in every_one if q <= set(same_item.words(compare.offer_term(o["produto"])))]  # a palavra inteira no nome
         if all(w in vocabulary.vocab()["marcas"] for w in vocabulary.search_words(search)):  # uma marca: tudo dela
             found = loose_items
         else:
@@ -112,7 +112,7 @@ def _tool_price(a, cfg, of):
         items = [item_list[shopping_list._index_in_list(cfg, prod)]]
     except common.AmbiguousError as e:  # Mais de um item (os dois leites): cada um, nunca um escolhido à toa nem a média
         items = [item_list[i] for i in e.candidates[:4]]
-        rows.append(f'"{prod}" bate com {len(e.candidates)} itens da lista: ' + "; ".join(config.name_of_item(item_list[i]) for i in e.candidates[:8])
+        rows.append((f'"{prod}" bate com {len(e.candidates)} itens da lista: ' if len(e.candidates) > 1 else f'"{prod}" não está na lista, mas pode ser este item: ') + "; ".join(config.name_of_item(item_list[i]) for i in e.candidates[:8])
                       + ". Diga o preço de cada um, separado, ou pergunte qual.")
     except schema.ToolError:
         items = []
@@ -198,16 +198,19 @@ def _tool_brands(a, cfg, of):
 def _history_key(hist, prod, cfg):
     """A chave do histórico de preços de um nome: o igual ou, pelas palavras inteiras («sal» não é «salame»), o único que bate (com mais de um, o único que está na lista);
     None sem nenhum. Com mais de um, pergunta qual."""
-    k, words = text.norm(prod), set(shopping_list._name_key(prod))
-    if k in hist or not words:
-        return k if k in hist else None
+    k = text.norm(prod)
+    if k in hist:
+        return k
     names = sorted(kk for kk in hist if isinstance(hist[kk], dict))
-    similars = [kk for kk in names if words <= set(shopping_list._name_key(kk))] or [names[i] for i in shopping_list._similar_on_list(prod, list(enumerate(names)))]
+    answer, found = same_item.find(prod, names, shopping_list._near_word)
+    similars = [names[i] for i in found]
     if len(similars) > 1:
         in_list = {text.norm(n) for n in shopping_list.list_names(cfg)}
         similars = [kk for kk in similars if kk in in_list] or similars
     if len(similars) > 1:
         raise schema.ToolError(f'"{prod}" bate com mais de um item com preço guardado: ' + "; ".join(str(hist[kk].get("nome") or kk) for kk in similars[:8]) + ". Pergunte qual e use o nome inteiro.")
+    if similars and answer == same_item.MAYBE:
+        raise schema.ToolError(f'Não há preço guardado de "{prod}". Há de {hist[similars[0]].get("nome") or similars[0]}: pergunte se é ele e use o nome inteiro.')
     return similars[0] if similars else None
 
 

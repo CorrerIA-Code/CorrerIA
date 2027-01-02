@@ -495,7 +495,9 @@ class Tools(Scenario):
         self.assertEqual(self.uses("apagar_cupom", cupom="colgate", loja="sol"), "Cupom apagado: 20% em Colgate.")
         self.assertEqual(S.load_config()["cupons_meus"], [])
         self.uses("repor", item="Filtro de água", a_cada=6, unidade="mes")
-        self.assertEqual(self.uses("tirar_da_reposicao", item="filtro"), "Tirado da Reposição: Filtro de água.")
+        with self.assertRaisesRegex(S.ToolError, '"filtro" pode ser Filtro de água, ou outra coisa. Pergunte se é'):
+            self.uses("tirar_da_reposicao", item="filtro")
+        self.assertEqual(self.uses("tirar_da_reposicao", item="filtros de agua"), "Tirado da Reposição: Filtro de água.")
         self.assertEqual(S.load_config().get("reposicao"), [])
         self.uses("nova_lista", nome="Churrasco")
         self.uses("por_na_lista", produto="Carvão", lista="Churrasco")
@@ -1132,7 +1134,7 @@ class Tools(Scenario):
     def test_reposto(self):
         S = self.S
         self.prepares(reposicao=json.loads(json.dumps(self.RESTOCK)), sync={"ativo": True, "entidade": "todo.compras"})
-        self.assertEqual(self.uses("reposto", item="filtro"), "Filtro de água: a contagem recomeçou hoje; volta em 02/05/2027.")
+        self.assertEqual(self.uses("reposto", item="filtro de agua"), "Filtro de água: a contagem recomeçou hoje; volta em 02/05/2027.")
         self.assertEqual(next(x for x in S.load_config()["reposicao"] if x["id"] == "aaaa1")["desde"], TODAY)
         self.assertEqual(self.uses("reposto", item="Filtro de água"), "A contagem de Filtro de água já começou hoje: volta em 02/05/2027.")
         self.assertIn("; 1 para repor)", self.uses("reposicao"))
@@ -1144,7 +1146,7 @@ class Tools(Scenario):
         self.prepares(reposicao=[dict(self.RESTOCK[0]), dict(self.RESTOCK[0], id="ffff6", nome="Filtro do ar")])
         with self.assertRaises(S.ToolError) as e:
             self.uses("reposto", item="filtro")
-        self.assertEqual(str(e.exception), '"filtro" bate com mais de um item: Filtro de água, Filtro do ar. Veja os nomes em economia_reposicao.')
+        self.assertEqual(str(e.exception), '"filtro" bate com mais de um item da Reposição: Filtro de água; Filtro do ar. Pergunte qual e use o nome inteiro.')
 
     def test_reposicao_o_diario_junta_a_gravacao_da_pagina(self):
         """A página abriu antes: a gravação dela (revisão velha) não perde o que o CorrerIA fez na Reposição."""
@@ -1270,7 +1272,7 @@ class Tools(Scenario):
         with unittest.mock.patch.object(S, "serpapi_key", return_value="chave-de-exemplo"), unittest.mock.patch.object(S, "serpapi_account", autospec=True, return_value=None):
             self.assertIsNone(json.loads(S._tool_quotas({}, {}, {}))["apis"][0]["limite"])
         # o que vem torto do arquivo das ofertas fica de fora
-        self.assertEqual(S._similar_on_list("  ", [(0, "Arroz")]), [])
+        self.assertEqual(S.same_item.find("  ", ["Arroz"]), (S.same_item.OTHER, []))
         crooked = {"categorias": ["torta", {"id": "online", "lojas": [{"rede": "ml"}]}]}
         self.assertEqual(S._stores_with_place({}, crooked), {})
         self.assertEqual(S._live_offers({}, crooked)[0], [])

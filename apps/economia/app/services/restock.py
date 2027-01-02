@@ -5,8 +5,7 @@ from datetime import datetime, timedelta
 from data import config
 from helpers import dates, text_economia as text
 from integrations import inventory, purchases
-from services import running_out
-from assistant import schema
+from services import running_out, shopping_list
 
 
 def restock_enabled(cfg, app):
@@ -96,13 +95,10 @@ def _restock_every(r):
 
 
 def _restock_one(cfg, name):
-    """O item da Reposição pelo nome: igual, ou o único que contém (ou está contido em) o nome dado."""
-    items, k = restock_items(cfg), text.norm(name)
-    findings = [r for r in items if text.norm(r["nome"]) == k] or [r for r in items if k in text.norm(r["nome"]) or text.norm(r["nome"]) in k]
-    if len(findings) != 1:
-        raise schema.ToolError((f'"{name}" não está na Reposição.' if not findings else f'"{name}" bate com mais de um item: ' + ", ".join(r["nome"] for r in findings) + ".")
-                             + " Veja os nomes em economia_reposicao.")
-    return findings[0]
+    """O item da Reposição pelo nome: o igual ou o único que é ele. O que só pode ser não é escolhido: a IA pergunta."""
+    items = restock_items(cfg)
+    return items[shopping_list.find_one(name, [str(r["nome"]) for r in items], f'"{name}" não está na Reposição. Veja os nomes em economia_reposicao.',
+                                        f'"{name}" bate com mais de um item da Reposição')]
 
 
 # ---------- Os consumíveis do InventarIA que acabaram ou acabam em até RUNNING_OUT_DAYS dias, para o agora e o por_acabando (na página, o cartão

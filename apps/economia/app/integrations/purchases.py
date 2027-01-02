@@ -5,14 +5,13 @@ import json
 import os
 import time
 from datetime import datetime, timedelta
-from functools import lru_cache
 
 from services import cleaning_products
 from assistant import common, list_tools, restock_tools
 from data import config, files as data_files, versions
 from helpers import dates, text_economia as text
 from integrations import google_routes, inventory
-from matching import vocabulary
+from matching import same_item
 from services import item_record, list_sync, receipt, restock
 import settings
 import state
@@ -92,37 +91,7 @@ def cleanup_missing(cfg):
     from_here = inventory.consumiveis_inventaria()["itens"] if restock.restock_enabled(cfg, "inventario") else []
     expired_items = [r["nome"] for r in restock.restock_items(cfg) if restock.restock_next(r) <= today]
     missing = restock.names_to_buy(cfg)
-    return cleaning_products.still_missing(from_here, expired_items, [n for n in map(config.name_of_item, cfg.get("lista") or []) if text.norm(n) in missing], until, similar_name)
-
-
-@lru_cache(maxsize=4096)  # O na_lista compara cada consumível com a lista inteira
-def _similar_key(name):
-    """As palavras que contam de um nome (sem tamanho, sem "de" e "para", sem o plural): "Creme de Mãos" e "Creme de mão 50 g"
-    dão as mesmas."""
-    return tuple(w[:-1] if len(w) > 3 and w.endswith("s") else w for w in vocabulary.search_words(name))
-
-
-def similar_name(name, names):
-    """Qual dos `nomes` é o item de `nome` (o do app que pede): o igual (o mesmo `norm`) ou, sem ele, o parecido: o mesmo tipo (a primeira
-    palavra) e as palavras de um dentro das do outro ("Creme de Mãos" acha "Creme de mãos 50 g"; não acha "Creme de leite"). Entre
-    vários, o de nome mais perto; None se nenhum."""
-    k = text.norm(name)
-    for n in names:
-        if text.norm(n) == k:
-            return n
-    a = _similar_key(name)
-    if not a:
-        return None
-    best = None
-    for n in names:
-        b = _similar_key(n)
-        if not b or b[0] != a[0] or not (set(a) <= set(b) or set(b) <= set(a)):
-            continue
-        # primeiro o que tem todas as palavras do nome (o item daqui é mais completo); depois, o de menos palavras de diferença
-        note = (0 if set(a) <= set(b) else 1, abs(len(set(b)) - len(set(a))))
-        if best is None or note < best[0]:
-            best = (note, n)
-    return best[1] if best else None
+    return cleaning_products.still_missing(from_here, expired_items, [n for n in map(config.name_of_item, cfg.get("lista") or []) if text.norm(n) in missing], until, same_item.closest)
 
 
 def consumable_of(name, cons):
@@ -132,7 +101,7 @@ def consumable_of(name, cons):
     found = next((c for c in cons if text.norm(c["nome"]) == k), None) or next((c for c in cons if k in [text.norm(n) for n in c.get("tambem") or []]), None)
     if found:
         return found
-    n = similar_name(name, [c["nome"] for c in cons])
+    n = same_item.closest(name, [c["nome"] for c in cons])
     return next(c for c in cons if c["nome"] == n) if n else None
 
 
@@ -158,7 +127,7 @@ def _name_purchases(name, from_over_there, app=""):
     um ingrediente, que pode ser um consumível: a Dipirona é a Dipirona 500 mg, o leite é o Leite integral 1 L."""
     k, from_over_there = text.norm(name), {} if app in ("CronologIA", "MemorIA") else from_over_there
     correct = _inv_owner(name, from_over_there)
-    owner = correct or (similar_name(name, from_over_there) if not app else None)
+    owner = correct or (same_item.closest(name, from_over_there) if not app else None)
     yours = [name] + ([owner] if owner and owner != k else []) + from_over_there.get(owner, [])
     equal = {text.norm(n) for n in yours}
 
@@ -167,7 +136,7 @@ def _name_purchases(name, from_over_there, app=""):
         if is_equal:
             return is_equal
         names = [n for n, x in names.items() if x not in from_over_there]
-        return next((p for p in (similar_name(n, names) for n in (yours if correct else [name])) if p), None)
+        return next((p for p in (same_item.closest(n, names) for n in (yours if correct else [name])) if p), None)
     return of_name
 
 
@@ -285,7 +254,7 @@ def purchases_many(action, names, app):
             na = next((config.name_of_item(i) for i in cfg.get("lista") or [] if text.norm(config.name_of_item(i)) == text.norm(n)), None)
             if not by and na is None:
                 continue
-            _, change_info = (list_tools._tool_put if by else list_tools._tool_remove)({"produto": na or n}, cfg, of)
+            _, change_info = list_tools._tool_put({"produto": na or n}, cfg, of) if by else list_tools._tool_remove({"produto": na}, cfg, of)
             if change_info:
                 changes.append(change_info)
                 done.append(n)

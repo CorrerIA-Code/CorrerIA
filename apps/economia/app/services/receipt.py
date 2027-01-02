@@ -4,9 +4,8 @@ import threading
 
 from data import config, export, files as data_files, versions
 from helpers import dates, text_economia as text
-from integrations import purchases
-from matching import vocabulary
-from services import list_sync, offers, purchase_record, shopping_list, spending
+from matching import same_item, vocabulary
+from services import list_sync, offers, purchase_record, spending
 import settings
 import state
 from assistant import schema
@@ -33,7 +32,7 @@ def _abbreviated(p, w):
 def _has_abbreviation(item, name):
     """Cada palavra do item está na linha da nota, inteira ou abreviada, e a primeira dele, entre as duas primeiras dela
     («SAB PO OMO 800G» no «Sabão em pó»)."""
-    ws, ps = [shopping_list._singularize(w) for w in vocabulary.search_words(item)], [shopping_list._singularize(p) for p in vocabulary.search_words(name)]
+    ws, ps = [same_item.singular(w) for w in vocabulary.search_words(item)], [same_item.singular(p) for p in vocabulary.search_words(name)]
     if not ws or not any(_abbreviated(p, ws[0]) for p in ps[:2]):
         return False
     for w in ws:
@@ -49,10 +48,10 @@ def _invoice_home(item, rows):
     do Buscar item (item_offers) com o tipo do item no começo da linha, como a nota escreve."""
     offer_list = [{"produto": n, "l": l, **({"unidade": unit} if unit else {})} for l, (names, unit) in enumerate(rows) for n in names]
     identical_list, other_ones = offers.offers_for_item(item, offer_list)
-    kinds = {shopping_list._singularize(vocabulary.search_words(a)[0]) for a in vocabulary.alternatives(item) if vocabulary.search_words(a)}
+    kinds = {same_item.singular(vocabulary.search_words(a)[0]) for a in vocabulary.alternatives(item) if vocabulary.search_words(a)}
     brands, notes_list = vocabulary.vocab()["marcas"], [0] * len(rows)
     for o in identical_list:
-        ps = [shopping_list._singularize(p) for p in vocabulary.search_words(o["produto"])]
+        ps = [same_item.singular(p) for p in vocabulary.search_words(o["produto"])]
         while ps and ps[0] in brands and ps[0] not in kinds:
             ps.pop(0)
         notes_list[o["l"]] = max(notes_list[o["l"]], 2 if ps and ps[0] in kinds else 1)
@@ -61,7 +60,7 @@ def _invoice_home(item, rows):
     for o in offer_list:
         if notes_list[o["l"]]:
             continue
-        a, b = set(purchases._similar_key(o["produto"])), purchases._similar_key(item)
+        a, b = set(same_item.words(o["produto"])), same_item.words(item)
         # a nota diz menos que o item («CAFE LUME» no «Café Lume tradicional») ou abrevia
         less = a and b and b[0] in a and a < set(b)
         is_short = _has_abbreviation(item, o["produto"]) and not set(b) <= a  # sem abreviar nada, a regra já disse que é outro produto

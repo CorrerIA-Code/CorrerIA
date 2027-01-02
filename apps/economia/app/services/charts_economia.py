@@ -9,6 +9,7 @@ import unicodedata
 from datetime import date, timedelta
 
 from helpers.text_economia import norm as item_key
+from matching import same_item
 from services import ethanol
 from services.chart_drawing import PDF_COLOR, no_pdf, rgb, spoken, svg
 from shared import pdf, pdf_parts
@@ -247,11 +248,10 @@ def economy_text(e):
 
 
 def _purchases_of(name, purchases):
-    k = item_key(name)  # purchases vem pela regra da lista; sem o igual, vale o único com o nome inteiro dentro do outro
-    if k in purchases:
-        return purchases[k]
-    findings = [v for kk, v in purchases.items() if k and (f" {k} " in f" {kk} " or f" {kk} " in f" {k} ")]
-    return findings[0] if len(findings) == 1 else []
+    """O que há deste item, pelo nome: o igual ou o único que é ele. O que só pode ser (o Leite de coco, para o Leite) não entra na conta."""
+    names = list(purchases)
+    answer, found = same_item.find(name or "", names)
+    return purchases[names[found[0]]] if answer == same_item.SAME and len(found) == 1 else []
 
 
 def restock(items, purchases):

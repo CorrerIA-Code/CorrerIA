@@ -4,7 +4,7 @@ import time
 from datetime import datetime, timedelta
 
 from ai import usage
-from data import config, files as data_files
+from data import config, files as data_files, old_names
 from helpers import dates, text_economia as text
 from integrations import home_assistant, inventory, sensors
 from services import fuel, generics, item_record, notices, purchase_record, restock, running_out, shopping_list
@@ -50,6 +50,16 @@ def _done_there(kept, name):
     return done
 
 
+def _with_names_of_now(status, cfg):
+    """O estado guardado antes de o apóstrofo do iPhone separar as palavras, com os nomes de agora."""
+    keys = old_names.moved(old_names.names_of(cfg))
+    if keys:
+        status["enviados"] = [keys.get(k, k) for k in status.get("enviados") or []]
+        status["nomes"] = {u: keys.get(k, k) for u, k in (status.get("nomes") or {}).items()}
+        for part in ("acabando", "comprado", "de_la"):
+            status[part] = old_names.rekey(status.get(part) or {}, keys)
+
+
 def _sync_list():
     cfg = config.load_config()
     conf = cfg.get("sync") or {}
@@ -60,6 +70,7 @@ def _sync_list():
     first = status.get("entidade") != ent
     if first:
         status = {"entidade": ent, "status": {}, "enviados": [text.norm(config.name_of_item(i)) for i in cfg.get("lista") or []], "acabando": {}}
+    _with_names_of_now(status, cfg)
     status.setdefault("nomes", {})  # O nome (norm) de cada uid do HA, para saber o que saiu de lá
     status.setdefault("comprado", {})  # a compra de hoje que o HA já sabe (o dia), por item
     # A compra anotada porque o item foi concluído lá: reaberto no mesmo dia, ela sai. Com tudo o

@@ -23,7 +23,7 @@ Com os **Consumíveis do InventarIA**:
 
 - Os que acabam nos próximos 7 dias aparecem no **Para repor**, no Agora. Um toque na linha abre a ficha lá.
 - O **Comprei hoje** de um lado vale no outro, e o **Desfazer** também. Com o InventarIA fechado, a compra espera até 7 dias.
-- A ficha de lá mostra as compras daqui, com **Pôr na lista** e **Repor**. Vale o nome igual ou parecido.
+- A ficha de lá mostra as compras daqui, com **Pôr na lista** e **Repor**. Vale o nome igual ou o que só diz mais: o Leite integral é o Leite; o Leite de coco, não.
 - A **Nota fiscal** de lá marca os itens da lista como comprados, com o preço, a loja e o dia da nota.
 
 **Receitas do MemorIA**, em **Mais › Configurações › Opções › Lista de compras** (desligado de início): o MemorIA põe na lista os ingredientes de uma folha.

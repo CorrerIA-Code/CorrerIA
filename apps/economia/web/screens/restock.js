@@ -11,6 +11,7 @@ import { $, arr, brl, paintLater } from "../core/boot.js";
 import { isTracking, save } from "../core/save.js";
 import { D, G, MODE, NONE_OF_THEM, DEPARTMENTS, state, writeLocal, readLocal, ui } from "../core/state.js";
 import { brDate, daysUntil, todayISO, norm, utc } from "../helpers/format.js";
+import { closestName } from "../helpers/same-item.js";
 import { departmentOf } from "../helpers/price-math.js";
 import { isEnding, restockEnd } from "../helpers/running-out.js";
 import * as icons from "../shared/icon-set.js";
@@ -46,7 +47,7 @@ export function consOf(name){
   if (k in CONS_OF.m) return CONS_OF.m[k];
   var c = cs.filter(function(c){ return c && norm(c.nome) === k; })[0]
     || cs.filter(function(c){ return c && arr(c.tambem).some(function(t){ return norm(t) === k; }); })[0];
-  if (!c && (n = restockSimilar(name, cs.map(function(c){ return c.nome; })))) c = cs.filter(function(c){ return c.nome === n; })[0];
+  if (!c && (n = closestName(name, cs.map(function(c){ return c.nome; })))) c = cs.filter(function(c){ return c.nome === n; })[0];
   return CONS_OF.m[k] = c || null;
 }
 // De onde o item conta: o desde dele ou, no que veio do InventarIA, a compra anotada lá depois (o Dura até menos a duração), como o
@@ -393,31 +394,12 @@ function renderRestockList(){
   appliesFolds();
 }
 // ----- O Comprei hoje e a Reposição (e o consumível do InventarIA) ----- O item comprado que está na Reposição, ou que é um consumível do
-// InventarIA (pelo nome igual ou parecido: o mesmo tipo, a primeira palavra, e as palavras de um dentro das do outro), recomeça a contar de hoje; o
+// InventarIA (pelo nome, na regra do helpers/same-item.js), recomeça a contar de hoje; o
 // InventarIA é avisado (lá, o Dura até do consumível volta a contar de hoje) e a tela pergunta por quanto tempo vai ter: a resposta vira o A cada da
 // Reposição e a Duração estimada do consumível.
 var RESTOCK_DUR = [[1, 'semana'], [15, 'dia'], [1, 'mes'], [2, 'mes'], [3, 'mes'], [6, 'mes'], [12, 'mes'], [24, 'mes']].map(function(d){ return {id:d[0] + d[1], n:d[0], un:d[1]}; });
-var RESTOCK_EMPTY = ['de', 'da', 'do', 'das', 'dos', 'para', 'com', 'e', 'a', 'o', 'em'];
 export var RESTOCK_COMP = null;
 export function setREPCOMP(v) { return (RESTOCK_COMP = v); }
-function restockKey(n){
-  return norm(n).split(' ').filter(function(w){ return w && !/^[0-9]/.test(w) && RESTOCK_EMPTY.indexOf(w) < 0 && !/^(g|kg|ml|l|un|und)$/.test(w); })
-    .map(function(w){ return w.length > 3 && /s$/.test(w) ? w.slice(0, -1) : w; });
-}
-function restockSimilar(name, names){
-  var k = norm(name), i, a = restockKey(name), best = null;
-  for (i = 0; i < names.length; i++) if (norm(names[i]) === k) return names[i];
-  if (!a.length) return null;
-  names.forEach(function(n){
-    var b = restockKey(n);
-    if (!b.length || b[0] !== a[0]) return;
-    var aToB = a.every(function(w){ return b.indexOf(w) >= 0; }), bToA = b.every(function(w){ return a.indexOf(w) >= 0; });
-    if (!aToB && !bToA) return;
-    var note = (aToB ? 0 : 100) + Math.abs(b.length - a.length);
-    if (!best || note < best[0]) best = [note, n];
-  });
-  return best ? best[1] : null;
-}
 export function restockDays(r){ return r.cada * (r.unidade === 'mes' ? 30 : r.unidade === 'semana' ? 7 : 1); }
 // e o contrário, com a conta do servidor (_daysInEach): a duração de um consumível do InventarIA, em dias, no número e na
 // unidade daqui; mais de um ano, numa conta quebrada (730), os meses mais próximos
@@ -476,7 +458,7 @@ export function repFromName(product, con){
   if (!n){
     var thereOnes = restockSources().inventario.itens.map(function(c){ return norm(c.nome); });
     names = names.filter(function(x){ return thereOnes.indexOf(norm(x)) < 0; });
-    (equal.indexOf(equal[0], 1) > 0 ? yours : [product]).some(function(s){ return (n = restockSimilar(s, names)); });
+    (equal.indexOf(equal[0], 1) > 0 ? yours : [product]).some(function(s){ return (n = closestName(s, names)); });
   }
   return n ? state.reposicao.filter(function(r){ return r.nome === n; })[0] : null;
 }
