@@ -134,6 +134,7 @@ def brands_in_stores(cfg, name, cats):
         except Exception as e:  # noqa: BLE001
             settings.log(f"marcas {store['nome']} '{name}': {e}")
             silent_stores._queried(name, store["nome"], False)
+            silent_stores._went_mute(store["nome"])
             continue
         silent_stores._queried(name, store["nome"], True)
         stores.append(store["nome"])
@@ -203,7 +204,7 @@ def search_brands(name):
             raise settings.SearchError("Nenhuma loja com busca no site atende o seu CEP. Veja em Mais › Lojas.")
         if not stores:  # «não achei» só quando alguma loja respondeu
             raise settings.SearchError(queue.DID_NOT_REPLY)
-        store_brands(name, {"item": name, "em": dates.now(), "linhas": rows, "parecido": similar, "lojas": stores, "fotos": photos})
+        store_brands(name, {"item": name, "em": dates.now(), "linhas": rows, "parecido": similar, "lojas": stores, "fotos": photos, "sem_resposta": list(silent_stores.SILENT_STORES)})
         settings.log(f"marcas de {name}: {len(rows)} produto(s) em {len(stores)} loja(s)")
     except settings.SearchError as e:
         BRAND_ERRORS[text.norm(name)] = {"msg": str(e), "em": time.time()}
@@ -271,7 +272,7 @@ def item_brands(name, cfg=None, taste_list=None):
             x["contra"] = round((x["por_unidade"] / smaller[x["unidade"]] - 1) * 100)
     rows.sort(key=lambda x: 0 if x.get("amado") else 2 if x.get("odiado") else 1)  # a ordem do preço fica dentro de cada grupo
     middle = [x for x in rows if not x.get("amado") and not x.get("odiado")]
-    out.update(em=was_saved.get("em"), parecido=bool(was_saved.get("parecido")), lojas=list(was_saved.get("lojas") or []),
+    out.update(em=was_saved.get("em"), parecido=bool(was_saved.get("parecido")), lojas=list(was_saved.get("lojas") or []), sem_resposta=list(was_saved.get("sem_resposta") or []),
                linhas=[x for x in rows if x.get("amado")] + middle + [x for x in rows if x.get("odiado")])
     return out
 

@@ -28,6 +28,12 @@ def clipped_text(v, limit=120):
     return str(v).strip()[:limit] if v not in (None, "") else None
 
 
+def join_and(names):
+    """«Kimbino, Shopee e Amazon»."""
+    names = list(names)
+    return ", ".join(names[:-1]) + " e " + names[-1] if len(names) > 1 else "".join(names)
+
+
 # uma letra ou um desenho de fora do nosso alfabeto (os sinais de pontuação não contam); a mesma conta da página (OUT_AZ)
 _OUT_AZ = re.compile("[^\x00-\xbf\u2000-\u206f\u3000-\u303f\ufe00-\ufe0f]")
 

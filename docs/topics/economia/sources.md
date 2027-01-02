@@ -79,14 +79,14 @@ Acha o site das lojas que o mapa trouxe sem ele, sem IA. Crie a chave em api-das
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/instagram.webp" width="260" alt="A chave de acesso do Instagram"></p>
 
-Muito mercado do bairro posta o encarte só no Instagram. O EconomIA olha os posts de oferta dos últimos 8 dias das lojas que você acompanha, pela API oficial, e a IA de fotos lê cada um uma vez. Precisa da IA e dos **Folhetos** ligados. Uma vez só:
+Muito mercado do bairro posta o encarte só no Instagram. O EconomIA olha os posts de oferta dos últimos 8 dias das lojas que você acompanha, pela API oficial, e a IA de fotos lê cada um uma vez. O encarte vale até o dia que está escrito nele. Precisa da IA e dos **Folhetos** ligados. Uma vez só:
 
 1. **Conta profissional no Instagram**: no app, perfil > ☰ > Tipo de conta e ferramentas > Mudar para conta profissional.
 2. **Página no Facebook ligada a ela**: crie uma página, que pode ser vazia, e conecte a conta em Contas vinculadas > Instagram.
 3. **App da Meta**: em developers.facebook.com, Meus apps > Criar app, escolha «Outro» e «Empresa». Ele fica em modo de desenvolvimento, só para você.
 4. **Chave de acesso**: em developers.facebook.com/tools/explorer, peça um token de usuário com `pages_show_list`, `pages_read_engagement`, `instagram_basic`, `instagram_manage_insights` e `business_management`, e marque a página e a conta.
 5. **Chave que dura**: em developers.facebook.com/tools/debug/accesstoken, «Estender token de acesso» dá uma que vale mais tempo: o teste do cartão diz até quando. Para uma que não vence, crie um usuário do sistema em business.facebook.com, dê a ele a página e a conta e gere a chave com validade «Nunca» e as mesmas permissões, mais `ads_read`.
-6. No cartão, abra o **Instagram**, cole a chave e toque em **Salvar e testar**. O teste diz até quando ela vale, e a busca avisa quando ela para de valer.
+6. No cartão, abra o **Instagram**, cole a chave e toque em **Salvar e testar**. O teste diz até quando ela vale, e a busca avisa quando ela para de valer. Com a chave nova, a busca seguinte já lê as lojas.
 
 O @ de cada loja vem do mapa ou de você, em **Adicionar site**, na loja. Só contas comerciais ou de criador podem ser lidas.
 

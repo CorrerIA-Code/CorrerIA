@@ -21,7 +21,7 @@ import { BEN_BATCH, CLUB_OPEN, CLUB_SEARCH, SVG_CLUB, subscriptionHtml, benefits
 import { choicesHtml } from "./compare.js";
 import { INTEG } from "./integrations.js";
 import { closedTop, setSELLUNDO, toastUndo } from "./list.js";
-import { IC_L } from "./lists.js";
+import { IC_L, didNotReply } from "./lists.js";
 import { actionsButton, nothingFound, regional } from "./offers.js";
 import { noSearchPrices } from "./restock.js";
 import { setRouteView } from "./route.js";
@@ -200,7 +200,7 @@ export function renderStores(){
         class="r-links">${web ? '' : mapChip(l, G[l.rede].nome)}${siteChip(l)}${instaChip(l)}${arr(l.fontes).filter(function(f){ return f !== 'Mapa' && f !== 'Clube' && !(f === 'Site' && siteOf(l)) && !(f === 'Instagram' && instaOf(l)); }).map(function(f){ return html`<span class="src">${f}</span>`; })}${
         l.instagram ? html`<a class="linkbtn" href="${l.instagram}" target="_blank" rel="noopener">Encarte do Instagram${l.instagram_ate ? ' até ' + brDate(l.instagram_ate) : ''}</a>` : ''}</span>${
         c.id === 'online' && regional(l.rede) ? deliveryHtml(l) : ''}${
-        l.encarte_auto ? html`<span class="r-l">Encarte lido do site ${host(l.site)}${l.encarte_mais ? ' · há mais páginas que as lidas' : ''}</span>` : ''}${l.folheto ? html`<span class="r-l">Folheto da semana${l.folheto_ate ? ' até ' + brDate(l.folheto_ate) : ''}${l.folheto_lidas ? ' · ' + l.folheto_lidas[0] + ' de ' + l.folheto_lidas[1] + ' páginas lidas' : ''}</span>` : ''}<span
+        l.encarte_auto ? html`<span class="r-l">Encarte lido do site ${host(l.site)}${l.encarte_mais ? ' · há mais páginas que as lidas' : ''}</span>` : ''}${l.folheto ? html`<span class="r-l">Folheto da semana${l.folheto_ate ? ' até ' + brDate(l.folheto_ate) : ''}${l.folheto_lidas ? ' · ' + l.folheto_lidas[0] + ' de ' + l.folheto_lidas[1] + ' páginas lidas' : ''}</span>` : ''}${on ? flyerNotice(G[l.rede].nome) : ''}<span
         class="r-price">${on && changeChip(G[l.rede].nome) || (sourceMissing(l) ? sourceHtml(l, c.id, c, 'falta') : l.preco_fonte ? '' : web ? onlineSource(G[l.rede].nome) : noPriceNotice(c, l))}</span>${
         benefitsHtml(c, l)}${sourceDet(l, c.id, c)}${
         mi >= 0 ? html`<span class="r-l">Adicionada por você</span>` : ''}${storeButtons(c, l, c.id, mi)}</span>${
@@ -413,12 +413,18 @@ function deliveryButton(l){
 export var NO_ANSWER = {};
 export function setNOANSWER(v) { return (NO_ANSWER = v); }
 function changeChip(name){ var d = NO_ANSWER[norm(name)]; return d ? html`<span class="chip warn">Sem resposta desde ${brDate(d)}</span>` : ''; }
+/* O folheto que ficou por saber na última busca: o site ou a IA que não respondeu, e não «não há». */
+function flyerNotice(name){
+  var f = arr((D.relatorio || {}).folhetos).find(function(x){ return norm(x.loja) === norm(name); });
+  var txt = !f || !state.opcoes.folhetos ? '' : f.sem_resposta ? didNotReply(f.sem_resposta) + ' O folheto fica para a próxima busca' : (f.erro || '').replace(/^./, function(c){ return c.toUpperCase(); });
+  return txt ? html`<span class="r-l">${txt}</span>` : '';
+}
 function noPriceNotice(c, l){
   if (l.nova && isTracking(l.rede)) return html`<span>Loja nova: os preços vêm na próxima busca</span>`;
   if (noPrices(c).indexOf(l) < 0) return '';
   var man = siteManual(G[l.rede].nome);
   if (man) return html`<span class="chip warn">Sem preços</span><span>O site ${host(man.site)} entra na próxima busca</span>`;
-  return html`<span class="chip warn">Sem preços</span>${l.site_sem_encarte ? html`<span class="r-l">Não achei encarte em ${host(l.site)}</span>` : ''}`;
+  return html`<span class="chip warn">Sem preços</span>${l.encarte_sem_resposta ? html`<span class="r-l">${didNotReply([l.encarte_sem_resposta])} O encarte fica para a próxima busca</span>` : l.site_sem_encarte ? html`<span class="r-l">Não achei encarte em ${host(l.site)}</span>` : ''}`;
 }
 // o endereço como a pessoa escreve: sem o https, ou o @ do Instagram
 function siteWritten(url){

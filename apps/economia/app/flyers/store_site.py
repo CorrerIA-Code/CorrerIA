@@ -8,9 +8,10 @@ from ai import requests_economia as requests, search_prompts, usage
 from flyers import aggregators
 from helpers import dates
 from integrations import page_browser, web
-from search import results
+from search import answers, results
 from services import options
 import settings
+from stores import names
 
 # ---------- encarte do site da loja ----------
 URL_ATTR_RE = re.compile(r"""(?:src|data-src|data-original|href|content|srcset)\s*=\s*["']([^"']+)["']""", re.I)
@@ -74,13 +75,16 @@ FILES_A_REQUEST = 8  # o mesmo das páginas de um folheto (weekly.PAGES_A_REQUES
 def read_flyer(store, cfg):
     """Abre o site de ofertas, baixa o encarte e pede para a IA de fotos ler. Devolve (categoria, lista)."""
     # a página e o encarte vão para a IA
+    host = names.host_of(store["site"])
     if not aggregators.aggreg_allows(store["site"]):
-        raise settings.SearchError(aggregators._robots_agreg.get("_ultimo") or "o site não deixa o EconomIA ler os preços")
+        why = aggregators._robots_agreg["_ultimo"]
+        raise answers.DidNotReply(why, host) if answers.is_silence(why) else settings.SearchError(why)
     try:
         page, kind = web.download(store["site"], 3 * 1024 * 1024)
     except Exception as e:  # noqa: BLE001
-        raise settings.SearchError(settings.with_reason("não consegui abrir o site", f"{store['site']}: {e}")) from e
-    data, pag_text, conselho, more = [], "", "", False
+        why = settings.with_reason("não consegui abrir o site", f"{store['site']}: {e}")
+        raise answers.DidNotReply(why, host) if answers.fell(e) else settings.SearchError(why) from e
+    data, pag_text, conselho, more, fell = [], "", "", False, False
     if kind == "application/pdf" or page[:4] == b"%PDF":
         data.append((page, "application/pdf"))
     elif kind.startswith("image/"):
@@ -101,27 +105,30 @@ def read_flyer(store, cfg):
                 continue
             try:
                 datum, t = web.download(u, 9 * 1024 * 1024 if u.lower().endswith(".pdf") else 4_500_000)
-            except Exception:  # noqa: BLE001
+            except Exception as e:  # noqa: BLE001
+                fell = fell or answers.fell(e)
                 continue
             if t == "application/pdf" or datum[:4] == b"%PDF":
                 data.append((datum, "application/pdf"))
             elif t in ("image/jpeg", "image/png", "image/webp") and len(datum) >= 45_000:  # logos e ícones são pequenos
                 data.append((datum, t))
     if not data and len(pag_text) < 200:
+        if fell:
+            raise answers.DidNotReply("o encarte do site não abriu", host)
         raise settings.SearchError("não achei encarte nem ofertas no site" + (f" (ele só abre num navegador).{conselho}" if conselho else ""))
-    answers = []
+    replies = []
     for i in range(0, max(1, len(data)), FILES_A_REQUEST):  # um encarte grande vai em partes; se uma falha, as lidas valem
         try:
             some = data[i:i + FILES_A_REQUEST]
-            answers.append(requests.call_ai_task(usage.task_ai("encarte"), flyer_instructions(store, pag_text if not i else "", len(some), cfg), usage_info="fotos", files=some, prefix="encarte"))
+            replies.append(requests.call_ai_task(usage.task_ai("encarte"), flyer_instructions(store, pag_text if not i else "", len(some), cfg), usage_info="fotos", files=some, prefix="encarte"))
         except settings.SearchError as e:
             if not i:
-                raise
+                raise answers.DidNotReply(str(e), answers.AI) from e
             settings.log(f"encarte de {store['nome']}: li {i} de {len(data)} arquivo(s): {e}")
             more = True
             break
-    answers = [r for r in answers if isinstance(r, dict)]
-    r = {"validade": next((r["validade"] for r in answers if r.get("validade")), None), **{k: [x for r in answers for x in r.get(k) or []] for k in ("ofertas", "lista")}}
+    replies = [r for r in replies if isinstance(r, dict)]
+    r = {"validade": next((r["validade"] for r in replies if r.get("validade")), None), **{k: [x for r in replies for x in r.get(k) or []] for k in ("ofertas", "lista")}}
     settings.log(f"encarte de {store['nome']}: {len(data)} arquivo(s)")
     val = dates.data_ok((r or {}).get("validade")) if isinstance(r, dict) else None
     if val and val < dates.today_br():

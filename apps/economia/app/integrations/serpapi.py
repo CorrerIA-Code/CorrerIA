@@ -10,7 +10,7 @@ from data import files as data_files
 from helpers import dates, money, text_economia as text
 from integrations import aliexpress, keys, shopee, store_rating, web
 from matching import item_name, size
-from search import direct as search_direct, results, silent_stores
+from search import answers, direct as search_direct, results, silent_stores
 from services import shopping_list
 import settings
 import state
@@ -212,6 +212,8 @@ def _api_stopped(e, name_list, i, source, serv="serpapi"):
     settings.log(f"{serv} {'' if source == keys.SERVICE_LIST[serv][2:] else source + ' '}'{name_list[i]}': {e}")
     keys.note_refusal(serv, {"ok": False, "msg": str(e)})
     to = not str(e).startswith(keys.SERVICE_LIST[serv] + " recusou a consulta")
+    if to:
+        answers.note_unanswered(source, answers.PRICES_STAY)
     for n in name_list[i:] if to else name_list[i:i + 1]:
         silent_stores._searched(n, source, "falhou")
     return to

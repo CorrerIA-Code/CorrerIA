@@ -29,6 +29,7 @@ import { renderColors, renderProfile } from "./settings-look.js";
 import { iaOn } from "./settings-options.js";
 import { noPrices } from "./stores.js";
 import { NAME } from "../shared/text-sizes.js";
+import { didNotReply } from "./lists.js";
 
 export function homeColor(){
   if (!state) return;
@@ -291,7 +292,8 @@ function compareBlock(o, id){
   var c = COMP[id];
   if (!c || COMPARING[id]) return '';
   var ps = arr(c.precos), target = offerPrice(o);
-  if (!ps.length) return '';  // Sem o «Não achei em outras lojas»
+  var silent = didNotReply(c.sem_resposta);
+  if (!ps.length) return silent ? html`<p class="hint">${silent} Compare de novo mais tarde.</p>` : '';  // Sem o «Não achei em outras lojas»
   // O preço de um site novo aparece depois dos outros, com a etiqueta, e não é o menor de nenhum
   var correct = ps.filter(function(p){ return !p.site_novo; }), newOnes = ps.filter(function(p){ return p.site_novo; });
   var cheap = correct.filter(function(p){ return p.equivale < target - 0.005; });
@@ -313,7 +315,7 @@ function compareBlock(o, id){
   }
   // Recolhido, como o Comparar tamanhos da Minha lista (aberto logo depois de comparar)
   return html`<details class="i-detail cmp${cheap.length ? ' expensive' : correct.length && !o.site_novo ? ' ok' : ''}" data-cmpdet="${id}" ?open=${live(!!(CMP_OPEN[id]))}><summary class="cmp-t">${tit}${when}</summary><ul
-    class="i-others num">${correct.slice(0, 4).concat(newOnes).map(chip)}</ul>${far}</details>`;
+    class="i-others num">${correct.slice(0, 4).concat(newOnes).map(chip)}</ul>${far}${silent ? html`<p class="hint">${silent}</p>` : ''}</details>`;
 }
 var CMP_OPEN = {};
 function compare(id){

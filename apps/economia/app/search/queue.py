@@ -7,7 +7,7 @@ from ai import search_prompts, usage
 from data import config, files as data_files
 from helpers import dates, text_economia as text
 from matching import loose, vocabulary
-from search import brands, compare, focused, merge, run as search_run, silent_stores, without_ai
+from search import answers, brands, compare, focused, merge, run as search_run, silent_stores, without_ai
 from services import options
 import settings
 import state
@@ -23,6 +23,7 @@ QUEUE = []  # [{"tipo": "tudo" | "comparar" | "marcas", "arg", "em"}]
 SEARCH_ITEMS = {}  # norm(nome) -> {"nome", "estado", "msg", "em"}
 TIME_SEARCH = {"tudo": 30 * 60, "comparar": 6 * 60, "itens": 6 * 60, "marcas": 6 * 60}
 ITEM_GUARD = 15 * 60  # o pronto e o erro ficam um tempo, para a página ler (e o card mostrar o erro)
+NOT_FOUND = "Não achei preço. Tente com marca e tamanho."
 DID_NOT_REPLY = "As lojas não responderam. Tente de novo."
 NOT_EVEN_AI_REPLIED = "As lojas não responderam, e "  # e o que houve com a IA
 
@@ -31,6 +32,11 @@ def _after_and(e):
     """A frase de um erro no meio de outra: sem a maiúscula do começo, fora nos nomes (Claude, EconomIA)."""
     t = str(e)
     return t[0].lower() + t[1:] if t[:2] in ("A ", "O ", "Es", "Nã") else t
+
+
+def _who_else(silent):
+    """Quem ficou sem responder pelo item que ninguém achou: pode estar lá."""
+    return f" {answers.did_not_reply(silent)}" if silent else ""
 
 
 RESPONSES = {"ok": 0, "falhou": 0}  # os pedidos aos sites das lojas na busca de agora: os que responderam e os que não
@@ -206,6 +212,7 @@ def search_items(items):
                     raise
                 ai_error = _after_and(e)  # os sites responderam: a busca segue com eles, e o aviso diz que a IA falhou
                 settings.log(f"busca de itens: a IA falhou ({e}); ficam os preços dos sites")
+        silent = {k: d["falhou"] + [answers.AI] * bool(ai_error) for k, d in silent_stores._SEARCH.items()}
         # Sem nada para a IA no Online, o porquê: o tipo desligado, nenhuma loja marcada ou todas pela API, que se veem à parte
         silent_stores.store_searched({"mkts": mkts, "estado": ("desligada" if not options.is_ai_enabled(cfg) else "falhou" if ai_error else "ok") if mkts
                            else "sem_online" if "online" not in cats else "pela_api" if search_prompts.marked_mkts(cfg) else "nenhuma"})
@@ -223,7 +230,7 @@ def search_items(items):
             without = still_missing + no_online
             state.SEARCH["avisos"] = [f"{', '.join(without)} {'ficou' if len(without) == 1 else 'ficaram'} só com os preços dos sites das lojas: {ai_error}"]
         state.SEARCH["chamadas_ia"] = usage._local_usage.calls
-        _mark_items({n: ("pronto", "" if n in findings else "Não achei preço. Tente com marca e tamanho.") for n in items})
+        _mark_items({n: ("pronto", "" if n in findings else NOT_FOUND + _who_else(silent.get(text.norm(n)))) for n in items})
         settings.log(f"busca de itens: {len(findings)} de {len(items)} com preço, {usage._local_usage.calls} chamada(s) de IA "
             f"({RESPONSES['ok']} resposta(s) das lojas, {RESPONSES['falhou']} sem resposta)")
     except settings.SearchError as e:

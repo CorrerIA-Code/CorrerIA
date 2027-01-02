@@ -60,6 +60,17 @@ class Brands(unittest.TestCase):
         self.assertEqual((names, tried, similar, [r["nome"] for r in rows]), (["Sol", "Lua"], 2, False, ["Café Sol", "Café Lua"]))
         self.assertEqual([(r["nome"], r["lojas"][0]["cat"]) for r in self.look(stores, ["farmacias"])[0]], [("Café Mil", "farmacias")])
 
+    def test_the_store_that_did_not_reply(self):
+        """A janela diz quem respondeu e quem não: sem isso, «não achei» parecia valer para todas."""
+        self.S.silent_stores.reset_query()
+        self.swap(self.B, "_zip_direct", lambda *a: [(k, {"nome": k}, "mercados", {}, None) for k in ("Sol", "Lua")])
+        self.swap(self.B.stores_direct, "search_vtex", lambda k, *a: [] if k == "Sol" else (_ for _ in ()).throw(OSError("caiu")))
+        self.swap(self.B.loose, "relax_vtex", lambda *a: [])
+        self.assertEqual(self.B.brands_in_stores({}, "Café", ["mercados"])[2], ["Sol"])
+        self.assertEqual(self.S.silent_stores.SILENT_STORES, ["Lua"])
+        self.B.store_brands("Café", {"item": "Café", "linhas": [], "lojas": ["Sol"], "sem_resposta": ["Lua"]})
+        self.assertEqual(self.B.item_brands("Café", {"lista": []})["sem_resposta"], ["Lua"])
+
     def test_the_lowest_price_of_each_store(self):
         site = {"categoria": "mercados", "site": "https://sol.example"}
         stores = {"Sol": (site, [found("Café Rex", 10, "1", link="a"), found("Café Rex", 9, "1", link="b")]), "Lua": ({}, [found("Café Rex", 11, "1", link="c"), found("Café Rex", 12, "1", link="d")]), "Mar": ({}, [found("Café Rex", 8, "1", link="")])}

@@ -75,6 +75,8 @@ export function canPut(){ return !listsOn() || !!addList(); }
 export function byBlocked(){ return state.listas.length ? 'Abra uma lista para pôr itens.' : 'Crie uma lista para pôr itens.'; }
 // «A, B e C»
 export function joinWithAnd(ns){ return ns.length > 1 ? ns.slice(0, -1).join(', ') + ' e ' + ns[ns.length - 1] : ns.join(''); }
+/* «Kimbino e Shopee não responderam.»; vazio sem ninguém. */
+export function didNotReply(ns){ return arr(ns).length ? joinWithAnd(ns) + (ns.length > 1 ? ' não responderam.' : ' não respondeu.') : ''; }
 export function asList(it, id){ return id && id !== NONE_OF_THEM ? arr(it.listas).indexOf(id) >= 0 : !arr(it.listas).length; }
 export function inCurrentList(it){ return !listsOn() || asList(it, currentList()); }
 // A lista pronta é fixa; o que já foi comprado nesta rodada fica marcado (lista.comprados) até Começar de novo

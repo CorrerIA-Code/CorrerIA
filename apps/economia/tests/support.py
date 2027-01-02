@@ -324,7 +324,7 @@ os.environ.setdefault("OFERTAS_REDE_LOCAL", "1")
 os.environ.setdefault("OFERTAS_DATA", tempfile.mkdtemp(prefix="economia-teste-"))
 
 # onde moram as funções do servidor: os testes usam tudo pelo nome S (o facade.py)
-SERVER_MODULES = """ai.conversation ai.meaning ai.memory ai.reading ai.requests_economia ai.search_prompts ai.speech ai.usage assistant.common assistant.definitions_economia
+SERVER_MODULES = """search.answers ai.conversation ai.meaning ai.memory ai.reading ai.requests_economia ai.search_prompts ai.speech ai.usage assistant.common assistant.definitions_economia
 assistant.files assistant.list_tools assistant.option_tools assistant.price_tools assistant.restock_tools assistant.run assistant.schema
 assistant.store_tools assistant.food_tools data.backup data.config data.documents data.export data.files data.page_revisions data.versions flyers.aggregators flyers.flyer_sites data.old_names
 flyers.instagram flyers.store_site flyers.weekly helpers.dates helpers.money helpers.text_economia integrations.aliexpress integrations.correria_economia

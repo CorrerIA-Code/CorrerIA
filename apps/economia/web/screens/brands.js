@@ -20,6 +20,7 @@ import { setSELLUNDO, toastUndo } from "./list.js";
 import { nothingFound } from "./offers.js";
 import { renderRating, setTASTESAT, setTASTESPG } from "./review.js";
 import { GEN_RECIPE } from "./settings-extras.js";
+import { didNotReply } from "./lists.js";
 
 export function followsBrands(){
   var m = BRANDS_DLG;
@@ -96,9 +97,9 @@ export function htmlBrands(m){
     h = doMerge(h, html`<ul class="brand-list" id="brand-list" data-results>${keyedRows(ls.map(function(l){ return keyedRow(l.chave, brandRow(l, j.gostos)); }))}</ul>`);
     h = doMerge(h, html`<div class="search-nothing" id="brand-nothing" role="status" hidden>${nothingFound('brand-search-in')}</div>`);
   } else if (j.em && !advances && j.estado !== 'erro'){
-    h = doMerge(h, html`<p class="hint">Não achei ${m.troca ? 'um genérico igual' : name} nas lojas com busca no site${arr(j.lojas).length ? ' (' + asText(j.lojas.join(', ')) + ')' : ''}.${m.troca ? '' : ' Tente com outro nome.'}</p>`);
+    h = doMerge(h, html`<p class="hint">Não achei ${m.troca ? 'um genérico igual' : name} nas lojas com busca no site${arr(j.lojas).length ? ' (' + asText(j.lojas.join(', ')) + ')' : ''}.${m.troca ? '' : ' Tente com outro nome.'} ${didNotReply(j.sem_resposta)}</p>`);
   }
-  h = doMerge(h, (j.em && (ls.length || !advances)) ? html`<p class="hint brand-info"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.INFO)}</svg><span>${arr(j.lojas).length ? 'Em ' + asText(j.lojas.join(', ')) + ' · ' : ''}busca de ${shortWhen(j.em)}.</span></p>` : '');
+  h = doMerge(h, (j.em && (ls.length || !advances)) ? html`<p class="hint brand-info"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.INFO)}</svg><span>${arr(j.lojas).length ? 'Em ' + asText(j.lojas.join(', ')) + ' · ' : ''}busca de ${shortWhen(j.em)}.${ls.length ? ' ' + didNotReply(j.sem_resposta) : ''}</span></p>` : '');
   return html`<div class="brand-body">${h}<div class="row-form window-actions"><button type="button" class="ghost big" data-marcas="de-novo" ?disabled=${advances}>Buscar de novo</button></div></div>`;
 }
 function rowOf(m, key){ return arr(m.dado.linhas).filter(function(l){ return l.chave === key; })[0]; }

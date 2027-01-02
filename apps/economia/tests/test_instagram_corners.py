@@ -106,10 +106,10 @@ class Search(Base):
         return {"handle": "sol", "url": "https://www.instagram.com/p/velho/", "ate": until, "lido_em": day, "r": {"ofertas": [{}]}}
 
     def test_until_when_a_read_one_counts(self):
-        """Vale até o último dia, inclusive; o vencido e o lido há mais de dez dias saem do guardado."""
-        shown, kept = self.go({"a": self.old(TODAY), "b": self.old("2026-06-19"), "c": self.old(None), "d": self.old("2026-06-30", "2020-01-01T00:00:00+00:00")}, read=False)
-        self.assertEqual([until for _, until in shown], [TODAY, None])
-        self.assertEqual(sorted(kept), ["a", "c"])
+        """Vale até o último dia, inclusive, mesmo lido há muito tempo; o vencido sai, e o sem data, dez dias depois de lido."""
+        shown, kept = self.go({"a": self.old(TODAY), "b": self.old("2026-06-19"), "c": self.old(None), "d": self.old("2026-06-30", "2020-01-01T00:00:00+00:00"), "e": self.old(None, "2020-01-01T00:00:00+00:00")}, read=False)
+        self.assertEqual([until for _, until in shown], [TODAY, None, "2026-06-30"])
+        self.assertEqual(sorted(kept), ["a", "c", "d"])
         self.assertEqual((self.asked, self.read), ([], []), "sem ler os novos, ninguém pergunta ao Instagram")
 
     def test_without_the_key(self):
@@ -130,6 +130,55 @@ class Search(Base):
         self.answer["validade"] = "2026-06-19"
         shown, kept = self.go(max_new=1)
         self.assertEqual((shown, kept["sol-0"]["r"]), ([], None))
+
+    def test_an_expired_post_is_read_once(self):
+        """O encarte vencido saía do guardado no dia seguinte, e a IA lia o mesmo post de novo enquanto ele tivesse menos de oito dias."""
+        self.answer["validade"] = "2026-06-19"
+        _, kept = self.go(max_new=3)
+        self.go(kept, max_new=3)
+        self.assertEqual(len(self.read), 6, "na segunda busca, só os da outra loja")
+
+
+class AnotherKey(Base):
+    def setUp(self):
+        super().setUp()
+        self.answer, self.asked = [], []
+
+        def graph(path, params, token, timeout=25):
+            self.asked.append(params["fields"].split("(")[1].split(")")[0])
+            if isinstance(self.answer, str):
+                raise self.S.SearchError(self.answer)
+            return {"business_discovery": {"media": {"data": self.answer}}}
+        self.swap(self.I, "graph_get", graph)
+        self.swap(self.I.options, "option", lambda name, cfg=None: True)
+        self.swap(self.I.options, "is_ai_enabled", lambda cfg: True)
+        self.S.silent_stores.reset_query()
+        self.cfg = {"lista": [], "lojas": {"adicionar": [{"nome": n, "categoria": "mercados", "site": "@" + n.lower()} for n in ("Sol", "Lua", "Mar")]}}
+
+    def go(self):
+        self.asked.clear()
+        self.I.search_instagram(self.cfg, ["mercados"], {})
+        return list(self.asked)
+
+    def test_the_error_is_not_kept(self):
+        """Trocada a chave vencida, a busca seguia sem ler as lojas por 12 horas. E, com ela vencida, uma pergunta basta."""
+        self.S.write_json(self.I.INSTAGRAM, {})
+        self.answer = f"A chave do Instagram {self.I.EXPIRED}. Gere outra."
+        self.assertEqual(self.go(), ["sol"])
+        self.assertEqual(self.S.answers.notices(), [], "a chave vencida tem o aviso dela")
+        self.answer = []
+        self.assertEqual(self.go(), ["sol", "lua", "mar"])
+
+    def test_the_error_an_older_version_kept(self):
+        now = self.S.now()
+        self.S.write_json(self.I.INSTAGRAM, {"contas": {"sol": {"em": now, "posts": [], "erro": f"A chave do Instagram {self.I.EXPIRED}."}, "lua": {"em": now, "posts": [], "erro": self.I.NOT_BUSINESS}}})
+        self.assertEqual(self.go(), ["sol", "mar"], "o que ele disse da conta continua valendo")
+
+    def test_it_did_not_reply(self):
+        self.S.write_json(self.I.INSTAGRAM, {})
+        self.answer = "O Instagram recusou o pedido. Veja o motivo no Registro do EconomIA."
+        self.assertEqual(self.go(), ["sol", "lua"])
+        self.assertEqual(self.S.answers.notices(), ["Instagram não respondeu. Os folhetos ficam para a próxima busca."])
 
 
 if __name__ == "__main__":

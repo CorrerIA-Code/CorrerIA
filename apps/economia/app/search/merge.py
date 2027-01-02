@@ -106,6 +106,8 @@ def blend_result(result, cfg, extra=None, map_data=None, full=False, new_stores=
                 report[k] = extra[k]
             elif full:  # a busca de tudo refaz o relatório: a fonte desligada sai
                 report.pop(k, None)
+        if full:
+            report["sem_resposta"] = silent_stores.who_is_silent()
         usual = results.usual_prices()
         offer_items = [results.item_offers(p, v, usual) for p, v in item_list.items()]
         results.save_similar_items(offer_items)

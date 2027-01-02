@@ -122,5 +122,6 @@ Escreva como na embalagem: tipo, marca e tamanho. O tipo e a marca precisam esta
 - Item contado em unidades que a loja só vende por quilo, como «Banana 6 unidades», mostra o preço da loja com a medida dela: «R$ 5,99 o quilo».
 - A economia compara só o mesmo tamanho. Ficam à parte o preço **sem tamanho**, o **fora do comum** (mais de 3 vezes o dos outros) e o **baixo demais** (menos de um terço).
 - **Procurado em**, embaixo do item, diz onde o EconomIA procurou e quem não respondeu.
+- **A última busca não achou**, com o nome de uma loja, de um site ou da IA que não respondeu: o preço pode estar lá. Busque de novo mais tarde. No fim da busca, um aviso diz os mesmos nomes.
 
 **Para reconhecer o mesmo produto nas lojas e ofertas**, em **Mais › Configurações › Integrações › IA**, com o **Gemini pelo CorrerIA**, compara também pelo sentido do nome: «Leite integral 1 L» acha o «Leite UHT Integral 1 litro». Vem escolhido sozinho quando o CorrerIA divide a chave do Gemini. O Claude e o ChatGPT não fazem isso. Vão só nomes de produtos, uma vez cada. Desligado, a comparação é só pelas letras.

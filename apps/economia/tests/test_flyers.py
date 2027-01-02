@@ -318,14 +318,10 @@ class ReadFlyers(Base):
         S, shop, asked = self.S, [{"nome": "Supermercado Solaris", "categoria": "mercados"}], []
         self.kimbino("solaris", [(1234567, -3, 4)])
         self.ha.ai_answers(("Ler os encartes", "Supermercado Solaris", "Extraia as ofertas"), lambda body: asked.append(1) or {"validade": self.iso(-1), "ofertas": [], "lista": []})
-        cfg, found = self.config(lista=[{"produto": "Café"}]), S.find_flyers
-
-        def no_date(store, cache):
-            a, where, cands = found(store, cache)
-            return a, where, [dict(f, de=None, ate=None) for f in cands]
-        with mock.patch.object(S, "find_flyers", no_date):
-            for _ in range(3):
-                S.search_flyers(cfg, shop)
+        cfg, page = self.config(lista=[{"produto": "Café"}]), self.stores.pages["/kimbino/solaris/"]
+        self.stores.pages["/kimbino/solaris/"] = (200, page[1].replace(f"Válido {self.br(-3)} - {self.br(4)}", "Semana"), page[2])
+        for _ in range(3):
+            S.search_flyers(cfg, shop)
         self.assertEqual(len(asked), 1)
         self.assertEqual(S.read_json(S.FLYERS)["itens"], {})
 
