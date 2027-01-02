@@ -143,6 +143,17 @@ describe("o PDF do Relatório, medido", () => {
     }
   });
 
+  it("a lista sem nada pendente diz isso uma vez, entre o nome dela e a lista seguinte", (t) => {
+    const lists = ["Casa", "Mercado"].map((name) => ({ id: `todo.${name.toLowerCase()}`, name, hidden: false, due: true }));
+    const rep = pendingIssues({ lists, items: new Map([["todo.casa", []], ["todo.mercado", [{ uid: "a", summary: "Leite", status: "needs_action" }]]]), now: NOW });
+    const { body } = measured(drawn(t, rep, { ocultos: [...CHARTS, "resumo"] }));
+    const [home, shop] = lists.map((l) => body.find((p) => p.text === l.name && p.size === 14));
+    const [phrase, ...more] = body.filter((p) => p.text === "Nada pendente nesta lista.");
+    const line = body.find((p) => p.kind === "line" && p.page === home.page && p.y > home.base); // a que fecha o nome da lista
+    assert.deepEqual([more.length, phrase.page, shop.page], [0, home.page, home.page]);
+    assert.ok(phrase.y > line.b && phrase.b < shop.y, `${where(home)}; ${where(line)}; ${where(phrase)}; ${where(shop)}`);
+  });
+
   it("com muitas listas, de nome curto e comprido, nenhuma começa nem acaba fora da folha", (t) => {
     const lists = Array.from({ length: 70 }, (_, k) => ({ id: `todo.l${k}`, name: `${k} ${FULL.slice(0, (k * 7) % 120)}`, owner: k % 3 ? "" : "Ana", hidden: false, due: true }));
     const items = new Map(lists.map((l, k) => [l.id, Array.from({ length: (k * 5) % 7 }, (_, n) => ({ uid: `${k}-${n}`, status: "needs_action", due: n % 2 ? day(-n) : undefined, summary: `${n} ${FULL.slice(0, (n * k * 11) % 120)}` }))]));
