@@ -6,9 +6,11 @@ import { tmpDir } from "./_helpers.mjs";
 
 export const person = (id, name, user) => ({ entity_id: `person.${id}`, attributes: { friendly_name: name, user_id: user } });
 
-/** Abre a casa: as peças de services/ e a Session, mais dir, share, people (o módulo) e house (as pessoas, que o teste troca; asked conta as perguntas). */
-export async function openPieces(env = {}) {
+/** Abre a casa: as peças de services/ e a Session, mais dir, share, people (o módulo) e house (as pessoas, que o teste troca; asked conta as perguntas).
+ *  inside(dir) põe na pasta o que já estava nela antes de abrir. */
+export async function openPieces(env = {}, inside = () => {}) {
   const dir = tmpDir("memoria-pecas-");
+  inside(dir);
   const share = path.join(dir, "share", "memoria");
   for (const k of ["SUPERVISOR_TOKEN", "HA_TOKEN", "MEMORIA_DEV_USER_ID"]) delete process.env[k];
   Object.assign(process.env, { MEMORIA_DEV: "1", DATA_DIR: dir, SHARE_DIR: share, MEMORIA_LIVRE: "9000000000000", MEMORIA_URL_INTERNA: "http://memoria.exemplo:8099", ...env });
