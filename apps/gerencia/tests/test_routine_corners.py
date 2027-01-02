@@ -168,7 +168,7 @@ class ComingBack(unittest.TestCase):
                 imports.clear_photos(d)
             self.assertEqual(os.path.exists(path), there, age)
             if there:
-                self.assertEqual(os.path.getmtime(path) > now - 100, touched, age)
+                self.assertEqual(abs(os.path.getmtime(path) - (now - age)) > 1, touched, age)
 
 
 class TopCard(unittest.TestCase):
