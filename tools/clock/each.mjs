@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { isMainThread } from "node:worker_threads";
 
 const TURN = "/tmp/clock-turn"; // de quem é a vez: o número do processo
-const QUICK = "4"; // os de servidor acabam logo: começam mais perto da hora escolhida do que um visual
+const QUICK = "5"; // os de servidor acabam logo: começam mais perto da hora escolhida do que um visual
 
 function alive() {
   try {

@@ -7,7 +7,7 @@ import subprocess
 import sys
 
 CLOCK = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".github", "scripts", "clock.sh")
-QUICK = 4  # os de servidor acabam logo: começam mais perto da hora escolhida do que um visual, que ainda abre o navegador
+QUICK = 5  # os de servidor acabam logo: começam mais perto da hora escolhida do que um visual, que ainda abre o navegador
 
 
 def again(later=0):
