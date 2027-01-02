@@ -35,8 +35,9 @@ def _tool_now(a, cfg, of):
             when = restock._restock_when_txt(x["quando"], today) if x["de"] == "reposicao" else restock._runs_out_txt(x["quando"], today) + " no InventarIA"
             items.append({"texto": x["nome"], "detalhe": when + elsewhere, **({"tom": "hoje"} if x["quando"] <= today else {}), "tipo": "repor" if x["de"] == "reposicao" else "inventario"})
     seen_items = set()
+    missing = restock.left_to_buy(cfg)  # o já comprado não falta mais, como no Roteiro
     for i in (export.list_data(cfg, of)[0] if in_list else []):
-        if text.norm(i["produto"]) in seen_items:
+        if text.norm(i["produto"]) in seen_items or text.norm(i["produto"]) not in missing:
             continue
         seen_items.add(text.norm(i["produto"]))
         items.append({"texto": i["produto"], **({"detalhe": d} if (d := _now_detail(i)) else {}), "tipo": "compras"})

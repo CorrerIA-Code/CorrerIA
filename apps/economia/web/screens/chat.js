@@ -5,8 +5,8 @@ import { openCam, camCan, haAndroid } from "../components/barcode.js";
 import { renderSide } from "../components/nav.js";
 import { REC, readyVoice } from "../components/voice.js";
 import { $, arr, brl } from "../core/boot.js";
-import { openMore, histScreen, goTo } from "../core/navigation.js";
-import { save } from "../core/save.js";
+import { openMore, histScreen, goTo, everything } from "../core/navigation.js";
+import { save, mergeWith } from "../core/save.js";
 import { CONFIG_TABS, G, MORE_SCREENS, MODE, TITLES, state, writeLocal, readLocal, ui } from "../core/state.js";
 import { cuts, yearDate, norm } from "../helpers/format.js";
 import * as icons from "../shared/icon-set.js";
@@ -53,14 +53,15 @@ var CHAT_ACTION = {
   tirar_da_lista:{ic:desenhoSvg(icons.MINUS), faz:'Tirar da lista: ', feito:'Saiu da lista: '},
   comprei:{ic:desenhoSvg(icons.SHOPPING_BAG_CHECK), faz:'Comprei hoje: ', feito:'Compra registrada: '},
   buscar:{ic:desenhoSvg(icons.SEARCH), faz:'Buscar o preço: ', feito:'Buscando: '},
-  abrir:{ic:desenhoSvg(icons.ARROW_RIGHT), faz:'Abrir ', feito:'Abrir '}
+  abrir:{ic:desenhoSvg(icons.ARROW_RIGHT), faz:'Abrir ', feito:'Abrir '},
+  ferramenta:{ic:desenhoSvg(icons.PENCIL), faz:'', feito:''}  // uma mudança do CorrerIA: o servidor faz, no toque
 };
 var SVG_DONE = desenhoSvg(icons.CHECK);
 var SVG_X = html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.X)}</svg>`;
 var SVG_MORE = html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.PLUS)}</svg>`;
 var SVG_UNDO = html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.ROTATE_CCW)}</svg>`;
 export var SVG_DONE_BTN = html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.CHECK)}</svg>`;
-function actionOk(a){ return !!(a && CHAT_ACTION[a.tipo] && (a.tipo === 'abrir' ? TITLES[a.tela] : typeof a.produto === 'string' && a.produto.trim().length > 1)); }
+function actionOk(a){ return !!(a && CHAT_ACTION[a.tipo] && (a.tipo === 'ferramenta' ? typeof a.ferramenta === 'string' && !!a.entrada && !!a.texto : a.tipo === 'abrir' ? TITLES[a.tela] : typeof a.produto === 'string' && a.produto.trim().length > 1)); }
 (function(){
   var c = readLocal(KEY_CHAT);
   CHAT.sairam = !!(c && c.sairam);
@@ -79,7 +80,7 @@ function storeChat(){
 // De um pedido comprido (a compra do mês), os botões à vista; os outros abrem no Ver mais, e o Fazer todas pega todos
 var ACTIONS_SHOWN = 6;
 function isPending(a){ return !a.feito && a.tipo !== 'abrir'; }
-function actionText(a, done){ return CHAT_ACTION[a.tipo][done ? 'feito' : 'faz'] + (a.tipo === 'abrir' ? TITLES[a.tela] : a.produto); }
+function actionText(a, done){ return a.tipo === 'ferramenta' ? a.texto :  CHAT_ACTION[a.tipo][done ? 'feito' : 'faz'] + (a.tipo === 'abrir' ? TITLES[a.tela] : a.produto); }
 function fmtChat(t){ return excerpts(String(t || '').replace(/^#+\s*/gm, ''), /\*\*([^*\n]+)\*\*|\n/g, function(m){ return m[1] ? html`<b>${m[1]}</b>` : html`<br>`; }); }
 // As telas que a resposta diz, cada uma com o Abrir (o open-path.js, igual em todos os apps, abre a tela, a aba e o cartão e mostra o lugar)
 export function screenMap(){
@@ -110,8 +111,8 @@ function renderChat(){
     var actions = arr(m.acoes), shown = m.todas ? actions.length : ACTIONS_SHOWN, more = actions.length - shown, pending = actions.filter(isPending).length;
     h = doMerge(h, html`<div class="chat-msg-body ai-mark">${m.texto ? html`<p>${fmtChat(m.texto)}</p>` : ''}${actions.length ? html`<div class="chat-msg-actions">${actions.slice(0, shown).map(function(a, j){
       var done = !!a.feito && a.tipo !== 'abrir';
-      return html`<button type="button" class="chat-msg-action" data-chat-m="${i}" data-chat-a="${j}" ?disabled=${done}><svg viewBox="0 0 24 24" aria-hidden="true">${
-        done ? SVG_DONE : CHAT_ACTION[a.tipo].ic}</svg><span>${actionText(a, done)}</span></button>`;
+      return html`<button type="button" class="chat-msg-action" data-chat-m="${i}" data-chat-a="${j}" ?disabled=${done || !!a.vai}><svg viewBox="0 0 24 24" aria-hidden="true">${
+        done ? SVG_DONE : CHAT_ACTION[a.tipo].ic}</svg><span>${actionText(a, done)}${a.tipo === 'ferramenta' ? html`<small>${a.vai ? 'Fazendo…' : a.disse || a.detalhe}</small>` : ''}</span></button>`;
     })}${more > 0 ? html`<button type="button" class="ghost big" data-chat-more="${i}"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.CHEVRON_DOWN)}</svg>Ver mais (${more})</button>` : ''}${
       pending > 1 ? html`<button type="button" class="ghost big" data-chat-all="${i}"><svg viewBox="0 0 24 24" aria-hidden="true">${SVG_DONE}</svg>Fazer todas (${pending})</button>` : ''}</div>` : ''}${chatScreens(m)}</div>`);
   });
@@ -405,7 +406,18 @@ $('chatSug').addEventListener('click', function(e){
 });
 export function itemFromList(name){ var k = norm(name); for (var i = 0; i < state.lista.length; i++) if (norm(state.lista[i].produto) === k) return i; return -1; }
 // together: no Fazer todas, quem grava, desenha e avisa uma vez só é o doAllChat
+/* A mudança que o servidor faz, pela mesma função do CorrerIA; a tela junta a configuração nova com o que ainda não foi salvo daqui */
+function doesTool(a){
+  if (MODE !== 'addon'){ toast('No Home Assistant, este botão faz a mudança.'); return false; }
+  a.vai = true;
+  fetch('api/chat', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({fazer:{ferramenta:a.ferramenta, entrada:a.entrada}})})
+    .then(function(r){ return read(r, 'Não consegui fazer. Tente de novo.'); })
+    .then(function(j){ a.feito = true; a.disse = j.texto; mergeWith(j.config); everything(); }, function(e){ a.disse = errorMsg(e); })
+    .then(function(){ delete a.vai; storeChat(); redrawInPlace(); });
+  return true;
+}
 function doChatAction(a, together){
+  if (a.tipo === 'ferramenta') return doesTool(a);
   var isDone = function(msg){ if (!together){ save(msg); renderAfterChat(); } return true; };
   if (a.tipo === 'abrir'){
     var openAt = function(){ goTo(a.tela); window.scrollTo(0, 0); };
@@ -442,6 +454,7 @@ function doAllChat(m){
   var every = arr(m && m.acoes).filter(isPending), made = 0, puts = 0, changed = 0;
   every.every(function(a){
     if (!doChatAction(a, true)) return a.tipo !== 'buscar' || itemFromList(a.produto) < 0;  // sem o CEP, nenhuma busca começa: o aviso sai uma vez
+    if (a.tipo === 'ferramenta') return true;  // o servidor responde depois, e o botão diz
     a.feito = true; made++;
     if (a.tipo === 'por_na_lista') puts++;
     if (a.tipo !== 'buscar') changed++;
@@ -474,6 +487,7 @@ $('chatMsgs').addEventListener('click', function(e){
   var b = e.target.closest('[data-chat-a]'); if (!b) return;
   var m = CHAT.msgs[Number(b.dataset.chatM)], a = m && arr(m.acoes)[Number(b.dataset.chatA)];
   if (!a || (a.feito && a.tipo !== 'abrir')) return;
+  if (a.tipo === 'ferramenta'){ doesTool(a); redrawInPlace(); return; }
   if (doChatAction(a)){ a.feito = true; storeChat(); redrawInPlace(); }
 });
 // microfone da conversa: o que você falar vira texto na caixa, para conferir antes de enviar

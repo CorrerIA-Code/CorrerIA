@@ -1,6 +1,6 @@
 {
  "name": "allergens",
- "updated": "2026-12-29",
+ "updated": "2027-01-02",
  "source": "https://www.gov.br/anvisa/pt-br/centraisdeconteudo/publicacoes/alimentos/perguntas-e-respostas-arquivos/rotulagem-de-alergenicos.pdf",
  "about": "O que a pessoa marca em Alergias: os alimentos que a Anvisa manda destacar no rótulo (RDC 727/2022), mais o glúten e a lactose. etiquetas: como o Open Food Facts chama; tem, costuma e sem: as palavras do nome do produto que dizem que ele tem, que costuma ter e que não tem.",
  "data": {
@@ -11,9 +11,9 @@
     "icone": "milk",
     "frase": "leite",
     "etiquetas": ["en:milk"],
-    "tem": "queijos?|mascarpone|mussarela|mucarela|parmesao|ricota|requeijao|iogurtes?|manteiga|nata|creme de leite|leite|leite condensado|doce de leite|chantilly|coalhada|cream cheese|whey|petit suisse",
+    "tem": "queijos?|cheddar|provolone|gorgonzola|brie|camembert|gouda|emmental|gruyere|catupiry|burrata|kefir|mascarpone|mussarela|mucarela|parmesao|ricota|requeijao|iogurtes?|manteiga|nata|creme de leite|leite|leite condensado|doce de leite|chantilly|coalhada|cream cheese|whey|petit suisse|cappuccinos?|capuccinos?|brigadeiros?|beijinhos?|bombom|bombons",
     "costuma": "chocolates?|achocolatado|sorvetes?|bolos?|biscoitos?|bolachas?|pudim|panetones?|panettones?|margarina",
-    "sem": "(?:sem|zero|0) leite|vegan[ao]s?|vegeta(?:l|is)|leite de (?:coco|soja|amendoas?|aveia|arroz|castanhas?)|bebida de|manteiga de (?:amendoim|cacau|karite)"
+    "sem": "(?:sem|zero|0) leite|vegan[ao]s?|vegeta(?:l|is)|leite de (?:coco|soja|amendoas?|aveia|arroz|castanhas?)|bebida de|manteiga de (?:amendoim|cacau|karite)|leite (?:de rosas|de limpeza|de magnesia|hidratante|corporal)"
    },
    {
     "id": "lactose",
@@ -21,9 +21,9 @@
     "icone": "milk-off",
     "frase": "lactose",
     "etiquetas": ["en:milk"],
-    "tem": "queijos?|mascarpone|mussarela|mucarela|parmesao|ricota|requeijao|iogurtes?|manteiga|nata|creme de leite|leite|leite condensado|doce de leite|chantilly|coalhada|cream cheese|whey|petit suisse",
+    "tem": "queijos?|cheddar|provolone|gorgonzola|brie|camembert|gouda|emmental|gruyere|catupiry|burrata|kefir|mascarpone|mussarela|mucarela|parmesao|ricota|requeijao|iogurtes?|manteiga|nata|creme de leite|leite|leite condensado|doce de leite|chantilly|coalhada|cream cheese|whey|petit suisse|cappuccinos?|capuccinos?|brigadeiros?|beijinhos?|bombom|bombons",
     "costuma": "chocolates?|achocolatado|sorvetes?|bolos?|biscoitos?|bolachas?|pudim|panetones?|panettones?",
-    "sem": "(?:sem|zero|0|baixa) lactose|lacfree|sem leite|vegan[ao]s?|vegeta(?:l|is)|leite de (?:coco|soja|amendoas?|aveia|arroz|castanhas?)|bebida de|manteiga de (?:amendoim|cacau|karite)"
+    "sem": "(?:sem|zero|0|baixa) lactose|lacfree|sem leite|vegan[ao]s?|vegeta(?:l|is)|leite de (?:coco|soja|amendoas?|aveia|arroz|castanhas?)|bebida de|manteiga de (?:amendoim|cacau|karite)|leite (?:de rosas|de limpeza|de magnesia|hidratante|corporal)"
    },
    {
     "id": "gluten",
@@ -41,7 +41,7 @@
     "icone": "egg",
     "frase": "ovo",
     "etiquetas": ["en:eggs"],
-    "tem": "ovos?(?! de pascoa)|maionese|omelete|gemas?|claras?",
+    "tem": "ovos?(?! de pascoa)|maionese|omelete|gemas?|claras?|gemadas?|quindi(?:m|ns)|fios de ovos",
     "costuma": "bolos?|panquecas?|pudim|panetones?|panettones?|massa fresca|suspiros?|merengues?",
     "sem": "sem ovos?|vegan[ao]s?|ovos? de (?:pascoa|chocolate)"
    },

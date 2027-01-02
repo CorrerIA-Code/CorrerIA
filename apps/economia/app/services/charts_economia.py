@@ -162,6 +162,11 @@ def expense(expenses, today, store_kind=None):
             "sinal": signal}
 
 
+def running_signal(g):
+    """O sinal do mês que ainda corre: o g["sinal"] é o do mês passado. Só é ruim quando o de agora já passou da média."""
+    return "ruim" if g["media"] and g["atual"] > g["media"] * (1 + BAD_EXPENSE / 100) else "neutro"
+
+
 def expense_text(g):
     current = g["meses"][-1]
     if g["pct"] is not None:
@@ -685,7 +690,7 @@ def indicators(d, with_charts=False):
     """Para a ferramenta `indicadores` (o formato do CorrerIA): {app, em, itens, mensal[, graficos]}."""
     g, p, e, r, c = d["gasto"], d["pago"], d["economia"], d["reposicao"], d.get("combustivel")
     items = [
-        {"id": "gasto_mes", "titulo": "Gasto no mês", "valor": round(g["atual"], 2), "unidade": "R$", "sinal": g["sinal"], "detalhe": expense_text(g)},
+        {"id": "gasto_mes", "titulo": "Gasto no mês", "valor": round(g["atual"], 2), "unidade": "R$", "sinal": running_signal(g), "detalhe": expense_text(g)},
         {"id": "pago_acima", "titulo": "Pago acima do menor preço (3 meses)", "valor": p["acima"], "unidade": "R$", "sinal": p["sinal"],
          "detalhe": paid_text(p)},
         {"id": "economia", "titulo": "Economia de verdade (3 meses)", "valor": e["v90"], "unidade": "R$", "sinal": e["sinal"], "detalhe": economy_text(e)},

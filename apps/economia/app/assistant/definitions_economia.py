@@ -259,8 +259,8 @@ CORRERIA_TOOLS = [
      "entrada": schema._obj({})},
     {"nome": "mudar_opcoes", "titulo": "Mudar opções", "grava": True, "apaga": False,
      "descricao": "Muda opções (só o que for mandado): cep, raio_km (1 a 100), tipos (as categorias de loja), a casa (adultos, criancas, "
-                  "bebes, cachorros, gatos), listas_prontas, itens_sem_preco, encartes, lojas_diretas, folhetos (os encartes postados no "
-                  "Instagram das lojas), remedios_do_cronologia e "
+                  "bebes, cachorros, gatos), listas_prontas, itens_sem_preco, encartes, lojas_diretas, folhetos (todos os encartes: os dos sites de folhetos e os que as lojas postam no "
+                  "Instagram; desligada, para os dois, e não há como parar só o Instagram: diga isso antes), remedios_do_cronologia e "
                   "consumiveis_do_inventario (a Reposição, e as compras que esses módulos pedem), reposicao_entra_sozinha (o que vence na Reposição entra na lista sozinho), hora_de_sair_do_cronologia (o trânsito até os compromissos, com a chave do TomTom ou do Google Places), receitas_do_memoria (os ingredientes de uma folha "
                   "do MemorIA vão para a lista), limite_do_mercado (o Roteiro diz se a compra cabe no Limite por mês do GerencIA), ja_tem_em_casa (a lista diz o que a casa já tem, pelo InventarIA), alergias_da_familia (a lista avisa o que alguém não pode comer, pelo CronologIA), remedio_mais_barato (a lista diz os genéricos do remédio e o preço máximo por lei, pela tabela da Anvisa), icms_do_remedio (o ICMS do remédio no estado da casa, em %, no lugar do da tabela; vazio, o da tabela), foto_do_que_compram (a lista e o Comprar agora mostram a foto e o preço da última compra), backup_sozinho (um backup por semana na pasta "
                   "share) e sensores; combustiveis: os que aparecem na tela "

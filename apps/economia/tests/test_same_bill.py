@@ -35,7 +35,7 @@ class SameBill(Scenario):
         # O primeiro preço é o de uma: um CorrerIA de antes lê a linha e não sabe de quantas é
         self.assertIn("- 3 × Café Lume: mais barato no Amazon, R$ 9,00 (Mercado Sol R$ 10,00); esse é o preço de cada uma, e as 3 unidades dão R$ 27,00",
                       self.S.use_tool("lista", {}, "Claude"))
-        self.assertIn("mais barato no Amazon por R$ 27,00 as 3 unidades (também Mercado Sol R$ 30,00)", self.S.chat_context("lista"))
+        self.assertIn(self.S.use_tool("lista", {}, "Claude"), self.S.chat_context("lista"))
         self.assertIn("3 unidades · R$ 27,00 ao todo · Amazon", self.S.use_tool("agora", {}, "Claude"))
         self.assertIn("Café Lume (na lista, 3 unidades), da busca de 02/11/2026: Amazon R$ 9,00 cada, R$ 27,00 as 3 unidades; "
                       "Mercado Sol R$ 10,00 cada, R$ 30,00 as 3 unidades.", self.S.use_tool("preco", {"produto": COFFEE}, "Claude"))
@@ -59,7 +59,7 @@ class SameBill(Scenario):
         i = self.prepared()[WING]
         self.assertEqual((i["mais_barato"]["loja"], i["economia"]), ("Mercado Sol", None), "a Loja B só tem um parecido")
         self.assertIn("Coxinha da asa: mais barato no Mercado Sol, R$ 20,00 (Loja B R$ 10,00 de um parecido)", self.S.use_tool("lista", {}, "Claude"))
-        self.assertIn("mais barato no Mercado Sol por R$ 20,00 (também Loja B R$ 10,00 de um parecido)", self.S.chat_context("lista"))
+        self.assertIn("mais barato no Mercado Sol, R$ 20,00 (Loja B R$ 10,00 de um parecido", self.S.chat_context("lista"))
         self.assertIn("Mercado Sol R$ 20,00; Loja B R$ 10,00 (é um parecido, não o produto da lista)", self.S.use_tool("preco", {"produto": WING}, "Claude"))
 
     def similar_at_the_wholesaler(self, **coffee):
@@ -97,7 +97,7 @@ class SameBill(Scenario):
         self.S.write_json(self.S.loose.SIMILAR, {"cafe lume": ["Atacado Norte", "Mercado Sol"]})
         self.assertIn("- Café Lume: mais barato no Atacado Norte, R$ 9,00 (Mercado Sol R$ 20,00 de um parecido); é um parecido: nenhuma loja tem o produto certo",
                       self.S.use_tool("lista", {}, "Claude"))
-        self.assertIn("só há um parecido, no Atacado Norte por R$ 9,00", self.S.chat_context("lista"))
+        self.assertIn("é um parecido: nenhuma loja tem o produto certo", self.S.chat_context("lista"))
         self.assertIn("R$ 9,00 · Atacado Norte · parecido", self.S.use_tool("agora", {}, "Claude"))
         self.S.write_json(self.S.DAY_PRICES, {"cafe lume": {"nome": COFFEE, "dias": {f"2026-10-0{d}": [20.0, "Mercado Sol"] for d in range(1, 6)}}})
         self.assertEqual(self.S.below_average(self.S.load_config())[0], [])

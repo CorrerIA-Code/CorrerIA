@@ -226,11 +226,11 @@ Studio (Dashboard › Usage; os créditos, em Billing), o Claude no Claude Conso
 
 `conversar` no `server.py`. A página manda as últimas mensagens, quantas couberem no pedido (a mensagem da IA leva junto
 "(Sugeri: …, feito)" com as ações e o que a pessoa fez) e a tela aberta. `chat_context` monta o que a IA vê: data e dia
-da semana, tela, casa (`describe_home`), clubes, a lista com o mais barato e as compras (`list_data`), o
+da semana, tela, casa (`describe_home`), clubes e, com o texto das próprias ferramentas do CorrerIA, a lista, o Roteiro e a Reposição; o
 histórico mais comprado fora da lista (15), as ofertas de maior desconto das lojas acompanhadas (`followed_networks`;
 15, ou 40 na tela Ofertas; sem as escondidas) e os cupons válidos (confirmados e os do usuário). A IA é sempre uma tarefa
 de IA (`conversation_ai`: a de fotos, a de busca ou a opção do add-on, só `ai_task.*`; sem nenhuma, a preferida do HA),
-nunca `conversation.*`. A resposta pedida é `{"resposta", "acoes"}`; texto solto também vale como resposta. As ações
+nunca `conversation.*`. Com o `ai/chat_tools.py`, a IA pode responder `{"consultar": [{ferramenta, entrada}]}`: as ferramentas de leitura respondem, e a pergunta vai de novo com isso (até 2 vezes); e sugerir `mudancas` com as de gravar, que o toque faz em `POST /api/chat {fazer}`. A resposta pedida é `{"resposta", "acoes"}`; texto solto também vale como resposta. As ações
 (`por_na_lista`, `tirar_da_lista`, `comprei`, `buscar`, `abrir`) passam por `valid_actions`: item da lista pelo nome
 normalizado (ou o único que contém o nome), produto novo só se não estiver na lista, tela que existe, sem repetidas.
 Todas as que a pessoa pediu entram (`MAX_CHAT_ACTIONS` é só proteção, e o que passa dela é dito na resposta); a página mostra as 6
@@ -618,7 +618,7 @@ O que se compra de tempos em tempos. Tudo na página (a configuração inteira v
 - **Opções › Reposição** (`renderRestockOptions`): as duas chaves, cada uma com a linha do estado (quantos itens, o que falta no
   outro app ou "não está nesta casa"). No exemplo (fora do add-on), uma casa inventada (`RESTOCK_EX`).
 - **CorrerIA**: as ferramentas `reposicao` (ler), `repor` (pôr ou mudar o intervalo: `item`, `a_cada`, `unidade` dias|semanas|meses) e `reposto` (a contagem recomeça hoje), com a mesma conta da página (`restock_next`). 1.108.0: `repor_dias` (`item`, `dias` de -365 a 365, sem o zero), o − e o + da linha: o intervalo de agora em dias (até a próxima vez) mais os dados, de 1 a 365, em `unidade: dia`, o `desde` igual. O **Começar do zero** apaga a `reposicao` e deixa o `repor` (`STAYS_ON_RESET`).
-- **Conversa**: o `chat_context` leva a Reposição (até `MAX_CHAT_RESTOCK` itens, o que está na hora primeiro), e as instruções levam a `AI_FAMILY` (os outros apps da casa: a IA só vê os dados daqui e diz em qual app está o resto; a mesma frase em todos os apps).
+- **Conversa**: o `chat_context` leva a Reposição (o texto da `economia_reposicao`), e as instruções levam a `AI_FAMILY` (os outros apps da casa: a IA só vê os dados daqui e diz em qual app está o resto; a mesma frase em todos os apps).
 - Testes: `tests/test_restocking.py`, `tests/test_correria.py` (as ferramentas) e `tests/e2e/ec_restocking.py`.
 
 ## <img src="icons/menu.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Mais: o menu

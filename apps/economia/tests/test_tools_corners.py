@@ -117,8 +117,8 @@ class History(Base):
 
     def test_the_whole_list(self):
         """Dois dias já bastam; na média não é abaixo dela, e a ordem é a do quanto caiu."""
-        self.assertTrue(self.read([12, 8], None).startswith("1 item da lista com histórico de preços; 1 abaixo da média hoje:\n- Café: R$ 8,00 (Sol), 20% abaixo da média"))
-        self.assertIn("; 0 abaixo da média hoje:", self.read([10, 10], None))
+        self.assertTrue(self.read([12, 8], None).startswith("1 item da lista com histórico de preços; 1 abaixo da média na última busca, de 02/06/2026:\n- Café: R$ 8,00 (Sol), 20% abaixo da média"))
+        self.assertIn("; 0 abaixo da média na última busca", self.read([10, 10], None))
         self.assertTrue(self.read([10], None).startswith("Nenhum item da lista tem 2 dias"))
         prices = {"cafe": [100, 80], "arroz": [2, 1]}  # o café caiu 11% da média (90), e o arroz, 33% (1,50)
         self.S.write_json(self.P.price_history.DAY_PRICES, {k: {"nome": k, "dias": {"2026-06-01": [a, ""], "2026-06-02": [b, ""]}} for k, (a, b) in prices.items()})

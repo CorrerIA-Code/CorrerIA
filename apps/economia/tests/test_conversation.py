@@ -93,7 +93,7 @@ class Conversation(Scenario):
         cfg["lista"][0]["qtd"] = 3
         S.write_config(cfg)
         name = S.name_of_item(cfg["lista"][0])
-        self.assertIn(f"- 3 × {name}; ", S.chat_context("lista"))
+        self.assertIn(f"- 3 × {name}: ", S.chat_context("lista"))
         self.assertIn(f"- 3 × {name}: ", S._tool_list({}, S.load_config(), S.read_json(S.OFFERS, {})))
 
     def test_o_contexto_da_tela_e_dos_dados(self):
@@ -105,17 +105,18 @@ class Conversation(Scenario):
         self.assertIn("Preços da última busca, de 01/11/2026.", t)
         self.assertIn("Casa: 2 adulto(s); 1 criança(s) e 0 bebê(s); pets: 1 gato; ninguém da casa come: lactose.", t)
         self.assertIn("Participa dos clubes de desconto: Mercado Lua.", t)
-        self.assertIn("Lista de compras (3 itens):", t)
+        self.assertIn(S.use_tool("lista", {}, "Conversa"), t)
         self.assertNotIn("Reposição", t, "sem nada na Reposição, nada sobre ela")
         # A Reposição (HOJE é 02/11/2026): o que está na hora primeiro
         cfg = S.load_config()
         cfg["reposicao"] = [{"id": "aaaa1", "nome": "Ração 15 kg", "cada": 30, "unidade": "dia", "desde": "2026-10-20"},
                             {"id": "bbbb2", "nome": "Filtro de água", "cada": 6, "unidade": "mes", "desde": "2026-04-30"}]
         r = S.chat_context("lista", cfg)
-        self.assertIn("Reposição, o que a casa compra de tempos em tempos (1 para repor):\n- Filtro de água: a cada 6 meses; na hora de repor, desde 30/10/2026\n- Ração 15 kg: a cada 30 dias; volta em 19/11/2026", r)
-        self.assertIn("- Café Pilão 500 g; mais barato no Mercado Sol por R$ 19,90 (também Mercado Lua R$ 21,50); comprado 2 vezes, "
-                      "a última em 19/10/2026, costuma comprar a cada 14 dias", t)
-        self.assertIn("- Leite integral; sem preço na última busca", t)
+        self.assertIn("- Filtro de água: a cada 6 meses; na hora de repor, desde 30/10/2026", r)
+        self.assertIn("- Ração 15 kg: a cada 30 dias; volta em 19/11/2026", r)
+        self.assertIn("- Café Pilão 500 g: mais barato no Mercado Sol, R$ 19,90 (Mercado Lua R$ 21,50)", t)
+        self.assertIn("comprado 2 vezes, a última em 19/10/2026, a cada 14 dias", t)
+        self.assertIn("- Leite integral: sem preço na última busca", t)
         self.assertIn("Já comprou e não está na lista: Papel higiênico 12 rolos (2x, a última em 01/10/2026); Sabonete (1x, a última em 01/08/2026).", t)
         self.assertNotIn("Nunca comprado", t, "do histórico, só o que já foi comprado")
         offers = t[t.index("Ofertas das lojas"):t.index("Cupons válidos")]
@@ -144,8 +145,7 @@ class Conversation(Scenario):
         self.assertEqual(item_list.count("- Produto "), 15, "fora da tela Ofertas, as 15 de maior desconto")
         self.assertIn("- Produto 50,", item_list)
         self.assertEqual(S.chat_context("ofertas").count("- Produto "), 40, "na tela Ofertas, 40")
-        self.assertEqual(item_list.count("- Item "), 80)
-        self.assertIn("- e mais 10 itens", item_list)
+        self.assertEqual(item_list.count("- Item "), 90, "a lista vai inteira")
         self.config(categorias=["mercados"], lista=[])
         self.offers({"categorias": []})
         empty = S.chat_context("lista")
@@ -154,18 +154,18 @@ class Conversation(Scenario):
         self.assertNotIn("Preços da última busca", empty)
 
     def test_lojas_totais_mais_precos_e_listas_prontas(self):
-        """A Conversa vê as lojas acompanhadas (com a distância), o total da lista em cada loja física (o Roteiro), até 6 preços por item e, com as
+        """A Conversa vê as lojas acompanhadas (com a distância), o total da lista em cada loja física (o Roteiro), os preços de cada item e, com as
         listas prontas ligadas, em qual lista está cada item."""
         S = self.S
         self.prepares(listas=[{"id": "sem", "nome": "Compra semanal"}], opcoes={"listas": True},
                      lista=[{"produto": "Café Pilão 500 g", "listas": ["sem"]}, {"produto": "Leite integral"}])
         t = S.chat_context("lista")
-        self.assertIn("Lojas acompanhadas: Mercado Sol (mercado, 1,0 km); Mercado Lua (mercado, 1,5 km).", t)
-        self.assertIn("Total da lista em cada loja física (os itens com preço nela, de 2;", t)
-        self.assertIn("- Mercado Sol: 1 item, R$ 19,90, R$ 0,80 a menos que a média", t)
-        self.assertIn("Listas prontas: Compra semanal.", t)
-        self.assertIn("- Café Pilão 500 g; em Compra semanal; mais barato no Mercado Sol", t)
-        self.assertIn("- Leite integral; sem lista;", t)
+        self.assertIn("Lojas acompanhadas: Mercado Sol (1,0 km); Mercado Lua (1,5 km).", t)
+        self.assertIn("Total da lista em cada loja física (de 2 itens;", t)
+        self.assertIn("- Mercado Sol: 1 item, R$ 19,90 (1 sem preço nela)", t)
+        self.assertIn("Listas prontas: Compra semanal", t)
+        self.assertIn("- Café Pilão 500 g: em Compra semanal; mais barato no Mercado Sol", t)
+        self.assertIn("- Leite integral: sem lista;", t)
         self.assertNotIn("Mercado Longe", t, "só as acompanhadas (a de longe fica fora do raio)")
 
     def test_a_ia_nao_ve_as_ofertas_que_a_tela_esconde(self):

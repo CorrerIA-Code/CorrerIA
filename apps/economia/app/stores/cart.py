@@ -45,6 +45,35 @@ def vtex_seller(key, cep):
 CART_MUTED = "O site da loja não respondeu. Tente de novo."
 
 
+def _days(due_date):
+    m = re.match(r"(\d+)", due_date or "")
+    return int(m[1]) if m else 0
+
+
+def _shipping(d, products, outside):
+    """(a entrega, a retirada, o que não é entregue). Cada item traz o seu frete: o do pedido é a soma. A retirada é num lugar só, que tenha todos."""
+    delivery, points, not_delivered, n = {"preco": 0.0, "prazo": ""}, {}, [], 0
+    for at, li in enumerate(x for x in d.get("logisticsInfo") or [] if isinstance(x, dict)):
+        index = money.integer(li.get("itemIndex")) if li.get("itemIndex") is not None else at
+        product = products[index or 0] if (index or 0) < len(products) else ""
+        if product in outside:
+            continue
+        n, best = n + 1, None
+        for s in (x for x in li.get("slas") or [] if isinstance(x, dict)):
+            one = {"preco": money._cents(s.get("price")) or 0.0, "prazo": text.clipped_text(s.get("shippingEstimate"), 12) or ""}
+            if s.get("deliveryChannel") == "pickup-in-point":
+                name = text.clipped_text(s.get("name") or s.get("id"), 60) or ""
+                points.setdefault(name, {})[at] = min([one, *([points[name][at]] if at in points.get(name, {}) else [])], key=lambda x: x["preco"])
+            elif best is None or one["preco"] < best["preco"]:
+                best = one
+        if best is None:
+            not_delivered.append(product)
+            continue
+        delivery = {"preco": round(delivery["preco"] + best["preco"], 2), "prazo": max(delivery["prazo"], best["prazo"], key=_days)}
+    everywhere = [{"preco": round(sum(x["preco"] for x in by.values()), 2), "prazo": max((x["prazo"] for x in by.values()), key=_days), "onde": name} for name, by in points.items() if len(by) == n]
+    return delivery if n > len(not_delivered) else None, min(everywhere, key=lambda x: x["preco"], default=None), not_delivered if n > len(not_delivered) else []
+
+
 def simulate_cart(cfg, rid, items):
     """{loja, itens: [{produto, quantidade, preco, de?, total, disponivel}], fora: [produtos], sem_produto: [produtos],
     subtotal, entrega: {preco, prazo}?, retirada: {preco, prazo, onde}?, frete_gratis?, promocoes: [nomes]} de uma
@@ -99,18 +128,7 @@ def simulate_cart(cfg, rid, items):
         rows.append(dict({"produto": prod, "quantidade": q, "preco": price, "total": round(price * q, 2), "disponivel": True},
                            **({"de": src} if src and src > price + 0.004 else {})))
     subtotal = round(sum(l["total"] for l in rows), 2)
-    delivery = pickup = None
-    for li in (d.get("logisticsInfo") or [])[:1]:
-        for s in li.get("slas") or [] if isinstance(li, dict) else []:
-            if not isinstance(s, dict):
-                continue
-            pr = money._cents(s.get("price")) or 0.0
-            due_date = text.clipped_text(s.get("shippingEstimate"), 12) or ""
-            if s.get("deliveryChannel") == "pickup-in-point":
-                if pickup is None or pr < pickup["preco"]:
-                    pickup = {"preco": pr, "prazo": due_date, "onde": text.clipped_text(s.get("name") or s.get("id"), 60) or ""}
-            elif delivery is None or pr < delivery["preco"]:
-                delivery = {"preco": pr, "prazo": due_date}
+    delivery, pickup, not_delivered = _shipping(d, [x[0] for x in request], outside)
     promos = [text.clipped_text(b.get("name"), 80) for b in ((d.get("ratesAndBenefitsData") or {}).get("rateAndBenefitsIdentifiers") or [])
               if isinstance(b, dict) and text.clipped_text(b.get("name"), 80)]
     free_of_charge = next((p for p in promos if text.norm(p).startswith("frete gratis")), None)
@@ -120,6 +138,8 @@ def simulate_cart(cfg, rid, items):
         out["entrega"] = delivery
     if pickup:
         out["retirada"] = pickup
+    if not_delivered:
+        out["sem_entrega"] = not_delivered
     if free_of_charge:
         out["frete_gratis"] = free_of_charge
     settings.log(f"carrinho {name}: {len(rows)} item(ns), R$ {subtotal:.2f}")

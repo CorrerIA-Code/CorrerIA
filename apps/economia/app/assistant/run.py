@@ -1,9 +1,11 @@
 """Que função responde a cada ferramenta."""
+import re
 import threading
 
 from ai import usage
 from assistant import definitions_economia as definitions, files as assistant_files, food_tools, fuel_tools, list_tools, option_tools, price_tools, restock_tools, store_tools
 from data import backup, config, files as data_files, versions
+from helpers import text_economia as text
 from integrations import inventory
 from services import at_home, fuel, list_sync, restock, tastes
 import settings
@@ -32,6 +34,29 @@ TOOL_IMPL = {"cep": store_tools._tool_cep, "carrinho": price_tools._tool_cart, "
              "reclame_aqui": store_tools._tool_complaints, "site_da_loja": store_tools._tool_site}
 
 
+YES, NO = {"true", "sim", "verdadeiro", "1", "ligar", "ligado"}, {"false", "nao", "falso", "0", "desligar", "desligado"}
+
+
+def _as_asked(name, field, kind, v):
+    """O valor no tipo que a ferramenta pede. Uma IA às vezes manda "true" ou uma lista de nomes: lido de qualquer jeito, o desfazer virava anotar."""
+    kinds = kind if isinstance(kind, list) else [kind]
+    if v is None or not kind or "object" in kinds:
+        return v
+    if "boolean" in kinds and isinstance(v, (str, int)) and not isinstance(v, bool):
+        said = text.norm(v)
+        if said in YES | NO:
+            return said in YES
+        if kinds == ["boolean"]:
+            raise schema.ToolError(f"{field}: true ou false.")
+    if "array" in kinds and isinstance(v, str):
+        return [x.strip() for x in re.split(r"[;\n]", v) if x.strip()]
+    if isinstance(v, (list, dict)) and "array" not in kinds:
+        if isinstance(v, list) and len(v) == 1 and isinstance(v[0], str):
+            return v[0]
+        raise schema.ToolError(f"{field}: um de cada vez. Chame economia_{name} uma vez para cada.")
+    return v
+
+
 def check_arguments(name, a):
     """Um campo que a ferramenta não tem é recusado, com os que valem, para a IA corrigir na hora: ignorado, ela diria que fez, e o campo se
     perderia."""
@@ -39,12 +64,14 @@ def check_arguments(name, a):
     leftover = sorted(str(k) for k in a if k not in fields)
     if leftover:
         raise schema.ToolError(f"Argumento desconhecido: {', '.join(leftover)}. Valem: {', '.join(fields) or 'nenhum'}.")
+    for k, v in a.items():
+        a[k] = _as_asked(name, k, fields[k].get("type"), v)
 
 
 def use_tool(name, arguments, client="CorrerIA", attachment=None, attachments=None):
     """Uma ferramenta chamada pelo CorrerIA. As de gravar mudam a lista com a revisão nova e entram no diário, para a página aberta com a
     revisão anterior juntar ao gravar."""
-    a = arguments if isinstance(arguments, dict) else {}
+    a = dict(arguments) if isinstance(arguments, dict) else {}
     check_arguments(name, a)
     if name == "ler_arquivo":
         return assistant_files.read_correria_file(a, attachment, attachments)
@@ -57,9 +84,9 @@ def use_tool(name, arguments, client="CorrerIA", attachment=None, attachments=No
         settings.log(f"CorrerIA ({client}): fazer_backup")
         return f"Backup salvo em share/economia/{b.get('nome') or b.get('arquivo') or ''}.".replace("/.", ".")
     if name == "buscar_agora":
-        text = price_tools.fetch_correria_now(a)
+        began = price_tools.fetch_correria_now(a)
         settings.log(f"CorrerIA ({client}): buscar_agora")
-        return text
+        return began
     write = next(f["grava"] for f in definitions.CORRERIA_TOOLS if f["nome"] == name)
     of = tastes.without_disliked(data_files.read_json(settings.OFFERS, {}) or {})  # A IA também nunca sugere um odiado
     if not write:

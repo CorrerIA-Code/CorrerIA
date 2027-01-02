@@ -177,10 +177,7 @@ class Tools(Scenario):
                      "lista": [{"produto": "Café Pilão 500 g", "precos": {i: 10 + n for n, i in enumerate(ids)}}]})
         t = self.uses("roteiro")
         self.assertEqual(sum(t.count(f"\n- Mercado {i[1:]}: 1 item") for i in ids), 18)
-        ctx = self.S.chat_context("lista")
-        self.assertIn("- Mercado 09: 1 item, R$ 19,00", ctx)
-        self.assertNotIn("- Mercado 10: 1 item", ctx)
-        self.assertIn("E mais 8 lojas, com o total no Roteiro.", ctx)
+        self.assertIn(t, self.S.chat_context("lista"), "a Conversa diz o mesmo, inteiro")
 
     def test_roteiro(self):
         """As lojas acompanhadas e o total da lista em cada loja física (a conta da melhor loja e do Roteiro)."""
@@ -219,7 +216,7 @@ class Tools(Scenario):
         self.assertIn("Total do que falta comprar em cada loja física (de 2 itens; 1 já comprado fora da conta; com a quantidade;", t)
         self.assertIn("- Mercado Sol: 1 item, R$ 5,00 (1 sem preço nela)", t)
         self.assertNotIn("Mercado Lua: ", t, "só o café tinha preço lá")
-        self.assertIn("Total do que falta comprar em cada loja física (os itens com preço nela, de 2;", S.chat_context("roteiro"), "a Conversa diz o mesmo")
+        self.assertIn("Total do que falta comprar em cada loja física (de 2 itens; 1 já comprado fora da conta;", S.chat_context("roteiro"), "a Conversa diz o mesmo")
         a = S.list_states()["sensor.economia_melhor_loja"]["attributes"]
         self.assertEqual((a["itens"], a["total"]), (2, 24.9), "o sensor, a lista toda")
         # a compra anotada pelo CorrerIA sai da conta na resposta seguinte, até não faltar nada
@@ -283,7 +280,7 @@ class Tools(Scenario):
         self.assertIn("São poucos dias para dizer se é promoção de verdade.", t)
         self.assertIn("Os últimos: 10/10 R$ 25,90; 20/10 R$ 23,90; 02/11 R$ 19,90.", t)
         t = self.uses("historico_precos")
-        self.assertEqual(t.splitlines()[0], "1 item da lista com histórico de preços; 1 abaixo da média hoje:")
+        self.assertEqual(t.splitlines()[0], "1 item da lista com histórico de preços; 1 abaixo da média na última busca, de 01/11/2026:")
         self.assertIn("- Café Pilão 500 g: R$ 19,90 (Mercado Sol), 14% abaixo da média de 3 dias (R$ 23,23); o menor foi R$ 19,90.", t)
         # o produto certo: a palavra inteira, e nunca um escolhido à toa entre dois
         week = {"2026-10-01": [9.0], "2026-10-08": [8.0]}
@@ -405,7 +402,7 @@ class Tools(Scenario):
         c = S.load_config()
         self.assertEqual((c["cep"], c["raio_km"], c["perfil"]["adultos"], c["perfil"]["pets"]["gato"], c["opcoes"]["listas"], c["sensores"]), ("01000-000", 5, 2, 1, True, True))
         for args, error in ((dict(cep="123"), "8 números"), (dict(raio_km=101), "de 1 a 100"), (dict(tipos=["bares"]), "pelo menos um"), (dict(bebes=-1), "de 0 a 20"),
-                           (dict(encartes="sim"), "true ou false"), (dict(remedios_do_cronologia=1), "true ou false"), (dict(sensores="x"), "true ou false"), ({}, "Nada a mudar")):
+                           (dict(encartes="talvez"), "true ou false"), (dict(remedios_do_cronologia=7), "true ou false"), (dict(sensores="x"), "true ou false"), ({}, "Nada a mudar")):
             with self.assertRaisesRegex(S.ToolError, error):
                 self.uses("mudar_opcoes", **args)
         with unittest.mock.patch.object(S, "publish_integration") as pub:
@@ -421,7 +418,7 @@ class Tools(Scenario):
         self.assertIn("backup sozinho ligado", self.uses("mudar_opcoes", backup_sozinho=True))
         self.assertNotIn("backup_auto", S.load_config()["opcoes"])
         with self.assertRaisesRegex(S.ToolError, "backup_sozinho: true ou false"):
-            self.uses("mudar_opcoes", backup_sozinho="sim")
+            self.uses("mudar_opcoes", backup_sozinho="talvez")
         self.uses("mudar_opcoes", tipos=["mercados", "online"])
         # Os mercados que entregam (a chave e a distância do Onde), que são lidos de novo, como na tela
         self.assertEqual((o["mercados_que_entregam"], o["distancia_entrega_km"]), (False, 15), "a casa do teste tem a chave desligada; a distância é a de sempre")
@@ -437,7 +434,7 @@ class Tools(Scenario):
             self.assertIn("que entregam desligados", self.uses("mudar_opcoes", mercados_que_entregam=False))
             n = json.loads(self.uses("opcoes"))
             self.assertEqual((n["mercados_que_entregam"], n["distancia_entrega_km"]), (False, 22.5), "desligados, a distância fica")
-            for args, error in ((dict(mercados_que_entregam="sim"), "true ou false"), (dict(distancia_entrega_km=5), "mais que os 5 km das lojas de perto, até 200"),
+            for args, error in ((dict(mercados_que_entregam="talvez"), "true ou false"), (dict(distancia_entrega_km=5), "mais que os 5 km das lojas de perto, até 200"),
                                (dict(distancia_entrega_km=201), "até 200"), (dict(distancia_entrega_km=True), "até 200")):
                 with self.assertRaisesRegex(S.ToolError, error):
                     self.uses("mudar_opcoes", **args)
@@ -506,9 +503,10 @@ class Tools(Scenario):
             self.uses("editar_lista", lista="Festa")
         with self.assertRaisesRegex(S.ToolError, "Lista não encontrada. As listas prontas: Festa"):
             self.uses("editar_lista", lista="Feira", apagar=True)
+        self.uses("nova_lista", nome="Padaria")
         self.assertEqual(self.uses("editar_lista", lista="festa", apagar=True), "Lista Festa apagada (os itens continuam na lista de compras).")
         c = S.load_config()
-        self.assertEqual((c["listas"], [i for i in c["lista"] if i.get("produto") == "Carvão"][0].get("listas")), ([], None))
+        self.assertEqual(([x["nome"] for x in c["listas"]], [i for i in c["lista"] if i.get("produto") == "Carvão"][0].get("listas")), (["Padaria"], None))
         # com mais de uma lista de nome parecido, pergunta qual: apagava a primeira
         for name in ("Feira da semana", "Feira orgânica"):
             self.uses("nova_lista", nome=name)
@@ -518,7 +516,7 @@ class Tools(Scenario):
         self.assertEqual(self.uses("editar_lista", lista="orgânica", apagar=True), "Lista Feira orgânica apagada (os itens continuam na lista de compras).")
         self.uses("nova_lista", nome="Feira")
         self.assertEqual(self.uses("editar_lista", lista="feira", apagar=True), "Lista Feira apagada (os itens continuam na lista de compras).", "o nome igual")
-        self.assertEqual([x["nome"] for x in S.load_config()["listas"]], ["Feira da semana"])
+        self.assertEqual([x["nome"] for x in S.load_config()["listas"]], ["Padaria", "Feira da semana"])
         # backup
         with unittest.mock.patch.object(S, "create_backup"), unittest.mock.patch.object(S, "list_backups", return_value=[{"nome": "economia-20261102-090000.zip"}]):
             self.assertEqual(self.uses("fazer_backup"), "Backup salvo em share/economia/economia-20261102-090000.zip.")

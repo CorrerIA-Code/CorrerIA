@@ -157,6 +157,7 @@ function htmlCart(j){
   if (j.retirada) fr.push('Retirar' + (j.retirada.onde ? ' (' + j.retirada.onde + ')' : '') + ': ' + (j.retirada.preco ? brl.format(j.retirada.preco) : 'grátis'));
   if (j.entrega) fr.push('Entregar: ' + (j.entrega.preco ? brl.format(j.entrega.preco) + ', total de ' + brl.format(tot + j.entrega.preco) : 'grátis'));
   h = doMerge(h, fr.length ? html`<p class="hint">${fr.join(' · ')}</p>` : '');
+  h = doMerge(h, arr(j.sem_entrega).length ? html`<p class="hint">Não entrega no seu endereço: ${j.sem_entrega.join(', ')}.</p>` : '');
   h = doMerge(h, j.frete_gratis ? html`<p class="hint">${j.frete_gratis}.</p>` : '');
   h = doMerge(h, arr(j.promocoes).length ? html`<p class="hint">Promoções no carrinho: ${j.promocoes.join('; ')}.</p>` : '');
   h = doMerge(h, arr(j.fora).length ? html`<p class="hint">Fora do estoque agora: ${j.fora.join(', ')}.</p>` : '');

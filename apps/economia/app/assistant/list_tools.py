@@ -25,10 +25,8 @@ def _tool_list(a, cfg, of):
     pace = price_history.home_write_offs(cfg)
     medicines = generics.generics(allergy._allerg_items(cfg.get("lista") or []), cfg, of)["itens"]
     missing = restock.left_to_buy(cfg)
-    if not items:
-        return "A lista de compras está vazia."
     searched = dates.day_of(generated)
-    rows = [f"Lista de compras ({len(items)} itens)." + (f" Preços da última busca, de {dates.br_date(searched)}." if searched else "")]
+    rows = ["A lista de compras está vazia."] if not items else [f"Lista de compras ({len(items)} itens)." + (f" Preços da última busca, de {dates.br_date(searched)}." if searched else "")]
     # Com as listas prontas ligadas, em qual lista está cada item (sempre há uma lista padrão)
     ready = {x["id"]: str(x["nome"]) for x in cfg.get("listas") or [] if isinstance(x, dict) and x.get("id") and x.get("nome")} \
         if (cfg.get("opcoes") or {}).get("listas") is True else None
@@ -36,6 +34,8 @@ def _tool_list(a, cfg, of):
         pad = config.default_list(cfg)
         names_p = [f"{n} (padrão)" if pad and lid == pad["id"] else n for lid, n in ready.items()]
         rows.append("Listas prontas: " + (", ".join(names_p) + "." if names_p else "nenhuma. Crie uma com economia_nova_lista."))
+    if not items:
+        return "\n".join(rows)
     for i in items:
         parts = []
         if ready is not None:
@@ -374,6 +374,8 @@ def _tool_edit_list(a, cfg, of):
         raise schema.ToolError("Lista não encontrada. As listas prontas: " + (", ".join(x.get("nome") or "" for x in all_lists) or "nenhuma") + ".")
     args = {"lista": target["id"]}
     if a.get("apagar") is True:
+        if len(all_lists) == 1:  # sem nenhuma, nada mais entraria na lista: a tela também recusa
+            raise schema.ToolError(f"{target.get('nome')} é a única lista pronta e não dá para apagar. Para não usar listas prontas, desligue a opção (economia_mudar_opcoes, listas_prontas).")
         cfg["listas"] = [x for x in cfg.get("listas") or [] if not (isinstance(x, dict) and x.get("id") == target["id"])]
         for it in cfg.get("lista") or []:
             if isinstance(it, dict) and target["id"] in (it.get("listas") or []):

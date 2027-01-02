@@ -34,36 +34,27 @@ class Told(Base):
         row = lambda n, cat, km: {"nome": n, "tipo": cat, "cat": cat, "dist": km, "loja": True, "regional": False}  # noqa: E731
         info = {**{f"o{i}": row(f"Web {i}", "online", None) for i in range(online)}, **{f"m{i}": row(f"Loja {i}", "mercados", 1) for i in range(stores)}}
         self.swap(self.C.export, "followed_networks", lambda cfg, of: (info, lambda r: r in info))
-        self.swap(self.C.offers, "totals_by_store", lambda cfg, of, only_missing: ([(f"m{i}", {"itens": 1, "total": 10, "economia": 0}) for i in range(totals)], 0, {"lojas": [], "linhas": [], "fora": [], "sem_preco": [], "total": 0}, info))
+        self.swap(self.C.store_tools.offers, "totals_by_store", lambda cfg, of, only_missing: ([(f"m{i}", {"itens": 1, "total": 10, "economia": 0}) for i in range(totals)], 0, {"lojas": [], "linhas": [], "fora": [], "sem_preco": [], "total": 0}, info))
         self.swap(self.C.tastes, "home_tastes", lambda cfg=None: {"amados": [{"nome": f"Doce {i}"} for i in range(loved)], "odiados": []})
         return self.C.chat_context("lista", cfg, {})
 
-    def test_the_stores(self):
-        self.assertIn("Lojas acompanhadas: Loja 0 (mercados, 1 km); Web 0 (online).", self.told(stores=1, online=1), "a do bairro antes da online")
-        self.assertNotIn("; e mais", self.told(stores=30))
-        self.assertIn("; e mais 1.", self.told(stores=31))
-
-    def test_the_totals(self):
-        self.assertNotIn("no Roteiro", self.told(stores=12, totals=10))
-        self.assertIn("E mais 1 loja, com o total no Roteiro.", self.told(stores=12, totals=11))
-        self.assertIn("E mais 2 lojas, com o total no Roteiro.", self.told(stores=12, totals=12))
+    def test_the_trip_comes_from_the_tool(self):
+        self.assertIn("Lojas acompanhadas: Loja 0 (1 km).", self.told(stores=1))
+        self.assertIn("Roteiro recomendado", self.told(stores=12, totals=12))
 
     def test_the_ready_lists(self):
         two = [{"id": "a", "nome": "Semanal", "padrao": True}, {"id": "b", "nome": "Festa"}, {"nome": "Sem id"}, "estragada"]
         self.assertIn("Listas prontas: Semanal (padrão), Festa.", self.told(opcoes={"listas": True}, listas=two))
-        self.assertIn("Listas prontas: Semanal.", self.told(opcoes={"listas": True}, listas=two[:1]))
+        self.assertIn("Listas prontas: Semanal (padrão).", self.told(opcoes={"listas": True}, listas=two[:1]))
 
     def test_what_they_love(self):
         most = self.C.MAX_CHAT_LOVED
         self.assertNotIn("; e mais", self.told(loved=most))
         self.assertIn("; e mais 1.", self.told(loved=most + 1))
 
-    def test_the_list(self):
-        most = self.C.MAX_CHAT_ITEMS
-        names = [{"produto": f"Item{i}"} for i in range(most + 1)]
-        self.assertNotIn("- e mais", self.told(lista=names[:most]))
-        self.assertIn("- e mais 1 itens", self.told(lista=names))
-        self.assertIn("\n- 2 × Café", self.told(lista=[{"produto": "Café", "qtd": 2}]))
+    def test_the_list_goes_whole(self):
+        said = self.told(lista=[{"produto": f"Item{i}"} for i in range(120)] + [{"produto": "Café", "qtd": 2}])
+        self.assertEqual((said.count("\n- Item"), "\n- 2 × Café" in said), (120, True))
 
     def test_what_was_bought_before(self):
         most = self.C.MAX_CHAT_HIST
@@ -77,12 +68,9 @@ class Told(Base):
         self.assertIn("\nCupons válidos:\n", self.told(cupons_meus=mine[:most]))
         self.assertIn(f"\nCupons válidos ({most + 1}):\n", self.told(cupons_meus=mine))
 
-    def test_what_to_buy_again(self):
-        most = self.C.MAX_CHAT_RESTOCK
-        reps = [{"id": f"r{i}", "nome": f"Coisa{i}", "cada": 1, "unidade": "mes", "desde": TODAY} for i in range(most + 1)]
-        self.swap(self.C.restock, "restock_items", lambda cfg: reps[:self.count])
-        for self.count, more in ((most, False), (most + 1, True)):
-            self.assertEqual("\n- e mais 1" in self.told(), more)
+    def test_what_to_buy_again_goes_whole(self):
+        reps = [{"id": f"r{i}", "nome": f"Coisa{i}", "cada": 1, "unidade": "mes", "desde": TODAY} for i in range(60)]
+        self.assertEqual(self.told(reposicao=reps).count("- Coisa"), 60)
 
 
 class Talking(Base):
@@ -128,7 +116,7 @@ class Talking(Base):
         self.swap(self.C, "MAX_CHAT_ACTIONS", 2)
         self.swap(self.C.options, "is_ai_enabled", lambda cfg=None: True)
         self.swap(self.C, "chat_context", lambda *a: "")
-        for count, said in ((2, "Pronto"), (3, "Pronto\n(Mais 1 ficam para depois: peça de novo.)")):
+        for count, said in ((2, "Pronto"), (3, "Pronto\n(Mais 1 fica para depois: peça de novo.)")):
             self.swap(self.C.requests, "call_ai_task", lambda *a, count=count, **k: {"resposta": "Pronto", "acoes": [{"tipo": "por_na_lista", "produto": f"Item {i}"} for i in range(count)]})
             got = self.C.talk({"mensagens": [{"de": "eu", "texto": "Põe na lista"}]})
             self.assertEqual((got["resposta"], len(got["acoes"])), (said, 2))

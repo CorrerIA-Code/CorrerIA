@@ -41,9 +41,9 @@ A conversa fica guardada no {{nome}}, inteira. A janela abre nas últimas mensag
 
 Ela responde, mas não muda o inventário. A conversa fica até fechar o {{nome}}; **Nova conversa** começa outra.
 ###### Só: EconomIA
-**O que ela vê**: a data, a tela, quem mora na casa, a sua lista com os preços da última busca, o que você mais compra, as ofertas e os cupons das lojas que você acompanha. Pergunte «onde a compra fica mais barata?» ou «tem cupom bom agora?».
+**O que ela vê**: a data, a tela, quem mora na casa, a sua lista inteira com os preços e o que já foi comprado, o Roteiro, a Reposição, as ofertas e os cupons das lojas que você acompanha. O que falta ela procura no próprio {{nome}} antes de responder: o gasto do mês, o preço de costume, os outros tamanhos. Pergunte «onde a compra fica mais barata?», «quanto eu gasto por mês?» ou «tem cupom bom agora?».
 
-**O que ela faz**: nada sozinha. Ela sugere ações em botões: **Pôr na lista**, **Tirar da lista**, **Comprei hoje**, **Buscar o preço** e **Abrir** uma tela. Só acontece quando você toca, e o botão fica marcado. Peça quantos produtos quiser de uma vez: os 6 primeiros aparecem logo, os outros no **Ver mais**, e o **Fazer todas** põe todos de uma vez.
+**O que ela faz**: nada sozinha. Ela sugere ações em botões: **Pôr na lista**, **Tirar da lista**, **Comprei hoje**, **Buscar o preço** e **Abrir** uma tela. O resto que a tela faz ela também sugere: «são dois leites», «paguei R$ 18 no café», «a ração é a cada 40 dias». Embaixo do botão está o que vai mudar. Só acontece quando você toca, e o botão fica marcado. Peça quantos produtos quiser de uma vez: os 6 primeiros aparecem logo, os outros no **Ver mais**, e o **Fazer todas** põe todos de uma vez.
 
 **Vale a pena?**, em cada oferta, abre a Conversa e pede uma avaliação do produto. A IA de pesquisar procura a nota, as avaliações de quem comprou, as reclamações e o preço de costume. A resposta começa pelo veredito: Vale a pena, Depende ou Não vale.
 

@@ -246,12 +246,14 @@ def _tool_price_history(a, cfg, of):
             findings.append(((days[-1][1] - media) / media if media else 0, hist[k]["nome"], days, smaller, media))
     if not findings:
         return "Nenhum item da lista tem 2 dias de preço guardado. O EconomIA guarda o menor preço de cada item a cada busca, desde a versão 1.58.0."
-    findings.sort(key=lambda x: (x[0], x[1]))
-    below = sum(1 for x in findings if round(x[0] * 100) < 0)
-    rows = [f"{len(findings)} {'item' if len(findings) == 1 else 'itens'} da lista com histórico de preços; {below} abaixo da média hoje:"]
-    for _, name, days, smaller, media in findings[:20]:
+    searched = dates.day_of(of.get("gerado_em")) or max(x[2][-1][0] for x in findings)
+    findings.sort(key=lambda x: (x[2][-1][0] < searched, x[0], x[1]))  # o preço de outro dia vem depois, com o dia dele
+    below = sum(1 for x in findings if round(x[0] * 100) < 0 and x[2][-1][0] >= searched)
+    rows = [f"{len(findings)} {'item' if len(findings) == 1 else 'itens'} da lista com histórico de preços; {below} abaixo da média na última busca, de {dates.br_date(searched)}:"]
+    for _, name, days, smaller, media in findings:
         last = days[-1]
-        rows.append(f"- {name}: {money.br_price(last[1])}" + (f" ({last[2]})" if last[2] else "") + f", {price_history._contra_media(last[1], media)} de {len(days)} dias ({money.br_price(media)}); o menor foi {money.br_price(smaller[1])}.")
+        rows.append(f"- {name}: {money.br_price(last[1])}" + (f" ({last[2]})" if last[2] else "") + (f", visto pela última vez em {dates.br_date(last[0])}, não é o preço de agora" if last[0] < searched else "")
+                    + f", {price_history._contra_media(last[1], media)} de {len(days)} dias ({money.br_price(media)}); o menor foi {money.br_price(smaller[1])}.")
     return "\n".join(rows)
 
 
