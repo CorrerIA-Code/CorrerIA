@@ -1886,6 +1886,17 @@ Testes: `test_official_tables` e `ec_tables`; os do robô, em `shared/tests/test
 
 Testes: `test_cmed` e `ec_generic_drugs`, com a planilha e a página de mentira da `tests/fake_cmed.py`.
 
+## <img src="icons/lightbulb.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;O que a casa pagou, onde costuma, quanto rende, as trocas e o que estraga
+
+Cada conta tem uma só regra, no servidor e na tela, e um teste que compara as duas em casas sorteadas.
+
+- **O pago**: `paid_here.py` lê o `pagos.json`, o último de cada loja. O `Prices.ranked` põe a linha (`pago`: o dia) na loja da rua, acompanhada e do setor do item, que a busca não trouxe. O valor já é o do caixa: sem desconto nem cupom por cima. Com mais de 30 dias, `a_parte: "pago_antes"`; com mais de um ano, ou na compra de outra embalagem (`levou` com `x`), nada. A página recebe em `pago_antes[nome].lojas`.
+- **O costume**: `usual_store.py` conta os dias do `precos_dia.json` em 90 dias; precisa de 4 dias e de mais da metade. No `itinerary`, `costuma` é `{loja: [(item, {loja, vezes, de})]}`, que pode trazer uma parada que não está no `lojas`.
+- **Quanto rende**: `matching/yields.py`. Num pacote com vários, só com «cada» no nome. O `bestSize` troca o tamanho pelo que rende quando todas as opções dizem (o real fica no `qr`).
+- **As trocas**: `swaps.py`. O pacote do similar tem de 80% a 130% do que se vai comprar. O `POST /api/buscar-itens` com `similares: true` traz os similares sem ligar a chave de cada item (`state.SIMILARS_ASKED`, por uma hora).
+- **Qual sai mais em conta?**: `shelf_price.py`, sem ler nada da casa.
+- **O que estraga, a ração e a época**: as tabelas `food-storage`, `dog-food` e `produce-season`, pela `GET /api/cuidados`, com as que vieram no módulo até ela responder. No `bestSize`, o prazo é o menor entre o do tipo e o do estoque. O item guarda `congela` e `estragou: {em, q, un}`; a casa, `cotidiano.dura` e `perfil.caes`. O primeiro saco de ração entra no `running_out` antes de haver um ritmo. «Fora da época» pede menos de 7 meses no ano e a falta em três meses seguidos.
+
 ## <img src="icons/users.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Quem abre este módulo
 
 - **`shared/python/access_control.py`** (o `shared/node/access.js` faz o mesmo nos três em Node): `Access.bar(headers, ip)` diz se a pessoa do `X-Remote-User-Id` abre. O `_is_allowed()` pergunta em cada pedido da tela. Quem não abre recebe a página do aviso no `/` e `{erro, codigo: "sem_acesso"}` no resto, com 403.
