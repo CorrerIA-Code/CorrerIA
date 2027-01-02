@@ -21,9 +21,10 @@ window.fetch = function(u, o){
 // a resposta do app. Sem o erro dele (um envio grande demais para antes de chegar ao app), a frase de cada lugar. A página que o Home Assistant
 // responde enquanto o app reinicia (502 a 504) é falta de conexão
 export function read(r, sentence){
-  return r.json().catch(function(){ return {}; }).then(function(j){
+  var isPage = false;
+  return r.json().catch(function(){ isPage = true; return {}; }).then(function(j){
     if (r.ok) return j;
-    throw !j.erro && (r.status >= 502 && r.status <= 504 || r.status === 401 || r.status === 403) ? new TypeError('sem o app') : Object.assign(new Error(j.erro || sentence), {status:r.status, resposta:j});
+    throw isPage && (r.status >= 502 && r.status <= 504 || r.status === 401 || r.status === 403) ? new TypeError('sem o app') : Object.assign(new Error(j.erro || sentence), {status:r.status, resposta:j});
   });
 }
 /* Um pedido e a resposta dele, já lida. `sentence` é o que a pessoa lê quando o servidor recusa sem dizer por quê (o read); sem ela, a recusa volta como

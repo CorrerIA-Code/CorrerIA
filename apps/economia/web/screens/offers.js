@@ -324,7 +324,7 @@ function compare(id){
       COMPARING[id] = j.fila ? 'fila' : 'buscando'; renderDeals();
       toast(j.fila ? 'Na fila: começa quando a busca de agora terminar.' : 'Procurando nas outras lojas. Leva cerca de 1 minuto.'); followSearch(false);
     })
-    .catch(function(e){ release(); showSearch({erro:errorMsg(e)}); if (e.status) toast(e.message); });
+    .catch(function(e){ release(); showSearch({erro:errorMsg(e)}); if (e.resposta) toast(e.message); });
 }
 // A loja da internet do Comparar preço abre a janela dela: o preço, a nota no Reclame Aqui (o servidor pergunta ao SerpApi e guarda por 30 dias) e o
 // Abrir na loja. E, primeiro, desde quando o site existe, que não pede chave: sem a do SerpApi, só ele

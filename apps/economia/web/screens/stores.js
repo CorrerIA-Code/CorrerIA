@@ -336,7 +336,7 @@ function testaLoja(cid, rid){
       if (msg) toast(msg);
     }).catch(function(){ renderStores(); if (msg) toast(msg); });
   };
-  sendJson('api/lojas-mapa/testar-loja', {categoria:cid, rede:rid}, 'Não consegui testar agora. Tente de novo.')
+  sendJson('api/lojas-mapa/testar-loja', {categoria:cid, rede:rid}, '')
     .then(function(){
       var waits = function(n){
         getJson('api/lojas-mapa/teste').then(function(t){
@@ -346,7 +346,7 @@ function testaLoja(cid, rid){
       };
       waits(0);
     })
-    .catch(function(e){ TESTING = null; renderStores(); toast((e.resposta || {}).msg || errorMsg(e)); });
+    .catch(function(e){ TESTING = null; renderStores(); toast(e.resposta ? e.resposta.msg || 'Não consegui testar agora. Tente de novo.' : errorMsg(e)); });
 }
 // parte: 'falta' só o selo (à vista, quando falta fonte); 'det' o resto (o exemplo do teste e a próxima busca)
 function sourceHtml(l, cid, c, part){

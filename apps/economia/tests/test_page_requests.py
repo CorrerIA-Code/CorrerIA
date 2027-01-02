@@ -32,6 +32,7 @@ class PageRequests(unittest.TestCase):
         call = "sendJson('api/x', {}, 'Não consegui salvar. Tente de novo.')"
         self.assertEqual(asks(call, answer(400, {"erro": "CEP inválido."}))[1], "falha: CEP inválido.")
         self.assertEqual(asks(call, answer(500, {}))[1], "falha: Não consegui salvar. Tente de novo.")
+        self.assertEqual(asks(call, answer(502, {}))[1], "falha: Não consegui salvar. Tente de novo.", "o app respondeu: não é a página do Home Assistant")
         self.assertEqual(asks(call, answer(413, None))[1], "falha: Não consegui salvar. Tente de novo.")
         for reply in (answer(502, None), "Promise.reject(new TypeError('Failed to fetch'))"):  # o texto em inglês do navegador nunca aparece
             said = asks(call, reply)[1]
