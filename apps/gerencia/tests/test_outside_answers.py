@@ -128,7 +128,8 @@ class Light(unittest.TestCase):
     def test_what_the_ai_said_of_the_price(self):
         answer, kept = {"preco_kwh": 0.98, "bandeira": "verde", "como": "com os impostos", "distribuidora": "Luz do Sol", "fonte": "http://sem-cadeado"}, []
         with mock.patch.object(energy.settings, "IA_MOCK", False), mock.patch.object(energy.requests, "ai_research", lambda *a: False), mock.patch.object(energy.requests, "ai_call", lambda *a, **k: {"service_response": {"data": answer}}), \
-                mock.patch.object(energy, "_energy_read", dict), mock.patch.object(energy, "_energy_write", kept.append), mock.patch.object(energy, "energy_state", lambda: {}):
+                mock.patch.object(energy, "_energy_read", dict), mock.patch.object(energy, "_energy_write", kept.append), mock.patch.object(energy, "energy_state", lambda: {}), \
+                mock.patch.object(energy.usage, "is_ai_enabled", lambda d: True):
             energy.energy_fetch_price("Campinas, SP")
         self.assertEqual({k: kept[0]["tarifa"][k] for k in ("distribuidora", "bandeira", "como", "fonte")}, {"distribuidora": "Luz do Sol", "bandeira": "verde", "como": "com os impostos", "fonte": ""})
 
