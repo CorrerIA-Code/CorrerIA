@@ -1,6 +1,6 @@
 /* As marcas. */
 import { reloads } from "../api/search.js";
-import { errorMsg, toast } from "../api/server.js";
+import { errorMsg, toast, getJson, sendJson } from "../api/server.js";
 import { shortWhen } from "../components/ai-usage.js";
 import { drawIcon } from "../components/icons.js";
 import { TASTE_UNDO, ICO_LOVE, ICO_HATE, BRANDS_DLG, setTASTEUNDO } from "../components/nav.js";
@@ -32,7 +32,7 @@ export function followsBrands(){
 function readBrands(){
   var m = BRANDS_DLG;
   if (!m) return;
-  fetch('api/marcas?item=' + encodeURIComponent(m.item) + (m.troca ? '&genericos_de=' + encodeURIComponent(m.troca.produto) : ''), {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(j){
+  getJson('api/marcas?item=' + encodeURIComponent(m.item) + (m.troca ? '&genericos_de=' + encodeURIComponent(m.troca.produto) : '')).then(function(j){
     if (BRANDS_DLG !== m || !j || j.erro) return;
     m.dado = whileWaitingBrands(j); renderBrands(); followsBrands();
   }).catch(function(){ followsBrands(); });
@@ -116,8 +116,7 @@ export function marksClick(e){
   if ((b = e.target.closest('[data-marca-esc]'))){ chooseBrand(m, rowOf(m, b.dataset.marcaEsc), b); return; }
   if (!(b = e.target.closest('[data-marcas]')) || b.disabled) return;
   travar(b);
-  fetch('api/marcas', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({item:m.item, de_novo:true, genericos_de:m.troca ? m.troca.produto : ''})})
-    .then(function(r){ return r.json().then(function(j){ if (!r.ok) throw new Error(j.erro || 'Não consegui começar a busca. Tente de novo.'); return j; }); })
+  sendJson('api/marcas', {item:m.item, de_novo:true, genericos_de:m.troca ? m.troca.produto : ''}, 'Não consegui começar a busca. Tente de novo.')
     .then(function(j){ if (BRANDS_DLG === m){ m.dado = j; renderBrands(); followsBrands(); } })
     .catch(function(err){ b.disabled = false; toast(errorMsg(err)); });
 }
@@ -128,8 +127,7 @@ function chooseBrand(m, l, b){
   if (itemFromList(leaves) < 0){ toast('"' + leaves + '" não está mais na lista.'); return; }
   if (norm(l.nome) !== norm(leaves) && itemFromList(l.nome) >= 0){ toast('"' + l.nome + '" já está na lista'); return; }
   travar(b);
-  fetch('api/marcas/escolher', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({item:m.item, chave:l.chave})})
-    .then(function(r){ return r.json().then(function(j){ if (!r.ok) throw new Error(j.erro || 'Não consegui guardar a escolha. Tente de novo.'); return j; }); })
+  sendJson('api/marcas/escolher', {item:m.item, chave:l.chave}, 'Não consegui guardar a escolha. Tente de novo.')
     .then(function(j){
       var i = itemFromList(leaves);
       if (i < 0) return;
@@ -148,8 +146,7 @@ function chooseBrand(m, l, b){
 }
 // o Amar e o Odiar: gravam no InventarIA (pelo servidor); a lista se reordena na hora; o Desfazer manda o de antes
 function postTaste(body){
-  return fetch('api/gostos', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)})
-    .then(function(r){ return r.json().then(function(j){ if (!r.ok) throw new Error(j.erro || 'O InventarIA não respondeu. Tente de novo.'); return j; }); })
+  return sendJson('api/gostos', body, 'O InventarIA não respondeu. Tente de novo.')
     .then(function(j){ setTASTESPG(Object.assign({}, j.gostos, {ligados:true})); setTASTESAT(Date.now()); readBrands(); renderRating(); reloads(true); return j; });
 }
 export function brandTaste(l, g, b){

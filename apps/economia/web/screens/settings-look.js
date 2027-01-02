@@ -1,8 +1,8 @@
 /* Configurações › Aparência. */
+import { $ } from "../core/boot.js";
 import { renderFoodPeople } from "./food-people.js";
 import { renderDueDate } from "../components/custom-field.js";
 import { IC_PICK, IC_TAG, icPick, drawIcon } from "../components/icons.js";
-import { $ } from "../core/boot.js";
 import { writeColor } from "../core/navigation.js";
 import { D, DAYS, INTERESTS, NEVER, PETS, LABEL_TAG, cap, describePets, state, petsTotal, ui } from "../core/state.js";
 import { applyColor, appliesTheme, currentColor, dayColorOn, saveUI, setColorDay } from "../core/theme.js";

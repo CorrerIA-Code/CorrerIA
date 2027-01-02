@@ -1,5 +1,5 @@
 /* As chaves e os testes dos serviços de fora. */
-import { errorMsg, read, noHA, toast } from "../api/server.js";
+import { errorMsg, noHA, toast, getJson, sendJson, noResponseTxt } from "../api/server.js";
 import { enableDueDate, comma } from "../components/custom-field.js";
 import { drawIcon } from "../components/icons.js";
 import { CFG_Q, applySearchCfg } from "../components/search-box.js";
@@ -13,7 +13,7 @@ import * as icons from "../shared/icon-set.js";
 import { draw, html, nothing } from "../shared/lit.js";
 import { renderSemantic } from "./ai-settings.js";
 import { GR, renderCharts } from "./charts.js";
-import { noResponseTxt, tryHere } from "./fuel.js";
+import { tryHere } from "./fuel.js";
 import { renderDayCap, renderGoogleLimits, renderTomTomLimits } from "./google-limits.js";
 import { joinWithAnd } from "./lists.js";
 import { renderDeals } from "./offers.js";
@@ -86,15 +86,12 @@ function putInteg(name, v){ var n = {}; n[name] = v; INTEG = Object.assign({}, I
 // grava as chaves de um serviço e segue (pronto) com a resposta; o erro fica no estado dele
 function saveInteg(st, name, body, isReady){
   var x = {}; x[name] = body;
-  fetch('api/integracoes', {method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify(x)})
-    .then(function(r){ return r.json().then(function(j){ return {ok:r.ok, j:j}; }); })
-    .then(function(x){ if (x.ok) isReady(x.j[name] || {}); else st(x.j.erro || 'Não consegui salvar. Tente de novo.', false); })
-    .catch(function(){ st(noHA(true), false); });
+  sendJson('api/integracoes', x, 'Não consegui salvar. Tente de novo.', {method:'PUT'})
+    .then(function(j){ isReady(j[name] || {}); }).catch(function(e){ st(noResponseTxt(e), false); });
 }
 function testaInteg(service, who, st, isReady){
   st('Testando com ' + who + '…');
-  fetch('api/integracoes/testar', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({servico:service})})
-    .then(function(r){ return r.json(); }).then(isReady || function(j){ testou(service, st, j); }).catch(function(){ st(noHA(true), false); });
+  sendJson('api/integracoes/testar', {servico:service}).then(isReady || function(j){ testou(service, st, j); }).catch(function(){ st(noHA(true), false); });
 }
 // o que está num campo de chave: '' com os pontinhos (a guardada, que não volta para a tela)
 function keyIn(id){ return $(id).value === HIDDEN ? '' : $(id).value.replace(/\s/g, ''); }
@@ -140,8 +137,7 @@ function enableStore(p, st, name, appField, missingApp, needsPassword, testa){
 function enableDelete(id, name, spoken, after){
   $(id).addEventListener('click', function(){
     var x = {}; x[name] = null;
-    fetch('api/integracoes', {method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify(x)})
-      .then(function(r){ return read(r, 'Não consegui apagar. Tente de novo.'); })
+    sendJson('api/integracoes', x, 'Não consegui apagar. Tente de novo.', {method:'PUT'})
       .then(function(){ toast(spoken); forgetTyped([].map.call($(id).closest('.source').querySelectorAll('.field'), function(f){ return f.id; })); loadsShopee(true); if (after) after(); }, function(e){ toast(errorMsg(e)); });
   });
 }
@@ -159,7 +155,7 @@ export function loadsShopee(force){
   INTEG_AT = Date.now();
   renderWhoTouches(INTEG || {});
   if (MODE !== 'addon'){ READ_SOURCES = true; shSt('No Home Assistant, aqui você liga a loja com as chaves dela.'); alSt('No Home Assistant, aqui você liga a loja com as chaves dela.'); spSt('No Home Assistant, aqui você liga a Amazon, o Google Shopping e o Mercado Livre com a chave do SerpApi.'); gSt('No Home Assistant, aqui você liga o Google Maps com a chave.'); iSt('No Home Assistant, aqui você liga o Instagram com a chave da Meta.'); renderSemantic({sentido:{correria:{msg:'No Home Assistant, aqui você escolhe a IA para reconhecer o mesmo produto nas lojas e ofertas.'}}}); bSt('No Home Assistant, aqui você liga o Brave com a chave.'); return; }
-  fetch('api/integracoes', {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(j){
+  getJson('api/integracoes').then(function(j){
     var sh = j.shopee || {}, g = j.google || {}, ig = j.instagram || {}, br = j.brave || {};
     INTEG = j; READ_SOURCES = true; $('sources-st').hidden = true; tryHere($('sources-st'));
     renderWhoTouches(j);
@@ -376,8 +372,7 @@ $('ml-connect').addEventListener('click', function(){
   var t = $('ml-code').value.trim();
   if (!t){ mlSt('Cole o endereço que abriu depois de autorizar.', false); return; }
   mlSt('Conectando…');
-  fetch('api/integracoes/ml/conectar', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({codigo:t})})
-    .then(function(r){ return r.json(); }).then(function(j){
+  sendJson('api/integracoes/ml/conectar', {codigo:t}).then(function(j){
       $('ml-code').value = '';
       if (!j.ok){ mlSt(j.msg || j.erro || 'Não consegui conectar. Tente de novo.', false); return; }
       $('ml-step-2').hidden = true; $('ml-authorize').textContent = 'Autorizar de novo'; mlSt(j.msg, true);
@@ -438,7 +433,7 @@ export var PB_ON = false, PB = {}, PB_ASKS = {};
 // ligar ou desligar o Usar IA ou o Usar com o CorrerIA muda o Para reconhecer o mesmo produto e o botão do preço: lê de novo só eles
 export function reloadsGemini(){
   if (MODE !== 'addon') return;
-  fetch('api/integracoes', {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(j){ renderSemantic(j); renderGoodPrice(j); }).catch(function(){});
+  getJson('api/integracoes').then(function(j){ renderSemantic(j); renderGoodPrice(j); }).catch(function(){});
 }
 export function renderGoodPrice(j){
   PB_ON = !!((j && j.preco_bom) || {}).modo;
@@ -447,8 +442,7 @@ export function renderGoodPrice(j){
 export function goodPrice(id){
   if (PB_ASKS[id]) return;
   PB_ASKS[id] = true; delete PB[id]; renderDeals();
-  fetch('api/preco-bom', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({id:id})})
-    .then(function(r){ return r.json(); })
+  sendJson('api/preco-bom', {id:id})
     .then(function(j){ PB[id] = j; }, function(e){ PB[id] = {ok:false, msg:errorMsg(e)}; })
     .then(function(){ delete PB_ASKS[id]; renderDeals(); });
 }
@@ -457,8 +451,6 @@ enableDelete('sh-delete', 'shopee', 'Chaves da Shopee apagadas');
 // ----- Versões anteriores: as 3 cópias mais recentes do config.json -----
 export function storeVersion(reason){
   if (MODE !== 'addon') return Promise.resolve();
-  return fetch('api/versoes/guardar', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({motivo:reason})}).then(function(r){
-    // Antes de importar, o servidor confere se a pessoa administra o Home Assistant; a recusa dele para a importação
-    return r.status !== 403 && r.status !== 503 ? null : r.json().catch(function(){ return {}; }).then(function(j){ if (j.codigo === 'so_adm') throw new Error(j.erro); });
-  }, function(){});
+  // Antes de importar, o servidor confere se a pessoa administra o Home Assistant; só a recusa dele para a importação
+  return sendJson('api/versoes/guardar', {motivo:reason}, '').then(function(){}, function(e){ if ((e.resposta || {}).codigo === 'so_adm') throw e; });
 }

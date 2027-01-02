@@ -1,5 +1,5 @@
 /* As listas do Home Assistant. */
-import { RECORDING, toastAlone } from "../api/server.js";
+import { RECORDING, toastAlone, getJson, sendJson } from "../api/server.js";
 import { $, arr } from "../core/boot.js";
 import { everything } from "../core/navigation.js";
 import { mergeWith, renderData, save, setNOBANK } from "../core/save.js";
@@ -15,7 +15,7 @@ export function loadsLists(){
     HA_LISTS = [{id:'todo.shopping_list', nome:'Lista de compras'}, {id:'todo.compras', nome:'Compras (Google Tasks)'}];
     renderSyncUI(); return;
   }
-  fetch('api/todos', {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(j){
+  getJson('api/todos').then(function(j){
     HA_LISTS = arr(j.listas); renderSyncUI();
     if (j.erro) $('syncInfo').textContent = j.erro;
   }).catch(function(){ HA_LISTS = []; renderSyncUI(); });
@@ -38,19 +38,18 @@ export function renderSyncUI(){
   $('sync-new').disabled = $('sync-ending').disabled = !s.ativo;
   renderSyncInfo();
 }
-function asksFor(route){ return fetch(route, {cache:'no-store'}).then(function(r){ return r.json(); }); }
 // Com um Salvar a caminho, a resposta dele já traz (ou junta) o que chegou
 function isNewer(rev){ return !RECORDING && Number(rev) > state.rev; }
 /* A cada 45 segundos, com a tela à vista: pergunta só a revisão, e a casa inteira só quando ela é maior que a daqui. A sincronização, o CorrerIA e o
    aviso dos dados mudam sem mexer na revisão: vêm na própria pergunta. O andamento da busca é do followSearch, de 3 em 3 segundos. */
 export function pullState(){
   if (MODE !== 'addon') return;
-  asksFor('api/rev').then(function(now){
+  getJson('api/rev').then(function(now){
     if (now.sync){ lastSync = now.sync; renderSyncInfo(); }
     if (now.correria){ setCORRERIAST(now.correria); renderCorreria(); }
     setNOBANK(!!now.sem_banco);
     if (now.dados) renderData(now.dados);  // o Entendi de outro aparelho
-    return isNewer(now.rev) ? asksFor('api/estado').then(bringsList) : null;
+    return isNewer(now.rev) ? getJson('api/estado').then(bringsList) : null;
   }).catch(function(){});
 }
 function bringsList(api){
@@ -61,7 +60,7 @@ function bringsList(api){
 export function syncNow(){
   if (MODE !== 'addon') return;
   if (!state.sync.ativo) return pullState();
-  fetch('api/sincronizar-lista', {method:'POST'}).then(function(){ pullState(); }).catch(function(){});
+  sendJson('api/sincronizar-lista', {}).then(function(){ pullState(); }).catch(function(){});
 }
 $('sync-incoming').addEventListener('change', function(){
   state.sync.entidade = this.value; state.sync.ativo = !!this.value;

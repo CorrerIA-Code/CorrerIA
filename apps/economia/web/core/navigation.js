@@ -1,6 +1,6 @@
 /* Abrir uma tela, o Voltar e o histórico do navegador. */
 import { oneDraw } from "../helpers/price-math.js";
-import { BASE, errorMsg, read, toast } from "../api/server.js";
+import { BASE, errorMsg, toast, sendJson } from "../api/server.js";
 import { USAGE, loadsUsage } from "../components/ai-usage.js";
 import { closeDueDates } from "../components/custom-field.js";
 import { markTabs } from "../components/folds.js";
@@ -63,8 +63,7 @@ export function asksFromList(){
       // no Agora aberto, só o número muda: uma linha nova nas Oportunidades empurraria a lista
       if (ui.view !== 'lista' || document.querySelector('#heroChips .neutro')) renderHero();
     };
-    fetch('api/ofertas/da-lista', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({itens:names})})
-      .then(function(r){ return r.ok ? r.json() : null; }).then(function(j){ came(j && j.da_lista); }, function(){ came(null); });
+    sendJson('api/ofertas/da-lista', {itens:names}, '').then(function(j){ came(j && j.da_lista); }, function(){ came(null); });
   }, 300);
 }
 function interest(o){ return arr(o.tags).filter(function(t){ return state.perfil.interesses.indexOf(t) >= 0; })[0]; }
@@ -243,8 +242,7 @@ export function everything(){ oneDraw(function(){ homeColor(); renderScreenOffer
 export function writeColor(msg){
   if (MODE !== 'addon'){ writeLocal(KEY, state); if (msg) toast(msg); return; }
   var wasDone = {cor:state.cor, cor_dia:state.cor_dia};
-  fetch('api/cor', {method:'POST', headers:{'Content-Type':'application/json', 'X-Pagina':PAGE}, body:JSON.stringify(wasDone)})
-    .then(function(r){ return read(r, 'Não consegui salvar a cor. Tente de novo.'); })
+  sendJson('api/cor', wasDone, 'Não consegui salvar a cor. Tente de novo.', {headers:{'X-Pagina':PAGE}})
     .then(function(j){ if (j.rev) writtenElsewhere(wasDone, j.rev); if (msg) toast(msg); })
     .catch(function(e){ toast(errorMsg(e)); });
 }

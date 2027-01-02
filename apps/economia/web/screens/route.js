@@ -5,7 +5,7 @@ import { SAVED_YES } from "./benefits.js";
 import { SIMILAR } from "../shared/icon-set.js";
 import { takeOf, plansOf, recommended } from "../helpers/shopping-account.js";
 import { isRunningOut } from "../helpers/running-out.js";
-import { errorMsg, toast } from "../api/server.js";
+import { errorMsg, toast, sendJson, getJson } from "../api/server.js";
 import { IC_PICK, icPick, drawIcon } from "../components/icons.js";
 import { T_IC, groupIcons } from "../components/title-icons.js";
 import { DLG, openDialog } from "../components/window.js";
@@ -32,7 +32,7 @@ export function setRouteView(v) { return (routeView = v); }  // plano que a pess
 export var ROUTE_LIST = {}, ROUTES_ENABLED = false, ROUTES_ERROR = '', ROUTE_ROT = {};
 export function loadsRoutes(){
   if (MODE !== 'addon' || example) return;
-  fetch('api/rotas').then(function(r){ return r.ok ? r.json() : null; }).then(function(j){
+  getJson('api/rotas', '').then(function(j){
     if (!j) return;
     ROUTE_LIST = j.lojas || {}; ROUTES_ENABLED = !!j.ligado; ROUTES_ERROR = j.erro || ''; ROUTE_ROT = {};
     var st = $('g-routes-st'); st.textContent = ROUTES_ERROR; st.hidden = !ROUTES_ERROR || !!j.tomtom;
@@ -48,8 +48,7 @@ function googleOrder(ids){
   var k = ids.toSorted().join('|'), r = ROUTE_ROT[k];
   if (r === undefined){
     ROUTE_ROT[k] = 'pede';
-    fetch('api/rotas/roteiro', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ids:ids})})
-      .then(function(x){ return x.ok ? x.json() : {}; })
+    sendJson('api/rotas/roteiro', {ids:ids}, '')
       .then(function(j){ ROUTE_ROT[k] = j && arr(j.ordem).length ? j : null; if (j && j.erro){ ROUTES_ERROR = j.erro; } renderItinerary(); })
       .catch(function(){ ROUTE_ROT[k] = null; });
     return null;
@@ -172,8 +171,7 @@ function simulatesCart(id){
   delete CART_READY[id];
   if (ready && ready.de === asked){ showCart(ready.j); return; }
   simulating[id] = true; renderItinerary();
-  fetch('api/carrinho', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({loja: G[id].nome, itens: CART[id]})})
-    .then(function(r){ return r.json().then(function(j){ if (!r.ok) throw new Error(j.erro || 'O site da loja não respondeu. Tente de novo.'); return j; }); })
+  sendJson('api/carrinho', {loja: G[id].nome, itens: CART[id]}, 'O site da loja não respondeu. Tente de novo.')
     .then(function(j){
       if (!DLG){ showCart(j); return; }
       CART_READY[id] = {de:asked, j:j};  // por cima de outra janela, o que se escreve nela sumiria

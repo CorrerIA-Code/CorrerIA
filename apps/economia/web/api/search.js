@@ -16,7 +16,7 @@ import { renderSync } from "../screens/settings-house.js";
 import { setVIAAPI, setNOANSWER } from "../screens/stores.js";
 import * as icons from "../shared/icon-set.js";
 import { draw, html, live, nothing } from "../shared/lit.js";
-import { noHA, toast, toastAlone } from "./server.js";
+import { toast, toastAlone, errorMsg, getJson, sendJson } from "./server.js";
 
 export function searchPrice(name){
   if (MODE !== 'addon'){ toast('No Home Assistant, este botão procura o preço só deste item.'); return; }
@@ -24,16 +24,14 @@ export function searchPrice(name){
   if (itSearching(name)){ toast(itSearch(name) === 'fila' ? name + ' está na fila: começa quando a busca de agora terminar.' : 'Procurando o preço de ' + name + '…'); return; }
   var k = norm(name);
   SEARCH_IT[k] = {nome:name, estado:'fila', msg:'', local:true}; renderList();  // local: o servidor ainda não sabe
-  fetch('api/buscar-itens', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({itens:[name]})})
-    .then(function(r){ return r.json().then(function(j){ return {ok:r.ok, j:j}; }); })
-    .then(function(x){
-      if (!x.ok){ SEARCH_IT[k] = {nome:name, estado:'erro', msg:x.j.erro || 'Não consegui começar a busca. Tente de novo.', local:true}; renderList(); return; }
-      var e = (x.j.itens || {})[name] || {estado:'buscando'};
+  sendJson('api/buscar-itens', {itens:[name]}, 'Não consegui começar a busca. Tente de novo.')
+    .then(function(j){
+      var e = (j.itens || {})[name] || {estado:'buscando'};
       SEARCH_IT[k] = {nome:name, estado:e.estado, msg:e.msg || ''}; renderList();
       toast(e.estado === 'fila' ? name + ' entrou na fila: começa quando a busca de agora terminar.' : 'Procurando o preço de ' + name + '. Leva cerca de 1 minuto.');
       followSearch(false);
     })
-    .catch(function(){ SEARCH_IT[k] = {nome:name, estado:'erro', msg:noHA(), local:true}; renderList(); });
+    .catch(function(e){ SEARCH_IT[k] = {nome:name, estado:'erro', msg:errorMsg(e), local:true}; renderList(); });
 }
 function searchComparisons(st){  // o Comparar de cada oferta pelo /api/busca; devolve uma que terminou agora (ou null)
   var now = {}, end = null, cmp = arr(st.comparando);
@@ -109,7 +107,7 @@ export function showSearch(st, initial){
 }
 export function followSearch(initial){
   clearTimeout(searchT);
-  fetch('api/busca', {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(st){
+  getJson('api/busca').then(function(st){
     showSearch(st, initial);
     var finished = searchItems(st), comp = searchComparisons(st);
     var advances = st.rodando || st.fila > 0 || Object.keys(SEARCH_IT).some(function(k){ return itSearching(SEARCH_IT[k].nome); });
@@ -124,7 +122,7 @@ export function followSearch(initial){
   }).catch(function(){ setSearchT(setTimeout(function(){ followSearch(initial); }, 5000)); });
 }
 export function reloads(comp, silenced, stopped){  // calado: só os amados e os odiados do InventarIA, que chegaram depois
-  fetch('api/estado', {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(api){
+  getJson('api/estado').then(function(api){
     if (api.uso_ia){ setUSAGE(api.uso_ia); renderUsage(); }
     useStores(api.lojas_online); useFlyers(api.folhetos);
     setCOMP(api.comparacoes || {}); setBENCLUBS(api.clubes || {}); setCLUBES(api.nomes_dos_clubes); setSITESEARCHES(api.buscas || {}); setSAVEDYES(api.similares || {}); setSIMILAR(api.parecidos || {}); setSEARCHED(api.procurados || {}); setDAYPRICES(api.precos_dia || {}); setLOWS(api.baixas || {}); setLOVED(api.amados || {}); storeFree(api.farmacia_popular); setRECLAMEON(!!api.reclame_aqui); setNOANSWER(api.sem_resposta || {}); setVIAAPI(arr(api.pela_api));
@@ -138,8 +136,7 @@ $('fetch').addEventListener('click', function(){
   if (MODE !== 'addon'){ toast('No Home Assistant, este botão busca as ofertas do seu CEP na hora.'); return; }
   if (!state.cep){ openMore('config', 'casa'); toast('Salve o CEP antes de buscar.'); return; }
   searchButton(true, 'Começando');
-  fetch('api/buscar', {method:'POST'})
-    .then(function(r){ return r.json().then(function(j){ return {ok:r.ok, j:j}; }); })
-    .then(function(x){ if (!x.ok){ showSearch({erro:x.j.erro || 'Não consegui começar a busca. Tente de novo.'}); return; } toast(x.j.fila ? 'Na fila: começa quando a busca de agora terminar.' : 'Buscando os preços…'); followSearch(false); })
-    .catch(function(){ showSearch({erro:noHA()}); });
+  sendJson('api/buscar', {}, 'Não consegui começar a busca. Tente de novo.')
+    .then(function(j){ toast(j.fila ? 'Na fila: começa quando a busca de agora terminar.' : 'Buscando os preços…'); followSearch(false); })
+    .catch(function(e){ showSearch({erro:errorMsg(e)}); });
 });

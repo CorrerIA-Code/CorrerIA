@@ -1,5 +1,5 @@
 /* Adicionar um item e corrigir o nome. */
-import { toast } from "../api/server.js";
+import { toast, getJson } from "../api/server.js";
 import { sugClosing } from "../components/suggestions.js";
 import { REC } from "../components/voice.js";
 import { DLG, closeDialog, photoJn } from "../components/window.js";
@@ -98,7 +98,7 @@ export function addReady(other, notice, clean){
 // ===== "Quis dizer…?": palavra que nenhum produto das lojas usa, trocada pela mais parecida do vocabulário aprendido =====
 function askCorrection(name){
   if (MODE !== 'addon') return;
-  fetch('api/corrigir?texto=' + encodeURIComponent(name), {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(j){
+  getJson('api/corrigir?texto=' + encodeURIComponent(name)).then(function(j){
     if (!j || !j.texto || norm(j.texto) === norm(name) || !state.lista.some(function(i){ return i.produto === name; })) return;
     var bt = html`<button type="button" class="link toast-a fix-btn" data-de="${name}" data-para="${j.texto}">${j.texto}</button>`;
     if (!(DLG && DLG.add)){

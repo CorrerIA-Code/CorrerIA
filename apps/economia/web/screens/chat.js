@@ -1,6 +1,6 @@
 /* A Conversa. */
 import { searchPrice } from "../api/search.js";
-import { errorMsg, read, noHA, toast } from "../api/server.js";
+import { errorMsg, toast, sendJson, sendVoice } from "../api/server.js";
 import { openCam, camCan, haAndroid } from "../components/barcode.js";
 import { drawIcon } from "../components/icons.js";
 import { renderSide } from "../components/nav.js";
@@ -311,9 +311,7 @@ function asksChat(){
   var body = {mensagens:hist, tela:ui.view, web:!!myLast().web};
   if (CHAT.envArqs.length) body.anexos = CHAT.envArqs.map(function(a){ return {nome:a.nome, b64:a.b64}; });
   var resp = MODE !== 'addon' ? new Promise(function(ok){ setTimeout(function(){ ok(chatSample()); }, 700); })
-    : fetch('api/chat', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)})
-      .then(function(r){ return read(r, 'A IA não respondeu. Tente de novo.'); },
-        function(){ throw new Error(noHA()); });
+    : sendJson('api/chat', body, 'A IA não respondeu. Tente de novo.');
   resp.then(function(j){
     CHAT.esperando = false; CHAT.envArqs = [];
     CHAT.msgs.push({de:'ia', texto:String(j.resposta || ''), acoes:arr(j.acoes).filter(actionOk), caminhos:arr(j.caminhos).length ? arr(j.caminhos) : undefined});
@@ -411,8 +409,7 @@ export function itemFromList(name){ var k = norm(name); for (var i = 0; i < stat
 function doesTool(a){
   if (MODE !== 'addon'){ toast('No Home Assistant, este botão faz a mudança.'); return false; }
   a.vai = true;
-  fetch('api/chat', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({fazer:{ferramenta:a.ferramenta, entrada:a.entrada}})})
-    .then(function(r){ return read(r, 'Não consegui fazer. Tente de novo.'); })
+  sendJson('api/chat', {fazer:{ferramenta:a.ferramenta, entrada:a.entrada}}, 'Não consegui fazer. Tente de novo.')
     .then(function(j){ a.feito = true; a.disse = j.texto; mergeWith(j.config); everything(); }, function(e){ a.disse = errorMsg(e); })
     .then(function(){ delete a.vai; storeChat(); redrawInPlace(); });
   return true;
@@ -532,8 +529,7 @@ function finishVoiceChat(){
   if (pcm.length < VOICE_RATE * 0.4){ CHAT.voz = 'off'; renderChatMic(); voiceChatMsg('Não ouvi nada. Toque no microfone e fale.', true); return; }
   CHAT.voz = 'enviando'; renderChatMic(); voiceChatMsg('Transcrevendo…');
   var tr = MODE !== 'addon' ? new Promise(function(ok){ setTimeout(function(){ ok({texto:'Onde a compra fica mais barata?'}); }, 700); })
-    : fetch('api/voz', {method:'POST', headers:{'Content-Type':'application/octet-stream'}, body:pcm.buffer})
-      .then(function(r){ return read(r, 'Não consegui transcrever. Tente de novo.'); });
+    : sendVoice(pcm);
   tr.then(function(r){
     CHAT.voz = 'off'; renderChatMic(); voiceChatMsg('');
     var t = $('chatTxt'), spoken = String(r.texto || '').trim();

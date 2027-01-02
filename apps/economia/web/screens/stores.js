@@ -1,5 +1,5 @@
 /* As lojas. */
-import { noHA, toast } from "../api/server.js";
+import { toast, getJson, errorMsg, sendJson } from "../api/server.js";
 import { shortWhen } from "../components/ai-usage.js";
 import { comma } from "../components/custom-field.js";
 import { markTabs } from "../components/folds.js";
@@ -342,26 +342,24 @@ function testaLoja(cid, rid){
   TESTING = rid; OPEN_SOURCE[rid] = true; renderStores();
   var end = function(msg){
     TESTING = null;
-    fetch('api/estado', {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(api){
+    getJson('api/estado').then(function(api){
       setLOVED(api.amados || {}); NO_ANSWER = api.sem_resposta || {}; VIA_THE_API = arr(api.pela_api);
       if (api.ofertas && api.ofertas.categorias){ setD(api.ofertas); setSample(false); indexes(); everything(); }
       else renderStores();
       if (msg) toast(msg);
     }).catch(function(){ renderStores(); if (msg) toast(msg); });
   };
-  fetch('api/lojas-mapa/testar-loja', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({categoria:cid, rede:rid})})
-    .then(function(r){ return r.json().then(function(j){ return {ok:r.ok, j:j}; }); })
-    .then(function(x){
-      if (!x.ok){ TESTING = null; renderStores(); toast(x.j.msg || 'Não consegui testar agora. Tente de novo.'); return; }
+  sendJson('api/lojas-mapa/testar-loja', {categoria:cid, rede:rid}, 'Não consegui testar agora. Tente de novo.')
+    .then(function(){
       var waits = function(n){
-        fetch('api/lojas-mapa/teste', {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(t){
+        getJson('api/lojas-mapa/teste').then(function(t){
           if (t.rodando && n < 120){ setTimeout(function(){ waits(n + 1); }, 1500); return; }
           end(t.resumo);
         }).catch(function(){ if (n < 120) setTimeout(function(){ waits(n + 1); }, 3000); else end('Sem resposta do Home Assistant.'); });
       };
       waits(0);
     })
-    .catch(function(){ TESTING = null; renderStores(); toast(noHA()); });
+    .catch(function(e){ TESTING = null; renderStores(); toast((e.resposta || {}).msg || errorMsg(e)); });
 }
 // parte: 'falta' só o selo (à vista, quando falta fonte); 'det' o resto (o exemplo do teste e a próxima busca)
 function sourceHtml(l, cid, c, part){

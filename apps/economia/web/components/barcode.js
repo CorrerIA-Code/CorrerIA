@@ -1,5 +1,5 @@
 /* Ler o código de barras com a câmera, com uma foto ou digitado. */
-import { noHA, toast } from "../api/server.js";
+import { noHA, toast, getJson } from "../api/server.js";
 import { $, arr, brl } from "../core/boot.js";
 import { MODE, state } from "../core/state.js";
 import { norm } from "../helpers/format.js";
@@ -142,7 +142,7 @@ function findCode(txt){
   }
   if (MODE !== 'addon'){ codeMsg('Código ' + ean + '. No Home Assistant, o EconomIA procura o nome do produto; aqui, escreva o nome.'); $('barcode-name').value = ''; $('barcode-result').hidden = false; return; }
   codeMsg('Procurando o produto ' + ean + '…'); $('barcode-result').hidden = true;
-  fetch('api/produto-por-codigo?ean=' + ean, {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(j){
+  getJson('api/produto-por-codigo?ean=' + ean).then(function(j){
     if (CODE_ID.ean !== ean) return;
     var before = arr(j.na_lista).length ? ' Esse código já foi achado para "' + j.na_lista[0] + '".' : '';
     if (j.ok){

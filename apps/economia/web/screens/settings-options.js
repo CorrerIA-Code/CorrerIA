@@ -1,7 +1,7 @@
 /* Configurações › Opções. */
 import { GAS, readCars } from "../helpers/refuels.js";
 import { reloads } from "../api/search.js";
-import { errorMsg, toast } from "../api/server.js";
+import { errorMsg, toast, getJson, sendJson, openJson, noResponseTxt } from "../api/server.js";
 import { loadsAIs, loadsUsage, renderUsage, shortWhen } from "../components/ai-usage.js";
 import { DUE_DATES, enableDueDate, renderDueDate, dueDateTxt, presetDays, comma } from "../components/custom-field.js";
 import { IC_PICK } from "../components/icons.js";
@@ -17,7 +17,7 @@ import { PALETTE } from "../shared/palette.js";
 import { MEM, memoryMissing, renderMemory, setMEM } from "./ai-memory.js";
 import { renderBackups } from "./backups.js";
 import { closeChatPanel } from "./chat.js";
-import { AV_PEOPLE, IC_SEND, IC_PERSON, IC_USERS, combSel, jsonResponse, noticePeople, noResponseTxt, setCOMB, tryHere } from "./fuel.js";
+import { AV_PEOPLE, IC_SEND, IC_PERSON, IC_USERS, combSel, noticePeople, setCOMB, tryHere } from "./fuel.js";
 import { renderIntegSt, reloadsGemini } from "./integrations.js";
 import { renderList } from "./list.js";
 import { ensureDefaultList } from "./lists.js";
@@ -111,8 +111,7 @@ $('opLojasSec').addEventListener('click', function(e){
   if (!t) return;
   if (MODE !== 'addon'){ toast('No Home Assistant, o aviso chega no seu celular.'); return; }
   travar(t);
-  fetch('api/avisos/testar', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({tipo:t.dataset.testar})})
-    .then(function(r){ return r.json().then(function(j){ if (!r.ok) throw new Error(j.erro || 'O aviso não foi.'); return j; }); })
+  sendJson('api/avisos/testar', {tipo:t.dataset.testar}, 'O aviso não foi.')
     .then(function(){ toast('Aviso enviado para o seu celular.'); }, function(err){ toast(errorMsg(err)); })
     .then(function(){ t.disabled = false; });
 });
@@ -147,7 +146,7 @@ export function loadsMemory(){
     setMEM(MEM || {lista:[{id:'m1', texto:'O café é sempre o da marca azul', em:'2026-11-02T09:30:00-0300', app:'EconomIA', quem:'Ana'}], max:60});
     renderMemory(); return;
   }
-  fetch('api/memoria-ia', {cache:'no-store', priority:'low'}).then(jsonResponse).then(function(j){ setMEM(j); renderMemory(); })
+  openJson('api/memoria-ia', {priority:'low'}).then(function(j){ setMEM(j); renderMemory(); })
     .catch(function(e){ if (!MEM) memoryMissing(noResponseTxt(e)); });  // a lista que já tinha chegado continua
 }
 
@@ -187,7 +186,7 @@ export function loadsDirect(){
   if (MODE !== 'addon'){ el.className = 'ai-st ok'; el.textContent = 'No Home Assistant, aqui aparece qual loja de cada mercado atende o seu CEP.'; return; }
   if (!state.cep){ el.className = 'ai-st'; el.textContent = 'Salve o CEP em Configurações › Casa para ver as lojas.'; return; }
   el.className = 'ai-st'; el.textContent = 'Verificando as lojas do seu CEP…';
-  fetch('api/lojas-diretas', {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(j){
+  getJson('api/lojas-diretas').then(function(j){
     DIRECT_ONES = arr(j.lojas); tryHere(el);
     var ok = DIRECT_ONES.filter(function(l){ return l.atende || l.paginas; });
     el.className = 'ai-st' + (ok.length ? ' ok' : '');
@@ -259,8 +258,7 @@ function renderDeliveryKm(){
 export function refreshesRegion(){
   if (MODE !== 'addon') return;
   var msg = $('delivery-msg'); msg.className = 'hint'; msg.textContent = 'Procurando mercados até ' + comma(deliveryKm()) + ' km e se entregam no seu CEP…';
-  fetch('api/regiao/atualizar', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({entrega_km:deliveryKm(), mercados_entrega:state.online.mercados_entrega})})
-    .then(function(r){ return r.json(); })
+  sendJson('api/regiao/atualizar', {entrega_km:deliveryKm(), mercados_entrega:state.online.mercados_entrega})
     .then(function(j){ msg.className = 'hint ' + (j.ok ? 'ok' : 'err'); msg.textContent = j.msg || ''; reloads(); })
     .catch(function(e){ msg.className = 'hint err'; msg.textContent = errorMsg(e); });
 }

@@ -1,7 +1,7 @@
 /* Exportar e importar. */
 import { newItem, KEPT_FIELDS } from "../helpers/price-math.js";
 import { readCars } from "../helpers/refuels.js";
-import { backup, errorMsg, isEqual, toast } from "../api/server.js";
+import { backup, errorMsg, isEqual, toast, sendJson } from "../api/server.js";
 import { $, arr } from "../core/boot.js";
 import { everything } from "../core/navigation.js";
 import { DATA, save, setIMPORT } from "../core/save.js";
@@ -38,8 +38,7 @@ function importSpreadsheet(f){
   var reader = new FileReader();
   reader.onload = function(){
     var b64 = String(reader.result).split(',')[1] || '';
-    fetch('api/importar/planilha', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({xlsx:b64})})
-      .then(function(r){ return r.json().then(function(j){ if (!r.ok) throw new Error(j.erro || 'Não consegui ler a planilha. Tente de novo.'); return j; }); })
+    sendJson('api/importar/planilha', {xlsx:b64}, 'Não consegui ler a planilha. Tente de novo.')
       .then(function(datum){ return storeVersion('importar').then(function(){ matters(datum); }); })
       .catch(function(err){ msg.className = 'hint err'; msg.textContent = errorMsg(err); });
   };

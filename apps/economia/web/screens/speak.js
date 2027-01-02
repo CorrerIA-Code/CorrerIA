@@ -1,5 +1,5 @@
 /* O Falar. */
-import { errorMsg, read, noHA } from "../api/server.js";
+import { errorMsg, noHA, getJson, sendJson, sendVoice } from "../api/server.js";
 import { togglesFold } from "../components/folds.js";
 import { REC, recLevel, recT, renderVoice, setREC, setRecLevel, setRecT, setVOICEST, setVoiceRec, readyVoice, voiceRec } from "../components/voice.js";
 import { DLG, openAdd, openDialog, addNow, dialogBody, afterWindow, closeDialog, setJNBACK } from "../components/window.js";
@@ -24,7 +24,7 @@ export function loadsVoice(newItem){  // novo: o Verificar de novo (o servidor l
     var u = ops.filter(function(o){ return o.id === state.ia.voz; })[0] || ops[0];
     setVOICEST({pronta:true, nome:u.nome, opcoes:ops, escolha:state.ia.voz, selecionada:u.id === state.ia.voz ? u.id : ''}); renderVoice(); return;
   }
-  fetch('api/voz/status' + (newItem === true ? '?novo=1' : ''), {cache:'no-store', priority:'low'}).then(function(r){ return r.json(); }).then(function(j){ setVOICEST(j); renderVoice(); })
+  getJson('api/voz/status' + (newItem === true ? '?novo=1' : ''), undefined, {priority:'low'}).then(function(j){ setVOICEST(j); renderVoice(); })
     .catch(function(){ setVOICEST({pronta:false, fora:true, motivo:noHA()}); renderVoice(); });
 }
 export function renderRecording(){
@@ -115,8 +115,7 @@ function finishSpeech(noHist){
   var turn = readingTurn();
   var transcribes = MODE !== 'addon'
     ? new Promise(function(ok){ setTimeout(function(){ ok({texto:'Leite integral, 2 pacotes de café 500 g e detergente'}); }, 800); })
-    : fetch('api/voz', {method:'POST', headers:{'Content-Type':'application/octet-stream'}, body:pcm.buffer})
-      .then(function(r){ return read(r, 'Não consegui transcrever. Tente de novo.'); });
+    : sendVoice(pcm);
   transcribes.then(function(r){
     if (turn !== readingTurn()) return;  // a caixa já é de outra leitura, ou fechou
     var o = $('speech-transcript'); o.querySelector('span').textContent = '“' + r.texto + '”'; o.hidden = false;
@@ -125,8 +124,7 @@ function finishSpeech(noHist){
       setReadingT(setTimeout(function(){ setVoiceRec('off'); $('speech-box').hidden = true; renderRecording(); showRead(sampleReading(r.texto)); if ($('photo-items').children.length) msg.textContent += ' No Home Assistant, o seu assistente de voz transcreve e a IA separa os itens.'; }, 700));
       return;
     }
-    return fetch('api/ler-lista', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({texto:r.texto, origem:'fala'})})
-      .then(function(x){ return read(x, 'Não consegui enviar. Tente de novo.'); })
+    return sendJson('api/ler-lista', {texto:r.texto, origem:'fala'}, 'Não consegui enviar. Tente de novo.')
       .then(function(j){ if (turn === readingTurn()) waitReading(j.id, 0, turn); });
   }).catch(function(err){ if (turn !== readingTurn()) return; setVoiceRec('off'); renderRecording(); msg.className = 'hint err'; msg.textContent = errorMsg(err); });
 }

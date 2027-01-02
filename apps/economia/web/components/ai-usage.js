@@ -1,4 +1,5 @@
 /* O cartão do Uso da IA. */
+import { getJson } from "../api/server.js";
 import { $, arr } from "../core/boot.js";
 import { MODE, state } from "../core/state.js";
 import { brDate, fmtDayISO, todayISO, total } from "../helpers/format.js";
@@ -42,7 +43,7 @@ export var USAGE_APP = {grade:'usage-tiles', quadro:'usage-tile', rotulo:'k', no
   dia:function(d){ return weekday(d) + ', ' + brDate(d); }, ic:function(){ return IC_USAGE; }};
 export function loadsUsage(){
   if (MODE !== 'addon'){ USAGE = sampleUsage(); renderUsage(); return; }
-  fetch('api/uso-ia', {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(j){ USAGE = j; renderUsage(); }).catch(function(){});
+  getJson('api/uso-ia').then(function(j){ USAGE = j; renderUsage(); }).catch(function(){});
 }
 export function renderUsage(){
   var u = USAGE; if (!u || !u.hoje) return;
@@ -84,6 +85,6 @@ export function loadsAIs(){
     AIS = {tarefas:[{id:'ai_task.google_ai_task', nome:'Google AI Task', anexos:true}], agentes:[{id:'conversation.google_generative_ai', nome:'Google Generative AI'}]};
     renderAI(); return;
   }
-  fetch('api/ias', {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(j){ AIS = j; renderAI(); })
+  getJson('api/ias').then(function(j){ AIS = j; renderAI(); })
     .catch(function(){ AIS = {tarefas:[], agentes:[], falhou:true}; renderAI(); });
 }

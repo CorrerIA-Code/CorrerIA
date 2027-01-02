@@ -1,6 +1,6 @@
 /* Os benefícios. */
 import suggestedNames from "../../app/tables/suggested-names.json";
-import { noHA, toast } from "../api/server.js";
+import { toast, errorMsg, sendJson } from "../api/server.js";
 import { shortWhen } from "../components/ai-usage.js";
 import { drawIcon } from "../components/icons.js";
 import { openDialog } from "../components/window.js";
@@ -117,16 +117,13 @@ export function searchBenefits(rid, batch){
   if (MODE !== 'addon'){ toast('No Home Assistant, a IA procura os benefícios do clube desta loja.'); return Promise.resolve('fora'); }
   var name = storeName(rid), cat = G[rid] ? (D.categorias.filter(function(c){ return c.id === G[rid].cat; })[0]) || {} : null, k = cat ? clubOf(cat, STORE[rid] || {rede:rid}) : '';
   CLUB_SEARCH = rid; if (!batch) CLUB_OPEN[rid] = true; renderStores();
-  return fetch('api/clube/beneficios', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({nome:name, clube:k && k !== 'tem' ? k : ''})})
-    .then(function(r){ return r.json().then(function(j){ return {ok:r.ok, j:j}; }); })
-    .then(function(x){
-      CLUB_SEARCH = null;
-      if (!x.ok){ if (!batch) toast(x.j.erro || 'Não consegui procurar agora. Tente de novo.'); renderStores(); return x.j.erro || 'Não consegui procurar agora. Tente de novo.'; }
-      BEN_CLUBS[storeKey(name)] = x.j; renderStores();
-      if (!batch) toast(x.j.clube || arr(x.j.beneficios).length ? 'Benefícios ' + (x.j.clube ? 'do ' + x.j.clube : 'do clube') + ' guardados' : 'Não achei clube de vantagens em ' + name);
+  return sendJson('api/clube/beneficios', {nome:name, clube:k && k !== 'tem' ? k : ''}, 'Não consegui procurar agora. Tente de novo.')
+    .then(function(j){
+      CLUB_SEARCH = null; BEN_CLUBS[storeKey(name)] = j; renderStores();
+      if (!batch) toast(j.clube || arr(j.beneficios).length ? 'Benefícios ' + (j.clube ? 'do ' + j.clube : 'do clube') + ' guardados' : 'Não achei clube de vantagens em ' + name);
       return '';
     })
-    .catch(function(){ CLUB_SEARCH = null; if (!batch) toast(noHA()); renderStores(); return noHA(); });
+    .catch(function(e){ CLUB_SEARCH = null; if (!batch) toast(errorMsg(e)); renderStores(); return errorMsg(e); });
 }
 // Benefícios de todas: as lojas que você acompanha nas abas com clube (uma por rede, pelo nome), menos as procuradas nos últimos 60 dias (o
 // CLUB_DAYS do servidor; o Benefícios de cada loja procura de novo); uma de cada vez, com Parar

@@ -1,7 +1,7 @@
 /* O preço dos combustíveis. */
 import { drawIcon } from "../components/icons.js";
 import { save } from "../core/save.js";
-import { noHA, toast } from "../api/server.js";
+import { toast, getJson, noResponseTxt, openJson } from "../api/server.js";
 import { comma } from "../components/custom-field.js";
 import { appliesFolds } from "../components/folds.js";
 import { T_IC, bIc } from "../components/title-icons.js";
@@ -37,7 +37,7 @@ export function loadsFuel(fetchData){
   if (MODE !== 'addon'){ COMB = fetchData ? combEx() : (COMB || {cidade:'Exemplópolis', postos:[], buscando:false, erro:''}); renderFuel(); return; }
   clearTimeout(COMB_T);
   if (!COMB && !COMB_ERROR) renderFuel();
-  fetch('api/combustivel' + (fetchData ? '?buscar=1' : ''), {cache:'no-store'}).then(jsonResponse).then(function(j){
+  openJson('api/combustivel' + (fetchData ? '?buscar=1' : '')).then(function(j){
     COMB = j; COMB_ERROR = ''; renderFuel();
     if (j.buscando && inFuel()) COMB_T = setTimeout(function(){ loadsFuel(false); }, 3000);
   }).catch(function(e){
@@ -52,11 +52,6 @@ export function loadsFuel(fetchData){
 function tryFuel(){ if (COMB_ERROR && inFuel()) loadsFuel(false); }
 window.addEventListener('online', tryFuel);
 // o que não veio: a frase do servidor (503: os dados que não abriram), «Não consegui abrir agora.» num erro dele e, com uma página no lugar da resposta, a do noHA
-export function jsonResponse(r){
-  if (r.ok) return r.json();
-  return r.json().catch(function(){ return {}; }).then(function(j){ throw r.status === 500 ? new Error('Não consegui abrir agora.') : r.status === 503 && j.erro ? new Error(j.erro) : new TypeError('sem o app'); });
-}
-export function noResponseTxt(e){ return e instanceof TypeError || e instanceof SyntaxError ? noHA(true) : e.message; }
 export function noResponse(txt, which){ return html`<div class="panel"><p class="hint" role="status">${txt}</p><div class="row-form"><button type="button" class="ghost big" data-tenta="${which}">${bIc('refresh')}Tentar de novo</button></div></div>`; }
 // o cartão que se lê sozinho ganha o botão embaixo do aviso; quando a resposta vem, o botão sai
 export function tryHere(el, which){
@@ -113,7 +108,7 @@ export var IC_SEND = drawIcon(icons.SEND);
 export function noticePeople(){
   if (AV_ORDER || AV_PEOPLE !== undefined) return;
   if (MODE !== 'addon'){ AV_PEOPLE = {pessoas:[{id:'person.ana', nome:'Ana', celular:true, eu:true}, {id:'person.beto', nome:'Beto', celular:false, eu:false}]}; return; }
-  AV_ORDER = fetch('api/avisos/pessoas', {cache:'no-store'}).then(function(r){ return r.json(); }).catch(function(){ return {pessoas:null}; })
+  AV_ORDER = getJson('api/avisos/pessoas').catch(function(){ return {pessoas:null}; })
     .then(function(j){ AV_PEOPLE = j; AV_ORDER = null; if (marksWhoTurnedOn()) save(false); renderStoresOp(); });
 }
 // a leitura que não deu: abrir as Opções de novo, ou a conexão voltar, pede outra vez

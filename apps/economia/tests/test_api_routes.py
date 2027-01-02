@@ -258,7 +258,7 @@ class Config(RouteList):
         # a página: manda o X-Pagina no Salvar e na cor, e no 409 junta o que está gravado com o que mudou e manda de novo
         page = read_screen()
         self.assertIn("fetch('api/config', {method:'PUT', headers:{'Content-Type':'application/json', 'X-Pagina':PAGE}", page)
-        self.assertIn("fetch('api/cor', {method:'POST', headers:{'Content-Type':'application/json', 'X-Pagina':PAGE}", page)
+        self.assertIn("sendJson('api/cor', wasDone, 'Não consegui salvar a cor. Tente de novo.', {headers:{'X-Pagina':PAGE}})", page)
         self.assertIn("if (r.status === 409 && occasion < 6) return r.json().then(function(j){", page)
         self.assertIn("mergeWith(j.config); everything();", page)
 

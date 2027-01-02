@@ -3,7 +3,7 @@ import { renderScreenOffers } from "./offers.js";
 import { renderFoodPeople } from "./food-people.js";
 import * as icms from "../../app/tables/medicine-icms.json";
 import { searchPrice } from "../api/search.js";
-import { errorMsg, noHA, toast, toastAlone } from "../api/server.js";
+import { errorMsg, toast, toastAlone, getJson, sendJson } from "../api/server.js";
 import { icPick, drawIcon } from "../components/icons.js";
 import { ICO_NOTICE, openMarks } from "../components/nav.js";
 import { changeList } from "../components/selection.js";
@@ -41,7 +41,7 @@ export function limitOf(){
 export function asksLimit(already){
   if (MODE !== 'addon' || LIM_REQUESTING || !already && LIM && Date.now() - LIM_T < 60000) return;
   LIM_REQUESTING = true;
-  fetch('api/limite', {cache:'no-store', priority:'low'}).then(function(r){ return r.json(); }).then(function(j){
+  getJson('api/limite', undefined, {priority:'low'}).then(function(j){
     var before = JSON.stringify(LIM);
     LIM_REQUESTING = false; LIM_T = Date.now(); LIM = j && typeof j === 'object' ? j : {};
     if (JSON.stringify(LIM) !== before){ renderLimitOp(); if (!DLG) renderItinerary(); }
@@ -83,7 +83,7 @@ export function asksHome(already){
   var names = state.lista.map(function(i){ return i.produto; }), k = JSON.stringify(names);
   if (!already && HOME && k === HOME_NAMES && Date.now() - HOME_T < 300000) return;
   HOME_ASKING = true;
-  fetch('api/em-casa', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({nomes:names})}).then(function(r){ if (!r.ok) throw new Error(); return r.json(); }).then(function(j){
+  sendJson('api/em-casa', {nomes:names}, '').then(function(j){
     var before = HOME && HOME.itens, staleList = HOME_NAMES ? JSON.parse(HOME_NAMES) : [];
     HOME_ASKING = false; HOME_T = Date.now(); HOME_NAMES = k;
     HOME = {tem:!!(j && j.tem), aviso:j && j.aviso || '', total:j && j.total || 0, itens:j && j.itens && typeof j.itens === 'object' ? j.itens : {}};
@@ -131,7 +131,7 @@ export function asksPhotos(already){
   var names = state.lista.map(function(i){ return i.produto; }), k = JSON.stringify(names);
   if (!already && PHOTOS && k === PHOTOS_K && Date.now() - PHOTOS_T < 300000) return;
   PHOTOS_REQUESTING = true;
-  fetch('api/fotos-da-lista', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({nomes:names})}).then(function(r){ if (!r.ok) throw r; return r.json(); }).then(function(j){
+  sendJson('api/fotos-da-lista', {nomes:names}, '').then(function(j){
     var before = JSON.stringify(PHOTOS && PHOTOS.itens);
     PHOTOS_REQUESTING = false; PHOTOS_T = Date.now(); PHOTOS_K = k; PHOTOS = Object.assign({itens:{}}, j);
     renderPhotosOp();
@@ -164,8 +164,8 @@ export function photoButton(x){
 }
 function sendPhoto(f){  // a página manda pequena: 900 px no lado maior
   return shrinks(f, 900, 0.78).catch(function(){ throw Error('Não consegui abrir essa foto. Tente outra.'); }).then(function(d){
-    return fetch('api/foto-item', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({foto:d})}).catch(function(){ throw Error(noHA()); });
-  }).then(function(r){ return r.json().catch(function(){ return {}; }); }).then(function(j){ if (!j.id) throw Error(j.erro || noHA()); return j.id; });
+    return sendJson('api/foto-item', {foto:d}, '').then(function(j){ return j.id; }, function(e){ throw Error(errorMsg(e)); });
+  });
 }
 document.addEventListener('click', function(e){
   var b = e.target.closest('[data-por-foto], [data-tira-foto]'); if (!b) return;
@@ -212,7 +212,7 @@ export function asksAllergy(already){
   var items = allergyItems(), k = JSON.stringify(items);
   if (!already && ALLERG && k === ALLERG_K && Date.now() - ALLERG_T < 300000) return;
   ALLERG_ASKING = true;
-  fetch('api/alergias', {method:'POST', headers:{'Content-Type':'application/json'}, body:k.length > 2 ? '{"itens":' + k + '}' : '{"itens":[]}'}).then(function(r){ return r.json(); }).then(function(j){
+  sendJson('api/alergias', {itens:items}).then(function(j){
     var before = ALLERG && ALLERG.itens, staleList = ALLERG_K ? JSON.parse(ALLERG_K).map(function(i){ return i.produto; }) : [];
     ALLERG_ASKING = false; ALLERG_T = Date.now(); ALLERG_K = k;
     ALLERG = {ligado:!!(j && j.ligado), de_la:arr(j && j.de_la), ofertas:j && j.ofertas || {}, aviso:j && j.aviso || '', pessoas:arr(j && j.pessoas), itens:j && j.itens && typeof j.itens === 'object' ? j.itens : {}};
@@ -265,7 +265,7 @@ export function asksGenerics(already, again){
   var k = genKey();
   if (!already && GEN && k === GEN_K && Date.now() - GEN_T < 300000) return;
   GEN_REQUESTING = true; clearTimeout(GEN_CLOCK);
-  fetch('api/genericos', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({itens:allergyItems(), de_novo:!!again})}).then(function(r){ return r.json(); }).then(function(j){
+  sendJson('api/genericos', {itens:allergyItems(), de_novo:!!again}).then(function(j){
     var before = GEN && JSON.stringify(GEN.itens);
     GEN_REQUESTING = false; GEN_T = Date.now(); GEN_K = k;
     GEN = {aviso:j && j.aviso || '', buscando:!!(j && j.buscando), tabela:j && j.tabela || '', velha:!!(j && j.velha), pagina:j && j.pagina || '', uf:j && j.uf || '', icms:j && j.icms || null, itens:j && j.itens && typeof j.itens === 'object' ? j.itens : {}};
@@ -332,8 +332,7 @@ document.addEventListener('click', function(e){
   if (MODE !== 'addon'){ searchPrice(it.produto); return; }
   if (!state.cep){ toast('Salve o CEP em Configurações › Casa antes de buscar.'); return; }
   travar(b);
-  fetch('api/marcas', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({item:g.busca, genericos_de:it.produto})})
-    .then(function(r){ return r.json().then(function(j){ if (!r.ok) throw new Error(j.erro || 'Não consegui começar a busca. Tente de novo.'); return j; }); })
+  sendJson('api/marcas', {item:g.busca, genericos_de:it.produto}, 'Não consegui começar a busca. Tente de novo.')
     .then(function(j){ b.disabled = false; openMarks(g.busca, j, {produto:it.produto, receita:g.receita}); })
     .catch(function(err){ b.disabled = false; toast(errorMsg(err)); });
 });

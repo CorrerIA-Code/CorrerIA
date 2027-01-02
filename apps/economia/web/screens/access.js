@@ -1,5 +1,5 @@
 /* Quem pode mexer nas Configurações. */
-import { errorMsg, read, noHA, toast } from "../api/server.js";
+import { errorMsg, noHA, toast, getJson, sendJson } from "../api/server.js";
 import { drawIcon } from "../components/icons.js";
 import { bIc } from "../components/title-icons.js";
 import { $ } from "../core/boot.js";
@@ -37,7 +37,7 @@ export function loadsAccess(){
   renderAccess();
   if (ACCESS || ACCESS_GOING || $('opAcesso').hidden) return;
   ACCESS_GOING = true;
-  fetch('api/acesso', {cache:'no-store'}).then(function(r){ return read(r, noHA()); }).then(function(j){ ACCESS = j; renderAccess(); }, function(e){ renderAccess(errorMsg(e)); })
+  getJson('api/acesso', noHA()).then(function(j){ ACCESS = j; renderAccess(); }, function(e){ renderAccess(errorMsg(e)); })
     .then(function(){ ACCESS_GOING = false; });
 }
 var QUEUE = Promise.resolve(), TURN = 0, WAITING = 0, SAVED = null; // SAVED: o que o servidor confirmou por último
@@ -49,7 +49,7 @@ function changeAccess(body, msg, noUndo){
   ACCESS = Object.assign({}, A, {todos:d.todos, logins:A.logins.map(function(u){ return Object.assign({}, u, {pode:u.admin || d.quem.includes(u.id)}); })});
   renderAccess();
   var arrived = function(j){ if (j) SAVED = j; WAITING--; if (mine === TURN){ ACCESS = SAVED; renderAccess(); } };
-  QUEUE = QUEUE.then(function(){ return fetch('api/acesso', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)}); }).then(function(r){ return read(r, noHA()); })
+  QUEUE = QUEUE.then(function(){ return sendJson('api/acesso', body, noHA()); })
     .then(function(j){ arrived(j); if (noUndo) toast(msg); else toastDoes(msg, 'Desfazer', function(){ changeAccess(before, 'Desfeito', true); }); }, function(e){ arrived(null); toast(errorMsg(e)); });
 }
 document.addEventListener('click', function(e){

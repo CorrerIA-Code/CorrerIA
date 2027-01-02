@@ -1,5 +1,5 @@
 /* Ler a lista de uma foto ou de um texto. */
-import { errorMsg, noHA, read } from "../api/server.js";
+import { errorMsg, noHA, getJson, sendJson } from "../api/server.js";
 import { CODE_ID, openCod } from "../components/barcode.js";
 import { drawIcon } from "../components/icons.js";
 import { setVoiceRec, voiceRec } from "../components/voice.js";
@@ -204,7 +204,7 @@ export function waitReading(id, n, turn, done, more, photos){
     if (failure){ $('photo-rest').hidden = !more; $('photo-msg').className = 'hint err'; $('photo-msg').textContent = failure; }
   };
   readingT = setTimeout(function(){
-    fetch('api/ler-lista?id=' + encodeURIComponent(id), {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(j){
+    getJson('api/ler-lista?id=' + encodeURIComponent(id)).then(function(j){
       if (turn !== TURN) return;
       var parts = arr(j.partes), now = Number(parts[0]) || 0;
       if (j.status === 'lendo' && (n < 120 || now > (done || 0))){
@@ -244,8 +244,7 @@ function readNow(){
 }
 function sendReading(body, more){
   var turn = TURN;
-  fetch('api/ler-lista', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)})
-    .then(function(r){ return read(r, 'Não consegui enviar. As fotos podem estar grandes demais.'); })
+  sendJson('api/ler-lista', body, 'Não consegui enviar. As fotos podem estar grandes demais.')
     .then(function(j){ if (turn === TURN) waitReading(j.id, 0, turn, 0, more, body.imagens); })
     .catch(function(e){ if (turn !== TURN) return; $('photo-read').disabled = false; $('photo-rest').hidden = !more; $('photo-msg').className = 'hint err'; $('photo-msg').textContent = errorMsg(e); });
 }

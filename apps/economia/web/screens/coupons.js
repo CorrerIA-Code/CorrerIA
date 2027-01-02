@@ -1,5 +1,5 @@
 /* Os cupons. */
-import { errorMsg, read, noHA } from "../api/server.js";
+import { errorMsg, noHA, getJson, sendJson } from "../api/server.js";
 import { openCam, camCan } from "../components/barcode.js";
 import { drawIcon } from "../components/icons.js";
 import { onOpen, bIc } from "../components/title-icons.js";
@@ -64,7 +64,7 @@ var COUP_READ = [], COUP_REST = false;  // os cupons já lidos, e se a leitura p
 var COUP_TURN = 0;  // a leitura de agora: o Fechar larga a de antes
 function awaitReading(id, n, isReady, failure, turn, done){
   coupT = setTimeout(function(){
-    fetch('api/ler-lista?id=' + encodeURIComponent(id), {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(j){
+    getJson('api/ler-lista?id=' + encodeURIComponent(id)).then(function(j){
       if (turn !== COUP_TURN) return;
       var now = Number(arr(j.partes)[0]) || 0;  // muitos prints vão em partes: a cada parte lida, a espera recomeça
       if (j.status === 'lendo' && (n < 120 || now > (done || 0))) return awaitReading(id, now > (done || 0) ? 0 : n + 1, isReady, failure, turn, now);
@@ -141,8 +141,7 @@ $('coupon-read').addEventListener('click', function(){
     return;
   }
   var turn = ++COUP_TURN;
-  fetch('api/ler-lista', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({imagens:couponPhotos, tipo:'cupons'})})
-    .then(function(r){ return read(r, 'Não consegui enviar. Os prints podem estar grandes demais.'); })
+  sendJson('api/ler-lista', {imagens:couponPhotos, tipo:'cupons'}, 'Não consegui enviar. Os prints podem estar grandes demais.')
     .then(function(j){ if (turn === COUP_TURN) awaitReading(j.id, 0, function(res){ b.disabled = false; readCoupons(res); }, function(err){ b.disabled = false; msg.className = 'hint err'; msg.textContent = err; }, turn); })
     .catch(function(e){ if (turn !== COUP_TURN) return; b.disabled = false; msg.className = 'hint err'; msg.textContent = errorMsg(e); });
 });

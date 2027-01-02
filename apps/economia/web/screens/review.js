@@ -1,5 +1,5 @@
 /* A avaliação do produto e a dica do amado. */
-import { errorMsg, toast } from "../api/server.js";
+import { errorMsg, toast, getJson, sendJson } from "../api/server.js";
 import { shortWhen } from "../components/ai-usage.js";
 import { drawIcon } from "../components/icons.js";
 import { ICO_NOTICE } from "../components/nav.js";
@@ -40,8 +40,7 @@ function asksRating(again){
   var a = AV_DIALOG;
   if (!a) return;
   a.dado = {estado:'buscando'}; renderRating();
-  fetch('api/avaliar', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({produto:a.produto, atual:a.atual, de_novo:!!again})})
-    .then(function(r){ return r.json().then(function(j){ if (!r.ok) throw new Error(j.erro || ''); return j; }); })
+  sendJson('api/avaliar', {produto:a.produto, atual:a.atual, de_novo:!!again}, '')
     .then(function(j){ if (AV_DIALOG !== a) return; a.dado = j; renderRating(); followsRating(); })
     .catch(function(e){ if (AV_DIALOG !== a) return; a.dado = {estado:'erro', msg:errorMsg(e)}; renderRating(); });
 }
@@ -54,7 +53,7 @@ function followsRating(){
 function readReview(){
   var a = AV_DIALOG;
   if (!a) return;
-  fetch('api/avaliar?produto=' + encodeURIComponent(a.produto) + (a.atual ? '&atual=' + encodeURIComponent(a.atual) : ''), {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(j){
+  getJson('api/avaliar?produto=' + encodeURIComponent(a.produto) + (a.atual ? '&atual=' + encodeURIComponent(a.atual) : '')).then(function(j){
     if (AV_DIALOG !== a || !j || !j.estado) return;
     a.dado = whileWaiting(j); renderRating(); followsRating();
   }).catch(function(){ followsRating(); });
@@ -114,7 +113,7 @@ export function setTASTESPG(v) { return (TASTES_PG = v); }
 export function readTastesPg(){
   if (MODE !== 'addon' || Date.now() - TASTES_AT < 60000) return;
   TASTES_AT = Date.now();
-  fetch('api/gostos', {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(g){ TASTES_PG = g; tasteHint(); renderRating(); }).catch(function(){ TASTES_AT = 0; });
+  getJson('api/gostos').then(function(g){ TASTES_PG = g; tasteHint(); renderRating(); }).catch(function(){ TASTES_AT = 0; });
 }
 function tasteWords(t){ return norm(t).split(' ').filter(function(w){ return w.length > 1 && !/^\d/.test(w); }).map(function(w){ return w.length > 3 ? w.replace(/s$/, '') : w; }); }
 function tasteMatches(typed, name){  // o que se escreve está no nome (a última palavra pode estar pela metade), ou o nome inteiro está no que se escreve

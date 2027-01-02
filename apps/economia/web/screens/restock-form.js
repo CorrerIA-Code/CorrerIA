@@ -1,4 +1,5 @@
 /* A janela de uma reposição. */
+import { $ } from "../core/boot.js";
 import { pace } from "../helpers/price-math.js";
 import { itemFromList } from "./chat.js";
 import { measuredDays, houseRhythm, itemOfRestock } from "./restock-rhythm.js";
@@ -9,7 +10,6 @@ import { IC_PICK, drawIcon } from "../components/icons.js";
 import { SUG_SOURCES, sugClosing } from "../components/suggestions.js";
 import { bIc } from "../components/title-icons.js";
 import { DLG, openDialog, closeDialog, photoJn } from "../components/window.js";
-import { $ } from "../core/boot.js";
 import { onWrite } from "../core/new-from-correria.js";
 import { save } from "../core/save.js";
 import { cap, state, ui } from "../core/state.js";

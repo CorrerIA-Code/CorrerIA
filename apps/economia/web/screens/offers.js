@@ -1,7 +1,7 @@
 /* As Ofertas. */
 import { offerAllergy } from "./settings-extras.js";
 import { followSearch, showSearch, reloads } from "../api/search.js";
-import { noHA, toast } from "../api/server.js";
+import { noHA, toast, sendJson, errorMsg } from "../api/server.js";
 import { markTabs } from "../components/folds.js";
 import { IC_PICK, icPick, drawIcon } from "../components/icons.js";
 import { clearHighlight, highlight } from "../components/nav.js";
@@ -324,14 +324,12 @@ function compare(id){
   COMPARING[id] = 'pede'; CMP_OPEN[id] = true;  // pede: o servidor ainda não respondeu
   setMenuOpen(null); renderDeals();  // O Buscar ofertas não gira com o Comparar de uma oferta (o botão dela diz)
   var release = function(){ delete COMPARING[id]; renderDeals(); };
-  fetch('api/comparar', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({id:id})})
-    .then(function(r){ return r.json().then(function(j){ return {ok:r.ok, j:j}; }); })
-    .then(function(x){
-      if (!x.ok){ release(); showSearch({erro:x.j.erro || 'Não consegui começar a busca. Tente de novo.'}); toast(x.j.erro || 'Não consegui começar a busca. Tente de novo.'); return; }
-      COMPARING[id] = x.j.fila ? 'fila' : 'buscando'; renderDeals();
-      toast(x.j.fila ? 'Na fila: começa quando a busca de agora terminar.' : 'Procurando nas outras lojas. Leva cerca de 1 minuto.'); followSearch(false);
+  sendJson('api/comparar', {id:id}, 'Não consegui começar a busca. Tente de novo.')
+    .then(function(j){
+      COMPARING[id] = j.fila ? 'fila' : 'buscando'; renderDeals();
+      toast(j.fila ? 'Na fila: começa quando a busca de agora terminar.' : 'Procurando nas outras lojas. Leva cerca de 1 minuto.'); followSearch(false);
     })
-    .catch(function(){ release(); showSearch({erro:noHA()}); });
+    .catch(function(e){ release(); showSearch({erro:errorMsg(e)}); if (e.status) toast(e.message); });
 }
 // A loja da internet do Comparar preço abre a janela dela: o preço, a nota no Reclame Aqui (o servidor pergunta ao SerpApi e guarda por 30 dias) e o
 // Abrir na loja. E, primeiro, desde quando o site existe, que não pede chave: sem a do SerpApi, só ele
@@ -357,8 +355,7 @@ function asksReclame(){  // o que ainda falta (no Tentar de novo, só o que não
     if (a[k] && !a[k].msg) return;
     a[k] = null;
     var end = function(j){ a[k] = j; if (RA === a) renderReclame(); };
-    fetch(route, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({loja:a.loja, link:a.p.fonte || ''})})
-      .then(function(r){ return r.json(); })
+    sendJson(route, {loja:a.loja, link:a.p.fonte || ''})
       .then(function(j){
         end(j.ok ? j : {msg:j.msg || j.erro || failure});
         if (j.novo && !a.p.site_novo){ a.p.site_novo = j.desde; reloads(false, true); }  // soube agora: a etiqueta em todo lugar

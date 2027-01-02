@@ -1,5 +1,5 @@
 /* Integrações › Google Places e TomTom › o que já se usou no mês, por tipo de pedido, e o limite que a pessoa pode pôr no lugar do da tabela (o google_quota.py). */
-import { errorMsg, read, toast } from "../api/server.js";
+import { errorMsg, toast, sendJson } from "../api/server.js";
 import { drawIcon } from "../components/icons.js";
 import { $, arr } from "../core/boot.js";
 import { state } from "../core/state.js";
@@ -47,8 +47,7 @@ function limitsCard(card){
     if (!row) return;
     change[row.id] = field.value ? Number(field.value) : null;
     body[card.field] = change;
-    fetch('api/integracoes', {method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)})
-      .then(function(r){ return read(r, 'Não consegui salvar. Tente de novo.'); })
+    sendJson('api/integracoes', body, 'Não consegui salvar. Tente de novo.', {method:'PUT'})
       .then(function(j){
         render(((j || {})[card.answer] || {}).limites);
         toast(row.nome + ': ' + (change[row.id] ? 'até ' + count(change[row.id]) + ' por mês' : 'voltou ao limite da tabela'));

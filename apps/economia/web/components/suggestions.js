@@ -1,4 +1,5 @@
 /* As sugestões embaixo de um campo. */
+import { getJson } from "../api/server.js";
 import { $, arr } from "../core/boot.js";
 import { MODE, state } from "../core/state.js";
 import { norm } from "../helpers/format.js";
@@ -92,7 +93,7 @@ function searchNameSug(inp){
   if (MODE !== 'addon' || q.length < 2 || SUG_NAMES[q]) return;
   clearTimeout(SUG_T);
   SUG_T = setTimeout(function(){
-    fetch('api/sugestoes?q=' + encodeURIComponent(inp.value.trim()), {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(j){
+    getJson('api/sugestoes?q=' + encodeURIComponent(inp.value.trim())).then(function(j){
       SUG_NAMES[q] = arr(j && j.nomes); SUG_NAMES_N.push(q);
       if (SUG_NAMES_N.length > 60) delete SUG_NAMES[SUG_NAMES_N.shift()];
       if (document.activeElement === inp && norm(inp.value) === q) sugShowList(inp);

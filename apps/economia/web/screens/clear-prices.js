@@ -1,6 +1,6 @@
 /* Limpar os preços de um item (o X ao lado do preço), com o Desfazer. */
 import { SIMILAR, SEARCHED_ONES } from "../components/nav.js";
-import { errorMsg, read, toast } from "../api/server.js";
+import { errorMsg, toast, sendJson } from "../api/server.js";
 import { arr } from "../core/boot.js";
 import { everything } from "../core/navigation.js";
 import { save } from "../core/save.js";
@@ -11,8 +11,7 @@ import { toastDoes } from "./list.js";
 
 function asksClear(body){
   if (MODE !== 'addon') return Promise.resolve({});
-  return fetch('api/limpar-preco', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)})
-    .then(function(r){ return read(r, 'Não consegui limpar. Tente de novo.'); });
+  return sendJson('api/limpar-preco', body, 'Não consegui limpar. Tente de novo.');
 }
 /* Tira desta tela os preços do item e devolve como pôr de volta */
 export function takesPrices(product){

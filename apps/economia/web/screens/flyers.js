@@ -1,6 +1,6 @@
 /* Ler um encarte. */
 import { reloads } from "../api/search.js";
-import { errorMsg, noHA, read } from "../api/server.js";
+import { errorMsg, noHA, getJson, sendJson } from "../api/server.js";
 import { drawIcon } from "../components/icons.js";
 import { SUG_SOURCES, encSel, encT, renderEnc, setEncSel, setEncT, sugClosing } from "../components/suggestions.js";
 import { T_IC } from "../components/title-icons.js";
@@ -50,7 +50,7 @@ document.addEventListener('click', function(e){
 });
 function waitEnc(id, n, done, sent, turn){
   setEncT(setTimeout(function(){
-    fetch('api/ler-lista?id=' + encodeURIComponent(id), {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(j){
+    getJson('api/ler-lista?id=' + encodeURIComponent(id)).then(function(j){
       if (turn !== READING) return;
       var now = Number(arr(j.partes)[0]) || 0, unread = function(read){ setEncSel(encSel.filter(function(u){ return read.indexOf(u) < 0; })); renderEnc(); $('flyer-box').hidden = false; };
       if (j.status === 'lendo' && (n < 120 || now > (done || 0))) return waitEnc(id, now > (done || 0) ? 0 : n + 1, now, sent, turn);
@@ -77,8 +77,7 @@ $('flyer-read').addEventListener('click', function(){
   if (MODE !== 'addon'){ msg.className = 'hint'; msg.textContent = 'No Home Assistant, a IA lê o encarte do ' + store + ' e os preços entram nas ofertas e na sua lista.'; return; }
   msg.className = 'hint'; msg.textContent = 'A IA está lendo ' + (encSel.length > 1 ? 'as fotos' : 'a foto') + ' do encarte… pode levar até um minuto.'; travar(b);
   var cat = CAT && CAT.id !== 'online' ? CAT.id : 'mercados', sent = encSel.slice(), turn = ++READING;
-  fetch('api/ler-encarte', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({imagens:sent, loja:store, categoria:cat})})
-    .then(function(r){ return read(r, 'Não consegui enviar. As fotos podem estar grandes demais.'); })
+  sendJson('api/ler-encarte', {imagens:sent, loja:store, categoria:cat}, 'Não consegui enviar. As fotos podem estar grandes demais.')
     .then(function(j){ if (turn === READING) waitEnc(j.id, 0, 0, sent, turn); })
     .catch(function(err){ if (turn !== READING) return; b.disabled = false; msg.className = 'hint err'; msg.textContent = errorMsg(err); });
 });

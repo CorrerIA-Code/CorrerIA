@@ -1,6 +1,6 @@
 /* Os backups, as versões anteriores e o Importar. */
 import { reloads } from "../api/search.js";
-import { errorMsg, noHA, toast } from "../api/server.js";
+import { errorMsg, noHA, toast, sendJson, openJson, noResponseTxt } from "../api/server.js";
 import { drawIcon } from "../components/icons.js";
 import { bIc } from "../components/title-icons.js";
 import { DLG, openDialog, dialogBody, closeDialog } from "../components/window.js";
@@ -12,7 +12,7 @@ import { ofHome } from "../shared/house.js";
 import * as icons from "../shared/icon-set.js";
 import { attrs, asText, draw, html, nothing, travar, valorVivo } from "../shared/lit.js";
 import { backupEvery, HISTORY_NUMBERS, numberFields, USAGE_NUMBERS, VOICE_NUMBERS } from "../shared/number-field.js";
-import { jsonResponse, noResponseTxt, tryHere } from "./fuel.js";
+import { tryHere } from "./fuel.js";
 import { setCOMP } from "./offers.js";
 import { renderSync } from "./settings-house.js";
 
@@ -45,8 +45,7 @@ function restoreList(l, msg, blank, id, m, conf, question, row){
   })}</ul>`;
 }
 function restores(route, v){
-  return fetch(route, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({nome:v.nome})})
-    .then(function(r){ return r.json().then(function(j){ if (!r.ok) throw new Error(j.erro || 'Não consegui restaurar. Tente de novo.'); return j; }); });
+  return sendJson(route, {nome:v.nome}, 'Não consegui restaurar. Tente de novo.');
 }
 function htmlVersions(msg){
   return restoreList(arr(VERSIONS), msg, 'Nenhuma versão anterior. A primeira aparece depois que você mudar alguma coisa.', 'verLista', 'ver', viewConf, 'Restaurar esta versão?', function(v){
@@ -66,7 +65,7 @@ function versionsClick(e){
 }
 export function loadsVersions(){
   dialogBody(IS_LOADING);
-  fetch('api/versoes', {cache:'no-store'}).then(jsonResponse).then(function(j){ VERSIONS = arr(j.versoes); if (DLG && DLG.ver) dialogBody(htmlVersions()); })
+  openJson('api/versoes').then(function(j){ VERSIONS = arr(j.versoes); if (DLG && DLG.ver) dialogBody(htmlVersions()); })
     .catch(function(e){ if (DLG && DLG.ver) dialogBody(dialogError(e, 'versoes')); });
 }
 $('see-btn').addEventListener('click', function(){
@@ -117,7 +116,7 @@ export function loadsBackups(){
   if (MODE !== 'addon'){ $('backup-msg').className = 'hint'; $('backup-msg').textContent = 'No Home Assistant, o backup vai para a pasta share/economia.'; return; }
   var na = DLG && DLG.bk ? DLG : null;
   if (na && na.semLista) dialogBody(IS_LOADING);  // o Tentar de novo da janela
-  fetch('api/backups', {cache:'no-store'}).then(jsonResponse).then(function(j){
+  openJson('api/backups').then(function(j){
     var change = JSON.stringify(j) !== JSON.stringify(BACKUPS) || !!(DLG && DLG.semLista);
     BACKUPS = j; renderBackups();
     if (!change) return;  // A mesma lista (a resposta que chega depois do toque tirava o «Restaurar este backup?» da tela)
@@ -153,8 +152,7 @@ $('backup-see').addEventListener('click', function(){
 $('backup-create').addEventListener('click', function(){
   if (MODE !== 'addon'){ toast('No Home Assistant, este botão grava o backup na pasta share/economia.'); return; }
   var b = this; travar(b);
-  fetch('api/backup', {method:'POST'})
-    .then(function(r){ return r.json().then(function(j){ if (!r.ok) throw new Error(j.erro || 'Não consegui criar o backup. Tente de novo.'); return j; }); })
+  sendJson('api/backup', {}, 'Não consegui criar o backup. Tente de novo.')
     .then(function(j){ BACKUPS = j; bkConf = null; renderBackups(); toast('Backup criado'); })
     .catch(function(err){ $('backup-msg').className = 'hint err'; $('backup-msg').textContent = errorMsg(err); })
     .then(function(){ b.disabled = !!(BACKUPS && BACKUPS.disponivel === false); });
@@ -164,7 +162,7 @@ $('data-see').addEventListener('click', function(){ $('see-btn').click(); });
 $('data-backups').addEventListener('click', function(){ $('backup-see').click(); });
 $('data-got-it').addEventListener('click', function(){
   var b = this; travar(b);
-  fetch('api/dados/entendi', {method:'POST'}).then(function(r){ if (!r.ok) throw new Error(); renderData({}); })
+  sendJson('api/dados/entendi', {}, '').then(function(){ renderData({}); })
     .catch(function(){ toast(noHA()); }).then(function(){ b.disabled = false; });
 });
 
@@ -179,8 +177,7 @@ $('zero-yes').addEventListener('click', function(){
   var b = this, end = function(){ $('zero-confirm').hidden = true; $('zeroBtn').hidden = false; b.disabled = false; };
   if (MODE !== 'addon'){ end(); toast('No Home Assistant, este botão apaga tudo (com uma cópia em Versões anteriores).'); return; }
   travar(b);
-  fetch('api/zerar', {method:'POST'})
-    .then(function(r){ return r.json().then(function(j){ if (!r.ok) throw new Error(j.erro || 'Não consegui apagar. Tente de novo.'); return j; }); })
+  sendJson('api/zerar', {}, 'Não consegui apagar. Tente de novo.')
     .then(function(j){
       // sem a última busca, as ofertas voltam a ser as do exemplo, como numa instalação nova
       var no = !!DATA.nao_abriu;

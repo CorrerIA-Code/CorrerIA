@@ -1,5 +1,5 @@
 /* As contas do preço de um item: escolher a oferta, comparar a unidade e o ritmo. */
-import { toast } from "../api/server.js";
+import { toast, getJson } from "../api/server.js";
 import { DUE_DATE_MAX } from "../components/custom-field.js";
 import { IC_PICK, drawIcon } from "../components/icons.js";
 import { SIMILAR, SEARCHED_ONES } from "../components/nav.js";
@@ -428,7 +428,7 @@ export function similarTo(it){
 export function itemName(name){
   var local = function(){ var t = String(name || '').replace(/\d+(?:[.,]\d+)?\s*(?:ml|l|lt|kg|g|gr|un|und|unid)\b/gi, ' ').replace(/\s+/g, ' ').trim(); return t || name; };
   if (MODE !== 'addon') return Promise.resolve(local());
-  return fetch('api/nome-item?nome=' + encodeURIComponent(name), {cache:'no-store'}).then(function(r){ return r.json(); })
+  return getJson('api/nome-item?nome=' + encodeURIComponent(name))
     .then(function(j){ return (j && j.nome) || local(); }).catch(local);
 }
 // O item leva as compras que o histórico tem com o nome dele, e elas saem de lá. Antes, no nome trocado, elas se perdiam. No servidor: do_historico

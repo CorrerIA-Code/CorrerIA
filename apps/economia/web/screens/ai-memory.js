@@ -1,5 +1,5 @@
 /* A Memória da IA. */
-import { noHA, toast } from "../api/server.js";
+import { toast, errorMsg, sendJson } from "../api/server.js";
 import { $ } from "../core/boot.js";
 import { MODE } from "../core/state.js";
 import { cuts } from "../helpers/format.js";
@@ -55,8 +55,7 @@ export function changeMemory(body, ok){
     }
     $('memTexto').value = ''; renderMemory(); toast(ok); return;
   }
-  fetch('api/memoria-ia', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)})
-    .then(function(r){ return r.json().then(function(j){ return {ok:r.ok, j:j}; }); })
-    .then(function(r){ if (!r.ok){ toast(r.j.erro || 'Não consegui salvar. Tente de novo.'); return; } MEM = r.j; if (body.acao !== 'apagar') $('memTexto').value = ''; renderMemory(); toast(ok); })
-    .catch(function(){ toast(noHA()); });
+  sendJson('api/memoria-ia', body, 'Não consegui salvar. Tente de novo.')
+    .then(function(j){ MEM = j; if (body.acao !== 'apagar') $('memTexto').value = ''; renderMemory(); toast(ok); })
+    .catch(function(e){ toast(errorMsg(e)); });
 }

@@ -1,5 +1,5 @@
 /* A IA nas Configurações e o Esse preço está bom?. */
-import { errorMsg, read, noHA, toast } from "../api/server.js";
+import { errorMsg, noHA, toast, sendJson } from "../api/server.js";
 import { AIS, IA_ST, loadsAIs, hubLeft, aiName, renderUsage } from "../components/ai-usage.js";
 import { renderVoice, setVOICEST } from "../components/voice.js";
 import { $, arr } from "../core/boot.js";
@@ -37,15 +37,13 @@ export function renderSemantic(j){
 // ao escolher o Gemini, um pedido de teste: o que deu fica embaixo da caixa
 function testaSentido(){
   sentSt('Testando o Gemini pelo CorrerIA…');
-  fetch('api/integracoes/testar', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({servico:'sentido'})})
-    .then(function(r){ return r.json(); }).then(function(j){ sentSt(j.msg || 'O Gemini pelo CorrerIA não respondeu. Tente de novo.', !!j.ok); })
+  sendJson('api/integracoes/testar', {servico:'sentido'}).then(function(j){ sentSt(j.msg || 'O Gemini pelo CorrerIA não respondeu. Tente de novo.', !!j.ok); })
     .catch(function(){ sentSt(noHA(true), false); });
 }
 $('ai-direction').addEventListener('change', function(){
   var el = this, v = el.value, before = v === 'correria' ? 'desligado' : 'correria';
   if (MODE !== 'addon'){ el.value = before; toast('Só no Home Assistant'); return; }
-  fetch('api/integracoes', {method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify({sentido:v})})
-    .then(function(r){ return read(r, 'Não consegui salvar. Tente de novo.'); }).then(function(j){
+  sendJson('api/integracoes', {sentido:v}, 'Não consegui salvar. Tente de novo.', {method:'PUT'}).then(function(j){
       state.sentido = v; renderSemantic(j); renderGoodPrice(j);
       toast('IA para reconhecer o mesmo produto nas lojas e ofertas: ' + el.options[el.selectedIndex].text);
       if (v === 'correria' && ((j.sentido || {}).correria || {}).ok) testaSentido();
@@ -86,8 +84,7 @@ export function testaIA(usage){
     setTimeout(function(){ IA_ST[usage] = {ok:true, msg:usage === 'busca' ? 'Pronta para buscar ofertas.' : 'Pronta para ler fotos.'}; renderAI(); }, 700);
     return;
   }
-  fetch('api/testar-ia', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({uso:usage})})
-    .then(function(r){ return r.json(); }).then(function(j){ IA_ST[usage] = j; renderAI(); })
+  sendJson('api/testar-ia', {uso:usage}).then(function(j){ IA_ST[usage] = j; renderAI(); })
     .catch(function(){ IA_ST[usage] = {ok:false, msg:noHA()}; renderAI(); });
 }
 $('ai-conversation').addEventListener('change', function(){

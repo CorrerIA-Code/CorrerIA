@@ -2,7 +2,7 @@
 import { offlineQueue } from "../core/offline-queue.js";
 import { houseRhythm, everyOf } from "./restock-rhythm.js";
 import { renderRestockList } from "./restock-list.js";
-import { toast } from "../api/server.js";
+import { toast, getJson } from "../api/server.js";
 import { DUE_DATES, enableDueDate, renderDueDate } from "../components/custom-field.js";
 import { IC_PICK, drawIcon } from "../components/icons.js";
 import { renderAccount } from "../components/nav.js";
@@ -98,7 +98,7 @@ export function restockSources(){  // os itens de cada app com a chave ligada (n
 export function loadsRepeatSources(){
   if (MODE !== 'addon'){ renderRestock(); renderRestockOptions(); return; }
   RESTOCK_F_ASKING = true;
-  fetch('api/reposicao/fontes', {cache:'no-store', priority:'low'}).then(function(r){ return r.json(); })
+  getJson('api/reposicao/fontes', undefined, {priority:'low'})
     .then(function(j){ RESTOCK_F_ASKING = false; RESTOCK_F_T = Date.now(); RESTOCK_F = j && typeof j === 'object' ? j : {}; renderList(); renderRestockOptions(); })
     .catch(function(){ RESTOCK_F_ASKING = false; RESTOCK_F = RESTOCK_F || {}; renderRestock(); renderRestockOptions(); })
     .then(INV_QUEUE.go);  // O que esperava a conexão, só depois desta leitura: a resposta dela, de antes da compra, ficava por cima
@@ -112,7 +112,7 @@ export function repCameBack(){
   renderRestock();
   if (MODE !== 'addon' || !RESTOCK_F || RESTOCK_F_ASKING || !(state.repor.inventario || state.repor.cronologia) || Date.now() - RESTOCK_F_T < 60000 || INV_QUEUE.all().length) return;
   RESTOCK_F_ASKING = true;
-  fetch('api/reposicao/fontes', {cache:'no-store', priority:'low'}).then(function(r){ return r.json(); }).then(function(j){
+  getJson('api/reposicao/fontes', undefined, {priority:'low'}).then(function(j){
     RESTOCK_F_ASKING = false; RESTOCK_F_T = Date.now();
     if (!j || typeof j !== 'object' || JSON.stringify(j) === JSON.stringify(RESTOCK_F)) return;
     RESTOCK_F = j; renderRestock(); renderRestockOptions();

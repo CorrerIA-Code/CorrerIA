@@ -1,4 +1,5 @@
 /* O Sobre e as Novidades da versão. */
+import { getJson } from "../api/server.js";
 import { appliesFolds } from "../components/folds.js";
 import { drawIcon } from "../components/icons.js";
 import { $, arr } from "../core/boot.js";
@@ -51,7 +52,7 @@ renderAbout();
 export function loadsNews(){
   if (NEWS_ITEMS || MODE !== 'addon') return;
   NEWS_ITEMS = [];
-  fetch('api/novidades', {cache:'no-store'}).then(function(r){ if (!r.ok) throw new Error(); return r.json(); }).then(function(j){
+  getJson('api/novidades', '').then(function(j){
     NEWS_ITEMS = arr(j.versoes).map(function(v){ return {versao:v.versao, itens:arr(v.itens).map(priceTogether)}; });
     if (!NEWS_ITEMS.length) return;
     renderAbout(); appliesFolds();

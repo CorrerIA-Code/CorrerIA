@@ -1,5 +1,5 @@
 /* Os Gráficos. */
-import { backup, errorMsg, toast } from "../api/server.js";
+import { backup, errorMsg, toast, openJson, sendJson, noResponseTxt } from "../api/server.js";
 import { appliesFolds } from "../components/folds.js";
 import { drawIcon } from "../components/icons.js";
 import { DLG, openDialog, dialogBody } from "../components/window.js";
@@ -12,7 +12,7 @@ import { onGrabHandle, moveRow, siblingRows } from "../shared/drag-rows.js";
 import * as icons from "../shared/icon-set.js";
 import { draw, desenhoSvg, asText, html, live, chunks, isReady } from "../shared/lit.js";
 import { loadsBackups, loadsVersions } from "./backups.js";
-import { loadsFuel, jsonResponse, noResponse, noResponseTxt, setCOMBERROR } from "./fuel.js";
+import { loadsFuel, noResponse, setCOMBERROR } from "./fuel.js";
 import { INTEG, loadsShopee, quotasChartHtml, hasQuotas } from "./integrations.js";
 import { renderReport } from "./report.js";
 import { loadsDirect, loadsMemory } from "./settings-options.js";
@@ -35,7 +35,7 @@ export function loadsCharts(){
   GR_READING = true; renderReading();
   if (!INTEG && MODE === 'addon') loadsShopee(false);
   var l = chartWidth();
-  fetch('api/graficos' + (l[0] ? '?larg=' + l[0] + (l[1] ? '&cheia=' + l[1] : '') : ''), {cache:'no-store'}).then(jsonResponse)
+  openJson('api/graficos' + (l[0] ? '?larg=' + l[0] + (l[1] ? '&cheia=' + l[1] : '') : ''))
     .then(function(j){ GR = j; }).catch(function(e){ GR = GR && !GR.erro ? GR : {erro:noResponseTxt(e), resumo:[], blocos:[], itens:[]}; })
     .then(function(){ GR_READING = false; renderCharts(); if (GR.erro) GR_T = setTimeout(tryCharts, 5000); });
 }
@@ -174,8 +174,7 @@ function changeOrder(change){
   renderCharts();
   if (MODE !== 'addon'){ writeLocal(KEY, state); return; }
   ORD_QUEUE = ORD_QUEUE.then(function(){
-    return fetch('api/graficos/ordem', {method:'POST', headers:{'Content-Type':'application/json', 'X-Pagina':PAGE}, body:JSON.stringify(change)})
-      .then(function(r){ if (!r.ok) throw new Error('Não consegui salvar. Tente de novo.'); return r.json(); })
+    return sendJson('api/graficos/ordem', change, 'Não consegui salvar. Tente de novo.', {headers:{'X-Pagina':PAGE}})
       .then(function(j){ if (j && j.rev) writtenElsewhere(backup(change), j.rev); })
       .catch(function(e){
         Object.keys(change).forEach(function(k){ if (state[k] === change[k]) state[k] = before[k]; });

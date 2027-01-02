@@ -1,4 +1,5 @@
 /* A barra lateral e a de baixo. */
+import { sendJson } from "../api/server.js";
 import { toRestock } from "../screens/to-restock.js";
 import { daysLeft } from "../helpers/running-out.js";
 import { searchPrice } from "../api/search.js";
@@ -173,8 +174,7 @@ export var ICO_NOTICE = drawIcon(icons.TRIANGLE_ALERT);
 export function searchItem(name){
   if (MODE !== 'addon' || !state.cep || itSearching(name)){ searchPrice(name); return; }
   // Buscar item abre direto o Escolher a marca (sem so_generico); Buscar preço chama searchPrice direto
-  fetch('api/marcas', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({item:name})})
-    .then(function(r){ return r.json().then(function(j){ if (!r.ok) throw new Error(j.erro || ''); return j; }); })
+  sendJson('api/marcas', {item:name}, '')
     .then(function(j){ openMarks(name, j); })
     .catch(function(){ searchPrice(name); });
 }
