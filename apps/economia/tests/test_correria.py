@@ -847,8 +847,8 @@ class Tools(Scenario):
         with self.assertRaisesRegex(S.ToolError, "Já tem uma lista"):
             self.uses("nova_lista", nome="churrasco")
         self.assertEqual(self.uses("por_na_lista", produto="Picanha", lista="Churrasco"), "Pus Picanha na lista Churrasco. O preço vem na próxima busca do EconomIA.")
-        t = self.uses("guardar_cupom", loja="sol", beneficio="15% em carnes", codigo="CARNE15", valido_ate="2026-11-20")
-        self.assertEqual(t, "Cupom guardado: Mercado Sol, 15% em carnes (código CARNE15), até 20/11/2026.")
+        t = self.uses("guardar_cupom", loja="sol", beneficio="15% em carnes", codigo="CARNE15", valido_ate="2099-11-20")
+        self.assertEqual(t, "Cupom guardado: Mercado Sol, 15% em carnes (código CARNE15), até 20/11/2099.")
         self.assertIn("15% em carnes", self.uses("cupons"))
         with self.assertRaisesRegex(S.ToolError, "já está guardado"):
             self.uses("guardar_cupom", loja="Mercado Sol", beneficio="15% em carnes", codigo="CARNE15")
@@ -859,6 +859,9 @@ class Tools(Scenario):
                 self.uses("guardar_cupom", loja="Mercado Sol", beneficio="y", valido_ate=day)
         with self.assertRaisesRegex(S.ToolError, "^Falta a loja. As lojas acompanhadas: "):
             self.uses("guardar_cupom", beneficio="y")
+        with self.assertRaisesRegex(S.ToolError, "esse cupom venceu em 08/03/2026. Pergunte à pessoa se a data está certa"):  # dizia «guardado», e ele nunca aparecia
+            self.uses("guardar_cupom", loja="Mercado Sol", beneficio="y", valido_ate="2026-03-08")
+        self.assertNotIn("y", [k["beneficio"] for k in S.load_config()["cupons_meus"]])
         self.uses("mudar_item", produto="Café Pilão 500 g", setor="mercado", quantidade=2)
         # O Mover para a lista e o Automático do Selecionar
         self.assertEqual(self.uses("mudar_item", produto="Picanha", lista="Compra semanal"), "Picanha: na lista Compra semanal.")

@@ -171,6 +171,8 @@ def _tool_store_coupon(a, cfg, of):
     until = str(a.get("valido_ate") or "").strip() or None
     if until and not dates.data_ok(until):
         raise schema.ToolError("valido_ate: AAAA-MM-DD.")
+    if until and until < dates.today_br():
+        raise schema.ToolError(f"Não guardei: esse cupom venceu em {dates.br_date(until)}. Pergunte à pessoa se a data está certa e, se for outra, mande em valido_ate.")
     code = " ".join(str(a.get("codigo") or "").split())[:NAME] or None
     mine_list = cfg.setdefault("cupons_meus", [])
     if any(isinstance(k, dict) and k.get("rede") == network and text.norm(k.get("beneficio")) == text.norm(ben) and (k.get("codigo") or None) == code for k in mine_list):
