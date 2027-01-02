@@ -100,7 +100,9 @@ async def main():
             await open_more(pg, "lojas")
             await open_actions(pg.locator("#stores-cats"))
             await sees("Testar agora uma loja", clicks("[data-testar] >> nth=0"), "#toast", SHORT_WORDS if mode != "erro" else "Não consegui testar agora. Tente de novo.")
-            await sees("os Benefícios de uma loja", clicks("[data-clube-ben] >> nth=0"), "#toast", WITHOUT if mode != "erro" else notice)
+            await pg.locator("#stores-cats [data-have]").first.click()
+            await sees("os Benefícios de uma loja", clicks('#window [data-have-part="benefits"]'), "#toast", WITHOUT if mode != "erro" else notice)
+            await close_dialog(pg)
 
             async def coupons():
                 await pg.set_input_files("#coupon-file", PHOTO)

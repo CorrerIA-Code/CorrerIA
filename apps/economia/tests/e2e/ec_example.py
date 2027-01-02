@@ -6,7 +6,7 @@ import os
 
 from playwright.async_api import async_playwright
 
-from base_e2e import HERE, SHOTS, open_actions, open_sources, open_more, check, waits, close_dialog, new_entry, page, code_png, summary
+from base_e2e import HERE, SHOTS, open_actions, open_have, open_sources, open_more, check, waits, close_dialog, new_entry, page, code_png, summary
 
 PAGE = os.path.join(os.path.dirname(os.path.dirname(HERE)), "app", "www", "index.html")
 URL = "http://exemplo.test/"
@@ -267,7 +267,9 @@ async def main():
         check("estrela:R$ 10 acima de R$ 150:ESTRELA10" in mine_list and "drogalua:15% em vitamina C:" in mine_list, f"Guardar guarda os dois cupons, com o código ({mine_list})")
         await open_actions(pg.locator("#mp-lojas li.row", has=pg.locator('input[data-rede="azul"]')))
         await notifies('[data-testar="azul"]', "No Home Assistant, este botão testa o preço desta loja na hora.")
-        await notifies('[data-clube-ben="azul"]', "No Home Assistant, a IA procura os benefícios do clube desta loja.")
+        await open_have(pg, "azul")
+        await notifies('#window [data-have-part="benefits"]', "No Home Assistant, a IA procura os benefícios do clube desta loja.")
+        await close_dialog(pg)
 
         # ----- a Memória da IA, o Testar a IA, a cor, a planilha e a Conversa falada no exemplo -----
         await open_more(pg, "integracoes")

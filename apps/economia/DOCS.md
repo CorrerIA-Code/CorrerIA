@@ -382,6 +382,7 @@ A **Preparação** é uma linha que abre no toque:
 - **O que comprar**: a lista toda ou só o que está acabando.
 - **Lista**, com as listas prontas: uma ou mais. Com duas, os itens se juntam por loja, o que está nas duas vai uma vez, com a quantidade somada, e cada lista recebe a marca do que foi comprado.
 - **Já vou passar em**: uma ou duas lojas. Elas entram primeiro, e uma linha diz quanto dá só nelas e se outra parada compensa. Vale só para hoje.
+- **Só onde passa o vale**, quando alguma loja está marcada como **Aceita o meu vale**: o Roteiro fica só nas lojas que aceitam o vale escolhido. Marque em **Mais › Lojas**, em **O que eu tenho aqui**.
 - **Como você vai**: a pé, de bicicleta, de ônibus ou de carro. Sem carro, ficam só as lojas perto, o Maps abre do jeito certo, e aparece quanto a compra pesa. O peso é uma estimativa: o que não diz o tamanho fica de fora. A escolha é de cada pessoa.
 - **Quanto tenho hoje**: entra primeiro o que acabou ou acaba antes, a embalagem grande dá lugar à comum, e o que ainda dura fica para depois, até caber. **Mudar o que fica para depois** deixa trocar. Não fica guardado para outro dia, e o que está sem preço pode passar da conta.
 
@@ -402,6 +403,7 @@ O total é o dos produtos, sem o combustível.
 - **Ligar** e **Pedir pelo WhatsApp**, na loja com telefone. O pedido abre a conversa com os itens daquela parada e as quantidades já escritos, e quem aperta o enviar é você. O preço se combina lá: depois, guarde em **Quanto pagou?**. Falta o telefone? Escreva em **Mais › Lojas**, nas Ações da loja.
 - **Quem fecha primeiro**: se uma loja fecha em até uma hora e meia, o alto do Roteiro diz para começar por ela. Diz também qual está fechada agora. Na véspera de um feriado nacional, lembra de ligar antes.
 - **Pôr na agenda**, com o CronologIA, abre a janela de compromisso de lá com o nome, o endereço da primeira loja e o tempo de carro.
+- **Carteirinha**, na loja em que você guardou o número do clube: o código bem grande, para o caixa ler.
 
 ### Comprar agora
 
@@ -455,13 +457,22 @@ Em **Mais › Lojas**, em abas: **Farmácias**, **Mercados**, **Pet shops** e **
 
 Troque o CEP em **Mais › Configurações › Casa** e confira o lugar da casa, no Home Assistant ou em **Administrar o site**. As lojas, os preços, as ofertas e os folhetos da casa antiga param de valer na hora: toque em **Encontrar lojas** e em **Buscar ofertas**. O que você escreveu fica: a lista, o histórico, o que pagou, as lojas que pôs à mão, os descontos, os clubes e os cupons.
 
+### O que eu tenho aqui
+
+A linha **O que eu tenho aqui** junta o que a casa tem numa loja: «Clube, 5% (cartão da loja), 2 cupons». O toque abre tudo numa janela só, para ligar, mudar e mostrar no caixa. Na loja em que a casa não tem nada, ela fica nas **Ações**. A janela tem:
+
+- **Clube**: o **Sou do clube**, explicado abaixo.
+- **Carteirinha**: o número do cartão do clube, escrito ou lido com a câmera. Na parada do **Roteiro**, **Carteirinha** mostra o código bem grande, para o caixa ler, também sem internet. O número fica na sua casa e à vista de quem abre o EconomIA; a IA não o vê. Ele não ativa as ofertas no aplicativo da loja.
+- **Desconto**, **Cupons** e **Benefícios**, explicados abaixo.
+- **Aceita o meu vale**: marque os vales da casa que passam ali, cada um com o nome dele. Não há uma lista confiável de quem aceita qual vale, e por isso é você quem marca, uma vez por loja. No Roteiro, **Só onde passa o vale** fica só nessas lojas.
+
 ### Clubes e cupons
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/cupons.webp" width="260" alt="Os cupons e clubes"></p>
 
-- **Sou do clube**: marque nas lojas em que você é cadastrado. O preço de clube passa a valer na lista, no roteiro e nas ofertas. Nas online, marca a assinatura com frete grátis (Prime, Meli+, Clube iFood). Clube só de pontos não muda o preço. O preço de clube chega pela IA.
+- **Sou do clube**, em **O que eu tenho aqui**: marque nas lojas em que você é cadastrado. O preço de clube passa a valer na lista, no roteiro e nas ofertas. Nas online, marca a assinatura com frete grátis (Prime, Meli+, Clube iFood). Clube só de pontos não muda o preço. O preço de clube chega pela IA.
 - **Benefícios** (com a IA): o que o clube dá, quanto custa e como entrar, com a fonte. **Benefícios de todas** procura em todas, menos as vistas nos últimos 60 dias.
-- **Desconto**, nas Ações: o que vale sempre naquela loja, como o do cartão ou um cashback, de 0,5% a 50%. Nas online, vale no produto, não no frete.
+- **Desconto**, em **O que eu tenho aqui**: o que vale sempre naquela loja, como o do cartão ou um cashback, de 0,5% a 50%. Nas online, vale no produto, não no frete.
 - **Aqui eu não compro**, nas Ações: a carne, o hortifrúti, a padaria, o remédio ou o que você escrever. Esses itens passam para a próxima loja, e a linha deles diz por quê. O que o EconomIA não sabe de que parte é continua valendo ali.
 - **Cupons do app**: em **Novo cupom**, escreva a loja, o que ele dá, o código, até quando vale e para qual produto. Ou tire ou escolha prints da carteira de cupons da loja e toque em **Digitalizar com IA**: os campos já vêm preenchidos. Eles aparecem nas Ofertas como **Seu cupom**. O EconomIA não entra na sua conta das lojas.
 - **O cupom entra na conta**: «20% em protetor solar» muda o preço do protetor da lista («com o seu cupom») e a loja mais barata. No que tem valor mínimo, a parada do Roteiro diz se a compra alcança ou quanto falta. O que não dá para calcular («leve 3 pague 2») só é lembrado na parada. Usou? Toque em **Já usei**, e ele sai da conta.

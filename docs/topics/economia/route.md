@@ -10,6 +10,7 @@ A **Preparação** é uma linha que abre no toque:
 - **O que comprar**: a lista toda ou só o que está acabando.
 - **Lista**, com as listas prontas: uma ou mais. Com duas, os itens se juntam por loja, o que está nas duas vai uma vez, com a quantidade somada, e cada lista recebe a marca do que foi comprado.
 - **Já vou passar em**: uma ou duas lojas. Elas entram primeiro, e uma linha diz quanto dá só nelas e se outra parada compensa. Vale só para hoje.
+- **Só onde passa o vale**, quando alguma loja está marcada como **Aceita o meu vale**: o Roteiro fica só nas lojas que aceitam o vale escolhido. Marque em **Mais › Lojas**, em **O que eu tenho aqui**.
 - **Como você vai**: a pé, de bicicleta, de ônibus ou de carro. Sem carro, ficam só as lojas perto, o Maps abre do jeito certo, e aparece quanto a compra pesa. O peso é uma estimativa: o que não diz o tamanho fica de fora. A escolha é de cada pessoa.
 - **Quanto tenho hoje**: entra primeiro o que acabou ou acaba antes, a embalagem grande dá lugar à comum, e o que ainda dura fica para depois, até caber. **Mudar o que fica para depois** deixa trocar. Não fica guardado para outro dia, e o que está sem preço pode passar da conta.
 
@@ -30,6 +31,7 @@ O total é o dos produtos, sem o combustível.
 - **Ligar** e **Pedir pelo WhatsApp**, na loja com telefone. O pedido abre a conversa com os itens daquela parada e as quantidades já escritos, e quem aperta o enviar é você. O preço se combina lá: depois, guarde em **Quanto pagou?**. Falta o telefone? Escreva em **Mais › Lojas**, nas Ações da loja.
 - **Quem fecha primeiro**: se uma loja fecha em até uma hora e meia, o alto do Roteiro diz para começar por ela. Diz também qual está fechada agora. Na véspera de um feriado nacional, lembra de ligar antes.
 - **Pôr na agenda**, com o CronologIA, abre a janela de compromisso de lá com o nome, o endereço da primeira loja e o tempo de carro.
+- **Carteirinha**, na loja em que você guardou o número do clube: o código bem grande, para o caixa ler.
 
 ### Comprar agora
 

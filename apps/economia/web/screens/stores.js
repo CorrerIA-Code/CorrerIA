@@ -16,13 +16,14 @@ import { saveUI } from "../core/theme.js";
 import { cuts, brDate, km, norm, hasAll, storeKey } from "../helpers/format.js";
 import { marketBrand, setFollows } from "../helpers/offers.js";
 import { contactButton, phoneChips } from "../components/store-calls.js";
+import { haveTxt, storeTitle } from "../helpers/store-have.js";
 import { mapUrl, openTxt } from "../helpers/store-contact.js";
 import { hasNotHere, notHereButton, openNotHere } from "./not-here.js";
 import { DISCOUNT_NAME, discountKey, discountOf, discountName, pctTxt } from "../helpers/price-math.js";
 import { mktOf, regional, simDelivery, isTracking, radiusOf } from "../helpers/stores.js";
 import * as icons from "../shared/icon-set.js";
 import { draw, asText, html, doMerge, keyedRow, keyedRows, live, chunks, valorVivo } from "../shared/lit.js";
-import { BEN_BATCH, CLUB_OPEN, CLUB_SEARCH, SVG_CLUB, subscriptionHtml, benefitsHtml, searchBenefits, clubHtml, scheduleOf, storeName } from "./benefits.js";
+import { CLUB_SEARCH, scheduleOf, storeName } from "./benefits.js";
 import { INTEG } from "./integrations.js";
 import { closedTop, toastUndo, keepForUndo, undoCopy } from "./list.js";
 import { IC_L, didNotReply } from "./lists.js";
@@ -195,7 +196,7 @@ export function renderStores(){
         c.id === 'online' && regional(l.rede) ? deliveryHtml(l) : ''}${
         l.encarte_auto ? html`<span class="r-l">Encarte lido do site ${host(l.site)}${l.encarte_mais ? ' · há mais páginas que as lidas' : ''}</span>` : ''}${l.folheto ? html`<span class="r-l">Folheto da semana${l.folheto_ate ? ' até ' + brDate(l.folheto_ate) : ''}${l.folheto_lidas ? ' · ' + l.folheto_lidas[0] + ' de ' + l.folheto_lidas[1] + ' páginas lidas' : ''}</span>` : ''}${on ? flyerNotice(G[l.rede].nome) : ''}<span
         class="r-price">${on && changeChip(G[l.rede].nome) || (sourceMissing(l) ? sourceHtml(l, c.id, c, 'falta') : l.preco_fonte ? '' : web ? onlineSource(G[l.rede].nome) : noPriceNotice(c, l))}</span>${
-        benefitsHtml(c, l)}${sourceDet(l, c.id, c)}${
+        haveLine(l.rede)}${sourceDet(l, c.id, c)}${
         mi >= 0 ? html`<span class="r-l">Adicionada por você</span>` : ''}${storeButtons(c, l, c.id, mi)}</span>${
         isSiteOpen === l.rede ? html`<form class="site-form" novalidate data-site-form="${l.rede}" data-cat="${c.id}"><input class="field" type="url" inputmode="url" .value=${valorVivo(SITE_TYPED === null ? siteOf(l) : SITE_TYPED)} placeholder="Site, página de ofertas ou @ do Instagram" aria-label="Site de ofertas de ${G[l.rede].nome}"><button class="btn" type="submit">Salvar</button><button type="button" class="ghost big" data-site-fecha="1">Cancelar</button></form>` : ''}</li
         >`);
@@ -219,7 +220,7 @@ export function renderStores(){
         if ((ONLY_UNSOURCED && !sf) || (STORE_TERM && !hasAll(norm(m.nome), STORE_TERM))) return;
         (on ? mktOn : mktOff).push(keyedRow('mkt:' + m.id, html`<li class="row has-track${on ? '' : ' out'}"><label class="track"><input type="checkbox" class="circle" data-mkt="${m.id}" .checked=${live(!!on)}><span class="r-name">${m.nome}</span></label><span class="r-val num"></span><span
           class="r-sub">${on ? html`<span>Entrega no seu CEP</span>` : ''}${siteTag(m.site, m.nome)}<span class="src">App</span><span
-          class="r-price">${on && changeChip(m.nome) || (sourceMissing(l) ? sourceHtml(l, 'online', null, 'falta') : f ? '' : onlineSource(m.nome))}</span>${benefitsHtml(null, l)}${sourceDet(l, 'online')}${storeButtons(null, l, 'online')}</span></li>`));
+          class="r-price">${on && changeChip(m.nome) || (sourceMissing(l) ? sourceHtml(l, 'online', null, 'falta') : f ? '' : onlineSource(m.nome))}</span>${haveLine(l.rede)}${sourceDet(l, 'online')}${storeButtons(null, l, 'online')}</span></li>`));
       });
     }
     if (ONLY_UNSOURCED || STORE_TERM){  // só as sem fonte de preço (as adicionadas à mão ainda não foram testadas) e/ou só o nome procurado
@@ -262,44 +263,38 @@ function removeButton(i){ return html`<button type="button" class="ghost big ris
 // Os botões da loja no padrão do app, juntos no fim da linha (dois por linha no celular): Sou do clube, Benefícios do clube, Testar agora e o site
 // de ofertas
 function storeButtons(c, l, cid, mi){
-  // os benefícios também nas online (Mercado Livre: Meli+; Amazon: Prime; iFood: Clube iFood)
   var f = l.preco_fonte;
-  // Sempre, também com os benefícios guardados (procura de novo: eles mudam) e na loja sem clube (pode ter criado um)
-  var ben = (!c || /^(farmacias|mercados|petshops|online)$/.test(c.id)) && storeName(l.rede) && iaOn() && CLUB_SEARCH !== l.rede
-    ? html`<button type="button" class="ghost big ic-btn store-btn" data-clube-ben="${l.rede}" ?disabled=${CLUB_SEARCH || BEN_BATCH}>${SVG_CLUB}Benefícios</button>` : '';
   var noP = !f && c && c.id !== 'online' && G[l.rede] && !(l.nova && isTracking(l.rede)) && noPrices(c).indexOf(l) >= 0 && !siteManual(G[l.rede].nome);
   var site = (f && (f.como === 'ia' || f.como === 'nenhum') && !(cid === 'online' && !regional(l.rede))) || noP ? siteButton(l) : '';
   var rm = mi >= 0 ? removeButton(mi) : '';
-  // À vista, o que esta loja guarda ou pede (o Sou do clube, o desconto que já tem, a entrega, o site de uma sem preços); o resto nas Ações
-  var desc = discountButton(l), hasDiscount = !!findStoreDiscount(l), full = function(x){ return !!x; };
-  var bs = [c && c.id !== 'online' ? clubHtml(c, l) : subscriptionHtml(storeName(l.rede)), hasDiscount ? desc : '', c && c.id === 'online' && regional(l.rede) ? deliveryButton(l) : '', site].filter(full);
+  // À vista, o que a loja pede (a entrega, o site de uma sem preços); o resto nas Ações. O que a casa tem nela é a linha do haveLine
+  var full = function(x){ return !!x; };
+  var bs = [c && c.id === 'online' && regional(l.rede) ? deliveryButton(l) : '', site].filter(full);
   var notHere = G[l.rede] ? notHereButton(l.rede) : '', hasNone = hasNotHere(l.rede);
   if (hasNone) bs.push(notHere);
-  var rest = [hasDiscount ? '' : desc, hasNone ? '' : notHere, c && c.id !== 'online' && G[l.rede] ? contactButton(l.rede, G[l.rede].nome, l) : '', ben, testButton(l, cid), rm].filter(full), opened = STORE_ACTIONS[l.rede];
+  var rest = [haveTxt(l.rede) ? '' : haveButton(l.rede), hasNone ? '' : notHere, c && c.id !== 'online' && G[l.rede] ? contactButton(l.rede, G[l.rede].nome, l) : '', testButton(l, cid), rm].filter(full), opened = STORE_ACTIONS[l.rede];
   if (rest.length) bs.push(actionsButton('store-btn', l.rede, opened));
   return chunks([bs.length ? html`<span class="store-buttons" data-choice-grid>${bs}</span>` : '', opened && rest.length ? html`<span class="store-buttons" data-choice-grid>${rest}</span>` : '']);
 }
-// o Desconto da linha da loja; com um, «Desconto 5%»
+/* «O que eu tenho aqui · Clube, 5% (cartão da loja), 2 cupons»: só na loja em que há o que mostrar; nas outras, fica nas Ações */
+function haveLine(id){
+  if (CLUB_SEARCH === id) return html`<span class="testing">Procurando os benefícios…</span>`;
+  var t = haveTxt(id);
+  return t ? html`<button type="button" class="store-have" data-have="${id}" aria-label="${'O que eu tenho em ' + storeTitle(id) + ': ' + t}">${drawIcon(icons.WALLET)}<span>O que eu tenho aqui <small>· ${t}</small></span>${drawIcon(icons.CHEVRON_RIGHT)}</button>` : '';
+}
+function haveButton(id){ return storeTitle(id) ? html`<button type="button" class="ghost big ic-btn store-btn" data-have="${id}" aria-label="${'O que eu tenho em ' + storeTitle(id)}">${drawIcon(icons.WALLET)}O que eu tenho aqui</button>` : ''; }
+// o Desconto da loja posta à mão; com um, «Desconto 5%»
 var SVG_PCT = drawIcon(icons.PERCENT);
 var SVG_CARD = drawIcon(icons.CREDIT_CARD);
 var DISCOUNT_PCTS = [2, 3, 5, 10];
-// o desconto fixo que a casa já pôs nesta loja
-function findStoreDiscount(l){
-  var mk = MKT.filter(function(m){ return 'mkt:' + m.id === l.rede; })[0];
-  return discountOf(G[l.rede] ? l.rede : mk ? discountKey(mk.nome) : '');
-}
-function discountButton(l){
-  var mk = MKT.filter(function(m){ return 'mkt:' + m.id === l.rede; })[0];
-  if (G[l.rede]) return discountOfButton(l.rede, G[l.rede].nome);
-  return mk ? discountOfButton(discountKey(mk.nome), mk.nome) : '';
-}
 function discountOfButton(id, name){
   DISCOUNT_NAME[id] = name;
   var d = discountOf(id);
   return html`<button type="button" class="ghost big ic-btn store-btn" data-desc="${id}" aria-pressed="${!!d}" aria-label="${'Desconto fixo em ' + name}">${SVG_PCT}${d ? 'Desconto ' + pctTxt(d.pct) + '%' : 'Desconto'}</button>`;
 }
 function removeDiscount(rid){ delete state.descontos[rid]; delete state.descontos[discountKey(discountName(rid))]; }
-function openDiscount(rid){
+export function discountKeyOf(rid){ return G[rid] ? rid : discountKey(storeName(rid)); }
+export function openDiscount(rid){
   var d = discountOf(rid) || {pct:0, como:''}, name = discountName(rid), other = !!d.pct && DISCOUNT_PCTS.indexOf(d.pct) < 0;
   // Os campos na .window-form (o vão da Nova reposição), as escolhas esticando até a borda do campo
   var content = html`<div class="window-form"><p class="hint">${name}: o desconto que vale sempre, como o do cartão da loja ou um cashback.</p><div
@@ -425,25 +420,23 @@ function saveSite(rid, cat, url){
   save('Site salvo: ' + name + ' é testado de novo no próximo Encontrar lojas e entra na próxima busca');
   return true;
 }
+/* o Sou do clube: o preço de sócio passa a valer, ou deixa de valer */
+export function switchClub(id){
+  var on = state.clubes.indexOf(id) < 0;
+  if (on) state.clubes.push(id); else strip(state.clubes, id);
+  save((on ? 'Preço de clube ligado: ' : 'Preço de clube desligado: ') + G[id].nome);
+  everything();
+}
+// nas lojas da internet, a assinatura com frete grátis (Prime, Meli+)
+export function switchSubscription(id){
+  var a = SUBS.filter(function(x){ return x.id === id; })[0], on = state.online.assinaturas.indexOf(id) < 0;
+  toggles(state.online.assinaturas, id);
+  save(a.nome + (on ? ': frete grátis nos produtos elegíveis' : ' desligado'));
+  everything();
+}
 $('stores-cats').addEventListener('click', function(e){
   var ac = e.target.closest('[data-acoes]');
   if (ac){ STORE_ACTIONS[ac.dataset.acoes] = !STORE_ACTIONS[ac.dataset.acoes]; renderStores(); return; }
-  var sa = e.target.closest('[data-assin]');
-  if (sa){
-    var aid = sa.dataset.assin, a = SUBS.filter(function(x){ return x.id === aid; })[0], turnsOn = state.online.assinaturas.indexOf(aid) < 0;
-    toggles(state.online.assinaturas, aid);
-    save(a.nome + (turnsOn ? ': frete grátis nos produtos elegíveis' : ' desligado'));
-    everything(); return;
-  }
-  var cb = e.target.closest('[data-clube]');
-  if (cb){
-    var id = cb.dataset.clube, on = state.clubes.indexOf(id) < 0;
-    if (on) state.clubes.push(id); else strip(state.clubes, id);
-    save((on ? 'Preço de clube ligado: ' : 'Preço de clube desligado: ') + G[id].nome);
-    everything(); return;
-  }
-  var cb2 = e.target.closest('[data-clube-ben]');
-  if (cb2){ if (!CLUB_SEARCH && !BEN_BATCH) searchBenefits(cb2.dataset.clubeBen); return; }
   var en = e.target.closest('[data-entrega]');
   if (en){
     var rid = en.dataset.entrega, name = G[rid].nome, yes = simDelivery(rid);
@@ -470,7 +463,6 @@ $('stores-cats').addEventListener('submit', function(e){
 onOpen($('stores-cats'), function(d, didOpen){
   if (d.classList.contains('inactive')) INAT_OPEN[d.dataset.inat] = didOpen;
   if (d.dataset.fonte) OPEN_SOURCE[d.dataset.fonte] = didOpen;
-  if (d.dataset.clubeDet) CLUB_OPEN[d.dataset.clubeDet] = didOpen;
 });
 $('stores-tabs').addEventListener('click', function(e){
   var b = e.target.closest('[data-loja-aba]'); if (!b) return;

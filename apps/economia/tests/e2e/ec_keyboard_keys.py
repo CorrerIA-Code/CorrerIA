@@ -6,7 +6,7 @@ import asyncio
 
 from playwright.async_api import async_playwright
 
-from base_e2e import open_actions, open_more, check, waits, close_dialog, new_entry, summary
+from base_e2e import open_have, open_more, check, waits, close_dialog, new_entry, summary
 from ec_example import open_
 
 FOCUS = "() => { const a = document.activeElement; return a ? (a.id || (a.textContent || '').trim()) : null; }"
@@ -147,14 +147,15 @@ async def main():
 
         # ----- uma escolha em botões numa janela (o Desconto de uma loja) -----
         await open_more(pg, "lojas", computer=True)
-        await open_actions(pg.locator("#mp-lojas li.row", has=pg.locator('input[data-rede="azul"]')))
-        await pg.click('[data-desc="azul"]')
+        await (await open_have(pg, "azul")).locator('[data-have-part="discount"]').click()
         await waits(pg, "() => !document.getElementById('window').hidden && !!document.getElementById('discount-pcts')")
         await pg.focus("#discount-pcts button >> nth=0")
         await pg.keyboard.press("ArrowDown")
         check(await focus() == "discount-how-to", "numa janela, sem linha embaixo, a seta para baixo vai ao campo seguinte")
         await pg.keyboard.press("Shift+Tab")
         check(await pg.evaluate("() => !!document.activeElement.closest('#discount-pcts')"), "o Shift+Tab volta à escolha do desconto (uma parada só)")
+        await pg.keyboard.press("Escape")
+        await pg.wait_for_selector("#window .have-form")  # a janela do desconto volta para o que a casa tem ali
         await pg.keyboard.press("Escape")
         await waits(pg, "() => document.getElementById('window').hidden")
 

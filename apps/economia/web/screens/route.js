@@ -21,6 +21,7 @@ import { DLG, openDialog } from "../components/window.js";
 import { arr, brl, $ } from "../core/boot.js";
 import { G, STORE, MODE, state, example, ui, D, FAIR } from "../core/state.js";
 import { saveUI } from "../core/theme.js";
+import { routeVoucher, voucherPasses, voucherSaid } from "../helpers/vouchers.js";
 import { brDate, todayISO, km, norm } from "../helpers/format.js";
 import { catOf, orderLines, pricesOf, pace, departmentOf, sumOf, oneDraw, costOf } from "../helpers/price-math.js";
 import * as icons from "../shared/icon-set.js";
@@ -72,11 +73,16 @@ function routeItems(main, everything, without){
     .filter(function(it){ return arr(without).indexOf(norm(it.produto)) < 0; })
     .map(function(it){ return Object.assign(main ? takeOf(it) : takeForRoute(it, ls), {r:pace(it)}); })
     .filter(function(x){ return everything || state.roteiro.escopo !== 'acabando' || isRunningOut(x.it, x.r); });
-  return main ? res : inReach(res);
+  return main ? res : inReach(whereVoucherPasses(res));
 }
 // na ida de hoje: a embalagem comum no lugar da grande (o Quanto tenho hoje) e a quantidade de cada lista marcada
+// só as lojas onde passa o vale escolhido na Preparação
+function whereVoucherPasses(items){
+  var v = routeVoucher(); if (!v) return items;
+  return items.map(function(x){ var p = x.p.filter(function(y){ return voucherPasses(y.id, v); }), y = p[0] || null; return Object.assign({}, x, {p:p, y:y, v:y ? costOf(y, x.n) : 0}); });
+}
 function takeForRoute(it, ls){
-  var times = timesInLists(it, ls), as = takesCommon(it) ? Object.assign({}, it, {escolha:undefined}) : it;
+  var times = timesInLists(it, ls), v = routeVoucher(), as = takesCommon(it) || v && it.escolha && !voucherPasses(it.escolha.rede, v) ? Object.assign({}, it, {escolha:undefined}) : it;
   if (times < 2) return Object.assign(takeOf(as), {it:it});
   var n = Math.min(99, priceTimes(as) * times), x = takeOf(Object.assign({}, as, {quanto:undefined, qtd:n}));
   return Object.assign(x, {it:it, somado:times});
@@ -216,6 +222,7 @@ function drawItinerary(){
   if (!routeItems().length && state.roteiro.escopo !== 'acabando') return empty(state.lista.some(function(it){ return !ofList || asList(it, ofList); }) ? 'Tudo comprado.' : 'Nenhum item nas listas escolhidas.');
   var c = computeRoute();
   if (!c.itens.length) return empty('Nada acaba nos próximos 7 dias. Escolha "Lista toda" para montar o roteiro com tudo.');
+  if (!c.porK && routeVoucher()) return empty('Nenhuma loja onde passa o ' + voucherSaid(routeVoucher()) + ' tem preço destes itens. Marque outras em Mais › Lojas, ou troque em Preparação.');
   if (!c.porK) return empty('Os preços aparecem depois da próxima busca. Aí o roteiro fica pronto.');
   var view = viewOf(c), pl = view.pl, n = pl.ids.length, echo = economiaPlan(pl), left = pl.fora.length + c.semPreco.length;
   ITINERARY = {pl:pl, sem:c.semPreco, limite:routeLimit(pl, c.semPreco)};
@@ -249,7 +256,7 @@ function drawItinerary(){
       ></details>`;
   }
   h = doMerge(h, noPriceBlock('Sem preço nas lojas deste roteiro', pl.fora));
-  h = doMerge(h, noPriceBlock('Sem preço em nenhuma loja', c.semPreco));
+  h = doMerge(h, noPriceBlock(routeVoucher() ? 'Sem preço onde passa o ' + voucherSaid(routeVoucher()) : 'Sem preço em nenhuma loja', c.semPreco));
   var seenItems = {}, ops = [];
   c.porK.forEach(function(r){
     var keyP = r.pl.ids.toSorted().join('|') + '#' + r.pl.online.length;

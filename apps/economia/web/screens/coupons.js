@@ -171,9 +171,13 @@ function renderCouponList(){
   draw(dueD.length ? html`<details class="inactive" data-inat="cupons" ?open=${live(!!EXPIRING_COUPONS_OPEN)}><summary>${dueD.some(function(x){ return x.k.usado; }) ? 'Vencidos e usados' : 'Vencidos'} (${dueD.length})</summary><ul class="rows">${dueD.map(row)}</ul></details>` : '', $('coupon-due'));
 }
 onOpen($('coupon-due'), function(d, didOpen){ if (d.dataset.inat === 'cupons') EXPIRING_COUPONS_OPEN = didOpen; });
+/* o cupom que já foi usado sai da conta */
+export function usesCoupon(i){
+  var c = state.cupons_meus[i]; if (!c) return;
+  keepForUndo(undoCopy(['cupons_meus'])); c.usado = todayISO(); save(false); toastUndo('Cupom usado: fora da conta'); everything();
+}
 $('coupon-mine').addEventListener('click', function(e){
-  var used = e.target.closest('[data-coupon-used]'), gone = used && state.cupons_meus[Number(used.dataset.couponUsed)];
-  if (gone){ keepForUndo(undoCopy(['cupons_meus'])); gone.usado = todayISO(); save(false); toastUndo('Cupom usado: fora da conta'); everything(); return; }
+  var used = e.target.closest('[data-coupon-used]'); if (used) return usesCoupon(Number(used.dataset.couponUsed));
   var b = e.target.closest('[data-cup]'); if (!b) return;
   keepForUndo(undoCopy(['cupons_meus']));
   state.cupons_meus.splice(Number(b.dataset.cup), 1);

@@ -45,7 +45,7 @@ function placeIcon(el, name, draw){
 }
 // o elemento já traz o seu ícone, do template dele?
 function hasOwnIcon(el, selector){ var placed = placedIcons.get(el); return Array.prototype.some.call(el.querySelectorAll(selector), function(x){ return !placed || x !== placed.svg; }); }
-var G_PAL = [[/^Loja$/, 'store'], [/^Paradas/, 'pin'], [/^Como você vai/, 'route'], [/^Quanto tenho/, 'wallet'], [/^O que comprar|^Compare/, 'list'], [/^O que acompanhar/, 'store'], [/^Pets/, 'pata'], [/^Distância/, 'pin'], [/^Dias/, 'calendar'], [/estoque/i, 'box'],
+var G_PAL = [[/^Loja$/, 'store'], [/^Paradas/, 'pin'], [/^Como você vai/, 'route'], [/passa o vale$/, 'wallet'], [/^Quanto tenho/, 'wallet'], [/^O que comprar|^Compare/, 'list'], [/^O que acompanhar/, 'store'], [/^Pets/, 'pata'], [/^Distância/, 'pin'], [/^Dias/, 'calendar'], [/estoque/i, 'box'],
   [/entrega|online|Online/i, 'truck']];
 export function groupIcons(root){
   if (!T_IC || !T_PAL || !G_PAL) return;  // antes do iniciar, as listas dos ícones ainda não existem: ele chama de novo

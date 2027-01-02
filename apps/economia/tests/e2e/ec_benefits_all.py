@@ -9,7 +9,7 @@ from datetime import datetime, timedelta, timezone
 
 from playwright.async_api import async_playwright
 
-from base_e2e import CEP, SHOTS, App, FakeHA, open_actions, open_more, check, waits, page, summary
+from base_e2e import CEP, SHOTS, App, FakeHA, open_have, open_more, check, waits, page, summary
 
 NOW = datetime.now(timezone.utc)
 OFFERS = {"versao": 2, "gerado_em": "2026-11-02T10:00:00-03:00", "categorias": [
@@ -99,8 +99,6 @@ async def main():
                 check(abs(bt2["x"] - bt["x"]) < 1 and abs(bt2["width"] - bt["width"]) < 1 and abs(bt2["height"] - bt["height"]) < 1
                       and abs((bt2["y"] - ba2["y"]) - (bt["y"] - ba["y"])) < 1,
                       f"no mesmo lugar (embaixo do Encontrar lojas) e do mesmo tamanho ({bt2}, {ba2} vs {bt}, {ba})")
-                await open_actions(pg.locator("#stores-cats li.row", has_text="Farmácia Sol"))  # O Benefícios de cada loja nas Ações dela
-                check(await pg.locator("#mp-lojas [data-clube-ben]").count() == 1 and await pg.locator('#mp-lojas [data-clube-ben]:not([disabled])').count() == 0, "os Benefícios de cada loja esperam")
                 await pg.locator("#mp-lojas").screenshot(path=SHOTS + "/ecbt-andamento.png")
                 await every_one.click()
                 check("Parando depois desta loja" in await pg.text_content("#benefit-all-msg"), "Parar: avisa que para depois desta loja")
@@ -123,9 +121,11 @@ async def main():
                 # recolhidos, como o Como foi testado
                 await pg.click('#stores-tabs [data-loja-aba="mercados"]')
                 await pg.wait_for_timeout(300)
-                det = pg.locator('#mp-lojas details[data-clube-det="merc-mercado-vale"]')
-                check(await det.count() == 1 and "Benefícios do Clube Vale" in await det.locator("summary").inner_text()
-                      and await det.get_attribute("open") is None, "Mercado Vale: os benefícios recolhidos")
+                check("Benefícios" in await pg.locator('#mp-lojas .store-have[data-have="merc-mercado-vale"]').inner_text(), "Mercado Vale: a linha diz que há benefícios")
+                det = (await open_have(pg, "merc-mercado-vale")).locator("details")
+                check(await det.count() == 1 and "Benefícios do Clube Vale" in await det.locator("summary").inner_text(), "e a janela mostra quais")
+                await pg.click("#window-x")
+                await waits(pg, "() => document.getElementById('window').hidden")
                 # tudo procurado há pouco: avisa e não pergunta de novo
                 await every_one.click()
                 await pg.wait_for_timeout(400)

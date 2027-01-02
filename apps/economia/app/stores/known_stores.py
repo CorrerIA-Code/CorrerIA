@@ -29,7 +29,7 @@ def chosen_ids(cfg):
     """Os ids das lojas em que a casa mexeu: as desligadas, as mantidas, as do clube, as com desconto, telefone ou vale, as dos cupons guardados e as escolhidas para um item."""
     stores, discounts = cfg.get("lojas") or {}, cfg.get("descontos")
     ids = [*(stores.get("ignorar") or []), *(stores.get("manter") or []), *(cfg.get("clubes") or []), *(discounts if isinstance(discounts, dict) else {})]
-    ids += [i for field in ("nao_compro", "contato") if isinstance(stores.get(field), dict) for i in stores[field]]
+    ids += [i for field in ("nao_compro", "contato", "vales", "cartoes") if isinstance(stores.get(field), dict) for i in stores[field]]
     ids += [c.get("rede") for c in cfg.get("cupons_meus") or [] if isinstance(c, dict)]
     ids += [i["escolha"].get("rede") for i in cfg.get("lista") or [] if isinstance(i, dict) and isinstance(i.get("escolha"), dict)]
     return [i for i in dict.fromkeys(ids) if isinstance(i, str)]

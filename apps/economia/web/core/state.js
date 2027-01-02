@@ -153,10 +153,16 @@ function priceFields(i){
     faixas:some(arr(i.faixas).filter(function(t){ return t && t.rede && Number.isInteger(t.n) && t.n > 1 && t.n <= 99 && Number(t.preco) > 0; })
       .map(function(t){ return {rede:String(t.rede), n:t.n, preco:Number(t.preco), em:String(t.em || '')}; }))};
 }
-// {loja: o que a casa não compra nela}
-function notHereOf(o){
+// {loja: [nomes]}: o que a casa não compra nela, e os vales que ela aceita
+function namesByStore(o){
   var out = {};
   Object.keys(o && typeof o === 'object' ? o : {}).forEach(function(id){ var l = arr(o[id]).map(function(t){ return cuts(String(t || '').trim(), NAME); }).filter(Boolean); if (l.length) out[id] = l; });
+  return out;
+}
+// {loja: {numero, qr?}}, a carteirinha do clube
+function cardsOf(o){
+  var out = {};
+  Object.keys(o && typeof o === 'object' ? o : {}).forEach(function(id){ var c = o[id] || {}, n = cuts(String(c.numero || '').trim(), 80); if (n) out[id] = c.qr === true ? {numero:n, qr:true} : {numero:n}; });
   return out;
 }
 // {loja: {fone?, zap?, horas?}}, o que a casa escreveu no lugar do que veio do mapa
@@ -198,7 +204,7 @@ export function normalizes(c){
     // Com todas desmarcadas (a lista vazia), nenhuma; o Mercado Livre e a Amazon são só de quem não escolheu
     online: {marketplaces: Array.isArray(on.marketplaces) ? on.marketplaces : ['mercadolivre', 'amazon'], assinaturas: arr(on.assinaturas), mercados_entrega: on.mercados_entrega !== false,
       entrega_km: Number(on.entrega_km) || null, entrega_sim: arr(on.entrega_sim).filter(function(x){ return typeof x === 'string' && x; })},
-    lojas: {nao_compro: notHereOf(l.nao_compro), contato: contactsOf(l.contato), ignorar: arr(l.ignorar), manter: arr(l.manter), adicionar: arr(l.adicionar), folhetos: arr(l.folhetos).filter(function(f){ return f && f.nome; }).map(function(f){ return {nome:String(f.nome), categoria:f.categoria || 'mercados'}; })},
+    lojas: {nao_compro: namesByStore(l.nao_compro), contato: contactsOf(l.contato), vales: namesByStore(l.vales), cartoes: cardsOf(l.cartoes), ignorar: arr(l.ignorar), manter: arr(l.manter), adicionar: arr(l.adicionar), folhetos: arr(l.folhetos).filter(function(f){ return f && f.nome; }).map(function(f){ return {nome:String(f.nome), categoria:f.categoria || 'mercados'}; })},
     lista: arr(c.lista).map(function(i){ return typeof i === 'string' ? {produto:i, compras:[]} : {produto:String(i.produto || ''), compras:arr(i.compras), origem:i.origem === 'ha' || i.origem === 'auto' ? i.origem : undefined,
       similares:i.similares ? true : undefined, ean:/^\d{8,14}$/.test(String(i.ean || '')) ? String(i.ean) : undefined, foto:/^[0-9a-f]{16}$/.test(String(i.foto || '')) ? String(i.foto) : undefined, qtd:qtyOf(i) > 1 ? qtyOf(i) : undefined, setor:DEPARTMENTS[i.setor] || i.setor === FAIR ? i.setor : undefined,
       ...waitFields(i), ...priceFields(i),
@@ -231,7 +237,7 @@ export function normalizes(c){
     // {rede: {pct de 0,5 a 50, como?}}, o cartão da loja ou o cashback
     descontos: (function(d){ var o = {}; Object.keys(d && typeof d === 'object' ? d : {}).forEach(function(id){ var x = d[id] || {}, n = Math.round(Number(x.pct) * 10) / 10; if (n >= 0.5 && n <= 50) o[id] = {pct:n, como:cuts(String(x.como || '').trim(), 40)}; }); return o; })(c.descontos),
     cupons_meus: arr(c.cupons_meus).filter(function(k){ return k && k.beneficio && k.rede; }),
-    roteiro: {paradas:Math.min(4, Math.max(1, Math.round(Number(ro.paradas)) || 2)), escopo:ro.escopo === 'acabando' ? 'acabando' : 'tudo',
+    roteiro: {paradas:Math.min(4, Math.max(1, Math.round(Number(ro.paradas)) || 2)), escopo:ro.escopo === 'acabando' ? 'acabando' : 'tudo', vale:cuts(String(ro.vale || ''), NAME) || undefined,
       // O Pedir online e o Incluir o que acabou no InventarIA saíram da Preparação; o online entra sempre que o Online está no Onde, e o
       // que acabou no InventarIA vai pelo Agora. O carro, desligado de início; o litro vazio usa a média da ANP. O carro saiu do Roteiro; o
       // guardado fica

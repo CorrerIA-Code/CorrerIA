@@ -9,6 +9,7 @@ import { G, STORE, state, ui, user } from "../core/state.js";
 import { saveUI } from "../core/theme.js";
 import { norm, todayISO, km, joinWithAnd } from "../helpers/format.js";
 import { pricesOf } from "../helpers/price-math.js";
+import { routeVoucher, voucherNames, voucherSaid } from "../helpers/vouchers.js";
 import { WAYS, wayOf } from "../helpers/travel.js";
 import * as icons from "../shared/icon-set.js";
 import { chunks, desenhoSvg, draw, html } from "../shared/lit.js";
@@ -60,9 +61,12 @@ export function renderRouteCtrl(){
   $('route-via-val').textContent = '· ' + (passing.length ? joinWithAnd(passing.map(function(id){ return G[id].nome; })) : 'Nenhuma loja');
   draw(chunks(stores.map(function(id){ return html`<button type="button" class="pick" data-via="${id}" aria-pressed="${passing.indexOf(id) >= 0}">${icPick(desenhoSvg(icons.STORE))}<span>${G[id].nome}${STORE[id].distancia_km != null ? ' · ' + km(STORE[id].distancia_km).replace(' ', '\u00a0') : ''}</span></button>`; })), $('route-via'));
   draw(chunks(WAYS.map(function(w){ return html`<button type="button" data-way="${w[0]}" aria-pressed="${way === w[0]}">${icPick(desenhoSvg(WAY_ICONS[w[0]]))}<span>${w[1]}</span></button>`; })), $('route-way'));
+  var paid = routeVoucher(), known = voucherNames();
+  $('route-voucher-g').hidden = !known.length;
+  draw(chunks([['', 'Qualquer loja', icons.STORE]].concat(known.map(function(n){ return [n, n, icons.WALLET]; })).map(function(o){ return html`<button type="button" data-voucher="${o[0]}" aria-pressed="${paid === o[0]}">${icPick(desenhoSvg(o[2]))}<span>${o[1]}</span></button>`; })), $('route-voucher'));
   if (document.activeElement !== $('route-money')) $('route-money').value = t.tenho ? t.tenho.toFixed(2).replace('.', ',') : '';
   $('route-prep-val').textContent = '· ' + ['Até ' + ro.paradas + (ro.paradas > 1 ? ' paradas' : ' parada'), ls.length > 1 ? joinWithAnd(ls.map(listName)) : '', ro.escopo === 'acabando' ? 'só o que acaba' : 'lista toda',
-    passing.length ? 'passando em ' + joinWithAnd(passing.map(function(id){ return G[id].nome; })) : '', way !== 'carro' ? wayOf(way)[1].toLowerCase() : '', t.tenho ? 'com ' + brl.format(t.tenho) : ''].filter(Boolean).join(', ');
+    passing.length ? 'passando em ' + joinWithAnd(passing.map(function(id){ return G[id].nome; })) : '', way !== 'carro' ? wayOf(way)[1].toLowerCase() : '', paid ? 'só onde passa o ' + voucherSaid(paid) : '', t.tenho ? 'com ' + brl.format(t.tenho) : ''].filter(Boolean).join(', ');
 }
 function redo(){ setRouteView(null); renderItinerary(); renderHero(); }
 function clicks(id, fn){ $(id).addEventListener('click', function(e){ var b = e.target.closest('button'); if (b){ fn(b.dataset); redo(); } }); }
@@ -78,6 +82,7 @@ clicks('route-via', function(d){
   var now = trip().passo;
   setTrip({passo:now.indexOf(d.via) >= 0 ? now.filter(function(id){ return id !== d.via; }) : now.concat([d.via]).slice(-2)});
 });
+clicks('route-voucher', function(d){ state.roteiro.vale = d.voucher || undefined; save(); });
 clicks('route-way', function(d){ state.roteiro.como[whoKey()] = d.way === 'carro' ? undefined : d.way; save(); });
 $('route-money').addEventListener('change', function(){
   setTrip({tenho:readBrl(this.value), fora:[], comum:[]}); fitMoney(); redo();

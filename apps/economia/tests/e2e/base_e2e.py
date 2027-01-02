@@ -214,6 +214,16 @@ FOLDS = """(sel) => [...document.querySelectorAll(sel)].filter((d) => d.getClien
     && r.height >= 40 && c.fontSize === '15px' && c.fontWeight === '500']; })"""
 
 
+async def open_have(pg, store):
+    """O «O que eu tenho aqui» de uma loja, pela linha dela ou pelas Ações. Devolve a janela."""
+    button = pg.locator(f'#stores-cats [data-have="{store}"]')
+    if not await button.count():
+        await open_actions(pg.locator("#stores-cats li.row", has=pg.locator(f'input[data-rede="{store}"], input[data-mkt="{store.removeprefix("mkt:")}"]')))
+    await button.first.click()
+    await pg.wait_for_selector("#window .have-form")
+    return pg.locator("#window .have-form")
+
+
 async def open_actions(root):
     """As Ações de uma oferta ou de uma loja (o botão que mostra os outros embaixo): `raiz` é a página ou a linha; vale a primeira. Aberta, fica."""
     b = root.locator(".opener-actions").first

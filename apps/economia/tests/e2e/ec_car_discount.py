@@ -4,7 +4,7 @@ import asyncio
 
 from playwright.async_api import async_playwright
 
-from base_e2e import CEP, App, open_actions, open_more, category, check, waits, page, summary, shot
+from base_e2e import CEP, App, open_have, open_more, category, check, waits, page, summary, shot
 
 OFFERS = {"versao": 2, "gerado_em": "2026-11-02T10:00:00-03:00", "categorias": [
     category("mercados", [("merc-mercado-sol", "Mercado Sol", 0.8, {"endereco": "Rua A, 10"}), ("merc-atacado-norte", "Atacado Norte", 4.0, {"endereco": "Rua F, 400"})])],
@@ -29,11 +29,10 @@ async def main():
             check("Atacado Norte" in await rice.locator(".i-best").inner_text(), "sem desconto, o arroz mais barato é o do Atacado Norte")
             # ----- o desconto da loja -----
             await open_more(pg, "lojas")
-            await open_actions(pg.locator("#mp-lojas li.row", has=pg.locator('input[data-rede="merc-mercado-sol"]')))
-            bt = pg.locator('[data-desc="merc-mercado-sol"]')
-            check((await bt.inner_text()).strip() == "Desconto" and await bt.locator("svg").count() == 1, "o botão Desconto, com o ícone")
+            bt = (await open_have(pg, "merc-mercado-sol")).locator('[data-have-part="discount"]')
+            check((await bt.inner_text()).strip() == "Pôr um desconto fixo" and await bt.locator("svg").count() == 1, "o botão do desconto, com o ícone")
             await bt.click()
-            await waits(pg, "() => !document.getElementById('window').hidden")
+            await waits(pg, "() => !!document.getElementById('discount-pcts')")
             check((await pg.text_content("#window-heading-txt")) == "Desconto fixo", "a janela Desconto fixo")
             check(await pg.locator("#discount-remove").count() == 0, "sem desconto ainda, sem o Tirar")
             # 1.123.2 / 1.127.0: cada desconto com o ícone no tamanho padrão (18 px, contorno) e botão na altura certa
@@ -48,14 +47,16 @@ async def main():
             await pg.click("#window-x")
             check(not await pg.is_hidden("#leave-window"), "mudou e tocou no X: pergunta se salva")
             await pg.click("#leave-save-button")
+            await pg.wait_for_selector("#window .have-form")
+            check("10%" in await pg.inner_text("#window .have-form"), "a janela da loja diz o desconto")
+            await pg.click("#window-x")
             await waits(pg, "() => document.getElementById('window').hidden")
-            check((await bt.inner_text()).strip() == "Desconto 10%", f"o botão diz o desconto ({await bt.inner_text()})")
-            # Com um desconto, o botão dele fica à vista, também com as Ações fechadas
-            await pg.locator("#mp-lojas li.row", has=pg.locator('input[data-rede="merc-mercado-sol"]')).locator(".opener-actions").click()
-            check(await bt.is_visible() and await pg.locator('#mp-lojas .opener-actions[aria-expanded="true"]').count() == 0, "o desconto que a loja tem fica à vista, com as Ações fechadas")
+            line = pg.locator('#mp-lojas .store-have[data-have="merc-mercado-sol"]')
+            check("10% de desconto" in await line.inner_text(), f"com um desconto, a linha da loja diz ({await line.inner_text()})")
             await shot(pg, "desconto-lojas")
+            await line.click()
             await bt.click()
-            await waits(pg, "() => !document.getElementById('window').hidden")
+            await waits(pg, "() => !!document.getElementById('discount-pcts')")
             check(await pg.get_attribute('#discount-pcts [data-pct="10"]', "aria-pressed") == "true", "abre com o 10% marcado")
             await pg.click('#discount-pcts [data-pct="outro"]')
             check(await pg.is_visible("#discount-other"), "Outro: o campo do %")
@@ -65,12 +66,16 @@ async def main():
             await pg.fill("#discount-other", "10")
             await pg.fill("#discount-how-to", "Cartão da loja")
             await pg.click("#discount-save")
+            await pg.wait_for_selector("#window .have-form")  # a parte salva volta para o que a casa tem ali
+            check("10%, Cartão da loja" in await pg.inner_text("#window .have-form"), "e o desconto aparece nela")
+            await pg.click("#window-x")
             await waits(pg, "() => document.getElementById('window').hidden")
             # Também na loja posta à mão, pelo nome na aba Online: a loja posta à mão sem localização e o marketplace que a busca ainda não trouxe
             await pg.click('#stores-tabs [data-loja-aba="online"]')
             await pg.wait_for_timeout(300)
-            await open_actions(pg.locator("#mp-lojas li.row", has=pg.locator('input[data-mkt="amazon"]')))
-            check(await pg.locator('[data-desc="nome:amazon"]').count() == 1, "o marketplace que a busca não trouxe com o Desconto")
+            check(await (await open_have(pg, "mkt:amazon")).locator('[data-have-part="discount"]').count() == 1, "o marketplace que a busca não trouxe com o Desconto")
+            await pg.click("#window-x")
+            await waits(pg, "() => document.getElementById('window').hidden")
             new_one = pg.locator('[data-desc="nome:mercado exemplo novo"]')
             check(await new_one.count() == 1 and (await new_one.inner_text()).strip() == "Desconto", f"a loja posta à mão com o Desconto ({(await pg.inner_text('#stores-cats'))[-300:]})")
             await new_one.click()
