@@ -53,6 +53,57 @@ class Page(Base):
         self.assertEqual(self.C.download_catalog("https://lua.example", {"sitemaps": ["https://lua.example/big.gz", "https://lua.example/ok.gz"]})["urls"], ["https://lua.example/cafe/p"])
 
 
+class WhatLeftTheLine(Base):
+    """O site tem duas listas de produtos; numa leitura, uma delas não responde."""
+    SHOP = "https://sol.example"
+
+    def reads(self, **lists):
+        """`lists`: {a lista: os produtos dela, ou None quando ela não responde}; None no índice: ele não responde."""
+        def download(u, most, timeout):
+            name = u.rsplit("/", 1)[-1].split(".")[0]
+            if name == "sitemap" and lists.get("sitemap", True):
+                return ("<sitemapindex>" + "".join(f"<loc>{self.SHOP}/{n}-produto.xml</loc>" for n in ("a", "b"))).encode(), ""
+            rows = lists.get(name.split("-")[0])
+            if rows is None:
+                raise OSError("fora do ar")
+            return "".join(f"<loc>{self.SHOP}/{r}/p</loc>" for r in rows).encode(), ""
+        self.swap(self.C.web, "download", download)
+        file = self.C.catalog_file(self.SHOP)
+        kept = self.S.read_json(file, {}) or {}
+        if kept:
+            self.S.write_json(file, dict(kept, em="2020-01-01T00:00:00+00:00"))
+        return [u.split("/")[-2] for u in self.C.download_catalog(self.SHOP, {})["urls"]]
+
+    def test_only_the_silent_list_keeps_what_it_had(self):
+        self.assertEqual(self.reads(a=["cafe-velho", "leite"], b=["arroz"]), ["cafe-velho", "leite", "arroz"])
+        self.assertEqual(self.reads(a=["cafe-novo", "leite"], b=None), ["cafe-novo", "leite", "arroz"], "o café velho saiu, e a lista que não respondeu fica")
+        self.assertEqual(self.reads(a=None, b=["feijao"]), ["feijao", "cafe-novo", "leite"])
+        self.assertEqual(self.reads(sitemap=None), ["feijao", "cafe-novo", "leite"], "nada respondeu: fica tudo")
+        self.assertEqual(self.reads(a=["leite"], b=["feijao"]), ["leite", "feijao"])
+
+    def test_what_was_kept_before_knows_no_list(self):
+        """Do guardado de antes não se sabe de qual lista cada um veio: fica tudo até as duas responderem."""
+        self.S.write_json(self.C.catalog_file(self.SHOP), {"em": "2020-01-01T00:00:00+00:00", "urls": [f"{self.SHOP}/cafe-velho/p"]})
+        self.assertEqual(self.reads(a=["cafe-novo"], b=None), ["cafe-novo", "cafe-velho"])
+        self.assertEqual(self.reads(a=["cafe-novo"], b=None), ["cafe-novo", "cafe-velho"])
+        self.assertEqual(self.reads(a=["cafe-novo"], b=["arroz"]), ["cafe-novo", "arroz"])
+
+    def test_a_page_that_is_gone_gives_its_place(self):
+        """Duas páginas que não existem mais não tomam o lugar da do produto novo."""
+        gone = self.C.urllib.error.HTTPError("u", 404, "", None, None)
+
+        def page(u):
+            if "velho" in u:
+                raise gone
+            return '<script type="application/ld+json">{"@type": "Product", "name": "Café Lume Novo Torrado 500 g", "offers": {"price": "12.90", "availability": "InStock"}}</script>'
+        self.swap(self.C.web, "page_txt", page)
+        self.swap(self.C.time, "sleep", lambda s: None)
+        cat = {"urls": [f"{self.SHOP}/cafe-lume-{n}/p" for n in ("velho-a", "velho-b", "novo-torrado-500-g")]}
+        for _ in range(2):  # agora, e depois com as que não existem já anotadas
+            cands, _, error = self.C._products_of(self.SHOP, {}, cat, "Café Lume")
+            self.assertEqual(([c["preco"] for c in cands], error), ([12.9], None))
+
+
 class Searching(Base):
     def search(self, stores, items, prices=None, catalogs=None, most=6, per_store=40, kind="mercados", **more):
         """`stores`: {nome: o que se sabe do site}; `prices(u, cat)`: o que a página diz. Devolve os nomes perguntados e o resultado."""
@@ -64,7 +115,7 @@ class Searching(Base):
         self.swap(self.C.turns, "TURNS", self.S.DATA + f"/vez-{self.id()}.json")
         self.swap(self.C.search_prompts, "store_category", lambda name, near: kind)
         self.swap(self.C, "download_catalog", lambda origin, m: asked.append(m["nome"]) or (catalogs or {}).get(m["nome"], {"em": FRESH, "urls": ["x"], "precos": {}}))
-        self.swap(self.C, "search_catalog", lambda urls, name: [f"https://sol.example/{name.lower()}"])
+        self.swap(self.C, "search_catalog", lambda urls, name, n=2: [f"https://sol.example/{name.lower()}"])
         self.swap(self.C, "product_price", lambda origin, cat, u, notifies: self.opened.append(u) or (prices(u, cat) if prices else None))
         return asked, self.C.search_catalogs({"lista": [{"produto": n} for n in items]}, items)
 
