@@ -82,10 +82,10 @@ class Inventory(unittest.TestCase):
 
     def test_an_answer_in_parts(self):
         self.answers({"itens": [1, 2], "total": 3}, {"itens": [3], "total": 3})
-        self.assertEqual(self.I.read_parts("http://x.example/", "k", "itens")["itens"], [1, 2, 3])
+        self.assertEqual(self.I.ask_module("inventario", "itens", read=self.I.read_parts).data["itens"], [1, 2, 3])
         self.assertEqual(self.asked, ["itens", "itens?de=2"])
         self.answers({"itens": [1, 2], "total": 3}, {"itens": [], "total": 3})
-        self.assertEqual(self.I.read_parts("http://x.example", "k", "itens")["itens"], [1, 2], "uma parte vazia acaba a leitura")
+        self.assertEqual(self.I.ask_module("inventario", "itens", read=self.I.read_parts).data["itens"], [1, 2], "uma parte vazia acaba a leitura")
 
     def test_how_long_it_lasts(self):
         self.answers({"consumiveis": [{"nome": n, "duracao_dias": d} for n, d in (("a", 1), ("b", 3650), ("c", 3651), ("d", 0), ("e", True), ("f", None))]})

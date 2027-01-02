@@ -14,33 +14,32 @@ from shared.text_sizes import NAME
 _HOME = {"t": 0.0, "d": None, "falhou": 0.0}  # a última resposta do InventarIA: vale 5 minutos e, com ele fora do ar, até ele voltar
 
 
+def _rooms_and_items(get, _):
+    read_set = {}
+    for what in ("comodos", "itens"):
+        d = inventory.read_parts(get, what)
+        read_set[what] = [x for x in d[what] if isinstance(x, dict)] if isinstance(d, dict) and isinstance(d.get(what), list) else None
+    if read_set["itens"] is None:
+        raise ValueError("sem os itens")
+    return read_set
+
+
 def _home_over_there():
     """GET /api/integracao/itens e /comodos do InventarIA: {"itens": [{nome, onde, q?}], "aviso"}."""
     if _HOME["d"] and time.time() - _HOME["t"] < 300:
         return dict(_HOME["d"], aviso="")
     if time.time() - _HOME["falhou"] < 30:
         return dict(_HOME["d"] or {"itens": []}, aviso=inventory.INV_OUTSIDE)
-    j = inventory._integration_of("inventario") or {}
-    for base in (j.get("url"), j.get("ip_url")):
-        if not j.get("chave") or not re.match(r"https?://[^\s/]+", str(base or "")):
-            continue
-        read_set = {}
-        try:
-            for route in ("comodos", "itens"):
-                d = inventory.read_parts(base, j["chave"], route)
-                read_set[route] = [x for x in d[route] if isinstance(x, dict)] if isinstance(d, dict) and isinstance(d.get(route), list) else None
-        except (OSError, ValueError):
-            continue
-        if read_set["itens"] is None:
-            continue
-        name = lambda x: " ".join(str(x.get("nome") or "").split())[:NAME]  # noqa: E731
-        room = {str(c.get("id")): name(c)[:60] for c in read_set["comodos"] or []}
-        items = [{"nome": name(x), "onde": room.get(str(x.get("comodo")), ""),
-                  **({"q": x["quantidade"]} if type(x.get("quantidade")) is int and 0 < x["quantidade"] <= 9999 else {})} for x in read_set["itens"] if name(x)]
-        _HOME.update(t=time.time(), d={"itens": items}, falhou=0.0)
-        return {"itens": items, "aviso": ""}
-    _HOME["falhou"] = time.time()
-    return dict(_HOME["d"] or {"itens": []}, aviso=inventory.INV_OUTSIDE)
+    code, read_set, _ = inventory.ask_module("inventario", "", limit=8_000_000, read=_rooms_and_items)
+    if code != 200:
+        _HOME["falhou"] = time.time()
+        return dict(_HOME["d"] or {"itens": []}, aviso=inventory.INV_OUTSIDE)
+    name = lambda x: " ".join(str(x.get("nome") or "").split())[:NAME]  # noqa: E731
+    room = {str(c.get("id")): name(c)[:60] for c in read_set["comodos"] or []}
+    items = [{"nome": name(x), "onde": room.get(str(x.get("comodo")), ""),
+              **({"q": x["quantidade"]} if type(x.get("quantidade")) is int and 0 < x["quantidade"] <= 9999 else {})} for x in read_set["itens"] if name(x)]
+    _HOME.update(t=time.time(), d={"itens": items}, falhou=0.0)
+    return {"itens": items, "aviso": ""}
 
 
 def at_home(names=(), cfg=None):

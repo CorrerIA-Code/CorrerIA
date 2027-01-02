@@ -5,6 +5,7 @@ import re
 import threading
 import time
 import urllib.request
+from typing import NamedTuple
 from datetime import datetime, timedelta
 
 from services import purchase_photos
@@ -27,6 +28,50 @@ _NO_PROXY = urllib.request.build_opener(urllib.request.ProxyHandler({}))  # os o
 def _integration_of(app):
     j = data_files.read_json(os.path.join(settings.SHARE_HOME, app, "integracao.json"))
     return j if isinstance(j, dict) else None
+
+
+class Reply(NamedTuple):
+    code: int  # 200; 400, 404 ou 409, o não dele; 0, sem resposta
+    data: object = None
+    may_have_arrived: bool = False  # sem resposta, e ele pode ter recebido
+
+
+def ask_module(app, route, body=None, timeout=6, limit=200_000, read=None):
+    """Pergunta ao InventarIA ou ao GerencIA em /api/integracao/<route>, pelo endereço dele e, de reserva, pelo ip, com a chave do integracao.json.
+    read(get, route): quem lê de outro jeito que um JSON; o ValueError dela diz que aquilo não serve, e vale o outro endereço."""
+    j, arrived = _integration_of(app) or {}, False
+    for base in (j.get("url"), j.get("ip_url")) if j.get("chave") else ():
+        if not re.match(r"https?://[^\s/]+", str(base or "")):
+            continue
+
+        def get(path, base=base):
+            sends = {"data": json.dumps(body).encode("utf-8"), "method": "POST"} if body is not None else {}
+            req = urllib.request.Request(f"{str(base).rstrip('/')}/api/integracao/{path}", **sends, headers={
+                "Authorization": "Bearer " + str(j["chave"]), "X-App": "EconomIA", "Accept": "application/json, image/jpeg", **({"Content-Type": "application/json"} if sends else {})})
+            with _NO_PROXY.open(req, timeout=timeout) as r:
+                return web._read_it(r, limit)
+        try:
+            return Reply(200, (read or _read_json)(get, route))
+        except urllib.error.HTTPError as e:
+            if e.code in (400, 404, 409):
+                return Reply(e.code, _refusal(e))
+            e.close()
+        except (OSError, ValueError) as e:
+            arrived = arrived or not isinstance(e, urllib.error.URLError)  # URLError: o pedido nem saiu daqui
+    return Reply(0, None, arrived)
+
+
+def _read_json(get, route):
+    return json.loads(get(route).decode("utf-8") or "null")
+
+
+def _refusal(e):
+    try:
+        return json.loads(web._read_it(e, 10_000).decode("utf-8") or "null")
+    except (OSError, ValueError):
+        return None
+    finally:
+        e.close()
 
 
 # Com o InventarIA fechado (uma atualização, o Home Assistant subindo), vale o que ele disse por último. A compra e o Desfazer dessa hora
@@ -118,14 +163,11 @@ def _inv_note_down(body, until=None):
     return before, until
 
 
-def read_parts(base, key, what):
-    """GET /api/integracao/<what> do InventarIA, inteiro: a resposta diz o `total`, e o resto vem com ?de=. O InventarIA de antes manda uma parte só."""
+def read_parts(get, what):
+    """O /api/integracao/<what> do InventarIA, inteiro: a resposta diz o `total`, e o resto vem com ?de=. O InventarIA de antes manda uma parte só."""
     out, src = None, 0
     while True:
-        req = urllib.request.Request(f"{str(base).rstrip('/')}/api/integracao/{what}" + (f"?de={src}" if src else ""),
-                                     headers={"Authorization": "Bearer " + str(key), "X-App": "EconomIA", "Accept": "application/json"})
-        with _NO_PROXY.open(req, timeout=6) as r:
-            d = json.loads(web._read_it(r, 8_000_000).decode("utf-8") or "null")
+        d = _read_json(get, what + (f"?de={src}" if src else ""))
         part = d.get(what) if isinstance(d, dict) else None
         if out is None:
             out = d
@@ -136,43 +178,38 @@ def read_parts(base, key, what):
         src = len(out[what])
 
 
+def _whole_consumables(get, route):
+    d = read_parts(get, route)
+    if not isinstance(d, dict) or not isinstance(d.get("consumiveis"), list):
+        raise ValueError("sem os consumíveis")
+    return d
+
+
 def _consumables_from_there():
     """GET /api/integracao/consumiveis do InventarIA, com a chave do integracao.json dele."""
-    j = _integration_of("inventario") or {}
-    for base in (j.get("url"), j.get("ip_url")):
-        if not j.get("chave") or not re.match(r"https?://[^\s/]+", str(base or "")):
-            continue
-        try:
-            d = read_parts(base, j["chave"], "consumiveis")
-        except urllib.error.HTTPError as e:
-            if e.code == 404:
-                return {"itens": [], "aviso": "Atualize o InventarIA (1.81.0 ou mais novo)."}
-            continue
-        except (OSError, ValueError):
-            continue
-        if not isinstance(d, dict) or not isinstance(d.get("consumiveis"), list):
-            continue
-        _INV_MUTE["t"] = None  # Respondeu: a próxima compra vai na hora, sem esperar a INV_PAUSE
-        if d.get("ligado") is False:
-            return {"itens": [], "aviso": "Ligue Usar consumíveis no InventarIA."}
-        def days(c):  # A duração estimada do InventarIA (em dias; sem ela, 0), para o A cada
-            v = c.get("duracao_dias")
-            return int(v) if isinstance(v, (int, float)) and not isinstance(v, bool) and 0 < v <= 3650 else 0
-        def other_items(c):
-            return [n for n in (" ".join(str(x).split())[:NAME] for x in (c["tambem"] if isinstance(c.get("tambem"), list) else [])) if n]
-        items = [{"nome": " ".join(str(c.get("nome") or "").split())[:NAME], "detalhe": " ".join(str(c.get("categoria") or "").split())[:NAME],
-                  **({"dias": days(c)} if days(c) else {}),
-                  # A data de vencimento do consumível (dura_ate <= hoje = Acabou no InventarIA), para o Roteiro › Acabando
-                  **({"dura_ate": c["dura_ate"]} if isinstance(c.get("dura_ate"), str) and dates.data_ok(c["dura_ate"]) else {}),
-                  # Os outros nomes dele no InventarIA: o de antes de mudar e o dos juntados
-                  **({"tambem": other_items(c)} if other_items(c) else {}),
-                  # O InventarIA diz `foto: true`; a página pede a miniatura por /api/reposicao/foto?id=
-                  **({"foto": c["id"]} if c.get("foto") is True and RESTOCK_PHOTO_ID.fullmatch(str(c.get("id") or "")) else {}),
-                  # O id, para o toque no Acabando no InventarIA abrir a ficha dele lá (/app/<slug>/i/<id>, o painel_inventaria)
-                  **({"id": c["id"]} if RESTOCK_PHOTO_ID.fullmatch(str(c.get("id") or "")) else {})}
-                 for c in d["consumiveis"] if isinstance(c, dict) and str(c.get("nome") or "").strip()]
-        return {"itens": items, "aviso": "", "gostos": tastes._clean_tastes(d)}
-    return {"itens": [], "aviso": INV_OUTSIDE}
+    code, d, _ = ask_module("inventario", "consumiveis", limit=8_000_000, read=_whole_consumables)
+    if code != 200:
+        return {"itens": [], "aviso": "Atualize o InventarIA (1.81.0 ou mais novo)." if code == 404 else INV_OUTSIDE}
+    _INV_MUTE["t"] = None  # Respondeu: a próxima compra vai na hora, sem esperar a INV_PAUSE
+    if d.get("ligado") is False:
+        return {"itens": [], "aviso": "Ligue Usar consumíveis no InventarIA."}
+    def days(c):  # A duração estimada do InventarIA (em dias; sem ela, 0), para o A cada
+        v = c.get("duracao_dias")
+        return int(v) if isinstance(v, (int, float)) and not isinstance(v, bool) and 0 < v <= 3650 else 0
+    def other_items(c):
+        return [n for n in (" ".join(str(x).split())[:NAME] for x in (c["tambem"] if isinstance(c.get("tambem"), list) else [])) if n]
+    items = [{"nome": " ".join(str(c.get("nome") or "").split())[:NAME], "detalhe": " ".join(str(c.get("categoria") or "").split())[:NAME],
+              **({"dias": days(c)} if days(c) else {}),
+              # A data de vencimento do consumível (dura_ate <= hoje = Acabou no InventarIA), para o Roteiro › Acabando
+              **({"dura_ate": c["dura_ate"]} if isinstance(c.get("dura_ate"), str) and dates.data_ok(c["dura_ate"]) else {}),
+              # Os outros nomes dele no InventarIA: o de antes de mudar e o dos juntados
+              **({"tambem": other_items(c)} if other_items(c) else {}),
+              # O InventarIA diz `foto: true`; a página pede a miniatura por /api/reposicao/foto?id=
+              **({"foto": c["id"]} if c.get("foto") is True and RESTOCK_PHOTO_ID.fullmatch(str(c.get("id") or "")) else {}),
+              # O id, para o toque no Acabando no InventarIA abrir a ficha dele lá (/app/<slug>/i/<id>, o painel_inventaria)
+              **({"id": c["id"]} if RESTOCK_PHOTO_ID.fullmatch(str(c.get("id") or "")) else {})}
+             for c in d["consumiveis"] if isinstance(c, dict) and str(c.get("nome") or "").strip()]
+    return {"itens": items, "aviso": "", "gostos": tastes._clean_tastes(d)}
 
 
 def inventaria_comprado(name, days=None, at="", k=""):
@@ -269,29 +306,15 @@ def _inventaria_vai(action, body):
 def _inventaria_pede(action, body):
     """POST /api/integracao/consumiveis/<acao>: {ok, dura_ate?, aviso, saiu?}; o aviso só vem quando ele não respondeu, e o saiu, quando
      ele pode ter recebido. Vai o em, o dia da compra, na que chega noutro dia: o InventarIA conta dele."""
-    j, has_left = _integration_of("inventario") or {}, False
     body = {k: v for k, v in body.items() if k != "em" or v != dates.today_br()}
-    for base in (j.get("url"), j.get("ip_url")):
-        if not j.get("chave") or not re.match(r"https?://[^\s/]+", str(base or "")):
-            continue
-        req = urllib.request.Request(str(base).rstrip("/") + f"/api/integracao/consumiveis/{action}", method="POST", data=json.dumps(body).encode("utf-8"),
-                                     headers={"Authorization": "Bearer " + str(j["chave"]), "X-App": "EconomIA", "Content-Type": "application/json"})
-        try:
-            with _NO_PROXY.open(req, timeout=6) as r:
-                d = json.loads(web._read_it(r, 100_000).decode("utf-8") or "null")
-        except urllib.error.HTTPError as e:
-            if e.code in (400, 404, 409):
-                return {"ok": False, "aviso": ""}  # respondeu: não é um consumível de lá, ou o InventarIA é de uma versão de antes
-            continue
-        except (OSError, ValueError) as e:
-            has_left = has_left or not isinstance(e, urllib.error.URLError)  # URLError: o pedido nem saiu daqui
-            continue
-        if isinstance(d, dict) and d.get("ok") is False:  # O desfazer sem nada para devolver
-            return {"ok": False, "aviso": ""}
-        until = d.get("dura_ate") if isinstance(d, dict) else ""
-        return {"ok": True, "dura_ate": until if isinstance(until, str) and dates.data_ok(until) else "", "aviso": ""}
-    _INV_MUTE["t"] = time.monotonic()
-    return {"ok": False, "aviso": INV_OUTSIDE, **({"saiu": True} if has_left else {})}
+    code, d, arrived = ask_module("inventario", f"consumiveis/{action}", body, limit=100_000)
+    if not code:
+        _INV_MUTE["t"] = time.monotonic()
+        return {"ok": False, "aviso": INV_OUTSIDE, **({"saiu": True} if arrived else {})}
+    if code != 200 or (isinstance(d, dict) and d.get("ok") is False):  # não é um consumível de lá, o InventarIA é de uma versão de antes, ou o desfazer sem nada para devolver
+        return {"ok": False, "aviso": ""}
+    until = d.get("dura_ate") if isinstance(d, dict) else ""
+    return {"ok": True, "dura_ate": until if isinstance(until, str) and dates.data_ok(until) else "", "aviso": ""}
 
 
 # A miniatura da capa de um consumível do InventarIA (`foto: true` na lista e GET /api/integracao/consumiveis/<id>/foto, com a chave). O
@@ -300,6 +323,13 @@ def _inventaria_pede(action, body):
 RESTOCK_PHOTOS = os.path.join(settings.DATA, "fotos-rep")
 RESTOCK_PHOTO_ID = re.compile(r"[A-Za-z0-9_-]{1,64}")
 RESTOCK_PHOTO_HOURS, RESTOCK_PHOTO_DAYS_OUT, RESTOCK_PHOTO_MAX = 24, 30, 600_000
+
+
+def _photo(get, route):
+    d = get(route)
+    if d[:2] != b"\xff\xd8" or len(d) > RESTOCK_PHOTO_MAX:
+        raise ValueError("não é a foto")
+    return d
 
 
 def foto_inventaria(iid):
@@ -314,30 +344,16 @@ def foto_inventaria(iid):
         stored, age = None, None
     if stored and age < RESTOCK_PHOTO_HOURS * 3600:
         return stored
-    j = _integration_of("inventario") or {}
-    for base in (j.get("url"), j.get("ip_url")):
-        if not j.get("chave") or not re.match(r"https?://[^\s/]+", str(base or "")):
-            continue
-        req = urllib.request.Request(str(base).rstrip("/") + "/api/integracao/consumiveis/" + iid + "/foto",
-                                     headers={"Authorization": "Bearer " + str(j["chave"]), "X-App": "EconomIA", "Accept": "image/jpeg"})
-        try:
-            with _NO_PROXY.open(req, timeout=6) as r:
-                d = web._read_it(r, RESTOCK_PHOTO_MAX + 1)
-        except urllib.error.HTTPError as e:
-            e.close()
-            if e.code == 404:  # o consumível ficou sem foto (ou saiu)
-                _delete_repair_photo(file)
-                return None
-            continue
-        except OSError:
-            continue
-        if d[:2] != b"\xff\xd8" or len(d) > RESTOCK_PHOTO_MAX:
-            continue
-        safe_files.write(file, d)
-        for stale in os.listdir(RESTOCK_PHOTOS):  # as de consumíveis que saíram da casa não ficam para sempre
-            _delete_repair_photo(os.path.join(RESTOCK_PHOTOS, stale), RESTOCK_PHOTO_DAYS_OUT * 86400)
-        return d
-    return stored
+    code, d, _ = ask_module("inventario", f"consumiveis/{iid}/foto", limit=RESTOCK_PHOTO_MAX + 1, read=_photo)
+    if code == 404:  # o consumível ficou sem foto (ou saiu)
+        _delete_repair_photo(file)
+        return None
+    if code != 200:
+        return stored
+    safe_files.write(file, d)
+    for stale in os.listdir(RESTOCK_PHOTOS):  # as de consumíveis que saíram da casa não ficam para sempre
+        _delete_repair_photo(os.path.join(RESTOCK_PHOTOS, stale), RESTOCK_PHOTO_DAYS_OUT * 86400)
+    return d
 
 
 def _delete_repair_photo(file, age=0):

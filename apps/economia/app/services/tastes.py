@@ -1,14 +1,11 @@
 """Os amados e os odiados da casa."""
 import copy
-import json
-import re
 import threading
 import time
-import urllib.request
 
 from data import config
 from helpers import text_economia as text
-from integrations import inventory, web
+from integrations import inventory
 from matching import same_item
 from search import flyer_prices
 from services import restock
@@ -57,33 +54,17 @@ def mark_taste(body, cfg=None):
     if not name or kind not in ("produto", "marca") or taste not in ("amei", "odiei", ""):
         return 400, {"erro": 'Mande o nome, o tipo (produto ou marca) e o gosto ("amei", "odiei" ou "").'}
     content = {"nome": name, "tipo": kind, "gosto": taste, **{k: str(body[k])[:300] for k in ("porque", "at", "by") if isinstance(body.get(k), str)}}
-    j = inventory._integration_of("inventario") or {}
-    for base in (j.get("url"), j.get("ip_url")):
-        if not j.get("chave") or not re.match(r"https?://[^\s/]+", str(base or "")):
-            continue
-        req = urllib.request.Request(str(base).rstrip("/") + "/api/integracao/gostos", data=json.dumps(content).encode("utf-8"), method="POST",
-                                     headers={"Authorization": "Bearer " + str(j["chave"]), "X-App": "EconomIA", "Accept": "application/json",
-                                              "Content-Type": "application/json"})
-        try:
-            with inventory._NO_PROXY.open(req, timeout=6) as r:
-                d = json.loads(web._read_it(r, 100_000).decode("utf-8") or "null")
-        except urllib.error.HTTPError as e:
-            try:
-                d = json.loads(web._read_it(e, 10_000).decode("utf-8") or "null")
-            except (OSError, ValueError):
-                d = None
-            e.close()
-            if e.code == 404:
-                return 409, {"erro": "Atualize o InventarIA (1.179.3 ou mais novo) para marcar daqui."}
-            if e.code in (400, 409):
-                return e.code, {"erro": str((d or {}).get("error") or (d or {}).get("erro") or "O InventarIA recusou.")[:200]}
-            continue
-        except (OSError, ValueError):
-            continue
-        before = d.get("antes") if isinstance(d, dict) and isinstance(d.get("antes"), dict) else {"gosto": ""}
-        settings.log(f"gosto no InventarIA: {kind} {name} → {taste or 'tirado'}")
-        return 200, {"ok": True, "antes": before, "gostos": _apply_taste(name, kind, taste)}
-    return 502, {"erro": "O InventarIA não respondeu. Tente de novo."}
+    code, d, _ = inventory.ask_module("inventario", "gostos", content, limit=100_000)
+    if code == 404:
+        return 409, {"erro": "Atualize o InventarIA (1.179.3 ou mais novo) para marcar daqui."}
+    if code in (400, 409):
+        d = d if isinstance(d, dict) else {}
+        return code, {"erro": str(d.get("error") or d.get("erro") or "O InventarIA recusou.")[:200]}
+    if code != 200:
+        return 502, {"erro": "O InventarIA não respondeu. Tente de novo."}
+    before = d.get("antes") if isinstance(d, dict) and isinstance(d.get("antes"), dict) else {"gosto": ""}
+    settings.log(f"gosto no InventarIA: {kind} {name} → {taste or 'tirado'}")
+    return 200, {"ok": True, "antes": before, "gostos": _apply_taste(name, kind, taste)}
 
 
 # O que a casa ama e o que odeia, do InventarIA (`gostos` e `odiados` do /api/integracao/consumiveis). Os amados ganham o coração e a conta

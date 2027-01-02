@@ -88,7 +88,7 @@ class AtHome(Base):
         self.swap(self.H.inventory, "_integration_of", lambda app: self.link)
         self.swap(self.H.inventory, "read_parts", self.read)
 
-    def read(self, base, key, route):
+    def read(self, get, route):
         self.asked.append(route)
         if self.items is None:
             raise OSError("fora do ar")
