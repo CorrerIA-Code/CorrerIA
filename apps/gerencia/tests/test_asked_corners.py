@@ -125,6 +125,7 @@ class KeptNotices(unittest.TestCase):
         with mock.patch.object(N, "keep_days", lambda: 7), mock.patch.object(N, "_items", lambda path, key, valid, broken: list(items)), mock.patch.object(N, "save_pending", lambda left: saved.append([x["id"] for x in left])):
             self.assertEqual([x["id"] for x in N.pending(now)], ["novo", "quase"])
             N.drop_expired(now)
+            self.assertEqual(saved, [["novo", "quase"]])
             items.pop(0)
             N.drop_expired(now)
         self.assertEqual(saved, [["novo", "quase"]], "só grava quando algum saiu")
