@@ -3,7 +3,7 @@ import json
 import unittest
 from datetime import datetime
 
-from page_functions import on_screen
+from page_functions import WRITTEN, on_screen
 from support import Scenario, category
 
 WEEK = dict.fromkeys(("seg", "ter", "qua", "qui", "sex"), "08:00-20:00")
@@ -13,8 +13,6 @@ LUNCH = {"2026-10-31 12:30": "Fechada, abre às 13h30", "2026-10-31 11:59": "Abe
 TIMES = {"2026-10-28 08:00": "Aberta, fecha às 20h", "2026-10-28 07:59": "Fechada, abre às 8h", "2026-10-28 20:00": "Fechada, abre amanhã às 8h", "2026-11-07 19:00": "Fechada, abre segunda às 8h", **LUNCH,
          "2026-11-02 10:00": "Hoje é feriado: confira o horário"}
 BAR, ALWAYS = {d: "18:00-02:00" for d in ("dom", "seg", "ter", "qua", "qui", "sex", "sab")}, {d: "00:00-24:00" for d in ("dom", "seg", "ter", "qua", "qui", "sex", "sab", "fer")}
-# o texto de um pedaço de tela que ainda não foi desenhado
-WRITTEN = "function said(t){ return t && t.strings ? t.strings.map((s, i) => s + said(t.values[i])).join('') : Array.isArray(t) ? t.map(said).join('') : t == null ? '' : String(t); }"
 SAID = {"8h às 20h": "08:00-20:00", "das 8h às 20h": "08:00-20:00", "8 a 20": "08:00-20:00", "8:30-12h e 13h30-18h": "08:30-12:00,13:30-18:00", "08:00 - 22:00": "08:00-22:00", "Fechada": "", "não abre": "", "24 horas": "00:00-24:00",
         "18h às 2h": "18:00-02:00", "até 22h": None, "8h às 30h": None, "8h75 às 20h": None, "8h às 20h menos hoje": None, "": None}
 

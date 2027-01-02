@@ -39,11 +39,13 @@ def free_screen(cfg, of):
 def recipe_row(cfg, of, wanted):
     """[«Leve a receita: …»] dos itens com estes nomes que pedem uma: pela tabela da Anvisa ou para sair de graça no programa."""
     free = home_free_stuff(cfg)
-    asks = {*generics.with_recipe(cfg, of, wanted), *(n for n in wanted if text.norm(n) in free)}
+    asks = {*generics.with_recipe(cfg, of, wanted), *(n for n in wanted if not free.get(text.norm(n), {"talvez": True}).get("talvez"))}
     return [f"Leve a receita: {', '.join(n for n in wanted if n in asks)}."] if asks else []
 
 
 def free_txt(g):
     """Para a Conversa e o CorrerIA: «de graça na Farmácia Popular…»; "" fora da lista."""
+    if g and g.get("talvez"):
+        return f'pode ser de graça na Farmácia Popular, para {g["quem"]} (levar: {" ".join(g["levar"])} Confirmar na farmácia)'
     return (f'de graça na Farmácia Popular pela lista de {farmacia_popular.list_month()} (para {g["para"]}; levar documento com foto e CPF e a '
             "receita médica na validade" + ("" if g["codigo"] else "; achado pelo nome e pela dose, confirmar na farmácia") + ")") if g else ""

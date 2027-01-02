@@ -1,8 +1,8 @@
 {
 "name": "popular-pharmacy",
-"updated": "2026-10-16",
+"updated": "2027-01-02",
 "source": "https://www.gov.br/saude/pt-br/composicao/sectics/farmacia-popular",
-"about": "A lista da Farmácia Popular, do PDF do Ministério da Saúde: o remédio, para que serve e os códigos de barras.",
+"about": "A lista da Farmácia Popular, do PDF do Ministério da Saúde: o remédio, para que serve e os códigos de barras. Em outros, a fralda geriátrica e o absorvente: quem tem direito e o que levar.",
 "data": {"mes": "2026-10", "atualizada": "2026-10-16", "remedios": [
 {"nome": "Acetato de medroxiprogesterona 150 mg", "para": "anticoncepção", "codigos": ["7891268101782", "7891268101799", "7894916502900", "7894916507004", "7894916512589", "7896006205395", "7896006206781", "7896006259657"]},
 {"nome": "Alendronato de sódio 70 mg", "para": "osteoporose", "codigos": ["7891317001476", "7893454100012", "7893454101644", "7893454213118", "7894916143424", "7894916501729", "7894916510127", "7895296420020", "7896004715308", "7896004715322", "7896004715353", "7896004726847", "7896006216476", "7896112162322", "7896112163015", "7896181920038", "7896658022760", "7896714231204", "7897595610089", "7897595637574", "7898040320621", "7898075317894", "7898109241522"]},
@@ -45,5 +45,8 @@
 {"nome": "Sulfato de salbutamol 100 mcg", "para": "asma", "codigos": ["7896112108443", "7896112118602", "7896112118626", "7896112137030", "7896112147640", "7896269900150", "7897473201071", "7897473202771", "7897473203082", "7898014561333"]},
 {"nome": "Sulfato de salbutamol 5 mg", "para": "asma", "codigos": ["7896269900068"]},
 {"nome": "Valerato de estradiol 5 mg + enantato de noretisterona 50 mg", "para": "anticoncepção", "codigos": ["7891106904537", "7891106911337", "7891317016920", "7891317026134", "7891317496388", "7908020502524", "7908020502548", "7908020502555", "7908020502562", "7908020503026", "7908020503064"]}
+], "outros": [
+{"id": "fralda", "nome": "Fralda geriátrica", "quem": "quem tem 60 anos ou mais, ou uma deficiência, e precisa da fralda", "levar": ["Documento com foto e CPF.", "Prescrição, laudo ou atestado médico que diga que a fralda é necessária. Para quem tem uma deficiência, com o CID."], "pagina": "https://www.gov.br/saude/pt-br/composicao/sectics/farmacia-popular"},
+{"id": "absorvente", "nome": "Absorvente", "quem": "quem menstrua, tem de 10 a 49 anos e está no Cadastro Único, com a renda que o programa pede", "levar": ["Documento com foto e CPF.", "A autorização do Programa Dignidade Menstrual, tirada no Meu SUS Digital ou na unidade básica de saúde, dentro da validade."], "pagina": "https://www.gov.br/saude/pt-br/composicao/saps/dignidade-menstrual"}
 ]}
 }

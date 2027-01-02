@@ -1,9 +1,8 @@
 """O Mostrar no balcão e o Leve a receita do Roteiro, na tela do exemplo: o que aparece, e que sem certeza do remédio nada aparece."""
 import unittest
 
-from page_functions import on_screen
+from page_functions import WRITTEN, on_screen
 
-WRITTEN = "function said(t){ return t && t.strings ? t.strings.map((s, i) => s + said(t.values[i])).join('') : Array.isArray(t) ? t.map(said).join('') : t == null ? '' : String(t); }"
 MEDICINE = "Losartana 50 mg 30 comprimidos"
 HOUSE = {"repor": {"generico": True}, "lista": [{"produto": MEDICINE}, {"produto": "Arroz 5 kg"}]}
 

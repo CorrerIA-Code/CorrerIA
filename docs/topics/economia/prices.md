@@ -101,7 +101,8 @@ A Farmácia Popular é o programa do Ministério da Saúde que dá remédios de 
 
 - **O que levar** mostra para que o remédio serve, o mês da lista e o que apresentar: documento com foto, CPF e a receita na validade, do SUS ou particular. **Ver farmácias do programa** abre a busca do Ministério.
 - Pelo código de barras, vale o código. Sem ele, o nome precisa ter o remédio e a dose, como «Losartana 50 mg»: há doses fora do programa.
-- A lista é uma das **Tabelas**, logo abaixo: a nova chega sozinha. O programa também tem fraldas geriátricas e absorventes, que o EconomIA não confere. Nada da sua lista sai da casa.
+- A lista é uma das **Tabelas**, logo abaixo: a nova chega sozinha. Nada da sua lista sai da casa.
+- **Pode ser de graça** aparece na fralda geriátrica e no absorvente, porque depende de quem usa. **Quem tem direito** diz para quem é, o que levar e a página do Ministério com a regra.
 
 ### O mesmo remédio, mais barato
 

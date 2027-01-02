@@ -51,11 +51,16 @@ export var ICO_LOVED = drawIcon(icons.HEART);
 // que levar
 export function freeOf(name){ return FP.itens[norm(name)] || null; }
 var FREE_CHIP = html`<span class="chip seal" title="Na Farmácia Popular">De graça</span>`;
-export function freeChip(g){ return g ? html` ${FREE_CHIP}` : ''; }
+var MAYBE_CHIP = html`<span class="chip" title="Na Farmácia Popular, para quem tem direito">Pode ser de graça</span>`;
+export function freeChip(g){ return g ? html` ${g.talvez ? MAYBE_CHIP : FREE_CHIP}` : ''; }
 export function freeRow(name, offer){
-  return !(offer ? FP.ofertas[name] : freeOf(name)) ? '' : html`<p class="i-choice-note">${FREE_CHIP} na Farmácia Popular. <button type="button" class="link" data-gratis="${name}" data-of=${offer ? '1' : nothing}>O que levar</button></p>`;
+  var g = offer ? FP.ofertas[name] : freeOf(name);
+  return !g ? '' : html`<p class="i-choice-note">${g.talvez ? MAYBE_CHIP : FREE_CHIP} na Farmácia Popular. <button type="button" class="link" data-gratis="${name}" data-of=${offer ? '1' : nothing}>${g.talvez ? 'Quem tem direito' : 'O que levar'}</button></p>`;
 }
 export function htmlFree(g, cls){
+  if (g.talvez) return html`<div class="window-field"><span class="window-heading">${IC_MEDICINE}Pode ser de graça na Farmácia Popular</span><p class="notice-prod"><b>${g.nome}</b><small>Para ${g.quem}</small></p></div><div
+    class="window-field"><span class="window-heading">${IC_TAKE}O que levar</span><ol class="instructions">${g.levar.map(function(t){ return html`<li>${t}</li>`; })}</ol></div><div
+    class="row-form">${openLink({url:g.pagina}, 'ghost big ic-btn', html`${ICO_OPEN}Ver a regra`)}${FP.farmacias ? openLink({url:FP.farmacias}, cls + ' ic-btn', html`${ICO_OPEN}Ver farmácias do programa`) : ''}</div>`;
   return html`<div class="window-field"><span class="window-heading">${IC_MEDICINE}De graça na Farmácia Popular</span><p class="notice-prod"><b>${g.nome}</b><small>Para ${g.para} · lista de ${FP.lista}</small></p><p
     class="hint">${g.codigo ? 'Este produto está na lista do programa.' : 'O programa tem este remédio nesta dose. Pergunte na farmácia quais marcas saem de graça.'}</p></div><div
     class="window-field"><span class="window-heading">${IC_TAKE}O que levar</span><ol class="instructions"><li>Documento com foto e CPF.</li><li>Receita médica na validade, do SUS ou particular.</li></ol></div>${FP.farmacias ? html`<div

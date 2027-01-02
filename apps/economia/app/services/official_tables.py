@@ -65,6 +65,19 @@ def check_popular_pharmacy(data):
         names.append((item["nome"], item["para"]))
     if len(set(codes)) != len(codes) or len(set(names)) != len(names):
         raise ValueError("um código ou um remédio repetido")
+    _check_others(data.get("outros", []))
+
+
+def _check_others(rows):
+    """A fralda geriátrica e o absorvente: quem tem direito e o que levar. A tabela de antes não os tem."""
+    if not isinstance(rows, list) or len(rows) > 20:
+        raise ValueError("os outros itens da Farmácia Popular")
+    for item in rows:
+        if not isinstance(item, dict) or not _text(item.get("id"), 40) or not _text(item.get("nome"), 80) or not _text(item.get("quem"), 200) or not live_tables.is_page(item.get("pagina"), "gov.br") \
+                or not isinstance(item.get("levar"), list) or not 1 <= len(item["levar"]) <= 6 or not all(_text(t, 200) for t in item["levar"]):
+            raise ValueError("um dos outros itens da Farmácia Popular")
+    if len({item["id"] for item in rows}) != len(rows):
+        raise ValueError("um item repetido na Farmácia Popular")
 
 
 ADDRESSES = "service-addresses"

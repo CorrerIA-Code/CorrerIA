@@ -241,7 +241,7 @@ export var GENERICS = listQuestion('api/genericos', {whom:'ver a tabela da Anvis
   }});
 export var GEN_RECIPE = 'Com receita, a troca é com o farmacêutico ou o médico.';
 // o remédio pede receita: pela tabela da Anvisa ou para sair de graça na Farmácia Popular
-export function asksRecipe(name){ var g = genericOf(name); return !!(g && g.receita || freeOf(name)); }
+export function asksRecipe(name){ var g = genericOf(name); var free = freeOf(name); return !!(g && g.receita || free && !free.talvez); }
 export function recipeRow(names){
   var l = names.filter(asksRecipe);
   return l.length ? html`<p class="i-note">${drawIcon(icons.FILE_TEXT)}Leve a receita: ${joinWithAnd(l)}.</p>` : '';

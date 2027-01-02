@@ -8,6 +8,7 @@ import copy
 import functools
 import re
 
+from helpers import text_economia as text
 from services import official_tables
 from services.medicine_names import OTHER_MEDICINE, cleaned, read_doses
 
@@ -80,8 +81,21 @@ def _by_name(name):
     return [r for r in did_find if len(r["ativos"]) == larger]
 
 
+# a fralda e o absorvente dependem de quem usa, e não só do produto: a etiqueta diz que pode ser de graça
+_OTHERS = {"fralda": re.compile(r"\bfraldas?\b.*\bgeriatricas?\b|\bgeriatricas?\b.*\bfraldas?\b"), "absorvente": re.compile(r"\babsorventes?\b")}
+_NOT_THESE = re.compile(r"\b(?:internos?|seios?|mamas?|mamilos?|amamentacao|pets?|caes|cao|cachorros?|gatos?|umidade|odor(?:es)?|acustic[oa]s?)\b")
+
+
+def perhaps(name):
+    """{"nome", "quem", "levar", "pagina", "talvez": True} da fralda geriátrica e do absorvente; None nos outros."""
+    t = text.norm(name)
+    kind = next((k for k, said in _OTHERS.items() if said.search(t)), None) if not _NOT_THESE.search(t) else None
+    row = next((r for r in official_tables.TABLES.data(TABLE).get("outros") or [] if r["id"] == kind), None)
+    return {"nome": row["nome"], "quem": row["quem"], "levar": row["levar"], "pagina": row["pagina"], "talvez": True} if row else None
+
+
 def checks(name, code=""):
-    return _check(official_tables.TABLES.updated(TABLE), name, code)
+    return _check(official_tables.TABLES.updated(TABLE), name, code) or perhaps(name)
 
 
 @functools.lru_cache(maxsize=4096)
