@@ -1,0 +1,20 @@
+{
+ "corredores": [
+  {"id": "hortifruti", "nome": "Hortifrúti", "palavras": "fruta verdura legume"},
+  {"id": "padaria", "nome": "Padaria", "palavras": "torrada bisnaguinha panetone"},
+  {"id": "acougue", "nome": "Açougue e peixaria", "palavras": "hamburguer steak churrasco"},
+  {"id": "frios", "nome": "Frios e laticínios", "palavras": "leite iogurte queijo requeijao mussarela presunto manteiga margarina nata ovo salame mortadela peito salsicha bacon coalhada ricota parmesao prato"},
+  {"id": "mercearia", "nome": "Mercearia", "palavras": "arroz feijao macarrao massa farinha fuba acucar sal oleo azeite vinagre molho extrato tempero caldo milho ervilha atum sardinha maionese ketchup catchup mostarda lentilha grao polvilho fermento azeitona palmito pipoca amendoim castanha espaguete lasanha miojo conserva coco shoyu pimenta"},
+  {"id": "matinais", "nome": "Café, biscoitos e doces", "palavras": "cafe cha achocolatado biscoito bolacha cookie wafer cereal granola aveia chocolate bombom bala chiclete geleia mel goiabada nescafe capsula adocante barra salgadinho batata gelatina pudim torrone pacoca"},
+  {"id": "bebidas", "nome": "Bebidas", "palavras": "agua suco refrigerante cerveja vinho espumante coca guarana nectar refresco energetico vodka cachaca chopp isotonico"},
+  {"id": "congelados", "nome": "Congelados", "palavras": "sorvete pizza nugget congelado congelada acai picole"},
+  {"id": "higiene", "nome": "Higiene e beleza", "palavras": "shampoo condicionador sabonete desodorante hidratante protetor absorvente escova fio enxaguante cotonete algodao barbeador locao perfume maquiagem esmalte"},
+  {"id": "bebe", "nome": "Bebê", "palavras": "fralda mamadeira papinha chupeta"},
+  {"id": "limpeza", "nome": "Limpeza", "palavras": "detergente sabao amaciante desinfetante alvejante esponja limpador multiuso cloro alcool lava secante inseticida vassoura rodo pano lixo guardanapo lustra odorizador"},
+  {"id": "pet", "nome": "Pet", "palavras": "racao petisco sache areia gato cachorro cao"},
+  {"id": "farmacia", "nome": "Farmácia", "palavras": "vitamina suplemento curativo gaze termometro antisseptico soro seringa repelente"},
+  {"id": "casa", "nome": "Casa e papelaria", "palavras": "pilha bateria lampada vela fosforo caderno caneta lapis copo filtro cola fita carvao"}
+ ],
+ "frases": {"doce de leite": "mercearia", "leite de coco": "mercearia", "leite condensado": "mercearia", "creme de leite": "mercearia", "leite em po": "mercearia", "cha mate": "matinais", "agua sanitaria": "limpeza", "agua oxigenada": "farmacia", "agua micelar": "higiene", "agua de coco": "bebidas", "papel higienico": "higiene", "creme dental": "higiene", "pasta de dente": "higiene", "lenco de papel": "higiene", "creme de barbear": "higiene", "lenco umedecido": "bebe", "papel toalha": "limpeza", "saco de lixo": "limpeza", "sabao em po": "limpeza", "papel aluminio": "casa", "filme plastico": "casa"},
+ "partes": {"carne": "acougue", "hortifruti": "hortifruti", "padaria": "padaria", "remedio": "farmacia"}
+}

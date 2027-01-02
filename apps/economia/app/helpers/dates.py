@@ -1,5 +1,7 @@
 """Datas: agora, hoje e escrever o dia."""
+import os
 import re
+import time
 from datetime import datetime, timezone
 from functools import lru_cache
 
@@ -14,6 +16,12 @@ def now():
 def house_day(at=None):
     """O dia AAAA-MM-DD na casa de um instante em segundos (o de agora, sem ele). O fuso é o que o Home Assistant ou o site dá no TZ."""
     return usage_days.day_of(at)
+
+
+def house_minute(ts):
+    """Os minutos do dia na casa, no mesmo fuso do house_day."""
+    there = time.localtime(ts) if os.environ.get("TZ") else time.gmtime(ts - 3 * 3600)
+    return there.tm_hour * 60 + there.tm_min
 
 
 def today_br():

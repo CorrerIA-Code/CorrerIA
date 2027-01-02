@@ -1,4 +1,5 @@
 /* O Mandar a lista, o Mandar de cada parada do Roteiro e o Imprimir. */
+import { inAisles } from "../helpers/aisles.js";
 import { joinWithAnd } from "../helpers/format.js";
 import { listsOn, asList, currentList, listObj, listName } from "../helpers/lists.js";
 import { asksForgotten } from "./forgotten.js";
@@ -24,16 +25,17 @@ function pricedLine(z){
   return itemLine(z.x) + ': ' + brl.format(z.v) + moreShipping([z]) + (obs ? ' (' + obs + ')' : '');
 }
 function couponLine(off){ return off && off.vale ? ['- Cupom' + (off.cupom.codigo ? ' ' + off.cupom.codigo : '') + ': ' + brl.format(off.vale) + ' a menos'] : []; }
+function nameOfTake(z){ return z.x.it.produto; }
 function planText(name, c){
   var pl = c.rec && c.rec.pl, byNet = {};
-  if (!pl || !pl.cobre) return name + '\n\n' + c.itens.map(itemLine).join('\n');
+  if (!pl || !pl.cobre) return name + '\n\n' + inAisles(c.itens, function(x){ return x.it.produto; }, '').map(itemLine).join('\n');
   pl.online.forEach(function(z){ (byNet[z.y.id] = byNet[z.y.id] || []).push(z); });
   var groups = pl.ids.map(function(id){ return {id:id, nome:G[id].nome, its:pl.lojas[id]}; })
     .concat(Object.keys(byNet).map(function(id){ return {id:id, nome:G[id].nome + ' (online)', its:byNet[id]}; }));
   var without = pl.fora.concat(c.semPreco);
   return [name].concat(groups.map(function(g){
-    return g.nome + (groups.length > 1 ? ': ' + brl.format(stopSum(pl, g.id, g.its)) + moreShipping(g.its) : '') + '\n' + g.its.map(pricedLine).concat(couponLine(pl.cupons[g.id])).join('\n');
-  }), without.length ? [(pl.fora.length ? 'Sem preço nestas lojas' : 'Sem preço') + '\n' + without.map(itemLine).join('\n')] : [], ['Total: ' + brl.format(pl.total) + moreShipping(pl.online)]).join('\n\n').replace(/\u00a0/g, ' ');
+    return g.nome + (groups.length > 1 ? ': ' + brl.format(stopSum(pl, g.id, g.its)) + moreShipping(g.its) : '') + '\n' + inAisles(g.its, nameOfTake, g.id).map(pricedLine).concat(couponLine(pl.cupons[g.id])).join('\n');
+  }), without.length ? [(pl.fora.length ? 'Sem preço nestas lojas' : 'Sem preço') + '\n' + inAisles(without, function(x){ return x.it.produto; }, '').map(itemLine).join('\n')] : [], ['Total: ' + brl.format(pl.total) + moreShipping(pl.online)]).join('\n\n').replace(/\u00a0/g, ' ');
 }
 function listText(){
   var opened = currentList();
@@ -42,7 +44,7 @@ function listText(){
 // só os itens de uma parada do Roteiro, com o endereço e o total dela
 export function stopText(id){
   var pl = ITINERARY.pl, its = pl.lojas[id] || pl.online.filter(function(z){ return z.y.id === id; }), at = (STORE[id] || {}).endereco;
-  return [[G[id].nome + (pl.lojas[id] ? '' : ' (online)'), at].filter(Boolean).join('\n'), its.map(pricedLine).concat(couponLine(pl.cupons[id])).join('\n'), 'Total: ' + brl.format(stopSum(pl, id, its)) + moreShipping(its)].join('\n\n').replace(/\u00a0/g, ' ');
+  return [[G[id].nome + (pl.lojas[id] ? '' : ' (online)'), at].filter(Boolean).join('\n'), inAisles(its, nameOfTake, id).map(pricedLine).concat(couponLine(pl.cupons[id])).join('\n'), 'Total: ' + brl.format(stopSum(pl, id, its)) + moreShipping(its)].join('\n\n').replace(/\u00a0/g, ' ');
 }
 function routeText(){
   var c = computeRoute(), names = routeLists().map(listObj).filter(Boolean).map(function(l){ return l.nome; });

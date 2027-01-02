@@ -6,6 +6,7 @@ from ai import search_prompts
 from assistant import common, own_price_tools
 from data import config, export
 from helpers import dates, money, text_economia as text
+from matching import aisles
 from integrations import google_routes, postal_code, serpapi, store_rating, tomtom
 from search import silent_stores
 from services import cheapest, fits_money, month_limit, offers, restock, shopping_account, shopping_list, travel
@@ -54,12 +55,27 @@ def _tool_stores(a, cfg, of):
                      + ([search_prompts.NO_ONLINE_STORE] if none_found else []))
 
 
+def _aisles_of(a, cfg, network, label):
+    """A Ordem dos corredores de uma loja; vazia, ela volta à de sempre."""
+    ids = {text.norm(n): i for i, n in aisles.NAMES.items()}
+    said = [ids.get(text.norm(n)) for n in a["corredores"] if str(n or "").strip()] if isinstance(a["corredores"], list) else [None]
+    if None in said:
+        raise schema.ToolError("corredores: uma lista com " + ", ".join(aisles.NAMES.values()) + ".")
+    stores = cfg.setdefault("lojas", {})
+    kept = stores["corredores"] = {k: v for k, v in (stores.get("corredores") or {}).items() if k != network}
+    if said:
+        kept[network] = list(dict.fromkeys(said))
+    order = [aisles.NAMES[i] for i in aisles.order(cfg, network) if i != aisles.OTHERS]
+    return f"{label}, os corredores nesta ordem: {', '.join(order)}." if said else f"{label}: a ordem dos corredores de sempre.", \
+        common._redoes("mudar_loja", {"loja": a["loja"], **({"categoria": a["categoria"]} if a.get("categoria") else {}), "corredores": [aisles.NAMES[i] for i in said]}, label)
+
+
 def _tool_change_store(a, cfg, of):
     name = " ".join(str(a.get("loja") or "").split())[:NAME]
     if not name:
         raise schema.ToolError('Falta "loja": o nome da loja, como em economia_lojas.')
-    if not isinstance(a.get("acompanhar"), bool) and a.get("nao_compro") is None:
-        raise schema.ToolError('Falta "acompanhar": true (volta a acompanhar) ou false (deixa de acompanhar), ou "nao_compro": o que a casa não compra ali.')
+    if not isinstance(a.get("acompanhar"), bool) and a.get("nao_compro") is None and a.get("corredores") is None:
+        raise schema.ToolError('Falta "acompanhar": true (volta a acompanhar) ou false (deixa de acompanhar), "nao_compro": o que a casa não compra ali, ou "corredores": a ordem deles.')
     info, is_tracking = export.followed_networks(cfg, of)
     outside = {}
     finds = lambda: common.stores_named(info, info, name, a.get("categoria"))  # noqa: E731
@@ -77,6 +93,8 @@ def _tool_change_store(a, cfg, of):
     label = common.store_label(info, network)
     if a.get("nao_compro") is not None:
         return own_price_tools.not_bought_here(a, cfg, network, label)
+    if a.get("corredores") is not None:
+        return _aisles_of(a, cfg, network, label)
     if is_tracking(network) == wants:
         return f'{label} já {"é acompanhada" if wants else "está inativa"}.', None
     mkt = names.mkt_id(info[network]["nome"]) if info[network]["cat"] == "online" else None

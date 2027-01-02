@@ -113,7 +113,7 @@ export var COMB_KINDS = [['gasolina', 'Gasolina'], ['gasolina aditivada', 'Gasol
 // de quanto a pessoa quer saber que um item baixou, em % da média; o de início não fica guardado
 export var DROP_PCT = 5;
 // quantos folhetos, páginas e encartes a IA lê, de início (0: sem limite); o services/options.py tem os mesmos
-export var STORES_EVERY = 30;
+export var STORES_EVERY = 30, SEARCH_EVERY = 3;
 export var READ_LIMITS = {folheto_paginas:12, folhetos_busca:3, encartes_busca:2};
 function readLimit(o, k){ var v = (o || {})[k]; return Number.isInteger(v) && v >= 0 && v <= 200 && v !== READ_LIMITS[k] ? v : undefined; }
 // a loja e o tamanho que a pessoa escolheu para o item; q_base: o tamanho de sempre dele quando escolheu
@@ -186,7 +186,7 @@ export function normalizes(c){
     // Com todas desmarcadas (a lista vazia), nenhuma; o Mercado Livre e a Amazon são só de quem não escolheu
     online: {marketplaces: Array.isArray(on.marketplaces) ? on.marketplaces : ['mercadolivre', 'amazon'], assinaturas: arr(on.assinaturas), mercados_entrega: on.mercados_entrega !== false,
       entrega_km: Number(on.entrega_km) || null, entrega_sim: arr(on.entrega_sim).filter(function(x){ return typeof x === 'string' && x; })},
-    lojas: {nao_compro: notHereOf(l.nao_compro), ignorar: arr(l.ignorar), manter: arr(l.manter), adicionar: arr(l.adicionar), folhetos: arr(l.folhetos).filter(function(f){ return f && f.nome; }).map(function(f){ return {nome:String(f.nome), categoria:f.categoria || 'mercados'}; })},
+    lojas: {nao_compro: notHereOf(l.nao_compro), corredores: notHereOf(l.corredores), ignorar: arr(l.ignorar), manter: arr(l.manter), adicionar: arr(l.adicionar), folhetos: arr(l.folhetos).filter(function(f){ return f && f.nome; }).map(function(f){ return {nome:String(f.nome), categoria:f.categoria || 'mercados'}; })},
     lista: arr(c.lista).map(function(i){ return typeof i === 'string' ? {produto:i, compras:[]} : {produto:String(i.produto || ''), compras:arr(i.compras), origem:i.origem === 'ha' || i.origem === 'auto' ? i.origem : undefined,
       similares:i.similares ? true : undefined, ean:/^\d{8,14}$/.test(String(i.ean || '')) ? String(i.ean) : undefined, foto:/^[0-9a-f]{16}$/.test(String(i.foto || '')) ? String(i.foto) : undefined, qtd:qtyOf(i) > 1 ? qtyOf(i) : undefined, setor:DEPARTMENTS[i.setor] || i.setor === FAIR ? i.setor : undefined,
       ...waitFields(i), ...priceFields(i),
@@ -207,7 +207,7 @@ export function normalizes(c){
     combustiveis: arr(c.combustiveis).filter(function(k, i, a){ return COMB_KINDS.some(function(t){ return t[0] === k; }) && a.indexOf(k) === i; }),
     // Os Postos de combustível ligam no Onde (de início, ligados), com a distância dele; o preço buscado sozinho a cada comb_cada dias
     postos: c.postos !== false,
-    comb_cada: daysEach(c.comb_cada),
+    comb_cada: daysEach(c.comb_cada), busca_cada: c.busca_cada === undefined || c.busca_cada === null ? SEARCH_EVERY : daysEach(c.busca_cada),
     etanol_ate: ethanolLimit(c.etanol_ate),
     // {id, dia, combustivel, litros, valor, km?, parcial?, posto?, rua?, carro?} e o nome de cada carro, quando a casa tem mais de um
     abastecimentos: readRefuels(c.abastecimentos), carros: readCars(c.carros),

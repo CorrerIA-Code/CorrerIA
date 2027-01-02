@@ -84,7 +84,7 @@ O aparelho lembra:
 - **Pedidos**: em **Mais › Configurações › Opções › Lista de compras › Quem só pede**, escolha quem pede em vez de pôr. O que essa pessoa puser espera **Pôr** ou **Agora não**, e ela recebe a resposta no celular. O que vem da Alexa entra direto: ela não diz quem falou.
 - **Quem pôs**: em **Mais ações**, «Posto por Aurora na terça, pela Conversa».
 - **De onde veio o preço**: «Clube» (só para sócio), «Encarte até 24/11», «Encarte vencido» ou «Da internet» (a IA achou: confira na loja). Sem nada, veio do site da loja. Com a última busca há mais de 7 dias, uma faixa diz de quando são os preços, e **Buscar** procura os de hoje.
-- **Agrupar por**: **Onde comprar**, **Loja** ou **Nenhum**.
+- **Agrupar por**: **Onde comprar**, **Loja**, **Corredor** ou **Nenhum**.
 - **Selecionar**, ou segurar o dedo num item, marca vários. **Comprei hoje** anota em todos. **Alterar** muda o **Onde comprar** e a lista, ou tira da lista. Com **Desfazer**.
 
 ### Repetir uma compra
@@ -401,6 +401,10 @@ O total é o dos produtos, sem o combustível.
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/comprar.webp" width="260" alt="Comprar agora"></p>
 
+O **Comprar agora** também fica no fim da lista, para ir ao mercado com ou sem preço: diga em que loja você está, ou **Sem dizer a loja**, e risque.
+
+- Os itens vêm na ordem dos corredores, do hortifrúti ao papel. **Ordem dos corredores** muda a ordem daquela loja: arraste. Vale também na lista impressa e no **Mandar a lista**.
+
 Em cada parada, abre a lista daquela loja numa tela só, para marcar com uma mão. O preço de sócio vem com **clube** ao lado, e o item que você escolheu em outra loja mostra quanto custa nesta. O pé mostra quanto já está no carrinho, quanto dá a compra toda e quantos faltam. A tela não apaga. **Terminar** faz o **Comprei hoje** dos marcados, com **Desfazer** e **Quanto pagou?**. Foi em outro dia? **Foi outro dia**, ao lado.
 
 - **Também levei outra coisa**: o que entrou no carrinho sem estar na lista, pelo nome ou pelo código de barras, com o preço. Fica no histórico como comprado, e no fim a tela diz quanto foi fora da lista.
@@ -467,6 +471,7 @@ Muitos mercados do bairro publicam as ofertas como imagem. O EconomIA acha o enc
 - Loja **Sem preços**: toque em **Adicionar site** e cole o endereço da página do encarte, como `mercado-exemplo.com.br/ofertas`. Ele passa a ser lido sempre.
 - Mercado sem site: nas Ofertas, em **Encarte ou print de preços**, escolha as fotos, diga de qual loja é e toque em **Ler com IA**. Uma loja que você já tem entra no tipo dela, com qualquer aba aberta. Encarte vencido não entra: a janela diz quando ele venceu. Muitas fotos são lidas em partes: se a IA parar no meio, as que faltaram ficam para o próximo toque.
 - **Folhetos**: as lojas sem preço no site têm o folheto da semana procurado sozinho nos sites que juntam folhetos. Quais são, a tabela **Sites de folhetos** diz, e ela muda sem atualizar o módulo. A IA lê cada um uma vez, e as ofertas valem até ele vencer.
+- **Procurar os preços sozinho, a cada**, em **Mais › Configurações › Opções** (3 dias, de início; **Nunca**, 1, 7 ou **Outro**): de madrugada, o EconomIA procura o preço da lista nos sites das lojas. Não usa a IA nem o que tem limite no mês, como o SerpApi: isso fica para quando você toca em **Buscar ofertas**.
 - **Quanto a IA lê em cada busca**, em **Mais › Configurações › Opções**: **Nada**, só o preço dos sites e dos catálogos; **Pouco**, até 3 folhetos e 2 encartes do site das lojas; **Normal**, o mesmo, e procura de novo o que ficou sem preço; **Tudo**, todos, com todas as páginas. Mais leitura gasta mais pedidos à IA. Num folheto maior que o limite, **Mais › Lojas** diz quantas páginas foram lidas; se você aumentar, a IA lê só as que faltavam. A página que não baixou é lida na próxima busca.
 
 ### Compras online

@@ -66,7 +66,7 @@ export function renderStoresOp(){
   renderOnlyAsks();
   if (!$('option-stores-every') || !state) return;
   $('option-up-to-date').checked = state.lojas_em_dia;
-  renderDueDate('option-stores-every'); renderDueDate('option-ben-every');
+  renderDueDate('option-search-every'); renderDueDate('option-stores-every'); renderDueDate('option-ben-every');
   [['lojas', 'opLojas', 'lojas'], ['baixou', 'opBaixou', 'baixou']].forEach(function(x){
     var each = x[0] === 'baixou' || state.lojas_em_dia, av = state[x[0] + '_aviso'] === true, q = $(x[1] + '-who');
     $(x[1] + '-notice-op').hidden = !each;
@@ -77,7 +77,7 @@ export function renderStoresOp(){
   $('drop-pct').hidden = state.baixou_aviso !== true; renderDueDate('option-drop');
 }
 // as buscas sozinhas: lojas_cada, ben_cada e, comb_cada: os dias, que o servidor confere
-[['option-stores-every', 'lojas_cada', 'Encontrar lojas', [7, 15, 30]], ['option-ben-every', 'ben_cada', 'Procurar os benefícios', [30, 60, 90]], ['option-fuel-every', 'comb_cada', 'O preço', [0, 7, 15, 30]]].forEach(function(x){
+[['option-search-every', 'busca_cada', 'Procura os preços', [0, 1, 3, 7]], ['option-stores-every', 'lojas_cada', 'Encontrar lojas', [7, 15, 30]], ['option-ben-every', 'ben_cada', 'Procurar os benefícios', [30, 60, 90]], ['option-fuel-every', 'comb_cada', 'O preço', [0, 7, 15, 30]]].forEach(function(x){
   enableDueDate(x[0], {prontos:presetDays(x[3]), un:['dia'], rot:'A cada quantos dias', valor:function(){ return {n:state[x[1]] || 0, un:'dia'}; },
     guarda:function(p){ state[x[1]] = p.n; save(p.n ? x[2] + ' a cada ' + dueDateTxt(p.n, 'dia') : x[2] + ' só quando você pedir'); renderStoresOp(); }});
 });

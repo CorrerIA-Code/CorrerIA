@@ -303,6 +303,8 @@ O que liga sozinho, e o que a casa escolhe fica:
 - `opcoes.casa` e `opcoes.generico` (`SHOWS`, no `restock.py`): o primeiro, com o InventarIA ligado; o segundo, com um remédio com a dose na lista. Quem desliga grava `sem_casa` ou `sem_generico`.
 - `correria`: sem escolha gravada, liga quando existe o `share/correria/central.json` (`uses_correria`, no `config.py`). O `false` de antes continua desligado.
 - `opcoes.lojas_em_dia` (`up_to_date`, no `routine.py`): ligado de início, a cada 30 dias. O `lojas_cada` e o `ben_cada` só mudam os dias.
+- `busca_cada` (`search/on_its_own.py`): os preços sozinhos, de 3 em 3 dias de início, entre 3h e 6h da casa, uma tentativa por dia. A busca é a mesma, com `_sozinha`: para antes da IA, não lê folheto novo e não pergunta ao SerpApi.
+- `lojas.corredores` (`matching/aisles.py` e `web/helpers/aisles.js`, com a tabela `matching/aisles.json`): `{loja: [corredores]}`; a chave vazia vale para as lojas sem ordem própria.
 - **Quanto a IA lê** não é um campo: é o conjunto de `folhetos`, `encartes_auto`, `itens_sem_preco` e dos três limites (`READING`, no `options.py`, igual ao `READ_LEVELS` da página). Números que não são de nenhum nível ficam como estão, e a tela diz «Do jeito que vocês escolheram antes». A busca direta nas lojas está sempre ligada.
 
 ## <img src="icons/store.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;A casa e as lojas dela

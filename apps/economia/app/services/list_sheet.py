@@ -1,6 +1,7 @@
 """A lista no papel, para riscar: uma folha de letra grande, com um quadradinho em cada item, por loja, em duas colunas."""
 from data import config
 from helpers import money, text_economia as text
+from matching import aisles
 from services import cheapest, item_fields, item_wait, shopping_account
 from shared import pdf
 
@@ -10,7 +11,7 @@ INK, MUTED, LINE = (0.1, 0.1, 0.12), (0.4, 0.4, 0.44), (0.55, 0.55, 0.6)
 
 
 def groups(cfg, of, ready=""):
-    """[(a loja, quanto dá, [(o item, o recado, quanto custa)])] do que falta comprar: as paradas do Roteiro, o pedido online, a feira e o que está sem
+    """[(a loja, quanto dá, [(o item, o recado, quanto custa)])] do que falta comprar, na ordem dos corredores: as paradas do Roteiro, o pedido online, a feira e o que está sem
     preço. ready: só desta lista pronta."""
     book = cheapest.Prices(cfg, of)
     plan = shopping_account.itinerary(book, lists=(ready,) if ready else ())
@@ -23,12 +24,12 @@ def groups(cfg, of, ready=""):
 
     out = []
     for network in dict.fromkeys([*(plan["lojas"] if plan else []), *(x["loja"]["rede"] for x in (plan["linhas"] if plan else []))]):
-        here = [x for x in plan["linhas"] if x["loja"]["rede"] == network]
+        here = aisles.in_order([x for x in plan["linhas"] if x["loja"]["rede"] == network], lambda x: x["item"]["produto"], cfg, network)
         shown = book.info[network]["nome"] + (" (online)" if here[0]["loja"]["online"] else "")
         out.append((shown, sum(x["valor"] for x in here) - (plan["cupons"].get(network) or {"vale": 0})["vale"], [line(x["item"]["produto"], x["item"]["n"], x["valor"]) for x in here]))
     unpriced = plan["fora"] + plan["sem_preco"] if plan else shopping_account.takes(book, True, (ready,) if ready else ())
     if unpriced:
-        out.append(("Sem preço", 0, [line(t["produto"], t["n"]) for t in unpriced]))
+        out.append(("Sem preço", 0, [line(t["produto"], t["n"]) for t in aisles.in_order(unpriced, lambda t: t["produto"], cfg)]))
     waits = item_wait.all_waiting(cfg)
     fair = [i for n, i in notes.items() if i.get("setor") == item_fields.FAIR and not waits.get(n) and shopping_account._times_in(i, (ready,) if ready else ())]
     return [*out, *([("Feira", 0, [line(i["produto"], config.item_qty(i)) for i in fair])] if fair else [])]

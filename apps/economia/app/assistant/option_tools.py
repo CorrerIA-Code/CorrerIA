@@ -14,6 +14,7 @@ from integrations import postal_code
 from services.number_options import NUMBERS
 from shared import house_numbers
 from shared.text_sizes import NAME
+from search import on_its_own
 from services import ethanol, food_rules, fuel, generics, offers, options, refuels, restock
 from stores import benefits, names, region, routine
 from assistant import schema
@@ -98,6 +99,7 @@ RESTOCKING = (
 OUTSIDE = (
     _switch("manter_lojas_em_dia", "lojas_em_dia", read=lambda cfg: cfg.get("lojas_em_dia") is not False, on="as lojas e os benefícios ficam em dia sozinhos",
             off="as lojas e os benefícios só quando pedido"),
+    _every("buscar_precos_a_cada_dias", "busca_cada", "procurar os preços", on_its_own.every),
     _switch("sensores", "sensores", on="sensores ligados", off="sensores desligados"),
     _number("etanol_compensa_ate_pct", "etanol_ate", low=ethanol.ETHANOL_RANGE[0], high=ethanol.ETHANOL_RANGE[1], read=ethanol.ethanol_limit,
             accepts="de %d a %d, em %% do preço da gasolina" % ethanol.ETHANOL_RANGE, say=lambda v: f"o etanol compensa até {v}% da gasolina"),

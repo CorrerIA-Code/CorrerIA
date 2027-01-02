@@ -43,7 +43,7 @@ O aparelho lembra:
 - **Pedidos**: em **Mais › Configurações › Opções › Lista de compras › Quem só pede**, escolha quem pede em vez de pôr. O que essa pessoa puser espera **Pôr** ou **Agora não**, e ela recebe a resposta no celular. O que vem da Alexa entra direto: ela não diz quem falou.
 - **Quem pôs**: em **Mais ações**, «Posto por Aurora na terça, pela Conversa».
 - **De onde veio o preço**: «Clube» (só para sócio), «Encarte até 24/11», «Encarte vencido» ou «Da internet» (a IA achou: confira na loja). Sem nada, veio do site da loja. Com a última busca há mais de 7 dias, uma faixa diz de quando são os preços, e **Buscar** procura os de hoje.
-- **Agrupar por**: **Onde comprar**, **Loja** ou **Nenhum**.
+- **Agrupar por**: **Onde comprar**, **Loja**, **Corredor** ou **Nenhum**.
 - **Selecionar**, ou segurar o dedo num item, marca vários. **Comprei hoje** anota em todos. **Alterar** muda o **Onde comprar** e a lista, ou tira da lista. Com **Desfazer**.
 
 ### Repetir uma compra

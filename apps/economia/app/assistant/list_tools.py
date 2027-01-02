@@ -6,6 +6,7 @@ from integrations import cmed
 from assistant import common, own_price_tools, restock_tools
 from data import config, export
 from helpers import dates, money, text_economia as text
+from matching import aisles
 from integrations import inventory, purchases
 from services import forgotten, allergy, at_home, cheapest, generics, item_fields, item_record, item_wait, offers, popular_pharmacy, price_history, purchase_record, restock, running_out, same_question, shopping_account, shopping_list, spending, tastes, price_tiers
 from stores import site_age
@@ -14,6 +15,17 @@ from shared.text_sizes import NAME
 
 LISTS_OFF = "Não há listas prontas. Crie uma com economia_nova_lista, ou no EconomIA em Agora › Nova lista."
 FIRST_LIST = ("compras", "Compras")  # a que recebe o que já estava na lista da casa
+
+
+def _aisle_store(a, cfg, of):
+    """A loja de quem pediu a lista por corredor; sem nenhuma, a ordem de todas."""
+    if not str(a.get("loja") or "").strip():
+        return ""
+    info, _ = export.followed_networks(cfg, of)
+    found = common.stores_named(info, info, a["loja"])
+    if len(found) != 1:
+        raise schema.ToolError(common.which_store(info, found) if found else f'Não achei a loja "{a["loja"]}". Veja os nomes em economia_lojas.')
+    return found[0]
 
 
 def _tool_list(a, cfg, of):
@@ -36,8 +48,14 @@ def _tool_list(a, cfg, of):
         rows.append("Listas prontas: " + (", ".join(names_p) + "." if names_p else "nenhuma. Crie uma com economia_nova_lista."))
     if not items:
         return "\n".join(rows)
+    by_aisle, aisle = a.get("por_corredor") is True, ""
+    if by_aisle:
+        items = aisles.in_order(items, lambda i: i["produto"], cfg, _aisle_store(a, cfg, of))
     for i in items:
         parts = []
+        if by_aisle and aisles.aisle_of(i["produto"]) != aisle:
+            aisle = aisles.aisle_of(i["produto"])
+            rows.append(f"{aisles.NAMES.get(aisle, 'Outros')}:")
         if ready is not None:
             uncooked = raws.get(text.norm(i["produto"]))
             at = [ready[x] for x in (uncooked.get("listas") or []) if x in ready] if isinstance(uncooked, dict) else []

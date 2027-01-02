@@ -33,6 +33,10 @@ O total é o dos produtos, sem o combustível.
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/comprar.webp" width="260" alt="Comprar agora"></p>
 
+O **Comprar agora** também fica no fim da lista, para ir ao mercado com ou sem preço: diga em que loja você está, ou **Sem dizer a loja**, e risque.
+
+- Os itens vêm na ordem dos corredores, do hortifrúti ao papel. **Ordem dos corredores** muda a ordem daquela loja: arraste. Vale também na lista impressa e no **Mandar a lista**.
+
 Em cada parada, abre a lista daquela loja numa tela só, para marcar com uma mão. O preço de sócio vem com **clube** ao lado, e o item que você escolheu em outra loja mostra quanto custa nesta. O pé mostra quanto já está no carrinho, quanto dá a compra toda e quantos faltam. A tela não apaga. **Terminar** faz o **Comprei hoje** dos marcados, com **Desfazer** e **Quanto pagou?**. Foi em outro dia? **Foi outro dia**, ao lado.
 
 - **Também levei outra coisa**: o que entrou no carrinho sem estar na lista, pelo nome ou pelo código de barras, com o preço. Fica no histórico como comprado, e no fim a tela diz quanto foi fora da lista.

@@ -103,7 +103,6 @@
 .purchase-t .r-tip{font-size:13px;color:var(--accent-text)}
 .purchase-v{flex:none;max-width:40%;font-size:17px;font-weight:600;text-align:right}
 .purchase-v.no{font-size:14px;font-weight:400;color:var(--muted)}
-.purchase-l[aria-checked="false"] .purchase-v.no{display:none} /* o título de cima já diz */
 .purchase-l[aria-checked="true"] .sel-brand{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 .purchase-list:not(.to-pick) .purchase-l[aria-checked="true"] .purchase-t b,.purchase-list:not(.to-pick) .purchase-l[aria-checked="true"] .purchase-v,.purchase-l[aria-checked="true"] .r-tip{color:var(--muted);font-weight:500}
 .purchase-sub{margin:8px 0 0;padding-top:18px;border-top:1px solid var(--line);font-size:14px;font-weight:500;color:var(--muted)}
@@ -113,7 +112,7 @@
 .purchase-tot b{font-size:23px;font-weight:700;line-height:1.15;color:var(--ink)}
 .purchase-footer .purchase-tot{grid-column:1 / -1}
 #sel-actions > :last-child:nth-child(odd){grid-column:1 / -1}
-#purchase-tier{flex:none;align-self:flex-start;margin:18px 0 24px}
+.purchase-tools{flex:none;margin:18px 0 24px}
 .purchase-footer .btn:disabled{opacity:.45;cursor:default}
 .copy-outside{position:fixed;left:0;top:0;width:1px;height:1px;opacity:0}
 .screen-awake{position:fixed;left:0;bottom:0;width:1px;height:1px;opacity:.01;pointer-events:none}

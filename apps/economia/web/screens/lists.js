@@ -1,4 +1,5 @@
 /* As listas de compras e a janela delas. */
+import { IC_BASKET } from "./route.js";
 import { sendList, hasToSend, printButton } from "./send-list.js";
 import { forNow, whyWaits, wantsNow } from "../helpers/item-wait.js";
 import { toast } from "../api/server.js";
@@ -84,7 +85,7 @@ export function renderLists(){
     var objA = a ? listObj(a) : null;
     var actions = [];
     if (a && arr((objA || {}).comprados).length) actions.push(html`<button type="button" class="ghost big" data-lrecomecar="${a}">${bIc('refresh')}Começar de novo</button>`);
-    if (hasToSend(a)) actions.push(html`<button type="button" class="ghost big" data-lmandar="1">${bIc('manda')}Mandar a lista</button>`, printButton());
+    if (hasToSend(a)) actions.push(html`<button type="button" class="ghost big" data-buy-list>${drawIcon(IC_BASKET)}Comprar agora</button>`, html`<button type="button" class="ghost big" data-lmandar="1">${bIc('manda')}Mandar a lista</button>`, printButton());
     if (n(a) && moveTargets(a).length) actions.push(html`<button type="button" class="ghost big" data-lmover="1">${IC_L.para}Mover itens</button>`);
     if (objA && !objA.padrao) actions.push(html`<button type="button" class="ghost big" data-lpadrao="${a}">${IC_L.ok}Definir como padrão</button>`);
     if (a) actions.push(html`<button type="button" class="ghost big" data-lren="${a}">${bIc('edit')}Editar</button>`);

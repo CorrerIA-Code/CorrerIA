@@ -1,4 +1,5 @@
 /* A Lista. */
+import { aisleOf, aisleName, aisleOrder } from "../helpers/aisles.js";
 import { openRepeat } from "./restock-form.js";
 import { hasToSend, printButton } from "./send-list.js";
 import { lastPaidRow, purchasesRow } from "./past-purchases.js";
@@ -68,7 +69,7 @@ function drawList(){
   $('list-n').textContent = items.length ? items.length + (items.length > 1 ? ' itens' : ' item') : ''; $('list-n').hidden = !items.length;  // A linha da contagem
   if (SELL && !SELL.rep && (!items.length || SELL.lista !== opened)) leaveSel();  // outra lista aberta: acaba a seleção
   if (!items.length || opened) $('clear-confirm').hidden = true;
-  $('send-list').hidden = listsOn() || !hasToSend(''); $('print-list').hidden = $('send-list').hidden || MODE !== 'addon'; draw(printButton(), $('print-list'));  // Com as Listas ligadas, no cartão delas
+  $('send-list').hidden = $('buy-now').hidden = listsOn() || !hasToSend(''); $('print-list').hidden = $('send-list').hidden || MODE !== 'addon'; draw(printButton(), $('print-list'));  // Com as Listas ligadas, no cartão delas
   $('clear-line').hidden = !items.length || !!opened || !$('clear-confirm').hidden;  // numa lista pronta, nada de limpar: ela é para usar de novo (em Nenhuma, limpa só os dela)
   renderItinerary();
   var summarizedOne = ui.lista === 'resumida' && items.length >= 2;
@@ -203,7 +204,7 @@ window.addEventListener('resize', function(){ clearTimeout(alignListT); alignLis
 // preço escolhido: a sua escolha, a melhor compra ou o mais barato; sem preço no fim). O título fecha o bloco (fechado, o escolhido ao lado); cada
 // grupo fecha pelo nome; o aparelho lembra (ui.agrupar, ui.agruparFechado, ui.gruposLista).
 var IC_AG = {
-  layers: desenhoSvg(icons.LAYERS), list: desenhoSvg(icons.LIST),
+  layers: desenhoSvg(icons.LAYERS), aisles: desenhoSvg(icons.ARROW_UP_DOWN), list: desenhoSvg(icons.LIST),
   tag: desenhoSvg(icons.TAG), store: desenhoSvg(icons.STORE),
   clock: desenhoSvg(icons.CLOCK), globe: desenhoSvg(icons.GLOBE),
   grid: desenhoSvg(icons.LAYOUT_GRID),
@@ -216,7 +217,7 @@ export function icAg(k){ return drawIcon(IC_AG[k] || k); }  // Ou o desenho, dir
 export function closedTop(k){ return typeof ui[k] === 'boolean' ? ui[k] : !onComputer(); }
 // de início, a que mais ajuda (a primeira); o Nenhum por último
 function groupByOptions(){
-  return (enabledDepartments().length > 1 ? [['setor', 'Onde comprar', 'tag']] : []).concat([['loja', 'Loja', 'store'], ['nenhum', 'Nenhum', 'list']]);
+  return (enabledDepartments().length > 1 ? [['setor', 'Onde comprar', 'tag']] : []).concat([['loja', 'Loja', 'store'], ['corredor', 'Corredor', 'aisles'], ['nenhum', 'Nenhum', 'list']]);
 }
 export function groupList(items){
   if (items.length < 2) return '';
@@ -228,15 +229,16 @@ export function listGroups(items, how){
   var by = {}, order = [];
   var put = function(k, name, ic, x){ if (!by[k]){ by[k] = {k:k, nome:name, ic:ic, itens:[]}; order.push(k); } by[k].itens.push(x); };
   items.forEach(function(x){
+    if (how === 'corredor'){ var a = aisleOf(x.it.produto); put(a, aisleName(a), 'aisles', x); return; }
     if (how === 'setor'){ var s = departmentOf(x.it.produto); put(s || '_', s ? DEPARTMENTS[s] : 'Qualquer lugar', s ? IC_PICK[s] : 'globe', x); return; }
     var p = pricesOf(x.it.produto, priceTimes(x.it));
     if (!p.length){ put('_', 'Sem preço', 'clock', x); return; }
     var id = takeOf(x.it, p).y.id; put(id, (G[id] || {}).nome || id, 'store', x);
   });
-  var departments = Object.keys(DEPARTMENTS);
+  var departments = how === 'corredor' ? aisleOrder('') : Object.keys(DEPARTMENTS);
   return order.map(function(k){ return by[k]; }).sort(function(a, b){
     if ((a.k === '_') !== (b.k === '_')) return a.k === '_' ? 1 : -1;
-    if (how === 'setor') return departments.indexOf(a.k) - departments.indexOf(b.k);
+    if (how !== 'loja') return departments.indexOf(a.k) - departments.indexOf(b.k);
     return (b.itens.length - a.itens.length) || a.nome.localeCompare(b.nome, 'pt-BR');
   });
 }

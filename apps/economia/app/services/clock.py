@@ -9,6 +9,7 @@ from ai import usage
 from data import config
 from helpers import dates
 from integrations import home_assistant, inventory, sensors
+from search import on_its_own
 from services import fuel, generics, list_sync, notices, restock, restock_rhythm
 import settings
 from shared.late_call import after
@@ -41,6 +42,7 @@ TASKS = (
     Task("de que casa são os dados guardados", after(home_mark, "mark_what_is_kept")),
     Task("o que entra na lista na hora de repor", after(restock_rhythm, "due_on_the_spot")),
     Task("encontrar lojas", after(routine, "stores_on_the_spot")),
+    Task("preços em dia", after(on_its_own, "prices_on_the_spot")),
     Task("benefícios das lojas", after(benefits, "ben_right_away")),
     Task("avisos que não chegaram", after(notices, "notify_pending")),
     Task("desde quando existe cada site", after(site_age, "sites_on_the_spot")),

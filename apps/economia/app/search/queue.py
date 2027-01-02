@@ -142,7 +142,7 @@ def _advance_queue():
             return False
         if nxt is not None and (not item_queue or nxt["em"] <= item_queue[0]["em"]):
             QUEUE.remove(nxt)
-            target, args = {"tudo": (search_run.fetch, ()), "comparar": (compare.compare_offer, (nxt["arg"],)), "marcas": (brands.search_brands, (nxt["arg"],))}[nxt["tipo"]]
+            target, args = {"tudo": (search_run.fetch, ()), "sozinha": (search_run.fetch, (True,)), "comparar": (compare.compare_offer, (nxt["arg"],)), "marcas": (brands.search_brands, (nxt["arg"],))}[nxt["tipo"]]
             _occupy(nxt["tipo"], nxt["arg"] if nxt["tipo"] in ("comparar", "marcas") else None)  # E o item do Escolher a marca
         else:
             names = [e["nome"] for e in item_queue][:focused.MAX_FOCUSED]

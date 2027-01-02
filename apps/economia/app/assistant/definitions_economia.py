@@ -1,6 +1,7 @@
 """A lista das ferramentas que o CorrerIA vê."""
 
 from helpers import money
+from matching import aisles
 from services.number_options import NUMBERS
 from shared import house_numbers
 from services import ethanol
@@ -13,8 +14,8 @@ CORRERIA_TOOLS = [
      "descricao": "Os itens da lista de compras com o preço mais barato de cada um (a loja e as outras, o tamanho de sempre e o "
                   "preço por quilo, litro ou unidade), quantas vezes foi comprado, de quanto em quanto tempo e se deve estar "
                   "acabando. Com mais de uma unidade, o preço de cada loja é o de cada uma, já com a parte dela do frete, e o total das unidades vem "
-                  "escrito. «Parecido» é outro produto: diga isso. Comece por aqui.",
-     "entrada": schema._obj({})},
+                  "escrito. «Parecido» é outro produto: diga isso. Comece por aqui. Com por_corredor, na ordem de quem anda pela loja.",
+     "entrada": schema._obj({"por_corredor": {"type": "boolean", "description": "Os itens por corredor do mercado."}, "loja": {"type": "string", "description": "Com por_corredor: a ordem dos corredores desta loja."}})},
     {"nome": "indicadores", "titulo": "Indicadores e gráficos", "grava": False, "apaga": False,
      "descricao": "A fonte para «análise», «como estamos», «o que piorou» e «estou gastando mais?» nas compras: os números do EconomIA "
                   "com o sinal (bom, ruim ou neutro) e a frase de cada um (gasto no mês, pago acima do menor preço, economia de verdade, a inflação da casa, "
@@ -283,9 +284,11 @@ CORRERIA_TOOLS = [
      "entrada": schema._obj({"categoria": {"type": "string", "enum": list(schema.CORRERIA_CATS), "description": "O tipo de loja."}})},
     {"nome": "mudar_loja", "titulo": "Acompanhar ou deixar uma loja", "grava": True, "apaga": False,
      "descricao": "Deixa de acompanhar uma loja (as ofertas e os preços dela saem) ou volta a acompanhar uma inativa, como em "
-                  "Mais › Lojas; ou diz o que a casa não compra nela (nao_compro). O nome é o de economia_lojas.",
+                  "Mais › Lojas; ou diz o que a casa não compra nela (nao_compro) e a ordem dos corredores dela (corredores). O nome é o de economia_lojas.",
      "entrada": schema._obj({"loja": {"type": "string", "description": "O nome da loja ou parte dele."}, "categoria": schema.STORE_CAT, "acompanhar": {"type": "boolean"},
-                      "nao_compro": {"type": "array", "maxItems": 20, "items": {"type": "string"}, "description": "O que a casa não compra nesta loja: carne, hortifrúti, padaria, remédio ou um produto. Toma o lugar da lista de antes; vazia, tudo vale ali."}}, ["loja"])},
+                      "nao_compro": {"type": "array", "maxItems": 20, "items": {"type": "string"}, "description": "O que a casa não compra nesta loja: carne, hortifrúti, padaria, remédio ou um produto. Toma o lugar da lista de antes; vazia, tudo vale ali."},
+                      "corredores": {"type": "array", "maxItems": 20, "items": {"type": "string", "enum": list(aisles.NAMES.values())},
+                                     "description": "A ordem dos corredores nesta loja, do primeiro ao último; os que faltarem vão para o fim. Vazia, a ordem de sempre."}}, ["loja"])},
     {"nome": "buscar_agora", "titulo": "Buscar preços agora", "grava": True, "apaga": False,
      "descricao": "Começa a busca de ofertas e de preços da lista, como o Buscar da tela; leva alguns minutos e roda sozinha. Com "
                   "itens (até 8, da lista), busca só esses. O resultado vem depois em economia_lista e economia_preco.",
@@ -325,6 +328,7 @@ CORRERIA_TOOLS = [
                       "combustiveis": {"type": "array", "items": {"type": "string"}}, "carros": {"type": "array", "items": {"type": "string"}},
                       "postos": {"type": "boolean"}, "buscar_preco_a_cada_dias": {"type": "integer", "minimum": 0, "maximum": money.EVERY_LIMIT},
                       "etanol_compensa_ate_pct": {"type": "integer", "minimum": ethanol.ETHANOL_RANGE[0], "maximum": ethanol.ETHANOL_RANGE[1]},
+                      "buscar_precos_a_cada_dias": {"type": "integer", "minimum": 0, "maximum": money.EVERY_LIMIT},
                       "encontrar_lojas_a_cada_dias": {"type": "integer", "minimum": 0, "maximum": money.EVERY_LIMIT},
                       "beneficios_a_cada_dias": {"type": "integer", "minimum": 0, "maximum": money.EVERY_LIMIT},
                       "avisar_lojas_novas": {"type": "boolean"}, "avisar_beneficios_novos": {"type": "boolean"},

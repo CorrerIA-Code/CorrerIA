@@ -17,8 +17,11 @@ from stores import find, home_mark, house_stores, map as map_mod, region, site_a
 NEEDS_FIXING = ("Falta uma IA", "não tem acesso", "não tem permissão", "assistente de conversa")  # o que não melhora na próxima categoria
 
 
-def fetch():
+def fetch(alone=False):
+    """alone: a que ninguém pediu. Ela não usa a IA nem o que tem limite no mês (o SerpApi)."""
     cfg = config.raw_config()
+    if alone:
+        cfg = dict(cfg, _sozinha=True)
     cats = [c for c in (cfg.get("categorias") or list(settings.CATEGORIES)) if c in settings.CATEGORIES]
     my_own = state.SEARCH.get("vez")  # A vez desta busca (a que passou do tempo não solta a da seguinte)
     state.SEARCH.update({"rodando": True, "erro": None, "avisos": [], "atual": 0, "total": len(cats), "etapa": None, "chamadas_ia": None})
@@ -64,6 +67,7 @@ class FullSearch:
 
     def __init__(self, cfg, cats):
         self.cfg, self.cats = cfg, cats
+        self.with_ai = options.is_ai_enabled(cfg) and not cfg.get("_sozinha")
         with merge._blend_lock:  # daqui em diante, o encarte por foto juntado fica anotado para o fim da busca
             merge._BLENDS_IN_SEARCH.clear()
             self.previous = data_files.read_json(settings.OFFERS, {}) or {}
@@ -78,7 +82,7 @@ class FullSearch:
 
     def run(self):
         self.map_and_sites()
-        if not options.is_ai_enabled(self.cfg):
+        if not self.with_ai:
             self.ends_without_ai()
             return
         if self.sites_brought:
@@ -103,7 +107,7 @@ class FullSearch:
         self.map_data = _without_stopping("mapa", map_mod.map_stores, self.cfg, self.cats, default={})
         self.map_notice = map_mod.silent_notice(self.cfg, self.cats, self.map_data)
         state.SEARCH.update({"etapa": "sites das lojas", "total": 0})
-        self.scripts, self.sources, self.already = without_ai.search_scripts(self.cfg, self.cats, read_flyers=options.is_ai_enabled(self.cfg))
+        self.scripts, self.sources, self.already = without_ai.search_scripts(self.cfg, self.cats, read_flyers=self.with_ai)
         self.sites_brought = any(partial or cat.get("ofertas") for cat, partial in self.scripts)
         self.report.update(self.sources)
 

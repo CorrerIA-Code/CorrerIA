@@ -118,7 +118,7 @@ def blend_result(result, cfg, extra=None, map_data=None, full=False, new_stores=
         for k in ("diretas", "shopee", "aliexpress", "folhetos", "google_shopping", "amazon", "mercadolivre"):
             if k in (extra or {}):
                 report[k] = extra[k]
-            elif full:  # a busca de tudo refaz o relatório: a fonte desligada sai
+            elif full and not cfg.get("_sozinha"):  # a busca de tudo refaz o relatório: a fonte desligada sai
                 report.pop(k, None)
         if full:
             report["sem_resposta"] = silent_stores.who_is_silent()

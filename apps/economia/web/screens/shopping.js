@@ -1,4 +1,7 @@
 /* Comprar agora e mandar a lista. */
+import { openAisles } from "./aisle-order.js";
+import * as icons from "../shared/icon-set.js";
+import { inAisles, aisleOf, aisleName } from "../helpers/aisles.js";
 import { takeOf } from "../helpers/shopping-account.js";
 import { forgottenHtml, forgottenClick } from "./forgotten.js";
 import { closesExtra, renderExtras, purchaseExtraClick, extrasSum, extrasOf, waitsPrice, extrasBought, paidAnswered } from "./after-purchase.js";
@@ -43,24 +46,26 @@ function priceHere(x, id){
   return {k:norm(x.it.produto), n:x.it.produto, q:n, a:x.it.quanto || '', o:x.it.recado || '', v:y ? priceEach(y, n) : 0, g:priceSign(y), d:y && other ? 'Sua escolha é no ' + other.nome : ''};
 }
 // os itens da compra nesta loja: os do Roteiro e, depois deles, os que ele não pôs em nenhuma
-export function purchaseItems(id){
+export function purchaseItems(id, key){
   var fromHere = arr(ITINERARY && ITINERARY.pl.lojas[id]).map(function(z){ return {k:norm(z.x.it.produto), n:z.x.it.produto, q:z.x.n, a:z.x.it.quanto || '', o:z.x.it.recado || '', v:priceEach(z.y, z.x.n), g:priceSign(z.y), d:stoppedHint(z, id), s:watchedAt(z.x.it.produto, id)}; });
   // e os sem preço aqui, que a loja pode ter: os do tipo dela (um remédio não aparece no mercado)
   if (fromHere.length) fromHere = fromHere.concat(ITINERARY.pl.fora.concat(ITINERARY.sem).filter(function(x){ return inSector(departmentOf(x.it.produto))(id); }).map(function(x){ return priceHere(x, id); }));
-  return fromHere;
+  // a loja que o Roteiro não pôs, ou nenhuma: a lista toda, com o preço que houver ali
+  else fromHere = state.lista.filter(function(it){ return inLists(it, listsOfKey(key)) && forNow(it); }).map(function(it){ return priceHere(takeOf(it), id); }).filter(function(x){ return !id || x.v || inSector(departmentOf(x.n))(id); });
+  return inAisles(fromHere, function(x){ return x.n; }, id);
 }
-export function openPurchase(id){
-  var l = purchaseList(), key = id + '|' + l, g = startedPurchases()[key] || {itens:[], ok:[], nome:''}, stillMissing = {}, already = {}, now = {}, items = [];
+export function openPurchase(id, list){
+  var l = list === undefined ? purchaseList() : list, key = id + '|' + l, g = startedPurchases()[key] || {itens:[], ok:[], nome:''}, stillMissing = {}, already = {}, now = {}, items = [];
   state.lista.forEach(function(it){ if (inLists(it, listsOfKey(l)) && forNow(it)) stillMissing[norm(it.produto)] = it; });
-  var fromHere = purchaseItems(id);
+  var fromHere = purchaseItems(id, l);
   fromHere.forEach(function(x){ now[x.k] = x; });
   g.itens.concat(fromHere).forEach(function(x){ if (stillMissing[x.k] && !already[x.k]){ already[x.k] = 1; items.push(now[x.k] || x); } });
-  var c = setPURCHASE({chave:key, loja:id, lista:l, nome:G[id] ? G[id].nome : g.nome, itens:items, ok:g.ok.filter(function(k){ return already[k]; }), extras:arr(g.extras)}); closesExtra();
+  var c = setPURCHASE({chave:key, loja:id, lista:l, nome:G[id] ? G[id].nome : id ? g.nome : '', itens:items, ok:g.ok.filter(function(k){ return already[k]; }), extras:arr(g.extras)}); closesExtra();
   if (!items.length){ setPURCHASE(null); if (ui.compras) delete ui.compras[key]; saveUI(); renderItinerary(); toast('Os itens desta compra não estão mais na lista.'); return; }
   c.fotos = {};
   items.forEach(function(x){ var f = photoOf(stillMissing[x.k]); if (f) c.fotos[x.k] = f; });
   c.hasPhotos = Object.keys(c.fotos).length > 0;
-  openDialog('Compra em ' + c.nome, '', html`<div class="purchase-list${c.hasPhotos ? ' with-photo' : ''}" id="purchase-list" role="group" aria-label="Itens da compra"></div>${tierNoteButton()}<div id="purchase-extra"></div><div id="purchase-forgot"></div><div
+  openDialog(c.nome ? 'Compra em ' + c.nome : 'Compra', '', html`<div class="purchase-list${c.hasPhotos ? ' with-photo' : ''}" id="purchase-list" role="group" aria-label="Itens da compra"></div><div class="row-form purchase-tools">${id ? tierNoteButton() : ''}<button type="button" class="ghost big ic-btn" id="purchase-aisles">${drawIcon(icons.ARROW_UP_DOWN, 'b-ic')}Ordem dos corredores</button></div><div id="purchase-extra"></div><div id="purchase-forgot"></div><div
     class="row-form window-actions purchase-footer"><p class="purchase-tot num" id="purchase-tot" aria-live="polite"></p><button type="button" class="ghost big" id="purchase-other-day">${bIc('history')}Foi outro dia</button><button type="button" class="btn" id="purchase-end">${bIc('check')}Terminar</button></div>`, purchaseClick);
   document.querySelector('#window .window').classList.add('purchase');
   draw(drawIcon(IC_BASKET), $('window-ic'));
@@ -86,7 +91,8 @@ function purchaseClick(e){
   if (e.target.closest('#purchase-end')){ finishPurchase(); return; }
   if (e.target.closest('#purchase-other-day')){ endsOtherDay(); return; }
   var vf = e.target.closest('[data-ver-foto]'); if (vf){ openPhotoLb(vf.dataset.verFoto, vf.dataset.verTit, vf.dataset.verSub); return; }
-  if (e.target.closest('#purchase-tier')){ var store = PURCHASE.loja; openTierNote(PURCHASE.itens.map(function(x){ return x.k; }), store, function(){ openPurchase(store); }); return; }
+  if (e.target.closest('#purchase-tier')){ var store = PURCHASE.loja, same = PURCHASE.lista; openTierNote(PURCHASE.itens.map(function(x){ return x.k; }), store, function(){ openPurchase(store, same); }); return; }
+  if (e.target.closest('#purchase-aisles')){ var at = PURCHASE.loja, of = PURCHASE.lista; openAisles(at, function(){ openPurchase(at, of); }); return; }
   var b = e.target.closest('[data-cp]'); if (!b) return;
   var k = b.dataset.cp, i = PURCHASE.ok.indexOf(k);
   if (i < 0) PURCHASE.ok.push(k); else PURCHASE.ok.splice(i, 1);
@@ -103,13 +109,15 @@ export function renderPurchaseFoot(){
   draw(html`<b>${brl.format(sumPurchase())}</b><span>${total ? 'de ' + brl.format(total) : 'no carrinho'} · ${n > 1 ? 'faltam ' + n : n ? 'falta 1' : 'não falta nada'}</span>`, $('purchase-tot'));
   $('purchase-end').disabled = $('purchase-other-day').disabled = !PURCHASE.ok.length && !extrasOf(PURCHASE).length;
 }
-// a ordem: os que faltam, os que faltam sem preço nesta loja (embaixo do título deles) e, no fim, os marcados
+// a ordem: os que faltam, por corredor, e, no fim, os marcados
 export function renderPurchaseRows(){
   if (!PURCHASE || !$('purchase-list')) return;
   var findItem = function(k){ return PURCHASE.itens.filter(function(x){ return x.k === k; })[0]; }, missing = PURCHASE.itens.filter(function(x){ return PURCHASE.ok.indexOf(x.k) < 0; });
-  var unpriced = missing.filter(function(x){ return !x.v; }), checked = PURCHASE.ok.map(findItem), heading = {k:''};
-  var rows = missing.filter(function(x){ return x.v; }).concat(unpriced.length ? [heading].concat(unpriced, checked) : checked.concat(heading));
-  draw(repeat(rows, function(x){ return x.k; }, function(x){ return x === heading ? html`<p class="purchase-sub" id="purchase-sub" ?hidden=${!unpriced.length}>Sem preço nesta loja</p>` : purchaseRow(x); }), $('purchase-list'));
+  var aisle = '', rows = inAisles(missing, function(x){ return x.n; }, PURCHASE.loja).flatMap(function(x){
+    var a = aisleOf(x.n), first = a !== aisle; aisle = a;
+    return first ? [{k:'#' + a, corredor:aisleName(a)}, x] : [x];
+  }).concat(PURCHASE.ok.map(findItem));
+  draw(repeat(rows, function(x){ return x.k; }, function(x){ return x.corredor ? html`<p class="purchase-sub">${x.corredor}</p>` : purchaseRow(x); }), $('purchase-list'));
 }
 // as linhas mudam de lugar à vista
 function tidyPurchase(){
