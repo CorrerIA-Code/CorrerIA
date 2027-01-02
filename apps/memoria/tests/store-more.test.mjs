@@ -408,6 +408,53 @@ test("revisão: sem conseguir guardar o arquivo que não abre, nada é salvo por
   assert.deepEqual(kept(dir).blocks.map((b) => b.name), ["Ana"]);
 });
 
+test("cada opção liga e desliga, e fica como está ao reabrir; os horários do dia também", () => {
+  const { dir, store } = house((d) => Object.assign(d, { app: {} }));
+  // [a opção, o que se guarda quando ela sai do de início]
+  const options = [...["rooms_on", "equips_on", "bens_on", "gravar_on", "receita_on", "correria", "ai_off", "cats_off", "owners_off", "full_off"].map((k) => [k, true]), ["accent_daily", false], ["backup_auto", false]];
+  const reopened = () => {
+    store.flush();
+    return new Store(dir, fakeLog()).data;
+  };
+  for (const [key, value] of options) {
+    store.saveSettings({ app: { [key]: value } });
+    assert.deepEqual([store.data.app, reopened().app], [{ [key]: value }, { [key]: value }], key);
+    store.saveSettings({ app: { [key]: !value } });
+    assert.deepEqual([store.data.app, reopened().app], [{}, {}], `${key} volta ao de início`);
+  }
+  store.saveSettings({ periods: { manha: "6:30", noite: "20:00" } });
+  assert.deepEqual(reopened().periods, { manha: "06:30", tarde: "12:00", noite: "20:00" });
+  refusal(() => store.saveSettings({ periods: { tarde: "25:00" } }), "horário inválido para tarde");
+});
+
+test("quem escreveu vai com a folha para o histórico, e só naquela hora, também quando a gravação é recusada", () => {
+  const { store } = house();
+  const wrote = [];
+  store.onText = (page, before, who) => wrote.push([page.text, who]);
+  const block = store.data.blocks[0].id;
+  store.withAuthor("Ana", () => {
+    store.savePage({ block, text: "da Ana" });
+    store.withAuthor("Beto", () => store.savePage({ block, text: "do Beto" }));
+    store.savePage({ block, text: "da Ana de novo" });
+  });
+  assert.throws(() => store.withAuthor("Ana", () => store.savePage({ block: "naoexiste01", text: "x" })));
+  store.savePage({ block, text: "sem saber quem" });
+  assert.deepEqual(wrote, [["da Ana", "Ana"], ["do Beto", "Beto"], ["da Ana de novo", "Ana"], ["sem saber quem", ""]]);
+});
+
+test("o bloco apagado com várias folhas volta com as marcas de cada uma", () => {
+  const { store } = house();
+  const { id: block } = store.saveBlock({ name: "Viagem" });
+  const pages = ["Mala", "Passeios", "Contas"].map((text) => store.savePage({ block, text }).id);
+  const now = new Date();
+  const at = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}T00:00`;
+  store.saveMarks(pages[0], at, ["Meias"]);
+  store.saveMarks(pages[2], at, ["Hotel"]);
+  store.deleteBlock(block);
+  const marks = { [pages[0]]: { at, lines: ["Meias"] }, [pages[2]]: { at, lines: ["Hotel"] } };
+  assert.deepEqual([store.restaurar(block).marks, Object.fromEntries(Object.entries(store.data.marks).filter(([id]) => pages.includes(id)))], [marks, marks]);
+});
+
 test("a casa nova guarda o exemplo já: aberta de novo, sem ninguém ter mexido, são os mesmos blocos e as mesmas opções de início", (t) => {
   t.mock.timers.enable({ apis: ["setTimeout", "Date"], now: new Date(2026, 11, 20, 9).getTime() });
   const dir = tmpDir("memoria-nova-");
