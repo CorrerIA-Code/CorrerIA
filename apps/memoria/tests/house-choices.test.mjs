@@ -1,7 +1,8 @@
 // O que a casa escolheu, como as peças do servidor leem (services/context.js): os sensores, a IA e a voz escolhidas, o que se conta no Uso da IA, o
 // Gemini Notebook e o InventarIA. Sem abrir porta; uma casa inventada, sem nada configurado de fora.
-import { before, beforeEach, it } from "node:test";
+import { before, beforeEach, it, mock } from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
 import path from "node:path";
 import { openPieces } from "./_pieces.mjs";
 
@@ -65,4 +66,18 @@ it("o Gemini Notebook só vale com o CorrerIA ligado aqui e conectado lá", () =
 it("os cômodos, os equipamentos e os bens do InventarIA nascem desligados, cada um com a sua chave", () => {
   const all = () => [p.roomsOn(), p.equipsOn(), p.assetsOn()];
   assert.deepEqual(withApp(all, {}, { rooms_on: true }, { equips_on: true }, { bens_on: true }), [[false, false, false], [true, false, false], [false, true, false], [false, false, true]]);
+});
+
+it("no Home Assistant, sem nada dito de fora, a casa que mudou de repositório é procurada nas pastas do módulo", async () => {
+  const was = { DATA_DIR: process.env.DATA_DIR, SHARE_DIR: process.env.SHARE_DIR };
+  const asked = [];
+  for (const k of Object.keys(was)) delete process.env[k];
+  const spy = mock.method(fs, "existsSync", (at) => (asked.push(at), false)); // nada é lido nem escrito nelas
+  try {
+    await import("../rootfs/app/receive.js");
+  } finally {
+    spy.mock.restore();
+    Object.assign(process.env, was);
+  }
+  assert.deepEqual(asked, [path.join("/data", ".conferida"), path.join("/share/memoria", "mudanca", "mudanca.json")]);
 });
