@@ -237,5 +237,47 @@ class Words(Base):
         self.assertEqual(self.V.fix_text("Pano para masa"), "Pano para mesa")
 
 
+class Sections(Base):
+    """A seção onde a loja põe o produto: a do item, a de bicho e a que mais se repete."""
+
+    def setUp(self):
+        super().setUp()
+        self.C = importlib.import_module("matching.sections")
+
+    def test_the_section_speaks_of_it(self):
+        for item, section, yes in (("Carne bovina", "acougue/bovinos", True), ("Cereais", "frutas/cerejas", False), ("Cereais", "mercearia/cereal", True), ("Sal", "sal grosso", False)):
+            self.assertEqual(self.C.related_section(item, section), yes, (item, section))
+
+    def test_without_knowing_what_the_item_is(self):
+        pet = sorted(self.C.PET_SECTIONS)[0]
+        for kind, section, out in ((None, pet, False), ("mercados", pet, True), ("petshops", pet, False), ("mercados", "", False)):
+            self.assertEqual(self.C.outside_section(section, kind, "mercados"), out)
+        self.assertEqual(self.C.item_category("Ração", {}, {"mercados": ["sol"]}, [pet, "mercearia"]), "petshops", "metade dos achados já diz")
+        self.assertEqual(self.C.item_category("Ração", {}, {"mercados": ["sol"]}, [pet, "mercearia", "mercearia"]), "mercados")
+
+    def test_only_the_same_section(self):
+        """O casado com certeza e o do código de barras ficam, estejam onde estiverem."""
+        row = lambda n, section, ean="": {"nome": n, "busca_em": n, "secao": section, "ean": ean}  # noqa: E731
+        sure, known, other, loose = row("Café Sol", "bebidas/cafes"), row("Torrado", "ofertas/x", "1"), row("Cafeteira", "casa/eletro"), row("Café solto", "")
+        self.swap(self.C, "item_sections", lambda item, store, firm: {"mercearia/cafes"})
+        self.swap(self.I, "combines", lambda item, product: product == "Café Sol")
+        self.log.clear()
+        ok, _ = self.C.filter_section("Café", "sol", [sure, known, other, loose], {"1"})
+        self.assertEqual(ok, [sure, known, loose])
+        self.assertIn("seção da loja: 1 produto(s) de outra seção fora de 'Café' (casa/eletro)", self.log[-1])
+        self.log.clear()
+        self.assertEqual(self.C.filter_section("Café", "sol", [sure, loose], set())[0], [sure, loose])
+        self.assertEqual(self.log, [])
+
+    def test_the_likes_of_it(self):
+        """A seção e a medida que mais se repetem; quando o caminho dela não abre, a busca é pelo nome dela."""
+        row = lambda link, section, name, size: {"link": link, "secao": section, "secao_nome": name, "tam": size, "nome": link, "preco": 5}  # noqa: E731
+        cand = [row("a", "ofertas/hoje", "Hoje", (1, "un")), row("b", "acougue/aves", "Aves", (1, "kg")), row("c", "acougue/aves", "Aves", (2, "kg"))]
+        asked = []
+        self.swap(self.C.stores_direct, "search_vtex", lambda key, what, region, n, facets=None: asked.append((what, facets)) or ([] if facets else [row("d", "acougue/aves", "Aves", (1, "kg")), row("e", "acougue/aves", "Aves", (1, "L"))]))
+        self.assertEqual([p["link"] for p in self.C.vtex_similar("sol", None, "Frango", cand)], ["d"], "só o que também é por quilo")
+        self.assertEqual(asked, [("", "category-1/acougue/category-2/aves"), ("Aves", None)])
+
+
 if __name__ == "__main__":
     unittest.main()
