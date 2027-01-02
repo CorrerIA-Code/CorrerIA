@@ -87,9 +87,11 @@ describe("O servidor de pé", () => {
     const event = { summary: "Criado sem conexão", start: "2027-03-05", end: "2027-03-06" };
     const started = Date.now();
     await assert.rejects(c.call("calendar/event/create", { entity_id: CAL, event }), { message: "Sem conexão com o Home Assistant. Tente de novo." });
+    await assert.rejects(c.call("cronologia/todo/add", { entity_id: "todo.casa", task: { summary: "Tarefa sem conexão" } }), { message: "Sem conexão com o Home Assistant. Tente de novo." });
     assert.ok(Date.now() - started < 4000, "sem esperar a volta");
     await stack.levantarHa();
     await pause(500);
     assert.deepEqual((await stack.events(CAL, 0, 900)).filter((e) => e.summary === event.summary), []);
+    assert.doesNotMatch(JSON.stringify(await stack.todoItems("todo.casa")), /Tarefa sem conexão/);
   });
 });
