@@ -2,6 +2,7 @@
 // Home Assistant inventado, com os calendários do modelo. Uma casa por arquivo de teste: as peças são uma só no processo.
 import fs from "node:fs";
 import path from "node:path";
+import { Readable } from "node:stream";
 import { after } from "node:test";
 import { tmpDir } from "./helpers.mjs";
 import { createCalendars } from "../frontend/preview/fake-calendars.js";
@@ -56,8 +57,10 @@ export async function liveApp({ cals = ["calendar.casa", "calendar.remedios"], s
   const { ROUTE_LIST, Session } = await import("../rootfs/app/routes/session.js");
   const { messagesLeft } = await import("../rootfs/app/services/alerts.js");
   const { sweep, findKey } = await import("../rootfs/app/services/attachments.js");
+  const { RouteList } = await import("../rootfs/app/services/leave-notice.js");
   const { ha, store } = context;
   const { home } = wiring;
+  app.quiet = { info() {}, warn() {}, error() {} };
   Object.assign(app, { context, wiring, calendars, ha, store, home });
   Object.assign(ha, { ready: true });
   ha.send = async (msg) => {
@@ -87,7 +90,7 @@ export async function liveApp({ cals = ["calendar.casa", "calendar.remedios"], s
   store.anexos = context.files;
   Object.assign(home, { mirror: wiring.mirror, recados: messagesLeft, noites: wiring.nights, compras: wiring.purchases });
   Object.assign(home.agenda, { achar: findKey });
-  Object.assign(home.sair, { achar: findKey });
+  Object.assign(home.sair, { achar: findKey, rotas: new RouteList({ shareDir: dirs.share, log: app.quiet, prazo: 200 }) });
   Object.assign(home.como, { achar: findKey });
   home.preparos.ligado = () => context.resolviaOn() && store.data.app.preparar_on === true;
 
@@ -116,6 +119,29 @@ export async function liveApp({ cals = ["calendar.casa", "calendar.remedios"], s
     };
     return { call, heard, events: (id) => heard.filter((m) => m.type === "event" && (id == null || m.id === id)).map((m) => m.event), session, close: () => on.close.forEach((fn) => fn()) };
   };
+  const { fromScreen } = await import("../rootfs/app/routes/http.js");
+  /** Um pedido HTTP da tela: {status, headers, body (Buffer), json}. corpo: um objeto vai em JSON. */
+  app.http = (method, address, { body = null, headers = {}, user = "u-ana" } = {}) =>
+    new Promise((resolve) => {
+      const raw = body == null || Buffer.isBuffer(body) || typeof body === "string" ? body : JSON.stringify(body);
+      const req = Object.assign(Readable.from(raw == null || !raw.length ? [] : [Buffer.from(raw)]), { method, url: address, headers: { "x-remote-user-id": user, ...headers }, socket: { remoteAddress: "127.0.0.1" } });
+      const res = {
+        headersSent: false,
+        on() {},
+        setHeader() {},
+        writeHead(status, more) {
+          Object.assign(res, { headersSent: true, status, headers: more });
+          return res;
+        },
+        end(content = "") {
+          const out = Buffer.from(content);
+          let json;
+          if (/json/.test(String((res.headers || {})["Content-Type"] || (res.headers || {})["content-type"]))) json = JSON.parse(out.toString("utf8"));
+          resolve({ status: res.status, headers: res.headers, body: out, json });
+        },
+      };
+      fromScreen(req, res, new URL(address, "http://casa.test"));
+    });
   const first = app.screen();
   app.call = first.call;
   app.routes = ROUTE_LIST;
