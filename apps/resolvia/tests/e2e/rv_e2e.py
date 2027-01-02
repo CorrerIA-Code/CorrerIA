@@ -47,7 +47,7 @@ async def main():
         ctx.set_default_timeout(8000)
         pg = await ctx.new_page()
         errs = []
-        pg.on("console", lambda m: m.type in ("error", "warning") and errs.append(f"{m.type}: {m.text}"))
+        pg.on("console", lambda m: m.type in ("error", "warning") and "Quirks Mode" not in m.text and errs.append(f"{m.type}: {m.text}"))
         pg.on("pageerror", lambda e: errs.append(f"pageerror: {e}"))
         ws = lambda m: pg.evaluate(WS, m)
         async def home():

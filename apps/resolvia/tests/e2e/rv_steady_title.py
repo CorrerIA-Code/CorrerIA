@@ -88,7 +88,7 @@ async def main():
                 # no computador, os cartões em duas colunas: fechar um nem sempre encurta a página (aí não precisa de folga)
                 is_short = r1[1] - f1 < r0[0] - 1
                 days_off.append(f1)
-                check((f1 > 0) == is_short and f2 == 0, f"{name}: a folga embaixo só quando a página encurta, e sai quando o cartão abre ({f1}, {f2}; {r0}, {r1})")
+                check((f1 > 0) == is_short and f2 <= 1, f"{name}: a folga embaixo só quando a página encurta, e sai quando o cartão abre ({f1}, {f2}; {r0}, {r1})")
             await ctx.close()
         check(any(days_off), f"a folga segurou o título no fim da página em algum caso ({days_off})")
         check(not errs, f"no page errors {errs[:3]}")

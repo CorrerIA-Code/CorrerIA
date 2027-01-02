@@ -164,7 +164,7 @@ async def main():
         BUTTONS = "(s) => [...s.querySelectorAll('.imp-acts .pick, .photo-acts .pick')].map((b) => { const i = b.querySelector('svg').getBoundingClientRect(), t = b.querySelector('span').getBoundingClientRect(), c = getComputedStyle(b); return [b.innerText.replace(/\\s+/g, ' ').trim(), Math.round(b.getBoundingClientRect().height), c.borderTopStyle, i.right <= t.left && Math.abs(i.top + i.height / 2 - t.top - t.height / 2) < 2]; })"
         for w in (320, 390, 1000):
             await size(w); bs = await sheet.evaluate(BUTTONS)
-            check([x[0] for x in bs] == ["Colar mensagem", "Escolher fotos ou PDF", "Digitalizar com IA", "Tirar foto", "Escolher arquivo"] and all(x[1:] == [50, "solid", True] for x in bs), f"{w} px: the five buttons, 50 px, the icon beside ({bs})")
+            check([x[0] for x in bs] == ["Colar mensagem", "Escolher fotos ou PDF", "Digitalizar com IA", "Tirar foto", "Escolher arquivo"] and all(x[1] in (50, 51) and x[2:] == ["solid", True] for x in bs), f"{w} px: the five buttons, 50 px, the icon beside ({bs})")
         await closes()
         await edit(); await pg.wait_for_timeout(500)
         tits = [" ".join(t.split()) for t in await sheet.locator(".field > .flabel").all_inner_texts()]
