@@ -106,8 +106,32 @@ class RouteList(Scenario):
         S.store_routes(*self.cfg_of())
         self.assertEqual(len(self.g.matrices[1][0]["destinations"]), 1, "só a de mais de 30 dias")
         S.TEST_HOME = "-23.4000,-46.6000"
+        self.assertEqual(S.store_routes(*self.cfg_of()), {}, "as lojas da casa antiga não valem")
+        self.offers(OFFERS)
         S.store_routes(*self.cfg_of())
         self.assertEqual(len(self.g.matrices[2][0]["destinations"]), 3, "outra casa: tudo de novo")
+
+    def test_a_loja_que_mudou_de_endereco(self):
+        """A distância até o endereço antigo não vale: só a loja que mudou é perguntada de novo, e a melhor ordem dela também."""
+        S = self.S
+        before = S.store_routes(*self.cfg_of())
+        S.itinerary_route(*self.cfg_of(), ["aurora", "brisa"])
+        of = S.read_json(S.OFFERS)
+        store = next(l for c in of["categorias"] for l in c["lojas"] if l["rede"] == "brisa")
+        store["lat"] += 0.02
+        S.write_json(S.OFFERS, of)
+        self.assertEqual(S.store_routes(*self.cfg_of()), {**before, "brisa": {"km": 0.9, "min": 3}})
+        S.itinerary_route(*self.cfg_of(), ["aurora", "brisa"])
+        self.assertEqual(([len(m[0]["destinations"]) for m in self.g.matrices], len(self.g.route_list)), ([3, 1], 2))
+
+    def test_o_guardado_sem_o_endereco_da_loja_vale_ate_vencer(self):
+        S = self.S
+        before = S.store_routes(*self.cfg_of())
+        d = S.read_json(S.ROUTES_FILE)
+        for x in d["lojas"].values():
+            del x["ate"]
+        S.write_json(S.ROUTES_FILE, d)
+        self.assertEqual((S.store_routes(*self.cfg_of()), len(self.g.matrices)), (before, 1))
 
     def test_sem_chave_nada_sai(self):
         S = self.S
