@@ -67,8 +67,8 @@ export function renderStoresOp(){
   if (!$('option-stores-every') || !state) return;
   $('option-up-to-date').checked = state.lojas_em_dia;
   renderDueDate('option-search-every'); renderDueDate('option-stores-every'); renderDueDate('option-ben-every');
-  [['lojas', 'opLojas', 'lojas'], ['baixou', 'opBaixou', 'baixou']].forEach(function(x){
-    var each = x[0] === 'baixou' || state.lojas_em_dia, av = state[x[0] + '_aviso'] === true, q = $(x[1] + '-who');
+  [['lojas', 'opLojas', 'lojas'], ['baixou', 'opBaixou', 'baixou'], ['mercado', 'opMarket', 'mercado']].forEach(function(x){
+    var each = x[0] !== 'lojas' || state.lojas_em_dia, av = state[x[0] + '_aviso'] === true, q = $(x[1] + '-who');
     $(x[1] + '-notice-op').hidden = !each;
     $(x[1] + '-notice').checked = av;
     q.hidden = !(each && av);
@@ -86,7 +86,7 @@ enableDueDate('option-drop', {prontos:[5, 10, 20].map(function(n){ return {id:St
   guarda:function(p){ state.opcoes.baixou_pct = p.n === DROP_PCT ? undefined : p.n; save('Avisa quando baixar ' + p.n + '%'); renderStoresOp(); }});
 // um aviso só para as lojas e os benefícios: o servidor guarda os dois
 function oneNotice(){ state.ben_aviso = state.lojas_aviso; state.ben_para = state.lojas_para.slice(); }
-[['opLojas-notice', 'lojas'], ['opBaixou-notice', 'baixou']].forEach(function(x){
+[['opLojas-notice', 'lojas'], ['opBaixou-notice', 'baixou'], ['opMarket-notice', 'mercado']].forEach(function(x){
   $(x[0]).addEventListener('change', function(){
     state[x[1] + '_aviso'] = this.checked;
     JUST_ON = this.checked ? x[1] : ''; marksWhoTurnedOn(); oneNotice();

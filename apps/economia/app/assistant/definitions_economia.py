@@ -183,6 +183,10 @@ CORRERIA_TOOLS = [
     {"nome": "tirar_da_lista", "titulo": "Tirar da lista", "grava": True, "apaga": False,
      "descricao": "Tira um item da lista. Ele fica no histórico, com as compras, e volta com economia_por_na_lista.",
      "entrada": schema._obj({"produto": schema.DO_ITEM}, ["produto"])},
+    {"nome": "no_mercado", "titulo": "Quem está no mercado", "grava": True, "apaga": False,
+     "descricao": "Quem da casa está comprando agora, em que loja e o que já foi para o carrinho. Com loja, alguém chegou lá (\"cheguei no mercado\"): a casa é avisada, se a opção estiver ligada, "
+                  "e acompanha pela tela. Com terminou, essa pessoa saiu. Não anota a compra: isso é economia_comprei.",
+     "entrada": schema._obj({"loja": {"type": "string", "description": "Onde a pessoa chegou."}, "quem": {"type": "string", "description": "O nome de quem está lá."}, "terminou": {"type": "boolean"}})},
     {"nome": "compras", "titulo": "Compras já feitas", "grava": False, "apaga": False,
      "descricao": "As compras que a casa já fez. Com produto, as daquele item: o dia, quantos vieram, a loja e quanto custou cada um, quando foi dito. Sem produto, as "
                   "de cada dia e loja, com o total e os itens, a mais nova primeiro. Para \"quanto paguei da última vez?\", \"o que compramos em dezembro?\".",
@@ -367,7 +371,7 @@ CORRERIA_TOOLS = [
                       "quanto_dura": {"type": "object", "description": "Quantos dias dura em casa o que estraga, por tipo (os tipos e os dias de agora estão em economia_opcoes): {\"Iogurte\": 10}; 0 volta ao de início. A embalagem maior só é sugerida se acabar antes."},
                       "racao_dos_cachorros": {"type": "array", "items": {"type": "string"}, "description": "De cada cachorro, o porte (mini, pequeno, medio, grande ou gigante) ou os gramas de ração seca por dia, como \"300\". Serve para dizer quanto dura o saco."},
                       "quem_so_pede": {"type": "array", "items": {"type": "string"}, "description": "Os nomes de quem só pede: o que põem na lista espera o sim de outra pessoa."},
-                      "avisar_item_que_baixou": {"type": "boolean"}, "avisar_quando_baixar_pct": {"type": "integer", "minimum": 1, "maximum": 90, "description": "Quanto abaixo da média o item precisa estar."}, "icms_do_remedio": {"type": "string", "description": "Como «20,5». Vazio: o da tabela."}})},
+                      "avisar_quem_esta_no_mercado": {"type": "boolean"}, "avisar_item_que_baixou": {"type": "boolean"}, "avisar_quando_baixar_pct": {"type": "integer", "minimum": 1, "maximum": 90, "description": "Quanto abaixo da média o item precisa estar."}, "icms_do_remedio": {"type": "string", "description": "Como «20,5». Vazio: o da tabela."}})},
     {"nome": "esconder_oferta", "titulo": "Esconder uma oferta", "grava": True, "apaga": False,
      "descricao": "Esconde uma oferta (o Esconder da tela: vai para Escondidas) pelo produto e, se houver mais de uma, a loja; com "
                   "mostrar true, ela volta.",

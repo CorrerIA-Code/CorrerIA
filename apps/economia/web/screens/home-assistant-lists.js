@@ -1,4 +1,5 @@
 /* As listas do Home Assistant. */
+import { setOthers } from "./at-market.js";
 import { reloads } from "../api/search.js";
 import { toastAlone, getJson, sendJson } from "../api/server.js";
 import { arr, $ } from "../core/boot.js";
@@ -48,7 +49,7 @@ export function pullState(){
   getJson('api/rev').then(function(now){
     if (now.sync){ lastSync = now.sync; renderSyncInfo(); }
     if (now.correria){ setCORRERIAST(now.correria); renderCorreria(); }
-    setNOBANK(!!now.sem_banco);
+    setNOBANK(!!now.sem_banco); setOthers(now.no_mercado);
     if (now.dados) renderData(now.dados);  // o Entendi de outro aparelho
     return isNewer(now.rev) ? getJson('api/estado').then(bringsList) : null;
   }).catch(function(){});

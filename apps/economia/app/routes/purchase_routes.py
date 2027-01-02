@@ -1,7 +1,7 @@
 """O que a tela pede das compras já feitas: ver, corrigir, apagar e desfazer a correção."""
 from data import config, versions
 from helpers import dates
-from services import past_purchases, person_view, spending
+from services import at_market, past_purchases, person_view, spending
 from services.number_options import history_since
 import settings
 import state
@@ -40,3 +40,8 @@ def purchases_write(data, who):
         versions.write_keeping_last(cfg, who or "a tela", f"compra corrigida: {name}")
         cfg = config.load_config()
     return {"ok": True, "id": k, "config": person_view.hidden(cfg, who), "pago_antes": _seen(cfg, who, past_purchases.last_prices(cfg))}
+
+
+def market_visit(data, who):
+    """A compra aberta nesta tela: o que ela marcou, e o que os outros marcaram. rev: a lista mudou? Quem está em casa pode ter posto algo agora."""
+    return {"ok": True, "ida": at_market.visit(data if isinstance(data, dict) else {}, who), "rev": int((config.raw_config() or {}).get("rev") or 0)}

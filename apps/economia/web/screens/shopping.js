@@ -1,4 +1,5 @@
 /* Comprar agora e mandar a lista. */
+import { endsVisit, startsVisit, takenBy, marksVisit, marketHooks } from "./at-market.js";
 import { closesShelf, shelfButton, shelfStrip, shelfClick, renderBeforePaying } from "./at-the-shelf.js";
 import { openAisles } from "./aisle-order.js";
 import * as icons from "../shared/icon-set.js";
@@ -71,13 +72,14 @@ export function openPurchase(id, list){
     class="row-form window-actions purchase-footer"><p class="purchase-tot num" id="purchase-tot" aria-live="polite"></p><button type="button" class="ghost big" id="purchase-other-day">${bIc('history')}Foi outro dia</button><button type="button" class="btn" id="purchase-end">${bIc('check')}Terminar</button></div>`, purchaseClick);
   document.querySelector('#window .window').classList.add('purchase');
   draw(drawIcon(IC_BASKET), $('window-ic'));
-  DLG.aoFechar = function(){ clearTimeout(purchaseT); setPURCHASE(null); screenOn(false); renderItinerary(); };
+  DLG.aoFechar = function(){ clearTimeout(purchaseT); endsVisit(); setPURCHASE(null); screenOn(false); renderItinerary(); };
   renderPurchaseRows(); renderExtras(); renderForgotten(); renderPurchaseFoot(); screenOn(true);
+  startsVisit(c, g.em);
 }
 function purchaseRow(x){
   var f = PURCHASE.fotos[x.k];
   return html`<div class="purchase-line"><button type="button" class="purchase-l" role="checkbox" aria-checked="${live(String(PURCHASE.ok.indexOf(x.k) >= 0))}" data-cp="${x.k}"><span class="sel-brand" aria-hidden="true">${CHECK}</span><span
-    class="purchase-t"><b>${x.n}${freeChip(freeOf(x.n))}</b>${x.a ? html`<small class="num">${x.a}${x.v && x.q !== 1 ? ' · ' + brl.format(x.v) + ' cada' : ''}</small>` : x.q > 1 ? html`<small class="num">${x.q}${x.v ? ' × ' + brl.format(x.v) : ' unidades'}</small>` : ''}${x.o ? html`<small class="i-note">${x.o}</small>` : ''}${x.d ? html`<small class="r-tip">${x.d}</small>` : ''}${x.v && x.g ? html`<small class="i-sign ${x.g.c}">${x.g.t}</small>` : ''}${x.s ? html`<small class="i-watched">${x.s}</small>` : ''}${lastPaidTxt(x.n) ? html`<small>${lastPaidTxt(x.n)}</small>` : ''}</span><span
+    class="purchase-t"><b>${x.n}${freeChip(freeOf(x.n))}</b>${x.a ? html`<small class="num">${x.a}${x.v && x.q !== 1 ? ' · ' + brl.format(x.v) + ' cada' : ''}</small>` : x.q > 1 ? html`<small class="num">${x.q}${x.v ? ' × ' + brl.format(x.v) : ' unidades'}</small>` : ''}${x.o ? html`<small class="i-note">${x.o}</small>` : ''}${takenBy(x.k) ? html`<small class="r-tip">${takenBy(x.k)} pegou</small>` : ''}${x.d ? html`<small class="r-tip">${x.d}</small>` : ''}${x.v && x.g ? html`<small class="i-sign ${x.g.c}">${x.g.t}</small>` : ''}${x.s ? html`<small class="i-watched">${x.s}</small>` : ''}${lastPaidTxt(x.n) ? html`<small>${lastPaidTxt(x.n)}</small>` : ''}</span><span
     class="purchase-v num${x.v ? '' : ' no'}">${x.v ? brl.format(x.v * x.q) : 'sem preço'}</span></button>${
     f ? html`<button type="button" class="purchase-photo" ${attrs(viewPhoto(f))}><img src="${f.src}" alt="" width="48" height="48" decoding="async" data-foto="${f.id}"></button>` : PURCHASE.hasPhotos ? html`<span class="purchase-photo is-empty" aria-hidden="true">${itemIcon(x.n)}</span>` : ''}${shelfButton(x)}${shelfStrip(x)}</div>`;
 }
@@ -100,7 +102,7 @@ function purchaseClick(e){
   var k = b.dataset.cp, i = PURCHASE.ok.indexOf(k);
   if (i < 0) PURCHASE.ok.push(k); else PURCHASE.ok.splice(i, 1);
   b.setAttribute('aria-checked', String(i < 0));
-  storePurchase(PURCHASE); renderPurchaseFoot();
+  storePurchase(PURCHASE); marksVisit(k, i < 0); renderPurchaseFoot();
   // a linha desce um instante depois: um segundo toque no mesmo lugar não marca a de baixo
   clearTimeout(purchaseT); purchaseT = setTimeout(tidyPurchase, 450);
 }
@@ -154,7 +156,7 @@ function finishPurchase(day){
     if (G[c.loja]){ paid.loja = c.loja; paid.precos[c.loja] = done[0].v; paid.lojas = paidStores([c.loja].concat(paid.lojas), ok); }
     paid.n = paid.itens[0].qtd = done[0].q; paid.msg = msg;
   } else paid = {nome:msg, msg:msg, total:sumPurchase(), data:day || todayISO(), loja:G[c.loja] ? c.loja : '', lojas:paidStores([c.loja], ok), itens:lines};
-  c.ok = []; c.extras = []; storePurchase(c); closeDialog(); waitsPrice(paid);
+  c.ok = []; c.extras = []; storePurchase(c); endsVisit(true); closeDialog(); waitsPrice(paid);
   changeList(function(){ purchaseToday(its, listsOfKey(c.lista).map(listObj), day); extrasBought({extras:extras}, day || todayISO()); return msg; }, morePaid(paid));
   setSELLTOGETHER(function(){ paidAnswered(paid); if (!stored) return; ui.compras = startedPurchases(); stored.em = Date.now(); ui.compras[c.chave] = stored; saveUI(); });
 }
@@ -188,3 +190,5 @@ function screenOn(turnsOn){
 }
 // o navegador solta a trava quando o app sai da tela: na volta, pede de novo
 document.addEventListener('visibilitychange', function(){ if (!document.hidden && PURCHASE) screenOn(true); });
+marketHooks({opens:openPurchase, draws:function(){ renderPurchaseRows(); renderPurchaseFoot(); },
+  joins:function(it){ var x = priceHere(takeOf(it), PURCHASE.loja); x.d = 'Entrou agora na lista'; PURCHASE.itens.push(x); renderPurchaseRows(); renderPurchaseFoot(); }});

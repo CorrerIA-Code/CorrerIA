@@ -132,7 +132,7 @@ class State(RouteList):
         rev = lambda: self.asks("GET", "/api/rev")[1]  # noqa: E731
         with mock.patch.object(S.DATABASE, "read", side_effect=lambda doc: seen.append(doc) or read(doc)):
             first = rev()
-            self.assertEqual(sorted(first), ["correria", "dados", "rev", "sem_banco", "sync"])
+            self.assertEqual(sorted(first), ["correria", "dados", "no_mercado", "rev", "sem_banco", "sync"])
             seen.clear()
             self.assertEqual([rev() for _ in range(3)], [first] * 3)
             # a sincronização e o CorrerIA mudam sem mexer na revisão
@@ -155,7 +155,7 @@ class State(RouteList):
     def test_estado_com_o_usuario_do_ingress(self):
         _st, d = self.asks("GET", "/api/estado", hdr={"X-Remote-User-Display-Name": "Davi"})
         self.assertEqual(d["usuario"], "Davi")
-        self.assertEqual(set(d), {"config", "ofertas", "comparacoes", "usuario", "busca", "sync", "uso_ia", "clubes", "nomes_dos_clubes", "lojas_online", "buscas", "similares", "parecidos", "procurados", "precos_dia", "pago_antes", "telas", "correria", "atalho", "carrinho", "amados", "dados", "sem_banco", "sem_resposta", "farmacia_popular", "reclame_aqui", "pela_api", "baixas", "tabelas", "folhetos"})
+        self.assertEqual(set(d), {"config", "ofertas", "comparacoes", "usuario", "busca", "sync", "uso_ia", "clubes", "nomes_dos_clubes", "lojas_online", "buscas", "similares", "parecidos", "procurados", "precos_dia", "pago_antes", "telas", "no_mercado", "correria", "atalho", "carrinho", "amados", "dados", "sem_banco", "sem_resposta", "farmacia_popular", "reclame_aqui", "pela_api", "baixas", "tabelas", "folhetos"})
         self.assertEqual(d["dados"], {}, "nada a contar do arquivo dos dados")
         self.assertIsNone(self.asks("GET", "/api/estado")[1]["usuario"])
 

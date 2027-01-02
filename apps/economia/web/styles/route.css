@@ -234,3 +234,7 @@
 .to-pay{margin-bottom:12px}
 .forgot .picks{margin-top:6px}
 .as-button{display:contents}
+.at-market-line{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+.at-market-line + .at-market-line{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.at-market-line .mb{flex:1 1 160px;min-width:0;display:flex;flex-direction:column}
+.at-market-line .mb span{font-size:14px;color:var(--muted)}

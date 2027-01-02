@@ -106,6 +106,7 @@ OUTSIDE = (
     _switch("postos", "postos", read=fuel.gas_stations_on, on="postos de combustível ligados", off="postos de combustível desligados"),
     _every("buscar_preco_a_cada_dias", "comb_cada", "o preço do combustível", fuel.comb_each),
     _notice("avisar_lojas_novas", "lojas_aviso", "as lojas novas"), _notice("avisar_beneficios_novos", "ben_aviso", "os benefícios novos"),
+    _notice("avisar_quem_esta_no_mercado", "mercado_aviso", "quando alguém vai às compras"),
     _notice("avisar_item_que_baixou", "baixou_aviso", "os itens da lista que baixaram de preço"),
     _switch("mercados_que_entregam", "online", "mercados_entrega", read=search_prompts.delivery_enabled,
             on="mercados da região que entregam ligados", off="mercados da região que entregam desligados"))

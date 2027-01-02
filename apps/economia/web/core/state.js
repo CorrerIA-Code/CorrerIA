@@ -233,6 +233,7 @@ export function normalizes(c){
     // as duas numa chave só, ligada de início: uma vez por mês, ou nos dias que a casa pôs em Mais opções
     lojas_em_dia: c.lojas_em_dia !== false, lojas_cada: daysEach(c.lojas_cada) || STORES_EVERY, lojas_aviso: c.lojas_aviso === true || c.ben_aviso === true, lojas_para: peopleOf(arr(c.lojas_para).length ? c.lojas_para : c.ben_para),
     ben_cada: daysEach(c.ben_cada) || STORES_EVERY, ben_aviso: c.lojas_aviso === true || c.ben_aviso === true, ben_para: peopleOf(arr(c.lojas_para).length ? c.lojas_para : c.ben_para),
+    mercado_aviso: c.mercado_aviso === true, mercado_para: peopleOf(c.mercado_para),  // Alguém no mercado
     baixou_aviso: c.baixou_aviso === true, baixou_para: peopleOf(c.baixou_para),  // O Item da lista baixou de preço
     // {rede: {pct de 0,5 a 50, como?}}, o cartão da loja ou o cashback
     descontos: (function(d){ var o = {}; Object.keys(d && typeof d === 'object' ? d : {}).forEach(function(id){ var x = d[id] || {}, n = Math.round(Number(x.pct) * 10) / 10; if (n >= 0.5 && n <= 50) o[id] = {pct:n, como:cuts(String(x.como || '').trim(), 40)}; }); return o; })(c.descontos),

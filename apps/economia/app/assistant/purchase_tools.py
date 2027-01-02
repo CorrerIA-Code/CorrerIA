@@ -4,7 +4,7 @@ import json
 from assistant import common, list_tools, schema
 from data import config
 from helpers import dates, text_economia as text
-from services import item_wait, past_purchases, shopping_list
+from services import at_market, cheapest, item_wait, past_purchases, shopping_list
 from services.number_options import history_since
 import settings
 
@@ -89,3 +89,20 @@ def _tool_repeat(a, cfg, of):
     if not put:
         return "Tudo daquela compra já está na lista.", None
     return f"Pus na lista: {', '.join(put)}." + (f" Já estava: {len(names) - len(put)}." if len(put) < len(names) else ""), [{"tipo": "novo", "produto": n} for n in put]
+
+
+def at_market_now(a, cfg, of):
+    """Quem está comprando agora; com loja, alguém chegou lá; com terminou, saiu. A ida é a mesma da tela: o que for marcado numa aparece na outra."""
+    who = " ".join(str(a.get("quem") or "").split())[:60]
+    if a.get("terminou") is True:
+        mine = [t for t in at_market.trips_now() if not who or text.norm(t["quem"]) == text.norm(who)]
+        for t in mine:
+            at_market.visit({"chave": t["chave"], "fim": True}, who)
+        return ("Ida encerrada. O que foi comprado se anota com economia_comprei." if mine else "Ninguém estava comprando."), None
+    if not str(a.get("loja") or "").strip():
+        return at_market.trips_txt(), None
+    network, _ = common._network_by_name(cfg, of, a["loja"])
+    name = cheapest.Prices(cfg, of).info[network]["nome"]
+    ready = config.default_list(cfg) or {}
+    at_market.visit({"chave": f"{network}|{ready.get('id') or ''}", "loja": network, "nome": name, "lista": ready.get("id") or "", "abre": True}, who)
+    return f"{who or 'Alguém'} está no {name}, e a casa pode acompanhar. A lista na ordem da loja: economia_lista com por_corredor e loja.", None

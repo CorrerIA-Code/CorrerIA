@@ -75,7 +75,7 @@ import threading
 import urllib.request
 
 from routes import house_routes, purchase_routes, report_routes
-from services import cleared_prices, past_purchases, purchase_photos, swaps
+from services import at_market, cleared_prices, past_purchases, purchase_photos, swaps
 from ai import conversation, meaning, memory, reading, requests_economia as requests, speech, usage
 from assistant import run as assistant_run
 from data import backup, config, export, files as data_files, old_names, page_revisions, versions
@@ -280,7 +280,7 @@ class Panel(Request):
         if route in ("/", "/index.html") or route.startswith("/fonts/"):
             self.file(settings.WWW, route)
         elif route == "/api/rev":
-            self.submit(200, what_changed.now())
+            self.submit(200, {**what_changed.now(), "no_mercado": at_market.trips_now(self.who_uses())})
         elif route == "/api/estado":
             names = person_view.secrets_for(cfg_e := config.raw_config(), self.who_uses())
             # Os amados e os odiados do InventarIA; Sem esperar por ele (None: a página pede de novo depois)
@@ -305,7 +305,7 @@ class Panel(Request):
                 "procurados": data_files.read_json(silent_stores.SEARCHED_ONES, {}) or {},  # Onde o Buscar item procurou cada item
                 "precos_dia": price_history.screen_prices(cfg_e),
                 "baixas": price_history.home_write_offs(cfg_e or {}),
-                "telas": inventory.module_screens(), "pago_antes": past_purchases.last_prices(cfg_e),
+                "telas": inventory.module_screens(), "no_mercado": at_market.trips_now(self.who_uses()), "pago_antes": past_purchases.last_prices(cfg_e),
                 "atalho": correria.shortcut(),
                 "reclame_aqui": bool(serpapi.serpapi_key()),  # A nota da loja da internet no Comparar preço
                 "sem_resposta": silent_stores.no_response(),  # As lojas que não respondem há duas buscas ou mais
@@ -692,13 +692,15 @@ class Panel(Request):
                 return self.submit(200, notices.testar_aviso(self.headers.get("X-Remote-User-Id"), datum.get("tipo")))
             except settings.SearchError as e:
                 return self.submit(400, {"erro": str(e)})
-        if urllib.parse.urlsplit(self.path).path in ("/api/pago", "/api/compras"):  # O Quanto pagou? (e o Desfazer dele) e a correção de uma compra
+        if urllib.parse.urlsplit(self.path).path in ("/api/pago", "/api/compras", "/api/no-mercado"):  # O Quanto pagou? (e o Desfazer dele) e a correção de uma compra
             datum = self._body(100000)
             if datum is None:
                 return None
             try:
                 if urllib.parse.urlsplit(self.path).path == "/api/compras":
                     return self.submit(200, purchase_routes.purchases_write(datum, self.who_uses()))
+                if urllib.parse.urlsplit(self.path).path == "/api/no-mercado":
+                    return self.submit(200, purchase_routes.market_visit(datum, self.who_uses()))
                 return self.submit(200, spending.paid_undo(datum["desfazer"]) if datum.get("desfazer") else spending.store_paid(datum))
             except settings.SearchError as e:
                 return self.submit(400, {"erro": str(e)})

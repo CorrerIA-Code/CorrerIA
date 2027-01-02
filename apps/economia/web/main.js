@@ -109,6 +109,7 @@ import "./screens/send-list.js";
 import "./screens/shopping.js";
 import "./screens/aisle-order.js";
 import "./screens/at-the-shelf.js";
+import "./screens/at-market.js";
 import "./screens/buy-now.js";
 import "./screens/which-cheaper.js";
 import "./screens/save-more.js";

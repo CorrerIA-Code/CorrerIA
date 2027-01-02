@@ -59,14 +59,14 @@ def notify_pending():
             notify_found(k)
 
 
-def notify(cfg, k, message, group, channel, full_path="/mais/lojas"):
-    """O aviso de `k` (lojas, ben ou baixou) para os celulares de quem foi escolhido, com a chave dele ligada; devolve quantos
-    o Home Assistant aceitou. O toque abre Mais › Lojas ou o `caminho`."""
+def notify(cfg, k, message, group, channel, full_path="/mais/lojas", without=""):
+    """O aviso de `k` (lojas, ben, baixou ou mercado) para os celulares de quem foi escolhido, com a chave dele ligada; devolve quantos
+    o Home Assistant aceitou. O toque abre Mais › Lojas ou o `caminho`. without: o nome de quem já sabe."""
     to = _who_gets(cfg, k)
     if not to:
         return 0
     try:
-        targets = [c for p in NOTICES.people_list() if p["id"] in to for c in p["celulares"]]
+        targets = [c for p in NOTICES.people_list() if p["id"] in to and not (without and text.norm(p["nome"]) == text.norm(without)) for c in p["celulares"]]
     except Exception as e:  # noqa: BLE001  (o Home Assistant fora: o aviso fica para a próxima)
         settings.log(f"Aviso no celular: {e}")
         return 0
@@ -116,6 +116,9 @@ def testar_aviso(user_id, kind="lojas"):
         message = phone_notices.dropped_text([price_drop.price_drop_row(x) for x in price_drop.below_average(config.load_config())[0][:3]]
                                     or [price_drop.price_drop_row({"produto": "Café 500 g", "preco": 18.9, "loja": "Mercado Exemplo", "pct": 12})])
         group, channel, full_path = price_drop.DROPPED_NOTICE
+    elif kind == "mercado":
+        message, full_path = {"title": "EconomIA: alguém está no Mercado Exemplo", "message": "Falta alguma coisa? Ponha na lista agora: aparece lá."}, "/agora"
+        group, channel = "economia-no-mercado", "Alguém no mercado"
     elif kind == "beneficios":
         clubs = [v for v in (data_files.read_json(benefits.CLUBS_FILE, {}) or {}).values() if isinstance(v, dict) and v.get("clube") and v.get("loja")]
         last = max(clubs, key=lambda v: v.get("em") or "", default=None)

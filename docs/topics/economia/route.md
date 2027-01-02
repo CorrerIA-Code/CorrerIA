@@ -52,6 +52,14 @@ O que você marcou fica no aparelho por 12 horas, também se o EconomIA fechar o
 
 **Preço por quantidade**, em **Mais opções**, anota quanto sai cada um levando mais. **Qual sai mais em conta?** compara dois ou três tamanhos da prateleira.
 
+### Duas pessoas na mesma compra
+
+Com o **Comprar agora** aberto em dois celulares, na mesma loja, o que um marca o outro vê em alguns segundos, com **Beto pegou** embaixo do item. Quem ficou sem sinal marca do mesmo jeito: quando ele volta, vale a marca mais nova. **Terminar** em um fecha a compra nos dois.
+
+- **Quem está em casa** vê no alto do Agora «Beto está no Mercado Sol», com quantos itens já foram para o carrinho e **Ver a compra**. O que alguém põe na lista nessa hora aparece na compra, com **Entrou agora na lista**.
+- **Alguém foi ao mercado**, em **Mais › Configurações › Opções › Lojas** (desligado de início), avisa no celular de **Quem recebe**. Quem foi não recebe, e a mesma ida não avisa duas vezes.
+- Pelo WhatsApp: «cheguei no Mercado Sol», ou «quem está no mercado?».
+
 ### Simular carrinho
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/simular-carrinho.webp" width="260" alt="O carrinho no site da loja"></p>
