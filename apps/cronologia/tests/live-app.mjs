@@ -89,6 +89,8 @@ export async function liveApp({ cals = ["calendar.casa", "calendar.remedios"], s
   // o que o server.js liga ao abrir
   store.anexos = context.files;
   Object.assign(home, { mirror: wiring.mirror, recados: messagesLeft, noites: wiring.nights, compras: wiring.purchases });
+  const { house } = await import("../rootfs/app/services/swap-data.js");
+  Object.assign(home.trocas, { casa: () => ({ ...house(), perto: calendars.readNearby, mandar: (msg) => ha.send(msg) }), anexos: context.files });
   Object.assign(home.agenda, { achar: findKey });
   Object.assign(home.sair, { achar: findKey, rotas: new RouteList({ shareDir: dirs.share, log: app.quiet, prazo: 200 }) });
   Object.assign(home.como, { achar: findKey });
@@ -126,6 +128,7 @@ export async function liveApp({ cals = ["calendar.casa", "calendar.remedios"], s
       const raw = body == null || Buffer.isBuffer(body) || typeof body === "string" ? body : JSON.stringify(body);
       const req = Object.assign(Readable.from(raw == null || !raw.length ? [] : [Buffer.from(raw)]), { method, url: address, headers: { "x-remote-user-id": user, ...headers }, socket: { remoteAddress: "127.0.0.1" } });
       const res = {
+        req,
         headersSent: false,
         on() {},
         setHeader() {},
