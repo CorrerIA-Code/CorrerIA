@@ -5,7 +5,7 @@ from data import config
 from helpers import dates, text_economia as text
 
 # O que o item leva para o histórico e traz de volta, além do nome e das compras. O `levou` diz quantos vieram em cada compra
-KEPT_FIELDS = ("ean", "foto", "similares", "setor", "qtd", "escolha", "levou", "quanto", "recado", "recusados", "desconto", "faixas")
+KEPT_FIELDS = ("ean", "foto", "similares", "setor", "qtd", "escolha", "levou", "quanto", "recado", "recusados", "desconto", "faixas", "trocas_nao")
 MAX_TIMES = 999
 
 

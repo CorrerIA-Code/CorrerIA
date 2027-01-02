@@ -151,7 +151,7 @@ export function inSomeList(s){
 function priceFields(i){
   var d = i.desconto && typeof i.desconto === 'object' ? i.desconto : {}, pct = Number(d.pct), off = Number(d.valor), some = function(l){ return l.length ? l : undefined; };
   var how = {rede:d.rede ? String(d.rede) : undefined, como:cuts(d.como, NAME) || undefined};
-  return {recusados:some(arr(i.recusados).filter(function(r){ return r && r.rede; }).map(function(r){ return {rede:String(r.rede), nome:cuts(r.nome, NAME), link:String(r.link || ''), em:String(r.em || '')}; })),
+  return {trocas_nao:some(arr(i.trocas_nao).map(function(n){ return cuts(String(n || '').trim(), NAME); }).filter(Boolean).slice(-30)), recusados:some(arr(i.recusados).filter(function(r){ return r && r.rede; }).map(function(r){ return {rede:String(r.rede), nome:cuts(r.nome, NAME), link:String(r.link || ''), em:String(r.em || '')}; })),
     desconto:pct > 0 && pct <= 95 ? {pct:pct, ...how} : off > 0 && off <= 9999 ? {valor:off, ...how} : undefined,
     faixas:some(arr(i.faixas).filter(function(t){ return t && t.rede && Number.isInteger(t.n) && t.n > 1 && t.n <= 99 && Number(t.preco) > 0; })
       .map(function(t){ return {rede:String(t.rede), n:t.n, preco:Number(t.preco), em:String(t.em || '')}; }))};

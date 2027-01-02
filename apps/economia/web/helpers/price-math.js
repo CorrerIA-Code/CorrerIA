@@ -483,7 +483,7 @@ export function itemName(name){
 }
 // O item leva as compras que o histórico tem com o nome dele, e elas saem de lá. Antes, no nome trocado, elas se perdiam. No servidor: do_historico
 /* O que o item leva para o Histórico e traz de volta (o KEPT_FIELDS do item_record.py) */
-export var KEPT_FIELDS = ['ean', 'foto', 'similares', 'setor', 'qtd', 'escolha', 'recusados', 'desconto', 'faixas'];
+export var KEPT_FIELDS = ['ean', 'foto', 'similares', 'setor', 'qtd', 'escolha', 'recusados', 'desconto', 'faixas', 'trocas_nao'];
 /* Um item novo da lista, venha de onde vier (o new_item do servidor): com as compras e as escolhas que o Histórico tem dele, que sai de lá, e com o desde,
    que deixa de fora o preço visto antes. more: o que quem chama já sabe dele, e vale primeiro */
 export function newItem(name, more){

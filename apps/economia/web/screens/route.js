@@ -31,6 +31,7 @@ import { renderDeals } from "./offers.js";
 import { openLater } from "./restock.js";
 import { limitOf, asksLimit } from "./settings-extras.js";
 import { openPurchase, loosePurchases } from "./shopping.js";
+import { swapsButton } from "./save-more.js";
 import { nextTierTxt } from "../helpers/price-tiers.js";
 
 // ===== Roteiro de compras: em até N lojas, onde comprar cada item =====
@@ -231,7 +232,7 @@ function drawItinerary(){
   var view = viewOf(c), pl = withUsual(c, view.pl), n = view.pl.ids.length, echo = economiaPlan(pl), left = pl.fora.length + c.semPreco.length;
   ITINERARY = {pl:pl, sem:c.semPreco, limite:routeLimit(pl, c.semPreco)};
   var h = doMerge(waitingHtml(), loosePurchases(pl.ids), html`<div class="route-total"><span class="lbl">Total</span><span class="via num">${brl.format(pl.total)}</span><span class="route-sub">${
-    n ? 'em ' + stopsTxt(n) : 'sem sair de casa'}${pl.online.length && n ? ' + pedido online' : ''}${echo > 0 ? ' · economia de ' + brl.format(echo) + ' sobre o preço médio' : ''}${left ? html`<span class="route-left">${left === 1 ? 'Falta 1 item, sem preço, nesta conta' : 'Faltam ' + left + ' itens, sem preço, nesta conta'}</span>` : ''}</span></div>`, limitHtml(ITINERARY.limite), moneyHtml(c, pl), viaHtml(c, view), weightHtml(c), usualListHtml());
+    n ? 'em ' + stopsTxt(n) : 'sem sair de casa'}${pl.online.length && n ? ' + pedido online' : ''}${echo > 0 ? ' · economia de ' + brl.format(echo) + ' sobre o preço médio' : ''}${left ? html`<span class="route-left">${left === 1 ? 'Falta 1 item, sem preço, nesta conta' : 'Faltam ' + left + ' itens, sem preço, nesta conta'}</span>` : ''}</span></div>`, html`<div class="row-form route-save">${swapsButton()}</div>`, limitHtml(ITINERARY.limite), moneyHtml(c, pl), viaHtml(c, view), weightHtml(c), usualListHtml());
   if (view === c.rec && c.max.ids.length > n && c.max.cobre === pl.cobre){
     var diff = pl.total - c.max.total;
     h = doMerge(h, html`<p class="i-note">${'Com ' + stopsTxt(c.max.ids.length) + ' a economia sobe só ' + brl.format(diff) + ', por isso recomendo ' + stopsTxt(n) + '. Compare as opções abaixo.'}</p>`);

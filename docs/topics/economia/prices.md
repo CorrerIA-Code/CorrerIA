@@ -56,6 +56,12 @@ Na prateleira, com o pacote de 800 g a R$ 17,90 e o de 1,2 kg a R$ 24,90? Em **M
 
 Marque **Similares** num item: o EconomIA procura parecidos da mesma seção da loja, do mais barato para o mais caro, pelo quilo ou litro. O ✓ faz dele a sua escolha. **Pôr na lista** cria um item novo; **Trocar por este** troca o item. Precisa da **Busca direta nas lojas**. O que a busca acha vale por 7 dias.
 
+### Onde dá para economizar
+
+Ligar o **Similares** em 30 itens, um por um, ninguém faz. No **Roteiro**, ao lado do total, **Onde dá para economizar** mostra as trocas que mais valem na lista inteira: «Café Vale por Café Lume: menos R$ 7,40». Marque as que aceita e veja o total mudar embaixo; **Trocar as marcadas** faz de cada similar a sua escolha no item, e dá para desfazer.
+
+Valem as regras do **Similares**: a mesma seção da loja, a mesma medida e mais barato por quilo ou litro. Ficam de fora os remédios, o que a casa ama, o que alguém da casa não pode comer e o que já tem uma escolha. **Não quero** tira aquela troca para sempre. Se faltam similares de algum item, **Procurar similares** busca os de todos.
+
 ### Comparar com IA
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/comparar.webp" width="260" alt="Comparar"></p>

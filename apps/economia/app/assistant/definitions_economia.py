@@ -47,6 +47,13 @@ CORRERIA_TOOLS = [
          "leve": {"type": "integer", "description": "No «leve 3, pague 2», o 3."},
          "pague": {"type": "number", "description": "No «leve 3, pague 2», o 2."},
          "segunda_com": {"type": "number", "description": "O desconto da segunda unidade, em %: pela metade é 50."}}, ("preco", "tamanho"))}}, ["opcoes"])},
+    {"nome": "trocas", "titulo": "Onde dá para economizar", "grava": False, "apaga": False,
+     "descricao": "As trocas por um similar (a mesma seção da loja, a mesma medida) que deixam a lista mais barata, com quanto cada uma economiza. Ficam de fora o que a casa ama, os remédios, o que já tem uma escolha e a "
+                  "troca que a casa recusou. Para «como deixo esta lista mais barata?».",
+     "entrada": schema._obj({})},
+    {"nome": "trocar", "titulo": "Trocar por um similar", "grava": True, "apaga": False,
+     "descricao": "Faz uma troca do economia_trocas, depois que a pessoa aceitou: o similar vira a escolha do item. Com recusar, ela não volta a ser oferecida. Uma por vez.",
+     "entrada": schema._obj({"produto": schema.DO_ITEM, "recusar": {"type": "boolean", "description": "true: a pessoa não quer esta troca."}}, ["produto"])},
     {"nome": "escolher_marca", "titulo": "Escolher a marca", "grava": False, "apaga": False,
      "descricao": "As marcas de um produto sem marca (\"leite\", \"sabão em pó\") nas lojas com busca no site, como o Escolher a marca "
                   "da tela: cada produto com o menor preço, a loja e o preço por litro, quilo ou unidade; primeiro o que a casa ama "

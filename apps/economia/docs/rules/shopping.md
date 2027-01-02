@@ -15,6 +15,7 @@ O casamento dos produtos, a Reposição, o Roteiro e as fontes de preço. Como c
 - **O que a casa pagou** numa loja da rua que a busca não trouxe é uma linha a mais do `ranked` (`services/paid_here.py`, `web/helpers/last-paid.js`), com o `pago`; depois de 30 dias, `a_parte`. Nunca entra com `usual=True` nem no histórico de preços.
 - **Onde costuma sair mais barato** é o `services/usual_store.py` e o `web/helpers/usual-store.js`; no Roteiro, só o item sem preço nenhum (o `costuma`), fora do total.
 - **Quanto rende** (lavagem, dose, xícara, metro) só se lê no `matching/yields.py`, pelo nome do produto; a página recebe o `rende` pronto, posto na leitura (`without_disliked`). A conta: `services/yield_price.py` e `web/helpers/yield-price.js`.
+- **Onde dá para economizar** é só do servidor (`services/swaps.py`, `GET /api/trocas`): a tela mostra, e a troca é a `escolha` de um similar. A recusada fica no `trocas_nao` do item.
 - **O que levar, quantos, em qual loja e quanto dá** só se pergunta à conta da compra: `services/shopping_account.py` e `web/helpers/shopping-account.js`. O pacote que compensa é uma pergunta, nunca entra na soma.
 - Routes do Google: a casa nunca vai para o registro, os testes nem o `/data/rotas.json` (lá, só o resumo sha256); a recusa explica na tela e a distância volta à linha reta.
 - Esse preço está bom?: a pergunta à web leva só o produto e o tamanho (nunca o CEP, a casa ou a cidade). Vai pelo `call_ai_task(..., uso="busca")`, a IA de pesquisar, só com o Usar IA.

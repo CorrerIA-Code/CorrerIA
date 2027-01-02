@@ -16,7 +16,7 @@ A página, a configuração e os dados
 - POST /api/tabelas: Dados › Tabelas › Atualizar agora → {changed, failed, tables}
 
 A busca
-- POST /api/buscar busca tudo agora; POST /api/buscar-itens {"itens": [...]}, só esses. Com outra rodando, entram na fila
+- POST /api/buscar busca tudo agora; POST /api/buscar-itens {"itens": [...], "similares"?: true}, só esses. Com outra rodando, entram na fila
 - GET /api/busca: o andamento, a fila e o estado de cada item pedido
 - POST /api/ofertas/da-lista {"itens"}: quais ofertas são um item da lista
 - POST /api/preco-bom {"id"} ou {"produto", "preco", "tamanho"?} → {ok, veredito, texto, fontes} ou {ok: false, msg}
@@ -74,8 +74,8 @@ import re
 import threading
 import urllib.request
 
-from routes import purchase_routes, report_routes
-from services import cleared_prices, past_purchases, purchase_photos
+from routes import house_routes, purchase_routes, report_routes
+from services import cleared_prices, past_purchases, purchase_photos, swaps
 from ai import conversation, meaning, memory, reading, requests_economia as requests, speech, usage
 from assistant import run as assistant_run
 from data import backup, config, export, files as data_files, old_names, page_revisions, versions
@@ -317,8 +317,8 @@ class Panel(Request):
                 self.submit(200, {"listas": home_assistant.ha_lists()})
             except settings.SearchError as e:
                 self.submit(502, {"erro": str(e)})
-        elif route == "/api/compras":
-            self.submit(200, purchase_routes.purchases_read(urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query), self.who_uses()))
+        elif route in house_routes.READS:
+            self.submit(200, house_routes.READS[route](urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query), self.who_uses()))
         elif route == "/api/busca":
             self.submit(200, queue.search_state())
         elif route == "/api/reposicao/fontes":
@@ -1031,6 +1031,8 @@ class Panel(Request):
             items = list(dict.fromkeys(names[text.norm(i)] for i in request_list if text.norm(i) in names))
             if not items:
                 return self.submit(400, {"erro": "Esse item não está na lista."})
+            if datum.get("similares") is True:
+                swaps.ask_similars(items[:focused.MAX_FOCUSED])
             target, args = queue.search_items, (items[:focused.MAX_FOCUSED],)
         if not config.raw_config().get("cep"):
             return self.submit(400, {"erro": "Salve o CEP em Configurações › Casa antes de buscar."})

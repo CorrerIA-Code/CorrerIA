@@ -8,6 +8,7 @@ from helpers import dates, text_economia as text
 from integrations import inventory
 from matching import size, vocabulary
 from shared import open_facts
+import state
 from stores import direct as stores_direct
 
 
@@ -136,4 +137,4 @@ def product_by_ean(ean, cfg):
 
 
 def wants_similar(cfg):
-    return {text.norm(config.name_of_item(i)) for i in (cfg.get("lista") or []) if isinstance(i, dict) and i.get("similares") and config.name_of_item(i)}
+    return {text.norm(config.name_of_item(i)) for i in (cfg.get("lista") or []) if isinstance(i, dict) and i.get("similares") and config.name_of_item(i)} | set(state.SIMILARS_ASKED)
