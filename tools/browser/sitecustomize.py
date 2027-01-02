@@ -11,7 +11,7 @@ import sys
 NAME = os.environ.get("BROWSER", "")
 PERMISSIONS = {"geolocation", "notifications"}  # as que os três têm
 # o microfone e a câmera de mentira do Firefox, como as opções do Chromium; o WebKit do Playwright não tem nenhum
-FAKE_DEVICES = {"media.navigator.streams.fake": True, "media.navigator.permission.disabled": True}
+FAKE_DEVICES = {"media.navigator.streams.fake": True, "media.navigator.permission.disabled": True, "media.autoplay.default": 0, "media.autoplay.blocking_policy": 0}
 # no celular, o módulo só aceita o foco num campo que a pessoa tocou (o phone-keyboard.js), e o fill() e o press() destes dois põem o foco sem tocar
 TOUCH = "(e) => e.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true }))"
 # o WebKit do computador não deixa a página criar um toque (new Touch), com que os visuais arrastam o dedo; no iPhone, deixa
