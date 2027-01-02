@@ -34,18 +34,15 @@ def list_offers(cfg, of):
     produto, loja, preco, preco_normal, desconto, valido_ate}], {itens com oferta}), o maior desconto primeiro. Para o
     binary_sensor.economia_oferta e o economia_promocoes. Sem as de um site novo, que ali ficariam sem a etiqueta."""
     found, with_ = [], set()
-    for prod, o in _list_pairs(cfg, [o for o in _live_offers(cfg, of)[0] if not o.get("site_novo")], shopping_list.list_names(cfg)):
-        with_.add(prod)
-        found.append({"item": prod, "produto": o["produto"], "loja": o["_loja"], "preco": money.number(o["preco_oferta"]),
-                        "preco_normal": money.number(o.get("preco_normal")) or None, "desconto": money._pct(o) or None,
-                        "valido_ate": o["valido_ate"] if dates.data_ok(o.get("valido_ate")) else None})
+    alive = _live_offers(cfg, of)[0]
+    for prod, places in _offers_of_items(cfg, alive, _clean_names(shopping_list.list_names(cfg))).items():
+        for o in (alive[k] for k in places if not alive[k].get("site_novo")):
+            with_.add(prod)
+            found.append({"item": prod, "produto": o["produto"], "loja": o["_loja"], "preco": money.number(o["preco_oferta"]),
+                          "preco_normal": money.number(o.get("preco_normal")) or None, "desconto": money._pct(o) or None,
+                          "valido_ate": o["valido_ate"] if dates.data_ok(o.get("valido_ate")) else None})
     found.sort(key=lambda x: (-(x["desconto"] or 0), x["preco"]))
     return found, with_
-
-
-def _list_pairs(cfg, offers, names):
-    """[(item da lista, oferta)]: cada oferta que é um item da lista, pela regra do Buscar item (offers_for_item)."""
-    return [(prod, o) for prod in names for o in offers_for_item(prod, offers, meaning._meaning_of(cfg), names)[0]]
 
 
 def offer_id(o):
@@ -53,27 +50,39 @@ def offer_id(o):
     return str(o.get("id") or f'{o.get("rede")}|{o.get("produto")}')
 
 
-_IN_LIST = {"de": None, "itens": {}}  # {item: os ids das ofertas}: 60 itens e 900 ofertas levam uns 2 s; um item novo, só o dele
+_IN_LIST = {"de": None, "jeito": None, "itens": {}}  # {item: o lugar das ofertas dele}: 60 itens e 900 ofertas levam uns 2 s; um item novo, só o dele
 _in_list_lock = threading.Lock()
+
+
+def _clean_names(names):
+    """Os nomes dos itens, sem espaço a mais e sem repetir."""
+    return list(dict.fromkeys(x for x in (" ".join(str(n).split())[:NAME] for n in names) if x))
+
+
+def _offers_of_items(cfg, alive, names):
+    """{item: os lugares, em `alive`, das ofertas que são ele}, pela regra do Buscar item (offers_for_item). A tela de Ofertas, os sensores e as
+    ferramentas perguntam aqui: a conta só é refeita quando a lista, as ofertas ou o dia mudam."""
+    mode = meaning.semantic_mode(cfg)  # pelo sentido, os itens disputam a mesma oferta: a conta é da lista toda
+    src = ([(offer_id(o), o["produto"], o.get("tamanho"), o.get("unidade")) for o in alive], mode, names if mode else None)
+    with _in_list_lock:  # duas páginas ao mesmo tempo: a segunda espera a conta da primeira
+        if (_IN_LIST["de"], _IN_LIST["jeito"]) != (src, meaning.comparing_now(cfg)) or len(_IN_LIST["itens"]) > 1000:
+            _IN_LIST.update(de=src, itens={})
+        kept = _IN_LIST["itens"]
+        for prod in names:
+            if prod not in kept:
+                same = {id(o) for o in offers_for_item(prod, alive, meaning._meaning_of(cfg), names)[0]}
+                kept[prod] = [k for k, o in enumerate(alive) if id(o) in same]
+        _IN_LIST["jeito"] = meaning.comparing_now(cfg)  # depois da conta, que é quando se sabe se o Gemini respondeu
+        return {prod: kept[prod] for prod in names}
 
 
 def offers_on_list(cfg, of, names):
     """{o id da oferta: [os itens da lista que ela é]}, das ofertas vivas, para o «Está na sua lista» da página, com a mesma regra do
     ofertas_da_lista. nomes: os itens da página, que podem não ter chegado aqui."""
-    names = list(dict.fromkeys(x for x in (" ".join(str(n).split())[:NAME] for n in names) if x))
-    alive = _live_offers(cfg, of)[0]
-    mode = meaning.semantic_mode(cfg)  # pelo sentido, os itens disputam a mesma oferta: a conta é da lista toda
-    src = ([(offer_id(o), o["produto"], o.get("tamanho"), o.get("unidade")) for o in alive], mode, names if mode else None)
-    r = {}
-    with _in_list_lock:  # duas páginas ao mesmo tempo: a segunda espera a conta da primeira
-        if _IN_LIST["de"] != src or len(_IN_LIST["itens"]) > 1000:
-            _IN_LIST.update(de=src, itens={})
-        items = _IN_LIST["itens"]
-        for prod in names:
-            if prod not in items:
-                items[prod] = [offer_id(o) for o in offers_for_item(prod, alive, meaning._meaning_of(cfg), names)[0]]
-            for i in items[prod]:
-                r.setdefault(i, []).append(prod)
+    alive, r = _live_offers(cfg, of)[0], {}
+    for prod, places in _offers_of_items(cfg, alive, _clean_names(names)).items():
+        for i in dict.fromkeys(offer_id(alive[k]) for k in places):
+            r.setdefault(i, []).append(prod)
     return r
 
 
