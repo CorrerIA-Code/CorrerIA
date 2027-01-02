@@ -3,7 +3,7 @@ import datetime
 import json
 import unittest
 
-from board import apps as Q
+from board import apps as Q, leisure
 
 DAY = datetime.date(2026, 11, 9)  # uma segunda-feira
 NOW = datetime.datetime(2026, 11, 9, 12, 0, tzinfo=datetime.timezone.utc)
@@ -38,6 +38,12 @@ class EightLines(unittest.TestCase):
         rows = Q._do_app("resolvia", self.app(8, 13), filter_sel=every)
         self.assertEqual(names(rows), [f"Tarefa {k}" for k in range(7)] + ["Pode haver mais: veja no ResolvIA"])
         self.assertEqual(names(Q._do_app("resolvia", self.app(9, 20), filter_sel=every))[-1], "E mais 2")
+
+    def test_the_news_of_the_topics(self):
+        """Oito novidades cabem inteiras; com nove, sete e o «E mais 2», e cada assunto com ao menos uma."""
+        rows = lambda *counts: names(leisure.topic_rows([(f"Assunto {k}", [f"{k}.{n}" for n in range(many)]) for k, many in enumerate(counts)]))  # noqa: E731
+        self.assertEqual(rows(7, 1), [f"0.{n}" for n in range(7)] + ["1.0"])
+        self.assertEqual(rows(8, 1), [f"0.{n}" for n in range(6)] + ["1.0", "E mais 2"])
 
     def test_who_is_home(self):
         people = [{"entity_id": f"person.p{n}", "state": "home" if n < 3 else "not_home", "attributes": {"friendly_name": f"Pessoa {n}"}} for n in range(8)]
