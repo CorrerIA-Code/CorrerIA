@@ -13,7 +13,6 @@ const today = new Date();
 const day = (n) => ymdOf(new Date(today.getFullYear(), today.getMonth(), today.getDate() + n));
 const EXTINGUISHER = "#manutenção\nA cada: 3 anos";
 const maintenance = (n, over = {}) => ({ uid: "extintor", summary: "Trocar extintor", start: day(n), end: day(n + 1), description: EXTINGUISHER, ...over });
-const inHA = ({ start, end, ...e }) => ({ ...e, dtstart: start, dtend: end });
 const waits = (ms = 5) => new Promise((r) => setTimeout(r, ms));
 afterEach(() => mock.timers.reset());
 

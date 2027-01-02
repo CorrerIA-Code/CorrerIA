@@ -1,7 +1,7 @@
 // Os quilômetros dos carros, nas beiradas: quando o sensor é lido, quando a leitura é velha, e até quando vale o que o calendário ainda não contou.
 import { afterEach, beforeEach, describe, it, mock } from "node:test";
 import assert from "node:assert/strict";
-import { at, makeLog } from "./helpers.mjs";
+import { makeLog } from "./helpers.mjs";
 import { Cars } from "../rootfs/app/services/cars.js";
 import { cleanCars } from "../rootfs/app/services/car-rules.js";
 import { buildDescription, parseKind } from "../rootfs/app/services/kinds.js";
