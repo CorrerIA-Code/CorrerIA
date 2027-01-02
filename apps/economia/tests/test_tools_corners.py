@@ -191,7 +191,7 @@ class Following(Base):
         self.stores("Mercado Sol", "Mercado Lua", inactive=["Mercado Mar"])
         info = self.L.export.followed_networks({}, {})[0]
         order = [(r, {"itens": 1, "total": 10}) for r in ("merc-mercado-sol", "merc-mercado-lua")]
-        self.swap(self.L.offers, "totals_by_store", lambda cfg, of, only_missing: (order, 1, info))
+        self.swap(self.L.offers, "totals_by_store", lambda cfg, of, only_missing: (order, 1, {"lojas": [], "linhas": [], "fora": [], "sem_preco": [], "total": 0}, info))
         self.swap(self.L.export, "list_data", lambda cfg, of: ([], None))
         self.swap(self.L.google_routes, "store_routes", lambda cfg, of: {r: {"km": 2, "min": 5} for r, _ in order})
         self.swap(self.L.google_routes, "tem_rotas", lambda: True)

@@ -134,11 +134,11 @@ class FromHomeAssistant(Base):
 
     def test_what_is_running_out(self):
         """Vai para lá um dia antes; o que já está lá não vai de novo."""
-        for days, there, sent in ((1, [], [("add_item", "Café")]), (2, [], []), (1, ["Café"], [])):
+        for ends, there, sent in (("2026-06-21", [], [("add_item", "Café")]), ("2026-06-22", [], []), ("2026-06-21", ["Café"], [])):
             self.sent.clear()
-            self.swap(self.Y.shopping_list, "pace_info", lambda item, days=days: (days, TODAY))
+            self.swap(self.Y.running_out, "item_end", lambda cfg, item, ends=ends: {"quando": ends, "desde": TODAY, "de": "ritmo"})
             self.go(["Café"], there, {"Café": "needs_action"} if there else {})
-            self.assertEqual(self.sent, sent, (days, there))
+            self.assertEqual(self.sent, sent, (ends, there))
 
     def test_only_what_was_bought_today(self):
         self.go(["Café", "Chá"], ["Café", "Chá"], {"Café": "needs_action", "Chá": "needs_action"}, comprado={"cafe": TODAY, "cha": "2026-06-19", "saiu": TODAY}, de_la={"cafe": {"dia": "2026-06-19"}, "cha": {"dia": TODAY}})
@@ -146,11 +146,11 @@ class FromHomeAssistant(Base):
         self.assertEqual((kept["comprado"], kept["de_la"]), ({"cafe": TODAY}, {"cha": {"dia": TODAY}}))
 
     def test_reopened_with_an_old_record_beside(self):
-        status = {"de_la": {"cafe": {"dia": TODAY, "rep": "r1", "desde": "2026-06-01"}, "cha": TODAY}}
-        item = {"id": "r1", "nome": "Café", "desde": TODAY}
-        self.swap(self.Y.restock, "restock_items", lambda cfg: [item])
-        self.assertEqual(self.Y._reopened_there({}, status, "cafe", TODAY), (True, item, None))
-        self.assertEqual(item["desde"], "2026-06-01")
+        """O registro gravado por uma versão de antes ainda desfaz a compra de lá."""
+        done = self.Y._done_there({"dia": TODAY, "rep": "r1", "desde": "2026-06-01"}, "Café")
+        cfg = {"lista": [{"produto": "Café", "compras": [TODAY]}], "reposicao": [{"id": "r1", "nome": "Café", "cada": 30, "unidade": "dia", "desde": TODAY}]}
+        self.assertTrue(self.Y.purchase_record.undo(cfg, done, [self.Y._done_there(TODAY, "Chá")]))
+        self.assertEqual((cfg["reposicao"][0]["desde"], cfg["lista"][0]["compras"]), ("2026-06-01", []))
 
     def test_turned_off(self):
         for conf, on in (({"ativo": True, "entidade": ENT}, True), ({"ativo": False, "entidade": ENT}, False), ({"ativo": True, "entidade": "light.sala"}, False), ({"ativo": True}, False)):

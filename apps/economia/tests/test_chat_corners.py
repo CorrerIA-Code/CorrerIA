@@ -34,7 +34,7 @@ class Told(Base):
         row = lambda n, cat, km: {"nome": n, "tipo": cat, "cat": cat, "dist": km, "loja": True, "regional": False}  # noqa: E731
         info = {**{f"o{i}": row(f"Web {i}", "online", None) for i in range(online)}, **{f"m{i}": row(f"Loja {i}", "mercados", 1) for i in range(stores)}}
         self.swap(self.C.export, "followed_networks", lambda cfg, of: (info, lambda r: r in info))
-        self.swap(self.C.offers, "totals_by_store", lambda cfg, of, only_missing: ([(f"m{i}", {"itens": 1, "total": 10, "economia": 0}) for i in range(totals)], 0, info))
+        self.swap(self.C.offers, "totals_by_store", lambda cfg, of, only_missing: ([(f"m{i}", {"itens": 1, "total": 10, "economia": 0}) for i in range(totals)], 0, {"lojas": [], "linhas": [], "fora": [], "sem_preco": [], "total": 0}, info))
         self.swap(self.C.tastes, "home_tastes", lambda cfg=None: {"amados": [{"nome": f"Doce {i}"} for i in range(loved)], "odiados": []})
         return self.C.chat_context("lista", cfg, {})
 

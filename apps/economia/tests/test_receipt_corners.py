@@ -40,19 +40,19 @@ class Receipt(unittest.TestCase):
 
     def buys(self, item, **more):
         cfg = {"lista": [{"produto": "Café", **item}], **more}
-        return self.N._invoice_purchase(cfg, 0, TODAY), cfg
+        return self.N.purchase_record.buy(cfg, 0, TODAY), cfg
 
     def test_the_purchase_of_today(self):
         """A compra já anotada hoje ainda marca o item nas listas; a de uma nota antiga, com outra depois, só entra no histórico."""
-        (done, mud), cfg = self.buys({"compras": [TODAY], "listas": ["s"]}, opcoes={"listas": True}, listas=[{"id": "s", "nome": "Semanal"}])
-        self.assertEqual((done["nova"], done["listas"], mud["marca"]), (False, ["s"], True))
-        (done, mud), cfg = self.buys({"compras": ["2026-06-25"]})
-        self.assertEqual((done["nova"], mud["produto"], cfg["lista"][0]["compras"]), (True, "Café", [TODAY, "2026-06-25"]))
+        done, cfg = self.buys({"compras": [TODAY], "listas": ["s"]}, opcoes={"listas": True}, listas=[{"id": "s", "nome": "Semanal"}])
+        self.assertEqual((done["nova"], done["listas"]), (False, ["s"]))
+        done, cfg = self.buys({"compras": ["2026-06-25"]})
+        self.assertEqual((done["nova"], done["produto"], cfg["lista"][0]["compras"]), (True, "Café", [TODAY, "2026-06-25"]))
 
     def test_the_restocking_starts_again(self):
-        for since, starts in (("2026-06-01", True), (TODAY, False)):
-            (done, mud), cfg = self.buys({}, reposicao=[{"id": "r1", "nome": "Café", "cada": 1, "unidade": "mes", "desde": since}])
-            self.assertEqual((done.get("rep"), done.get("desde")), ("r1", since) if starts else (None, None))
+        for since in ("2026-06-01", TODAY):  # a que já contava de hoje guarda também quantos vieram
+            done, cfg = self.buys({}, reposicao=[{"id": "r1", "nome": "Café", "cada": 1, "unidade": "mes", "desde": since}])
+            self.assertEqual((done.get("rep"), (done.get("antes") or {}).get("desde")), ("r1", since))
             self.assertEqual(cfg["reposicao"][0]["id"], "r1")
 
     def test_the_store_with_the_name_we_know(self):

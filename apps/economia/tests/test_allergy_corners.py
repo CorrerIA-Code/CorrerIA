@@ -57,7 +57,7 @@ class Allergy(unittest.TestCase):
     def test_the_people(self):
         people = [{"nome": "Davi", "evita": ["leite", "x"], "outras": ["mel", "ab", 5]}, {"nome": "Aurora", "evita": "leite"}, "estragado"]
         self.assertEqual(self.R.people_list(people), [{"nome": "Davi", "evita": ["leite"], "outras": ["mel"]}])
-        self.assertEqual(self.R.notifies("Mel Sol", None, self.R.people_list(people))["txt"], "Tem mel: Davi não pode.")
+        self.assertEqual(self.R.notifies("Mel Sol", None, [{"nome": "Davi", "nao_pode": ["leite"], "evita": [], "outras": ["mel"]}])["txt"], "Tem mel: Davi não pode.")
 
 
 if __name__ == "__main__":

@@ -50,11 +50,11 @@ class Asking(Base):
         self.assertFalse(self.P.no_place_to_fetch(cfg))
 
     def test_what_the_online_search_is_told(self):
-        words = self.P.online_instructions(self.cfg(perfil={"nunca": ["alcool"], "restricoes": ["sem glúten"], "interesses": ["limpeza"]}))
-        for piece in ("Não traga: produtos de bebê e infantis, produtos para animais, etiqueta alcool.", "Restrições: sem glúten.", "devem vir primeiro: limpeza.", "Café Sol 500 g"):
+        words = self.P.online_instructions(self.cfg(comida=[{"nome": "", "nao_pode": ["gluten"]}], perfil={"nunca": ["alcool"], "interesses": ["limpeza"]}))
+        for piece in ("Não traga: produtos de bebê e infantis, produtos para animais, etiqueta alcool.", "O que ninguém da casa come: glúten.", "devem vir primeiro: limpeza.", "Café Sol 500 g"):
             self.assertIn(piece, words)
         words = self.P.online_instructions(self.cfg(lista=[], perfil={"criancas": 1, "pets": {"gatos": 1}}))
-        for piece in ("Não traga: nada a excluir.", "Restrições: nenhuma.", "devem vir primeiro: nenhum.", "Lista de compras: vazia."):
+        for piece in ("Não traga: nada a excluir.", "O que ninguém da casa come: nada a evitar.", "devem vir primeiro: nenhum.", "Lista de compras: vazia."):
             self.assertIn(piece, words)
 
     def test_what_kind_of_store_delivers(self):

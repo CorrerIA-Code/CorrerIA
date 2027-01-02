@@ -65,7 +65,7 @@ class Renaming(Base):
 
     def test_the_same_purchase_is_not_counted_twice(self):
         cfg = {"historico": [{"produto": "Café", "compras": ["2026-06-01", "2026-06-10"]}]}
-        self.L.goes_to_history(cfg, {"produto": "Café", "compras": ["2026-06-10", "2026-06-18"]}, "2026-06-20")
+        importlib.import_module("services.item_record").goes_to_history(cfg, {"produto": "Café", "compras": ["2026-06-10", "2026-06-18"]}, "2026-06-20")
         self.assertEqual(cfg["historico"], [{"produto": "Café", "compras": ["2026-06-01", "2026-06-10", "2026-06-18"], "saiu": "2026-06-20"}])
 
 

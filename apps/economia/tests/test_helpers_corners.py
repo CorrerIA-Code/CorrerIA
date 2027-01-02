@@ -132,7 +132,7 @@ class Allergy(Base):
 
     def test_how_long_a_card_is_good(self):
         """90 dias, contados de 20 de junho, é 22 de março; quinze, 5 de junho."""
-        for at, card, good in (("2026-03-22", {"x": 1}, True), ("2026-03-21", {"x": 1}, False), ("2026-06-05", {}, True), ("2026-06-04", {}, False)):
+        for at, card, good in (("2026-03-22", {"altos": []}, True), ("2026-03-21", {"altos": []}, False), ("2026-06-05", {}, True), ("2026-06-04", {}, False)):
             self.assertEqual(self.G._allerg_valid({"em": at, "p": card}), good, at)
 
     def test_five_minutes_after_a_failure(self):

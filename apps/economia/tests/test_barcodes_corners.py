@@ -94,7 +94,7 @@ class Medicine(Base):
         base, x = mock.Mock(is_generic=lambda name, target: "generico" in name), {"busca": "dipirona", "alvo": 1}
         row = lambda price, name="dipirona generico", store="Sol": {"preco": price, "nome": name, "loja": store}  # noqa: E731
         for ceiling, rows, price in ((10, [row(9.5), row(None), row(5, None), row(4, store=None)], 9.5), (10, [row(10)], None), (10, [row(11)], None), (0, [row(11)], 11), (10, [row(8, "dipirona marca"), row(9)], 9)):
-            got = self.G._cheapest_generic(base, x, "Dipirona", ceiling, rows, [], {})
+            got = self.G._cheapest_generic(base, x, "Dipirona", ceiling, rows, [], {}, lambda store, price: price)
             self.assertEqual(got and got["preco"], price, (ceiling, rows))
 
     def above(self, price):

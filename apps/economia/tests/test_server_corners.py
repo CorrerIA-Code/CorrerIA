@@ -108,16 +108,13 @@ class Opening(test_api_routes.RouteList):
 
 
 class Saving(test_api_routes.RouteList):
-    def test_what_the_page_already_had_is_not_done_again(self):
-        """A página abriu depois do item posto pelo CorrerIA e o apagou: outra mudança no meio não o traz de volta."""
+    def test_who_saves_over_a_change_in_the_middle_is_told(self):
+        """Uma página com a versão de antes não grava por cima: recebe a de agora e junta as duas (o mergeThree dela)."""
         S = self.S
-        add = lambda name: S.use_tool("por_na_lista", {"produto": name}, "CorrerIA")
-        add("Açúcar")
         base = S.load_config()["rev"]
-        add("Sal")
-        mine = {**S.load_config(), "rev": base, "lista": [{"produto": "Leite integral"}]}
-        st, d = self.asks("PUT", "/api/config", mine)
-        self.assertEqual((st, d.get("mesclado"), [i["produto"] for i in d["config"]["lista"]]), (200, True, ["Leite integral", "Sal"]))
+        S.use_tool("por_na_lista", {"produto": "Sal"}, "CorrerIA")
+        st, d = self.asks("PUT", "/api/config", {**S.load_config(), "rev": base, "lista": []})
+        self.assertEqual((st, [i["produto"] for i in d["config"]["lista"]][-1]), (409, "Sal"))
 
     def test_mercado_livre_asks_again(self):
         """Outro endereço de volta ou outra senha: a autorização de antes não vale mais. O endereço gravado volta para a tela."""

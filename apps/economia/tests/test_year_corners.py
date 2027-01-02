@@ -91,8 +91,8 @@ class Sensors(Base):
 
     def test_the_week_ahead(self):
         """O que volta daqui a sete dias já aparece; o do oitavo, não."""
-        cfg = {"reposicao": [{"id": n, "nome": n, "cada": d, "unidade": "dia", "desde": "2026-06-20"} for n, d in (("Café", 7), ("Sal", 8))]}
-        self.assertEqual(self.T.restock_time_state(cfg, "2026-06-20")["attributes"]["proximos_7_dias"], [{"nome": "Café", "quando": "2026-06-27"}])
+        cfg = {"reposicao": [{"id": n, "nome": n, "cada": d, "unidade": "dia", "desde": "2026-06-20"} for n, d in (("Café", 10), ("Sal", 11))]}
+        self.assertEqual(self.T.restock_time_state(cfg, "2026-06-23")["attributes"]["proximos_7_dias"], [{"nome": "Café", "quando": "2026-06-30"}])
 
     def publish(self, now):
         self.swap(self.T.options, "enabled_sensors", lambda cfg: True)
