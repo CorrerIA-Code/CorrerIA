@@ -4,6 +4,7 @@ import importlib
 import json
 import time
 import unittest
+from datetime import datetime
 
 importlib.import_module("tests.base")  # o caminho do app
 from helpers import page_text as P
@@ -166,6 +167,42 @@ class WhatChanged(unittest.TestCase):
     def test_a_link_in_the_page_never_shows(self):
         self.assertEqual(W.short("Clique em https://golpe.exemplo.com/x e em www.golpe.exemplo.com agora"), "Clique em e em agora")
         self.assertEqual(len(W.short("a" * 999)), W.MAX_SHOWN)
+
+
+class WhenToLookAgain(unittest.TestCase):
+    NOW = datetime(2026, 12, 29, 10, 0).timestamp()
+
+    def page(self, look="o preço", **more):
+        return {**W.new_page("p1", "https://loja.exemplo.com/caneca", "Caneca", look, 6, "2026-12-01"), **more}
+
+    def hours(self, **more):
+        return (W.next_time(self.page(**more), self.NOW) - self.NOW) / 3600
+
+    def test_the_next_look(self):
+        day_ago = self.NOW - 24 * 3600
+        self.assertEqual((self.hours(), self.hours(motivo="ocupado")), (6, 10 / 60), "de 6 em 6 horas, como a pessoa pediu; com o leitor ocupado, em 10 minutos")
+        self.assertEqual([self.hours(motivo="nao_abriu", falhou_desde=since) for since in (self.NOW, day_ago + 1, day_ago)], [1, 1, 24], "no primeiro dia, de hora em hora")
+        self.assertEqual([self.hours(motivo=why, falhou_desde=self.NOW) for why in W.SITE_SAID_NO], [24] * len(W.SITE_SAID_NO), "o site que recusou espera um dia")
+
+    def test_when_it_stops_trying(self):
+        refused, silent = next(iter(W.SITE_SAID_NO)), "nao_abriu"
+        for why, days in ((refused, W.REFUSED_DAYS), (silent, W.SILENT_DAYS)):
+            self.assertEqual([W.has_given_up(self.page(motivo=why, falhou_desde=self.NOW - days * 24 * 3600 + s), self.NOW) for s in (1, 0)], [False, True], why)
+        self.assertEqual([W.has_given_up(self.page(motivo=why, falhou_desde=1), self.NOW) for why in ("", "ocupado")], [False, False])
+
+    def test_what_the_list_says(self):
+        seen = {"linhas": ["R$ 199,90"]}
+        changed = {"mudancas": [{"em": "2026-12-10T08:00:00", "frase": "velha"}, {"em": "2026-12-22T10:00:01", "frase": "O preço baixou."}]}
+        self.assertEqual(W.phrase(self.page(visto=seen), self.NOW), "R$ 199,90, sem mudança desde 01/12/2026.")
+        self.assertEqual((W.group(self.page(visto=seen, **changed), self.NOW), W.phrase(self.page(visto=seen, **changed), self.NOW)), ("mudou", "O preço baixou."), "a última, por sete dias")
+        self.assertEqual(W.phrase(self.page(visto=seen, **changed), self.NOW + 1), "R$ 199,90, sem mudança desde 22/12/2026.")
+        self.assertEqual((W.phrase(self.page(), self.NOW), W.phrase(self.page("", visto=seen), self.NOW)), ("«o preço» não está na página agora.", "Sem mudança desde 01/12/2026."))
+        self.assertEqual([W.phrase(self.page(falta="A página não abriu.", parou=x), self.NOW) for x in (False, True)], ["A página não abriu.", "A página não abriu. O CorrerIA parou de tentar."])
+
+    def test_what_who_just_added_it_reads(self):
+        two = {"linhas": ["Inscrições até 20/01", "Inscrições no balcão"]}
+        self.assertEqual([W.now_says(self.page(look, visto=seen)) for look, seen in (("o preço", {"linhas": ["R$ 199,90"]}), ("inscrições", two), ("o preço", None), ("", two))],
+                         ["Agora: R$ 199,90.", "Agora diz: «Inscrições até 20/01».", "«o preço» não está na página agora.", ""])
 
 
 class TheSentenceOfTheAi(unittest.TestCase):
