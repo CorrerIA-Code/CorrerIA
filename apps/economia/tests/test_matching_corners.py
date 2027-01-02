@@ -1,6 +1,7 @@
 """Qual produto da loja é o item da lista, nos cantos: a busca solta, as palavras que as lojas usam e o limite de cada conta. Os nomes vistos são
 inventados, e cada teste diz os seus."""
 import importlib
+import os
 import unittest
 from unittest import mock
 
@@ -138,6 +139,60 @@ class Seen(Base):
         for item, product, more, yes in (("bisnaguinha", ["pao", "bisnaguinhas"], {"monday": True}, True), ("bisnaguinha", ["pao", "bisnaguinhas"], {"monday": None}, False), ("leite", ["pao"], {"monday": True}, False),
                                          ("queijo", ["pao", "sol", "queijo"], {}, False), ("queijo", ["pao", "sol", "queijo"], {"items_of_kind": {"pao"}}, True)):
             self.assertEqual(self.I.head_matches(item, product, **more), yes, (item, product, more))
+
+
+class Suggested(Base):
+    """O que aparece ao digitar: só o que se viu duas vezes, sem marca, e a lista pronta depois."""
+
+    def setUp(self):
+        super().setUp()
+        self.G, self.ready = importlib.import_module("matching.suggestions"), []
+        self.real = self.G.common_items
+        self.swap(self.G, "common_items", lambda: self.ready)
+
+    def typed(self, q, *names, brands=()):
+        self.seen(*names, brands=brands)
+        return self.G.name_suggestions(q)
+
+    def test_in_the_middle_of_the_name(self):
+        """Uma palavra de quatro letras já procura no meio; a marca, na frente ou no caminho, não deixa."""
+        self.assertEqual(self.typed("coco", ("doce de coco", 2), ("bala coco", 1), ("rex doce coco", 2), ("bolo rex coco", 2), brands=["rex"]), ["Doce de coco"])
+        self.assertEqual(self.typed("coc", ("doce de coco", 2)), [])
+
+    def test_a_brand_of_many_words(self):
+        line = ["arroz", "casa", "da", "ana", "branco"]
+        for brand, yes in (("casa", True), ("casa da", True), ("casa da ana", True), ("arroz casa", False), ("ana", False)):
+            self.assertEqual(self.G._brand_in(line, 1, {brand}), yes, brand)
+
+    def test_with_words_skipped(self):
+        """«Sem» e «zero» dizem o mesmo; o leite com lactose não serve."""
+        self.assertEqual(self.typed("leite sem lac", ("leite uht integral zero lactose", 2), ("leite uht com lactase", 2)), ["Leite sem lactose"])
+        self.assertEqual(self.typed("leite sem lac", ("leite uht zero lactose", 1)), [], "visto uma vez só")
+
+    def test_completing_what_is_typed(self):
+        self.assertEqual(self.typed("sabao p", ("sabao po", 2), ("sabao pasta", 1)), ["Sabao pó"])
+        self.assertEqual(self.typed("sabao po ros", ("sabao po", 2), ("sabao po rosa", 2), ("sabao gel rosa", 2)), ["Sabao pó rosa"])
+        self.assertEqual(self.typed("pe", ("pe porco", 2)), ["Pé porco"])
+        self.assertEqual(self.typed("p", ("pe porco", 2)), [])
+
+    def test_a_word_that_does_not_close(self):
+        """Uma palavra de ligação no fim não fecha o nome, nem três delas seguidas."""
+        self.assertEqual(self.typed("arroz", ("arroz tipo", 2)), [])
+        self.assertEqual(self.typed("doce", ("doce de do da leite", 2)), [])
+        self.assertEqual(self.typed("doce", ("doce de leite sol", 2)), ["Doce de leite"])
+
+    def test_the_ready_list(self):
+        """Com duas letras, só o que começa por elas; com duas palavras, também o que as tem no meio."""
+        self.ready = [("creme dental", "Creme dental", False), ("denis", "Denis", True), ("dente de alho", "Dente de alho", False), ("sal", "Sal", False)]
+        for q, got in (("de", ["Dente de alho", "Denis"]), ("den", ["Dente de alho", "Denis", "Creme dental"]), ("cr d", ["Creme dental"]), ("al", [])):
+            self.assertEqual(self.G.name_suggestions(q), got, q)
+
+    def test_the_file_of_the_ready_list(self):
+        file = os.path.join(self.S.DATA, "prontos.txt")
+        with open(file, "w", encoding="utf-8") as f:
+            f.write("# Mercearia\nCafé\n\n---\n# Marcas · Café\nRex café\n")
+        with mock.patch.object(self.G, "ITEMS_FILE", file), mock.patch.object(self.G, "_items", {"arq": None, "lista": []}):
+            self.assertEqual(self.real(), [("cafe", "Café", False), ("rex cafe", "Rex café", True)])
 
 
 if __name__ == "__main__":
