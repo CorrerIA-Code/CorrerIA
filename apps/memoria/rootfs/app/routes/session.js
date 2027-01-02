@@ -69,6 +69,7 @@ export class Session extends SessionBase {
     if (no) return no;
     // O bloco Só eu vejo de outra pessoa não existe para este login, nem com o id dele na mão
     const targets = [msg.page_id, msg.block_id, msg.item_id, (msg.page || {}).id, (msg.page || {}).block, (msg.block || {}).id];
+    if (targets.some((x) => x !== undefined && x !== null && typeof x !== "string")) return { code: "invalid_format", message: "Não deu certo. Recarregue a página." };
     return targets.some((x) => concealed(store, x, this.user.id)) ? { code: "invalid_format", message: "Esse bloco não existe mais." } : null;
   }
 }

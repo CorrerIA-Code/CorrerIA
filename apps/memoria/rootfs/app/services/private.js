@@ -41,6 +41,8 @@ export function noticeFor(e, data, uid = "", before = {}) {
     return { kind: "block_restored", block: e.block, pages, marks: ofThe(data.marks, pages), wifi: ofThe(data.wifi, pages) };
   }
   if (e.kind === "gravacoes") return { ...e, gravacoes: e.gravacoes.filter((g) => g.uid === uid) }; // A conversa, só para quem gravou
+  // o apagado não está mais nos dados: quem não o via não recebe nem o id dele
+  if (/_deleted$/.test(e.kind) && hidden(before, uid)) return null;
   const outside = hiddenItems(data, uid);
   if (!outside.size) return e;
   switch (e.kind) {
