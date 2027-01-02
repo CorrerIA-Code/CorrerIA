@@ -87,7 +87,7 @@ function renderFilters(){
   var group = function(title, l){ return html`<div class="group"><h3>${title}</h3><div class="picks" role="group" aria-label="${title}">${l.map(bt)}</div></div>`; };
   var reg = CAT.id === 'online' ? networks.filter(function(r){ return regional(r.id); }) : [];
   var mkt = networks.filter(function(r){ return reg.indexOf(r) < 0; });
-  draw(html`<label class="ghost big report-items"><span class="report-items-l">${icPick(IC_PICK.lista)}<span>Só o que está na lista</span></span><input type="checkbox" class="switch" role="switch" id="of-only-list"></label>${
+  draw(html`<label class="report-items">${icPick(IC_PICK.lista)}<span class="report-items-l"><b>Só o que está na lista</b><small>As ofertas do que falta comprar</small></span><input type="checkbox" class="switch" role="switch" id="of-only-list"></label>${
     networks.length > 1 ? chunks([group('Loja', [{id:'todas', nome:'Todas'}].concat(mkt)), reg.length ? group('Mercados da região que entregam', reg) : '']) : ''}`, $('filters'));
   groupIcons($('filters'));
   brandFilter(); renderOfferOrder();

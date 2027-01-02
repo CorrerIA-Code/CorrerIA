@@ -21,7 +21,7 @@ import contextlib
 # viram erro; a que termina depois disso não mexe na vez da seguinte (BUSCA["vez"]).
 QUEUE = []  # [{"tipo": "tudo" | "comparar" | "marcas", "arg", "em"}]
 SEARCH_ITEMS = {}  # norm(nome) -> {"nome", "estado", "msg", "em"}
-TIME_SEARCH = {"tudo": 30 * 60, "comparar": 6 * 60, "itens": 6 * 60, "marcas": 6 * 60}
+TIME_SEARCH = {"tudo": 30 * 60, "so": 15 * 60, "comparar": 6 * 60, "itens": 6 * 60, "marcas": 6 * 60}
 ITEM_GUARD = 15 * 60  # o pronto e o erro ficam um tempo, para a página ler (e o card mostrar o erro)
 NOT_FOUND = "Não achei preço. Tente com marca e tamanho."
 DID_NOT_REPLY = "As lojas não responderam. Tente de novo."
@@ -131,6 +131,12 @@ def request_search(kind, arg=None):
         return "fila" if any(j["tipo"] == kind and j["arg"] == arg for j in QUEUE) else "agora"
 
 
+def request_all(kinds=None):
+    """O Buscar ofertas; kinds: só estes tipos de loja, os que não responderam na última. Devolve "agora" ou "fila"."""
+    only = [c for c in settings.CATEGORIES if c in kinds] if isinstance(kinds, list) else []
+    return request_search("so", only) if only else request_search("tudo")
+
+
 def _advance_queue():
     """Começa a próxima busca da fila, se nenhuma está rodando. Devolve se começou."""
     with state.lock:
@@ -142,7 +148,7 @@ def _advance_queue():
             return False
         if nxt is not None and (not item_queue or nxt["em"] <= item_queue[0]["em"]):
             QUEUE.remove(nxt)
-            target, args = {"tudo": (search_run.fetch, ()), "sozinha": (search_run.fetch, (True,)), "comparar": (compare.compare_offer, (nxt["arg"],)), "marcas": (brands.search_brands, (nxt["arg"],))}[nxt["tipo"]]
+            target, args = {"tudo": (search_run.fetch, ()), "sozinha": (search_run.fetch, (True,)), "so": (search_run.fetch, (False, nxt["arg"])), "comparar": (compare.compare_offer, (nxt["arg"],)), "marcas": (brands.search_brands, (nxt["arg"],))}[nxt["tipo"]]
             _occupy(nxt["tipo"], nxt["arg"] if nxt["tipo"] in ("comparar", "marcas") else None)  # E o item do Escolher a marca
         else:
             names = [e["nome"] for e in item_queue][:focused.MAX_FOCUSED]
@@ -165,7 +171,7 @@ def search_state():
         cmp = ([state.SEARCH["oferta"]] if state.SEARCH["rodando"] and state.SEARCH.get("tipo") == "comparar" and state.SEARCH.get("oferta") else []) \
             + [j["arg"] for j in QUEUE if j["tipo"] == "comparar"]
         # e a de tudo (o Buscar ofertas): rodando, na fila ou nada
-        everything = "buscando" if state.SEARCH["rodando"] and state.SEARCH.get("tipo") == "tudo" else "fila" if any(j["tipo"] == "tudo" for j in QUEUE) else ""
+        everything = "buscando" if state.SEARCH["rodando"] and state.SEARCH.get("tipo") in ("tudo", "so") else "fila" if any(j["tipo"] in ("tudo", "so") for j in QUEUE) else ""
         return dict({k: v for k, v in state.SEARCH.items() if k not in ("desde", "expira", "vez", "oferta")}, fila=len(QUEUE), comparando=cmp, tudo=everything,
                     itens={e["nome"]: {"estado": e["estado"], "msg": e["msg"]} for e in SEARCH_ITEMS.values()})
 

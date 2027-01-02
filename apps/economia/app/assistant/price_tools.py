@@ -294,7 +294,7 @@ def fetch_correria_now(a):
         est = queue.request_search("itens", args[0])
         now_ = all(e["estado"] == "buscando" for e in est.values())
     else:
-        now_ = queue.request_search("tudo") == "agora"
+        now_ = queue.request_all(a.get("tipos")) == "agora"
     if not now_:
         return f"Pus {the_what} na fila: começa quando a busca de agora terminar. O resultado vem em economia_lista e economia_preco." + rest
     return f"Comecei {the_what}. Leva alguns minutos; o resultado vem em economia_lista e economia_preco." + rest

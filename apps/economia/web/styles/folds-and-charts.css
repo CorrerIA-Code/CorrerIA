@@ -162,9 +162,7 @@ input[type="checkbox"][switch]:focus-visible{outline:3px solid var(--accent-text
 .report-top{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;margin:0}
 .report-top > .upper-list{margin:0}
 .report-top > .btn{min-width:0;margin:0}
-:is(.report-top,#filters) .report-items{min-width:0;margin:0;width:100%;justify-content:space-between;gap:10px;padding:0 12px 0 14px;cursor:pointer}
-@media (min-width:1000px){.report-top > .btn{justify-self:end;width:280px} .report-top .report-items{width:280px}}
-.report-items > .report-items-l{display:inline-flex;align-items:center;gap:8px;min-width:0;text-align:left}
+@media (min-width:1000px){.report-top > .btn{justify-self:end;width:280px}}
 /* Um vão só entre os blocos, 18 px, como nos Gráficos */
 #report-body{display:flex;flex-direction:column;gap:18px}
 #report-body > .report-header,#report-body > .g-nums{margin:0}
@@ -178,7 +176,17 @@ input[type="checkbox"][switch]:focus-visible{outline:3px solid var(--accent-text
 }
 @media (min-width:1600px){#gr-body{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .g-missing small{display:block;color:var(--muted);font-size:14px;font-weight:400}
-.report-items{gap:12px}
+/* a chave como nas Configurações: o ícone, o nome, a frase e a chave, sem quadro em volta */
+.report-items{display:flex;align-items:center;gap:10px;min-height:44px;margin:0;cursor:pointer}
+.report-items > svg{width:16px;height:16px;flex:none}
+.report-items-l{display:flex;flex:1;flex-direction:column;min-width:0}
+.report-items-l > b{font-weight:500}
+.report-items-l > small{color:var(--muted);font-size:13px;line-height:1.35}
+/* o que está dentro dos Filtros fica para dentro: a linha ao lado, a letra e o ícone menores e em cinza; o título, maior */
+:is(#of-filters,#report-filters) > .grouping-l{font-size:17px}
+#filters,#report-filters-body{margin:0 0 4px 8px;padding-left:16px;border-left:2px solid var(--line);color:var(--ink-2);font-size:14px}
+#filters h3{font-size:14px;color:var(--muted)}
+:is(#filters,#report-filters-body) :is(h3,.report-items) svg{width:16px;height:16px;stroke:var(--muted)}
 .report-header{display:flex;gap:14px;align-items:center;border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:var(--r-card);padding:14px 16px;margin:0 0 14px;background:var(--surface)}
 .report-ic svg{width:48px;height:48px;color:var(--ink);display:block}
 .report-app{margin:0;font-weight:700;font-size:15px}

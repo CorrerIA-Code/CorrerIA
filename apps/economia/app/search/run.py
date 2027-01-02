@@ -17,21 +17,22 @@ from stores import find, home_mark, house_stores, map as map_mod, region, site_a
 NEEDS_FIXING = ("Falta uma IA", "não tem acesso", "não tem permissão", "assistente de conversa")  # o que não melhora na próxima categoria
 
 
-def fetch(alone=False):
-    """alone: a que ninguém pediu. Ela não usa a IA nem o que tem limite no mês (o SerpApi)."""
+def fetch(alone=False, only=None):
+    """alone: a que ninguém pediu. Ela não usa a IA nem o que tem limite no mês (o SerpApi). only: só estes tipos de loja, os que não responderam na última."""
     cfg = config.raw_config()
     if alone:
         cfg = dict(cfg, _sozinha=True)
-    cats = [c for c in (cfg.get("categorias") or list(settings.CATEGORIES)) if c in settings.CATEGORIES]
+    cats = [c for c in (cfg.get("categorias") or list(settings.CATEGORIES)) if c in settings.CATEGORIES and (only is None or c in only)]
     my_own = state.SEARCH.get("vez")  # A vez desta busca (a que passou do tempo não solta a da seguinte)
-    state.SEARCH.update({"rodando": True, "erro": None, "avisos": [], "atual": 0, "total": len(cats), "etapa": None, "chamadas_ia": None})
+    state.SEARCH.update({"rodando": True, "erro": None, "avisos": [], "atual": 0, "total": len(cats), "etapa": None, "chamadas_ia": None, "falhou": [], "em_dia": []})
     right = False
     try:
         if not cfg.get("cep"):
             raise settings.SearchError("Salve o CEP em Configurações › Casa antes de buscar.")
         if search_prompts.no_place_to_fetch(cfg):
             raise settings.SearchError(search_prompts.NO_ONLINE_STORE)
-        FullSearch(cfg, cats).run()
+        search = FullSearch(cfg, cats)
+        search.run() if only is None else search.only_these()
         right = True
     except settings.SearchError as e:
         state.SEARCH["erro"] = str(e)
@@ -51,6 +52,11 @@ def fetch(alone=False):
                 price_drop.notify_what_dropped()
             except Exception as e:  # noqa: BLE001  (o aviso nunca atrapalha a busca)
                 settings.log(f"Aviso do que baixou de preço: {e}")
+
+
+def _own_words(error):
+    """O que o EconomIA diz da falha, sem a resposta da IA, que às vezes vem em inglês."""
+    return error.split(" Resposta dela:", 1)[0]
 
 
 def _without_stopping(what, fn, *args, default=None):
@@ -73,7 +79,7 @@ class FullSearch:
             self.previous = data_files.read_json(settings.OFFERS, {}) or {}
         self.old = {c.get("id"): c for c in (self.previous.get("categorias") or []) if isinstance(c, dict)}
         self.had = any(isinstance(i, dict) and i.get("precos") for i in self.previous.get("lista") or [])
-        self.new_list, self.partials, self.failures = [], [], []
+        self.new_list, self.partials, self.failures, self.silent_kinds = [], [], [], {}
         self.report = {"categorias": {}, "sem_preco": [], "falhas": []}
         self.brought = False  # alguma etapa trouxe algo
         self.web_works = None  # O teste rápido da busca na web, uma vez só, quando a IA diz que não buscou
@@ -93,6 +99,22 @@ class FullSearch:
         self.flyers_of_added_stores()
         self.flyers_found_on_the_way()
         self.writes(*self.asks_what_is_missing())
+
+    def only_these(self):
+        """Só os tipos de loja que não responderam: a IA pergunta por eles, e o que veio entra no resultado que já está guardado."""
+        self.already, self.map_data, self.sites_brought = {}, {}, False
+        if not self.with_ai:
+            raise settings.SearchError("Com o Usar IA desligado, não há o que perguntar de novo.")
+        self.asks_each_category()
+        if not self.brought:
+            raise settings.SearchError("Não responderam de novo. Os preços de antes continuam.")
+        state.SEARCH["chamadas_ia"] = usage._local_usage.calls
+        self.says_who_failed()
+
+    def says_who_failed(self):
+        """Quem não respondeu e o que está em dia, para a tela dizer e oferecer o Buscar só essas."""
+        named = [{"id": c, "nome": settings.CATEGORIES[c]["nome"], "motivo": self.silent_kinds.get(c, "")} for c in self.cats]
+        state.SEARCH.update(falhou=[k for k in named if k["motivo"]], em_dia=[k for k in named if not k["motivo"]])
 
     def saves(self, result, **more):
         """O que esta etapa trouxe já vai para a tela e para o disco; o fim da busca regrava tudo arrumado."""
@@ -159,6 +181,7 @@ class FullSearch:
 
     def keeps_old(self, cat_id, error):
         self.failures.append(f"{settings.CATEGORIES[cat_id]['nome']}: {error}")
+        self.silent_kinds[cat_id] = _own_words(error)
         self.report["categorias"][cat_id] = {"ok": False, "erro": error[:200]}
         if cat_id in self.old:
             self.new_list.append(self.old[cat_id])
@@ -290,7 +313,7 @@ class FullSearch:
         if not self.brought:
             if silent_stores.SILENT_STORES and self.failures:
                 raise settings.SearchError("As lojas e a IA não responderam. " + ("Os preços de antes continuam." if self.had else "Tente de novo."))
-            raise settings.SearchError(self.failures[0] if self.failures else "A busca não trouxe resultados.")
+            raise settings.SearchError(_own_words(self.failures[0]) if self.failures else "A busca não trouxe resultados.")
         to_buy = restock.left_to_buy(self.cfg)
         still_missing = [n for n in shopping_list.list_names(self.cfg) if n not in item_list and text.norm(n) in to_buy]
         if still_missing and options.option("itens_sem_preco", self.cfg):
@@ -325,8 +348,9 @@ class FullSearch:
             results.save_similar_items(offer_items)
             data_files.write_json(settings.OFFERS, {"versao": 2, "gerado_em": dates.now(), "origem": "ia_home_assistant", "lista": offer_items, "categorias": self.new_list, "relatorio": report,
                                                   home_mark.MARK: home_mark.mark_of(self.cfg)})
-        failed = ["Algumas buscas falharam e mantive o resultado anterior: " + " | ".join(self.failures)] if self.failures else []
-        state.SEARCH["avisos"] = failed + silent_stores._silent_notice(self.had) + turns.notice() + left_out + self.map_notice
+        self.says_who_failed()
+        unread = [_own_words(f) for f in self.failures if f.startswith("Encarte de ")]
+        state.SEARCH["avisos"] = unread + silent_stores._silent_notice(self.had) + turns.notice() + left_out + self.map_notice
         settings.log(f"busca concluída com {usage._local_usage.calls} chamada(s) de IA" + (f"; sem preço: {', '.join(report['sem_preco'])}" if report["sem_preco"] else ""))
 
 

@@ -1699,6 +1699,9 @@
     "inventaria",
     "economia",
     "odisseia"
+   ],
+   "own-keyboard.js": [
+    "economia"
    ]
   },
   "web/parts": {

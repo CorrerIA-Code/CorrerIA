@@ -335,7 +335,8 @@ CORRERIA_TOOLS = [
     {"nome": "buscar_agora", "titulo": "Buscar preços agora", "grava": True, "apaga": False,
      "descricao": "Começa a busca de ofertas e de preços da lista, como o Buscar da tela; leva alguns minutos e roda sozinha. Com "
                   "itens (até 8, da lista), busca só esses. O resultado vem depois em economia_lista e economia_preco.",
-     "entrada": schema._obj({"itens": {"type": "array", "items": {"type": "string"}, "maxItems": 8, "description": "Só estes itens da lista (opcional)."}})},
+     "entrada": schema._obj({"itens": {"type": "array", "items": {"type": "string"}, "maxItems": 8, "description": "Só estes itens da lista (opcional)."},
+                      "tipos": {"type": "array", "items": {"type": "string", "enum": ["farmacias", "mercados", "petshops", "online"]}, "description": "Só estes tipos de loja, quando alguns não responderam na última busca."}})},
     # O que o manual (o DOCS.md) diz, sem IA
     {"nome": "como_usar", "titulo": "Como usar o EconomIA", "grava": False, "apaga": False, "descricao": schema.MANUAL.description(),
      "entrada": schema._obj({"pergunta": {"type": "string", "description": "O que a pessoa quer fazer, nas palavras dela."}}, ["pergunta"])},

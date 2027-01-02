@@ -43,8 +43,8 @@ function renderAbout(){
     class="sb-txt">${ABOUT_WHY}</p></section><section
     class="panel" id="os-apps" aria-labelledby="h-apps">${aboutHdr('h-apps', 'layers', 'Os módulos')}${
     aboutApps()}</section>${
-    externalLink(problemUrl(), html`${svgOver('fora')}Relatar problema`, 'ghost big sb-report')}${
-    externalLink(GITHUB, html`${svgOver('fora')}Meu GitHub`, 'btn sb-github')}`, $('mp-sobre'));
+    html`<div class="row-form sb-links">${externalLink(problemUrl(), html`${svgOver('fora')}Relatar problema`, 'ghost big sb-report')}${
+    externalLink(GITHUB, html`${svgOver('fora')}Meu GitHub`, 'btn sb-github')}</div>`}`, $('mp-sobre'));
 }
 renderAbout();
 /* Embaixo do cartão CorrerIA Code, o que o CHANGELOG.md diz da versão que está rodando (GET /api/novidades, o release_notes.py) e, em Versões

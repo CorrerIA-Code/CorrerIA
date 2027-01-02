@@ -136,3 +136,24 @@
 .real-day{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:14px}
 .real-day > .field{width:72px;text-align:right}
 #real-days small{display:block;color:var(--muted);font-size:13px;font-weight:400}
+
+/* o que a última busca não conseguiu */
+.search-notice{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:4px 10px;align-items:start;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.search-notice > .ra-ic{width:20px;height:20px;margin-top:2px;stroke:var(--warn)}
+.search-msg.err .search-notice > .ra-ic{stroke:var(--deal)}
+.search-notice b{font-weight:600}
+.search-notice p,.notice-list{margin:4px 0 0;color:var(--ink-2);font-size:14px;line-height:1.45}
+.notice-list{padding-left:18px}
+.notice-x{display:grid;place-items:center;width:40px;height:40px;margin:-8px -8px 0 0;border:0;background:none;color:var(--muted);cursor:pointer}
+.notice-x svg{width:20px;height:20px}
+.search-notice > .ghost{grid-column:1/-1;margin-top:8px}
+
+/* Conversa no monitor: a tela encolhe e ela fica ao lado, sem tapar os preços nem os botões do alto */
+@media (min-width:1600px){body:has(#chat:not([hidden])) .wrap{margin-right:var(--chat-w,440px)}body:has(#chat:not([hidden])) #chat-backdrop{display:none}}
+.sb-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%}
+.sb-links > *{width:100%;min-width:0;margin:0}
+@media (min-width:1000px){
+  .sb-links{display:flex;justify-content:flex-end}
+  .sb-links > *{width:280px}
+  .window.is-small{width:440px}
+}

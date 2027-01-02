@@ -1,4 +1,5 @@
 /* Pedir e acompanhar a busca de preços. */
+import { whoFailedTxt, showSearchNotice } from "../screens/search-notice.js";
 import { setScreens } from "../components/other-app.js";
 import { setLastPaid } from "../helpers/last-paid.js";
 import { renderUsage, setUSAGE } from "../components/ai-usage.js";
@@ -15,7 +16,7 @@ import { COMPARING, renderDeals, setCOMPARING } from "../screens/offers.js";
 import { loadsRoutes } from "../screens/route.js";
 import { renderSync } from "../screens/settings-house.js";
 import * as icons from "../shared/icon-set.js";
-import { draw, html, live, nothing } from "../shared/lit.js";
+import { draw, html, nothing } from "../shared/lit.js";
 import { toast, toastAlone, errorMsg, getJson, sendJson } from "./server.js";
 var SEARCHING = false, searchT = null;
 
@@ -84,26 +85,9 @@ export function showSearch(st, initial){
     return;
   }
   searchButton(false, 'Buscar');
-  if (!initial && (st.erro || st.terminou_em) && ui.view !== 'ofertas') toast(st.erro ? st.erro : arr(st.avisos).length ? st.avisos[0] : 'Busca concluída');
-  if (st.erro){
-    m.hidden = false; m.className = 'search-msg err';
-    draw(html`<div class="route-notice ra-line ra-err">${drawIcon(icons.CIRCLE_ALERT, 'ra-ic')}<span
-      class="ra-t">${st.erro}</span></div
-      >`, m);
-  }
-  // Terminou sem nada a dizer, a caixa some (os preços novos já dizem que acabou); só os avisos ficam. Um aviso só aparece inteiro, sem
-  // precisar abrir a caixa
-  else if (!initial && st.terminou_em && arr(st.avisos).length){
-    var avs = arr(st.avisos);
-    m.hidden = false; m.className = 'search-msg ok';
-    draw(avs.length === 1 ? html`<div class="route-notice ra-line">${drawIcon(icons.CIRCLE_ALERT, 'ra-ic')}<span class="ra-t">${avs[0]}</span></div>`
-      : html`<details class="route-notice" ?open=${live(false)}><summary>${drawIcon(icons.CIRCLE_ALERT, 'ra-ic')}<span
-      class="ra-t">Avisos da busca</span><span
-      class="ra-n num">${avs.length}${avs.length === 1 ? ' aviso' : ' avisos'}</span>${drawIcon(icons.CHEVRON_DOWN, 'ra-ch')}</summary
-      ><ul class="route-notice-list">${
-      avs.map(function(a){ return html`<li>${a}</li>`; })}</ul
-      ></details>`, m);
-  }
+  if (!initial && (st.erro || st.terminou_em) && ui.view !== 'ofertas') toast(st.erro ? st.erro : arr(st.falhou).length ? whoFailedTxt(st).title : arr(st.avisos).length ? st.avisos[0] : 'Busca concluída');
+  // Terminou sem nada a dizer, a caixa some (os preços novos já dizem que acabou)
+  if (st.erro || !initial && st.terminou_em) showSearchNotice(st);
   else { m.hidden = true; draw(nothing, m); }
 }
 export function followSearch(initial){

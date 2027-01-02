@@ -16,7 +16,7 @@ SOURCE = os.path.join(ROOT, "page", "painel.html")
 # os arquivos iguais aos dos outros apps, ao lado da fonte; no add-on, vão embutidos: as caixas de seleção no visual do
 # app (select-sheet.js), os campos de texto que guardam o tamanho (text-areas.js, 1.19.0) e o fundo e os cartões do tema do
 # Home Assistant (ha-theme.js, 1.42.0); o gs1.js lê o código novo das embalagens
-EQUALS = ("select-sheet.js", "ha-theme.js", "text-areas.js", "accessibility.js", "keyboard-keys.js", "fold-all.js", "new-tab.js", "site-apps.js", "open-path.js", "no-clipping.js", "steady-title.js", "gs1.js")  # keyboard-keys.js: o Tab e as setas no computador
+EQUALS = ("select-sheet.js", "ha-theme.js", "text-areas.js", "accessibility.js", "keyboard-keys.js", "own-keyboard.js", "fold-all.js", "new-tab.js", "site-apps.js", "open-path.js", "no-clipping.js", "steady-title.js", "gs1.js")  # keyboard-keys.js: o Tab e as setas no computador
 DESTINATION = os.path.join(ROOT, "app", "www", "index.html")
 
 HEADER = """<!doctype html>

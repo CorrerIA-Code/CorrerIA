@@ -11,7 +11,7 @@ A aba **Ofertas** traz as promoções e os cupons das lojas que você acompanha.
 
 Os vencidos ficam em **Vencidos (N)**. Num marketplace, quando o preço veio da IA, o toque no nome procura o produto na busca de lá, porque o link que a IA dá muitas vezes não existe.
 
-A busca é guardada por etapa. Se a cota da IA acabar no meio, ou o EconomIA reiniciar, o que já veio fica na tela, e o aviso diz o que faltou.
+A busca é guardada por etapa. Se a cota da IA acabar no meio, ou o EconomIA reiniciar, o que já veio fica na tela. O aviso diz quem não respondeu e o que está em dia, com **Buscar só essas**, e o **X** tira o aviso.
 
 ### Escolher a marca
 

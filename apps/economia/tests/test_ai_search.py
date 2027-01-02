@@ -73,7 +73,7 @@ class Search(Scenario):
         self.assertIn("Farmácia Bem Estar (Rua das Flores, 100), 0,5 km", self.moments[1]["prompt"], "o mapa vai no pedido")
         self.assertIn("1) Dipirona 500 mg", self.moments[2]["prompt"], "só o item que ficou sem preço")
         self.assertNotIn("Coxinha", self.moments[2]["prompt"])
-        self.assertEqual(B["avisos"], ["Algumas buscas falharam e mantive o resultado anterior: Farmácias: A IA não respondeu. Tente de novo."])
+        self.assertEqual((B["avisos"], [(c["id"], c["motivo"]) for c in B["falhou"]], [c["id"] for c in B["em_dia"]]), ([], [("farmacias", "A IA não respondeu. Tente de novo.")], ["mercados"]))
         of = S.read_json(S.OFFERS)
         item_list = {i["produto"]: i for i in of["lista"]}
         cox = item_list["Coxinha da asa"]
@@ -127,7 +127,7 @@ class Search(Scenario):
         ha.ai_answers(("Pesquisar preços", "de supermercados, hipermercados"), Err(429, "quota"))
         S.fetch()
         self.assertIsNone(S.SEARCH["erro"], "os sites das lojas tinham trazido preço: ele fica")
-        self.assertIn("Mercados: A IA chegou ao limite de uso por agora. Tente de novo mais tarde.", S.SEARCH["avisos"][0])
+        self.assertEqual([(c["nome"], c["motivo"]) for c in S.SEARCH["falhou"]][:1], [("Mercados", "A IA chegou ao limite de uso por agora. Tente de novo mais tarde.")])
         self.assertEqual([c["task_name"] for c in ha.ai_calls], ["EconomIA: Pesquisar preços da lista na internet"] * 2, "farmácias nem chega a ser perguntada")
         self.assertIn("merc-x", [r["id"] for c in S.read_json(S.OFFERS)["categorias"] for r in c["redes"]], "o resultado anterior fica")
         self.assertFalse(S.SEARCH["rodando"])
@@ -158,7 +158,7 @@ class Search(Scenario):
         # Com a busca funcionando, pergunta de novo uma vez; sem resposta outra vez, fica o resultado anterior
         self.assertEqual([c["task_name"] for c in ha.ai_calls if c["task_name"] != "EconomIA: Pesquisar de novo os itens sem preço"],
                          ["EconomIA: Pesquisar preços da lista na internet", "EconomIA: Testar a IA", "EconomIA: Pesquisar preços da lista na internet", "EconomIA: Pesquisar preços da lista na internet"])
-        self.assertIn("Mercados: a IA não trouxe nada da busca na web desta vez", " ".join(S.SEARCH["avisos"]))
+        self.assertIn("a IA não trouxe nada da busca na web desta vez", next(c["motivo"] for c in S.SEARCH["falhou"] if c["nome"] == "Mercados"))
 
     def test_ia_diz_que_nao_buscou_e_na_segunda_traz(self):
         """A segunda pergunta trouxe as ofertas: a categoria entra normalmente, sem aviso."""
@@ -222,7 +222,7 @@ class Search(Scenario):
         self.config(categorias=["mercados"], lista=ITEM_LIST)
         ha.ai_answers(("Pesquisar preços", "de supermercados, hipermercados"), Err(500, "boom"))
         S.fetch()
-        self.assertEqual(S.SEARCH["erro"], "Mercados: A IA recusou o pedido. Resposta dela: «boom».")
+        self.assertEqual(S.SEARCH["erro"], "Mercados: A IA recusou o pedido.", "sem repetir a resposta da IA, que às vezes vem em inglês")
         self.assertIsNone(S.read_json(S.OFFERS), "nada gravado")
 
 
@@ -361,7 +361,7 @@ class StoresDown(Scenario):
         self.stores.catalog["giassi"] = [prod("Café Pilão Tradicional 500g", 17.90, "Mercearia/Café")]
         S.fetch()
         self.assertIsNone(S.SEARCH["erro"])
-        self.assertEqual(S.SEARCH["avisos"], ["Algumas buscas falharam e mantive o resultado anterior: Mercados: A IA recusou o pedido. Resposta dela: «boom»."])
+        self.assertEqual((S.SEARCH["avisos"], [(c["nome"], c["motivo"]) for c in S.SEARCH["falhou"]]), ([], [("Mercados", "A IA recusou o pedido.")]))
         self.assertEqual(self.price_values(), {"Café Pilão 500 g": {"merc-giassi": 17.9, "merc-angeloni": 18.5}, "Leite integral 1 L": {"merc-mercado-mar": 5.1}},
                          "o do Mercado Mar fica; o leite que o Giassi não tem mais sai")
 
@@ -463,7 +463,7 @@ class SiteFlyer(Scenario):
         ha.ai_answers(("Pesquisar preços", "de supermercados, hipermercados"), resp)
         ha.ai_answers("Ler os encartes", {"validade": "2020-01-31", "ofertas": [{"produto": "Café", "preco": 9}]})
         S.fetch()
-        self.assertEqual(S.SEARCH["avisos"], ["Algumas buscas falharam e mantive o resultado anterior: Encarte de Mercado do Bairro: "
+        self.assertEqual(S.SEARCH["avisos"], ["Encarte de Mercado do Bairro: "
                                              "o encarte do site é antigo: venceu em 31/01/2020"])
         self.assertEqual([c["task_name"] for c in ha.ai_calls], ["EconomIA: Pesquisar preços da lista na internet", "EconomIA: Ler os encartes das lojas"],
                          "automático desligado: o Mercado Mar Encarte não é lido")
@@ -783,7 +783,7 @@ class SearchEdges(Scenario):
                                                     {"ofertas": [{"produto": "Café Pilão Tradicional 500 g", "preco": 15.9}], "lista": []}, cfg)
         S.fetch()
         self.assertIsNone(S.SEARCH["erro"], "o encarte salva a busca")
-        self.assertTrue(S.SEARCH["avisos"][0].startswith("Algumas buscas falharam e mantive o resultado anterior: Mercados:"))
+        self.assertEqual([c["nome"] for c in S.SEARCH["falhou"]], ["Mercados"])
         of = S.read_json(S.OFFERS)
         self.assertEqual([r["nome"] for r in of["categorias"][0]["redes"]], ["Mercado do Bairro"])
         self.assertEqual(S.total_value(of["lista"][0]["precos"]["merc-mercado-do-bairro"]), 15.9)

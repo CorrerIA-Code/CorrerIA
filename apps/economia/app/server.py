@@ -1042,7 +1042,8 @@ class Panel(Request):
         # Nada é recusado; o que não começa agora entra na fila (veja request_search)
         if target is queue.search_items:
             return self.submit(202, {"ok": True, "itens": queue.request_search("itens", args[0])})
-        self.submit(202, {"ok": True, "fila": queue.request_search("comparar" if target is compare.compare_offer else "tudo", args[0] if args else None) == "fila"})
+        when = queue.request_search("comparar", args[0]) if target is compare.compare_offer else queue.request_all((self._body(optional=True) or {}).get("tipos"))
+        self.submit(202, {"ok": True, "fila": when == "fila"})
         return None
 
 

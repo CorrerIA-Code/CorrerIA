@@ -3,7 +3,6 @@ import { renderExpenseOp } from "./expense-option.js";
 import { renderAway } from "./away.js";
 import { lookAhead } from "../helpers/next-trip.js";
 import { restockUpcoming, RESTOCK_KEPT, restockSources, consOf, postponedTo, repFromName } from "../helpers/restock-days.js";
-import { listsOfKey, purchaseList } from "./route-prep.js";
 import { forNow, wantsNow } from "../helpers/item-wait.js";
 import { offlineQueue } from "../core/offline-queue.js";
 import { restockDays } from "../helpers/due-dates.js";
@@ -16,13 +15,13 @@ import { toast, getJson } from "../api/server.js";
 import { DUE_DATES, enableDueDate, renderDueDate } from "../components/custom-field.js";
 import { IC_PICK, drawIcon } from "../components/icons.js";
 import { renderAccount } from "../components/nav.js";
-import { enterSel, changeList, removeFromList } from "../components/selection.js";
+import { enterSel, changeList } from "../components/selection.js";
 import { bIc } from "../components/title-icons.js";
 import { openDialog, afterWindow, closeDialog } from "../components/window.js";
 import { arr, brl, $ } from "../core/boot.js";
 import { save } from "../core/save.js";
-import { D, G, MODE, NONE_OF_THEM, state } from "../core/state.js";
-import { brDate, daysUntil, todayISO, norm, utc, joinWithAnd } from "../helpers/format.js";
+import { D, G, MODE, state } from "../core/state.js";
+import { brDate, daysUntil, todayISO, norm, utc, joinWithAnd, total } from "../helpers/format.js";
 import { isEnding, restockEnd } from "../helpers/running-out.js";
 import { draw, asText, html, doMerge, nothing } from "../shared/lit.js";
 import { CMP } from "./compare.js";
@@ -101,9 +100,14 @@ function durationDays(it, r){
   var c = consOf(it.produto), k = norm(it.produto), rep = state.reposicao.filter(function(x){ return norm(x.nome) === k; })[0];
   return c && /^\d{4}-\d{2}-\d{2}$/.test(String(c.dura_ate || '')) ? daysUntil(c.dura_ate) : rep ? daysUntil(restockUpcoming(rep)) : r && r.dias != null ? r.dias : null;
 }
+// os itens esperam em Para mais tarde e voltam à lista sozinhos nesse dia
+export function leavesUntil(items, day){
+  items.forEach(function(it){ delete it.falta; it.a_partir = day; });
+  return (items.length === 1 ? '1 item volta' : items.length + ' itens voltam') + ' à lista em ' + brDate(day);
+}
 export function openLater(){
   var l = ITINERARY && ITINERARY.limite; if (!l) return;
-  var itemList = purchaseList(), outside = [], cent = function(v){ return Math.round(v * 100) / 100; };
+  var back = total(l.ate, 1), outside = [], cent = function(v){ return Math.round(v * 100) / 100; };
   var weight = function(x){ return x.d == null ? 0 : x.d > 0 ? 1 : -1; };
   var its = l.itens.map(function(z){ return {it:z.x.it, v:cent(z.v), q:z.x.n, d:durationDays(z.x.it, z.x.r)}; })
     .sort(function(a, b){ return weight(b) - weight(a) || (weight(a) ? b.d - a.d : 0) || b.v - a.v; });
@@ -120,8 +124,8 @@ export function openLater(){
   openDialog('Deixar para depois', '', html`<div class="purchase-list" id="purchase-list" role="group" aria-label="Itens da lista">${its.map(function(x, i){
     return html`<button type="button" class="purchase-l" role="checkbox" aria-checked="false" data-dep="${i}"><span class="sel-brand" aria-hidden="true">${CHECK}</span><span class="purchase-t"><b>${x.it.produto}</b>${
       x.q > 1 ? html`<small class="num">${x.q} unidades</small>` : ''}${x.d == null ? '' : html`<small class="r-tip">${x.d > 0 ? 'Dura mais ' + x.d + (x.d === 1 ? ' dia' : ' dias') : 'Já acabou'}</small>`}</span
-      ><span class="purchase-v num">${brl.format(x.v)}</span></button>`; })}</div><div
-    class="row-form window-actions purchase-footer"><p class="purchase-tot num" id="purchase-tot" aria-live="polite"></p><button type="button" class="btn" id="dep-end">${bIc('check')}Tirar da lista</button></div>`, function(e){
+      ><span class="purchase-v num">${brl.format(x.v)}</span></button>`; })}</div><p class="hint">Os marcados voltam à lista em ${brDate(back)}, quando o limite do mês recomeça.</p><div
+    class="row-form window-actions purchase-footer"><p class="purchase-tot num" id="purchase-tot" aria-live="polite"></p><button type="button" class="btn" id="dep-end">${bIc('check')}Deixar para ${brDate(back)}</button></div>`, function(e){
     var b = e.target.closest('[data-dep]');
     if (b){
       var i = Number(b.dataset.dep), j = outside.indexOf(i);
@@ -130,7 +134,7 @@ export function openLater(){
     }
     if (!e.target.closest('#dep-end') || !outside.length) return;
     var theyLeave = outside.map(function(n){ return its[n].it; });
-    closeDialog(); afterWindow(function(){ changeList(function(){ (listsOfKey(itemList).length ? listsOfKey(itemList) : ['']).forEach(function(l){ removeFromList(theyLeave.filter(function(x){ return state.lista.indexOf(x) >= 0; }), l === NONE_OF_THEM ? '' : l); }); return (theyLeave.length === 1 ? '1 item saiu' : theyLeave.length + ' itens saíram') + ' da lista'; }); renderItinerary(); });
+    closeDialog(); afterWindow(function(){ changeList(function(){ return leavesUntil(theyLeave, back); }); renderItinerary(); });
   });
   document.querySelector('#window .window').classList.add('purchase');
   draw(drawIcon(IC_PICK.relogio), $('window-ic'));

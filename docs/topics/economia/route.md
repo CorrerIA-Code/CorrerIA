@@ -79,7 +79,7 @@ Numa parada numa loja com busca direta no site: o EconomIA põe os itens no carr
 
 Ligue **Limite do mercado** em **Mais › Configurações › Opções › Lista de compras** (desligado de início). Embaixo do total aparece quanto sobra do **Limite por mês** da categoria no GerencIA e quanto esta lista dá. A categoria com nome de mercado já vem marcada; troque em **Categoria do GerencIA**.
 
-Contam os itens das paradas em mercado e os do online que não são de farmácia nem de pet shop. Se passa do limite, **Deixar para depois** mostra primeiro o que dura mais: marque e toque em **Tirar da lista**. Num pedido online, o frete só sai da conta com o último item dele. A compra entra na conta quando o gasto for lançado no GerencIA.
+Contam os itens das paradas em mercado e os do online que não são de farmácia nem de pet shop. Se passa do limite, **Deixar para depois** mostra primeiro o que dura mais: marque, e os marcados esperam em **Para mais tarde** e voltam à lista sozinhos no dia em que o limite recomeça. Num pedido online, o frete só sai da conta com o último item dele. A compra entra na conta quando o gasto for lançado no GerencIA.
 
 ### A compra vira gasto no GerencIA
 

@@ -1,4 +1,5 @@
 /* As janelas: abrir, desenhar, fechar e perguntar se salva. */
+import { fitsSmall } from "./small-window.js";
 import { byName } from "../helpers/find-item.js";
 import { byBlocked, inCurrentList, listsOn } from "../helpers/lists.js";
 import { openRefuel } from "../screens/refuel-form.js";
@@ -120,7 +121,7 @@ export function openAdd(noFocus){
   if (!noFocus) $('new-item').focus({preventScroll:true});
 }
 // o keyed: a mesma janela só se atualiza; outra, mesmo aberta por cima dela, nasce de novo
-export function dialogBody(content){ if (DLG) draw(keyed(DLG, content), $('window-body')); }
+export function dialogBody(content){ if (!DLG) return; draw(keyed(DLG, content), $('window-body')); fitsSmall($('window-body')); }
 export function closeDialog(viaGoBack){
   if (!DLG) return;
   var after = DLG.aoFechar; DLG = null; var didRemove = after ? after() === true : false;  // true: o aoFechar já cuidou do histórico
