@@ -354,7 +354,7 @@ def testa_marketplace(cfg, mid, name, memo):
         else:
             st["passos"].append("O AliExpress tem API de afiliados, que dá preço sem IA: ligue em Mais › Configurações › Integrações › Mais fontes de preço.")
     if mid in serpapi.SERPAPI_STORES:  # com a chave do SerpApi, os preços vêm por ele
-        src, is_enabled, findings = serpapi.SERPAPI_STORES[mid]
+        store, article, is_enabled, findings = serpapi.SERPAPI_STORES[mid]
         if is_enabled(cfg):
             try:
                 xs = list(findings(cfg, search_term))
@@ -369,7 +369,7 @@ def testa_marketplace(cfg, mid, name, memo):
             if xs is not None:
                 st["passos"].append("✗ O SerpApi não trouxe produtos no teste.")
         elif not serpapi.serpapi_key():
-            st["passos"].append(f"O SerpApi traz os preços {src} sem IA: ligue em Mais › Configurações › Integrações › Mais fontes de preço.")
+            st["passos"].append(f"O SerpApi traz os preços d{article} {store} sem IA: ligue em Mais › Configurações › Integrações › Mais fontes de preço.")
     o, blocked = store_list.MKT_SITES.get(mid), False
     if o:
         st["site"] = o.split("://", 1)[-1].replace("www.", "")

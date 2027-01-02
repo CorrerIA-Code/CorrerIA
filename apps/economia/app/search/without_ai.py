@@ -1,4 +1,5 @@
 """O que se acha sem gastar IA."""
+from functools import partial
 
 from flyers import instagram, weekly
 from integrations import aliexpress, serpapi, shopee
@@ -48,7 +49,7 @@ def _services(cfg, cats, items, already):
         came = _ask("serpapi shopping", "Google Shopping", serpapi.search_serpapi_shopping, cfg, cats, items, already=already)
         _join(already, came)
         yield "google_shopping", came
-    for key, name, on, fn in (("amazon", "Amazon", serpapi.serpapi_amazon_enabled, serpapi.search_serpapi_amazon), ("mercadolivre", "Mercado Livre", serpapi.serpapi_ml_enabled, serpapi.search_serpapi_ml),
+    for key, name, on, fn in (("amazon", "Amazon", serpapi.serpapi_amazon_enabled, partial(serpapi.search_serpapi_store, "amazon")), ("mercadolivre", "Mercado Livre", serpapi.serpapi_ml_enabled, partial(serpapi.search_serpapi_store, "mercadolivre")),
                               ("shopee", "Shopee", shopee.shopee_enabled, shopee.search_shopee), ("aliexpress", "AliExpress", aliexpress.aliexpress_enabled, aliexpress.search_aliexpress)):
         if online and on(cfg):
             came = _ask(f"serpapi {name}" if key in ("amazon", "mercadolivre") else key, name, fn, cfg, items)

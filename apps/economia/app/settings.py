@@ -68,6 +68,10 @@ class SearchError(Exception):
     refused_file = False  # com um arquivo junto, mandá-lo de novo com outra pergunta daria o mesmo erro: a Conversa não o leva na seguinte
 
 
+class StoreApiError(Exception):
+    """A consulta que a API de uma loja não respondeu ou recusou, com o porquê."""
+
+
 class FileError(SearchError):
     """A IA (ou o EconomIA, antes dela) não aceita o arquivo."""
     refused_file = True

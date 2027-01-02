@@ -141,7 +141,7 @@ class SerpApiTests(Scenario):
                           online={"marketplaces": ["mercadolivre", "amazon"], "assinaturas": ["prime"]})
         self.assertEqual(S.online_mkts(cfg), [], "a Amazon e o Mercado Livre saem da IA quando vêm pela API")
 
-        res = S.search_serpapi_amazon(cfg)
+        res = S.search_serpapi_store("amazon", cfg)
         self.assertEqual(len(res), 1)
         cat, partial = res[0]
         self.assertEqual(calls[0]["amazon_domain"], ["amazon.com.br"])
@@ -160,13 +160,13 @@ class SerpApiTests(Scenario):
         self.assertEqual(S.serpapi_status()["cota"]["restam"], 244)
 
         # segunda chamada usa o cache (não faz novo pedido HTTP)
-        S.search_serpapi_amazon(cfg)
+        S.search_serpapi_store("amazon", cfg)
         self.assertEqual(len(calls), 1)
 
         # desmarcada em Online não consulta
         cfg_off = self.config(categorias=["online"], lista=[{"produto": "Café Pilão 500 g"}],
                               online={"marketplaces": ["mercadolivre"]})
-        self.assertEqual(S.search_serpapi_amazon(cfg_off), [])
+        self.assertEqual(S.search_serpapi_store("amazon", cfg_off), [])
 
         # cache sem cache_key e corte do cache no limite
         S.serpapi_answers.MOST = 1
@@ -224,10 +224,10 @@ class SerpApiTests(Scenario):
         # erros durante a busca interrompem o laço sem travar
         S.serpapi.forget_answers()
         lj.route_list["/serpapi"] = lambda p: {"error": "Your account has run out of searches"}
-        self.assertEqual(S.search_serpapi_amazon(cfg), [])
+        self.assertEqual(S.search_serpapi_store("amazon", cfg), [])
         self.assertEqual(S.search_serpapi_shopping(cfg, ["online"]), [])
         lj.route_list["/serpapi"] = lambda p: {"error": "Erro pontual"}
-        self.assertEqual(S.search_serpapi_amazon(cfg), [])
+        self.assertEqual(S.search_serpapi_store("amazon", cfg), [])
         self.assertEqual(S.search_serpapi_shopping(cfg, ["online"]), [])
 
     def test_a_chave_recusada_no_meio_de_uma_busca(self):
@@ -236,13 +236,13 @@ class SerpApiTests(Scenario):
         S.write_secrets({"serpapi": {"key": "k"}})
         cfg = {"categorias": ["online"], "online": {"marketplaces": ["amazon"]}, "lista": [{"produto": COFFEE}]}
         lj.route_list["/serpapi"] = lambda p: {"error": "Invalid API key. Your API key should be here: https://exemplo"}
-        self.assertEqual(S.search_serpapi_amazon(cfg), [])
+        self.assertEqual(S.search_serpapi_store("amazon", cfg), [])
         self.assertEqual(S.serpapi_status()["recusada"], "O SerpApi recusou a chave. Confira em serpapi.com.")
         lj.route_list["/serpapi"] = lambda p: {"error": "Your account has run out of searches."}
-        S.search_serpapi_amazon(cfg)
+        S.search_serpapi_store("amazon", cfg)
         self.assertIn("recusada", S.serpapi_status(), "acabar o limite não diz nada da chave")
         lj.route_list["/serpapi"] = lambda p: {"organic_results": [{"asin": "B012345678", "title": "Café Pilão Tradicional 500g", "extracted_price": 21.0, "rating": 4.8}]}
-        self.assertEqual(len(S.search_serpapi_amazon(cfg)), 1)
+        self.assertEqual(len(S.search_serpapi_store("amazon", cfg)), 1)
         self.assertNotIn("recusada", S.serpapi_status())
 
     def test_as_cotas_com_a_chave_do_serpapi(self):
@@ -341,7 +341,7 @@ class MercadoLivreViaSerpApi(Scenario):
         self.assertFalse(S.serpapi_ml_enabled(self.cfg(mkts=["amazon"])), "desmarcado em Mais › Lojas › Online, não procura")
         S.write_secrets({})
         self.assertFalse(S.serpapi_ml_enabled(self.cfg()), "sem a chave")
-        self.assertEqual(S.search_serpapi_ml(self.cfg()), [])
+        self.assertEqual(S.search_serpapi_store("mercadolivre", self.cfg()), [])
         self.assertEqual(S.online_mkts(self.cfg()), ["Mercado Livre", "Amazon"], "sem a chave, a IA procura os dois")
 
     def test_precos_links_frete_e_ofertas(self):
@@ -358,7 +358,7 @@ class MercadoLivreViaSerpApi(Scenario):
         ]
         cfg = self.cfg()
         self.assertEqual(S.online_mkts(cfg), ["Amazon"], "o Mercado Livre sai da IA")
-        [(cat, partial)] = S.search_serpapi_ml(cfg)
+        [(cat, partial)] = S.search_serpapi_store("mercadolivre", cfg)
         q = self.requests[0]
         self.assertEqual((q["engine"], q["q"], q["filters"]), (["mercado_libre"], [COFFEE], ["ITEM_CONDITION:2230284"]), "só produto novo")
         self.assertNotIn("amazon_domain", q)
@@ -369,7 +369,7 @@ class MercadoLivreViaSerpApi(Scenario):
         [t] = ent["tamanhos"]
         self.assertEqual((t["quantidade"], t["preco"], t.get("carrinho")), (1.0, 36.9, True), "o grátis da primeira compra fica com «+ frete»")
         self.assertEqual([(o["preco_normal"], o["preco_oferta"]) for o in cat["ofertas"]], [(24.9, 19.9)])
-        S.search_serpapi_ml(cfg)
+        S.search_serpapi_store("mercadolivre", cfg)
         self.assertEqual(len(self.requests), 1, "a mesma consulta fica guardada por 12 horas")
 
     def test_o_link(self):
@@ -384,7 +384,7 @@ class MercadoLivreViaSerpApi(Scenario):
 
     def test_preco_em_outro_formato(self):
         self.ads = [announcement("Café Pilão Tradicional 500g", 1, price=18.5), dict(announcement("Café Pilão Tradicional 500g", 1), price={"raw": "R$ 17,40"})]
-        [(_, partial)] = self.S.search_serpapi_ml(self.cfg())
+        [(_, partial)] = self.S.search_serpapi_store("mercadolivre", self.cfg())
         self.assertEqual(partial[COFFEE]["precos"]["onli-mercado-livre"]["preco"], 17.4)
 
     def test_na_busca_vale_mais_que_o_google_shopping(self):
@@ -406,18 +406,18 @@ class MercadoLivreViaSerpApi(Scenario):
         S = self.S
         os.remove(S.ML_CONDITIONS.path)
         self.ads = [announcement("Café Pilão Tradicional 500g", 19.9)]
-        self.assertEqual(S.search_serpapi_ml(self.cfg()), [], "a resposta não diz o que é novo")
+        self.assertEqual(S.search_serpapi_store("mercadolivre", self.cfg()), [], "a resposta não diz o que é novo")
         self.assertEqual([p.get("filters") for p in self.requests], [None], "só a pergunta, e nenhuma busca misturada")
         self.assertIn(S.ML_NOT_SEPARATED, "\n".join(self.log))
         self.stores.route_list["/serpapi"] = lambda p: self.requests.append(p.query) or {"organic_results": self.ads, "filters": [{"id": "ITEM_CONDITION", "name": "Condição", "options": [
             {"name": "Novo", "value": "ITEM_CONDITION:777"}, {"name": "Usado", "value": "ITEM_CONDITION:888"}]}]}
         os.remove(S.ML_CONDITIONS.path)
-        [(_, partial)] = S.search_serpapi_ml(self.cfg())
+        [(_, partial)] = S.search_serpapi_store("mercadolivre", self.cfg())
         self.assertEqual((partial[COFFEE]["precos"]["onli-mercado-livre"]["preco"], self.requests[-1]["filters"]), (19.9, ["ITEM_CONDITION:777"]), "o código é o da resposta")
 
     def test_um_erro_nao_para_a_busca_das_outras(self):
         S = self.S
-        S.search_serpapi_ml = lambda cfg, items=None: 1 / 0
+        S.search_serpapi_store = lambda mkt, cfg, items=None: 1 / 0
         res, rel, already = S.search_scripts(self.cfg(), ["online"], read_flyers=False)
         self.assertEqual((res, rel.get("mercadolivre"), already.get("online")), ([], None, None))
         self.assertIn("serpapi Mercado Livre", "\n".join(self.log))
