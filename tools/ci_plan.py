@@ -102,7 +102,7 @@ def folder(name):
 def every_screen(apps, browsers):
     """Todos os visuais destes apps nestes navegadores, que são mais lentos do que o Chromium: o dobro de máquinas. Com o ONLY (o «only» do
     tests.yml), só os que ele diz, numa máquina: os do tests/e2e ou, com test_ na frente, os do tests/."""
-    out, names = [], os.environ.get("ONLY", "").split()
+    out, names = [], re.findall(r"[\w-]+", os.environ.get("ONLY", ""))
     for a in apps:
         kinds = [("visual", 2 * VISUAL.get(a, 0) or 1, f"python tools/test.py {a} visual")] if a != "correria" else []  # o dele é um arquivo do tests/
         if a in SCREENS:
