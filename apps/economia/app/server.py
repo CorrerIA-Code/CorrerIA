@@ -183,6 +183,10 @@ class Panel(Request):
             return None
         return datum
 
+    def _param(self, name, default=""):
+        """O que o endereço do pedido traz com este nome."""
+        return (urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query).get(name) or [default])[0]
+
     def _tools(self):
         """O CorrerIA, de outro contêiner do Home Assistant, com a chave de share/economia/correria.json (sem a IA daqui)."""
         if config.data_did_not_open() and correria.correria_authorized(self.headers):  # O erro, não uma lista vazia
@@ -196,8 +200,6 @@ class Panel(Request):
         datum = self._body(limit=60 * 1024 * 1024)  # Com a foto de ler_arquivo (até 6 fotos de 6 MB, em base64)
         if datum is None:
             return None
-        if not isinstance(datum, dict):
-            return self.submit(400, {"erro": "Mande {nome, argumentos}."})
         name = str(datum.get("nome") or "")
         if name not in assistant_run.TOOL_IMPL:
             return self.submit(404, {"erro": f"Ferramenta desconhecida: {name[:40]}. Vale: " + ", ".join(assistant_run.TOOL_IMPL) + "."})
@@ -229,15 +231,13 @@ class Panel(Request):
         if app == "InventarIA":  # Os consumíveis podem ter mudado agora mesmo (um criado, um com outro nome ou, no Juntar, com os
             inventory.consumiveis_inventaria()  # nomes de dois): lidos antes de responder
         if self.command == "GET":
-            name = " ".join((urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query).get("nome") or [""])[0].split())[:NAME]
+            name = " ".join(self._param("nome").split())[:NAME]
             if len(text.norm(name)) < 2:
                 return self.submit(400, {"erro": "Mande nome."})
             return self.submit(200, purchases.purchases_of(name, app=app))
         datum = self._body()
         if datum is None:
             return None
-        if not isinstance(datum, dict):
-            return self.submit(400, {"erro": "Mande {nome, acao}."})
         try:
             return self.submit(200, purchases.shopping_do(datum, app))
         except schema.ToolError as e:
@@ -260,8 +260,6 @@ class Panel(Request):
         datum = self._body()
         if datum is None:
             return None
-        if not isinstance(datum, dict):
-            return self.submit(400, {"erro": "Mande {local}."})
         try:
             return self.submit(200, google_routes.time_to_leave(datum))
         except schema.ToolError as e:
@@ -328,7 +326,7 @@ class Panel(Request):
         elif route == "/api/limite":  # A lista cabe no mês?
             self.submit(200, month_limit.grocery_limit())
         elif route == "/api/reposicao/foto":  # A miniatura do consumível do InventarIA, pela rota daqui
-            iid = (urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query).get("id") or [""])[0]
+            iid = self._param("id")
             cfg_f = config.load_config()
             d = inventory.foto_inventaria(iid) if restock.restock_enabled(cfg_f, "inventario") or restock.restock_enabled(cfg_f, "fotos") else None
             if d:
@@ -336,7 +334,7 @@ class Panel(Request):
             else:
                 self.submit(404, {"erro": "Sem foto."})
         elif route == "/api/foto-item":  # A que a pessoa pôs no item
-            d = purchase_photos.opens(backup.ITEM_PHOTOS, (urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query).get("id") or [""])[0])
+            d = purchase_photos.opens(backup.ITEM_PHOTOS, self._param("id"))
             if d:
                 self.submit(200, d, "image/jpeg", {"Cache-Control": "private, max-age=86400"})
             else:
@@ -344,18 +342,16 @@ class Panel(Request):
         elif route == "/api/uso-ia":
             self.submit(200, usage.usage_summary())
         elif route == "/api/cep":  # O endereço do CEP (a BrasilAPI), para o campo preencher o resto
-            g = postal_code.cep_address((urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query).get("cep") or [""])[0])
+            g = postal_code.cep_address(self._param("cep"))
             self.submit(200, dict(g, ok=not g.get("nada"), endereco=postal_code.address_txt(g)) if g else {"ok": False})
         elif route in ("/api/graficos", "/api/relatorio.pdf") and config.data_did_not_open():  # O porquê, não os zeros de uma casa vazia
             self.submit(503, {"erro": config.DID_NOT_OPEN_TXT})
         elif route == "/api/graficos":  # Mais › Gráficos e Mais › Relatório, com o SVG pronto; Na largura do cartão
-            q = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)
-            self.submit(200, charts.to_screen(numbers.charts_data(), *((q.get(k) or [None])[0] for k in ("larg", "cheia"))))
+            self.submit(200, charts.to_screen(numbers.charts_data(), *(self._param(k, None) for k in ("larg", "cheia"))))
         elif route == "/api/relatorio.pdf":  # O Baixar PDF do Relatório (o app do Home Assistant não imprime)
-            q = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)
-            color, ink = [(x if re.fullmatch(r"#[0-9a-fA-F]{6}", x) else "") for x in ((q.get(k) or [""])[0].strip() for k in ("cor", "tinta"))]
+            color, ink = [(x if re.fullmatch(r"#[0-9a-fA-F]{6}", x) else "") for x in (self._param(k).strip() for k in ("cor", "tinta"))]
             d = numbers.charts_data()
-            body = charts.generate_pdf(d, color=color or "#8BD45F", ink=ink, items=(q.get("itens") or ["0"])[0] == "1", when=dates.br_date(dates.today_br()),
+            body = charts.generate_pdf(d, color=color or "#8BD45F", ink=ink, items=self._param("itens") == "1", when=dates.br_date(dates.today_br()),
                                        card_list=charts.cards_to_show(config.load_config(), "relatorio"))
             self.submit(200, body, "application/pdf", extra={"Content-Disposition": f'attachment; filename="{charts.file_name(d)}"'})
         elif route == "/api/combustivel":  # Os preços dos postos da cidade (ANP); ?buscar=1 atualiza se está velho
@@ -393,31 +389,28 @@ class Panel(Request):
             cfg_g = config.load_config()
             self.submit(200, dict(tastes.home_tastes(cfg_g, wait=True), ligados=tastes.tastes_enabled(cfg_g)))  # O amar e o odiar ligados
         elif route == "/api/marcas":  # O Escolher a marca de um item (o andamento e o que as lojas têm)
-            q = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)
-            name = " ".join((q.get("item") or [""])[0].split())[:NAME]
-            self.submit(200, generics.generics_only(brands.item_brands(name), (q.get("genericos_de") or [""])[0]) if name else {"erro": "Mande o item."})
+            name = " ".join(self._param("item").split())[:NAME]
+            self.submit(200, generics.generics_only(brands.item_brands(name), self._param("genericos_de")) if name else {"erro": "Mande o item."})
         elif route == "/api/avaliar":  # A janela Avaliação acompanha a busca das avaliações
-            q = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)
-            prod = " ".join(((q.get("produto") or [""])[0]).split())[:NAME]
-            self.submit(200, reviews.rating_state(prod, " ".join(((q.get("atual") or [""])[0]).split())[:NAME] or None) if len(text.norm(prod)) >= 2 else {"erro": "Mande o produto."})
+            prod = " ".join(self._param("produto").split())[:NAME]
+            self.submit(200, reviews.rating_state(prod, " ".join(self._param("atual").split())[:NAME] or None) if len(text.norm(prod)) >= 2 else {"erro": "Mande o produto."})
         elif route == "/api/marcas/foto":  # A foto do produto, pela rota daqui (o navegador nunca fala com a loja)
-            q = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)
-            f = brands.brand_photo((q.get("id") or [""])[0], big=(q.get("grande") or [""])[0] == "1")
+            f = brands.brand_photo(self._param("id"), big=self._param("grande") == "1")
             if f:
                 self.submit(200, f[0], f[1], {"Cache-Control": "private, max-age=86400"})
             else:
                 self.submit(404, {"erro": "Sem foto."})
         elif route == "/api/corrigir":
-            t = (urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query).get("texto") or [""])[0][:NAME]
+            t = self._param("texto")[:NAME]
             self.submit(200, {"texto": vocabulary.fix_text(t)})
         elif route == "/api/nome-item":
-            t = (urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query).get("nome") or [""])[0][:NAME]
+            t = self._param("nome")[:NAME]
             self.submit(200, {"nome": item_name.item_label(t)})
         elif route == "/api/sugestoes":
-            t = (urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query).get("q") or [""])[0][:80]
+            t = self._param("q")[:80]
             self.submit(200, {"nomes": suggestions.name_suggestions(t)})
         elif route == "/api/produto-por-codigo":
-            ean = (urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query).get("ean") or [""])[0]
+            ean = self._param("ean")
             try:
                 self.submit(200, barcodes.product_by_ean(ean, config.load_config()))
             except Exception as e:  # noqa: BLE001
@@ -454,7 +447,7 @@ class Panel(Request):
                 hubs = requests.ai_hubs()
                 self.submit(502, dict({"erro": str(e), "tarefas": [], "agentes": []}, **({"centrais": hubs} if hubs else {})))
         elif route == "/api/ler-lista":
-            job = (urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query).get("id") or [""])[0]
+            job = self._param("id")
             if job not in state.READINGS:
                 return self.submit(404, {"erro": "Leitura não encontrada."})
             self.submit(200, state.READINGS[job])
@@ -477,11 +470,7 @@ class Panel(Request):
     def _write_from_page(cfg, cur, page, swap=False):
         """Com a cfg_lock: grava o que a página mandou. swap: o Importar com o arquivo dos dados que não abriu."""
         cfg["rev"] = config._new_rev() if swap else cur
-        try:
-            versions.store_version("auto")
-        except OSError as e:
-            settings.log(f"versão anterior: {e}")
-        new_item = config.write_config(cfg, swap=swap)
+        new_item = versions.write_keeping_last(cfg, swap=swap)
         page_revisions.note_page(new_item["rev"], page)
         return new_item
 
@@ -674,7 +663,7 @@ class Panel(Request):
             if datum is None:
                 return None
             try:
-                return self.submit(200, memory.memory_change(datum if isinstance(datum, dict) else {}, self.who_uses()))
+                return self.submit(200, memory.memory_change(datum, self.who_uses()))
             except ai_memory.MemoryFailure as e:
                 return self.submit(400, {"erro": str(e)})
         if urllib.parse.urlsplit(self.path).path == "/api/voz":
@@ -883,7 +872,7 @@ class Panel(Request):
             datum = self._body()
             if datum is None:
                 return None
-            items = datum.get("itens") if isinstance(datum, dict) else None
+            items = datum.get("itens")
             if not isinstance(items, list):
                 return self.submit(400, {"erro": "Mande itens."})
             generics.cmed_start(config.load_config(), once_more=datum.get("de_novo") is True)
@@ -896,7 +885,7 @@ class Panel(Request):
             datum = self._body()
             if datum is None:
                 return None
-            items = datum.get("itens") if isinstance(datum, dict) else None
+            items = datum.get("itens")
             if not isinstance(items, list):
                 return self.submit(400, {"erro": "Mande itens."})
             return self.submit(200, dict(allergy.allergies(allergy._allerg_items([dict(i, produto=i["produto"][:NAME]) for i in items if isinstance(i, dict) and isinstance(i.get("produto"), str) and i["produto"].strip()])), ofertas=allergy.of_offers()))
@@ -904,7 +893,6 @@ class Panel(Request):
             datum = self._body()
             if datum is None:
                 return None
-            datum = datum if isinstance(datum, dict) else {}
             if route == "/api/foto-item":
                 try:
                     return self.submit(200, {"id": purchase_photos.stashes(backup.ITEM_PHOTOS, datum.get("foto"), config.raw_config(), versions.photo_ids())})
@@ -921,7 +909,7 @@ class Panel(Request):
             datum = self._body()
             if datum is None:
                 return None
-            names = datum.get("nomes") if isinstance(datum, dict) else None
+            names = datum.get("nomes")
             if not isinstance(names, list):
                 return self.submit(400, {"erro": "Mande nomes."})
             return self.submit(200, at_home.at_home([n[:NAME] for n in names if isinstance(n, str) and n.strip()]))
@@ -930,17 +918,16 @@ class Panel(Request):
             datum = self._body()
             if datum is None:
                 return None
-            days = datum.get("dias") if isinstance(datum, dict) else None
+            days = datum.get("dias")
             if days is not None and (isinstance(days, bool) or not isinstance(days, int) or not 1 <= days <= 3650):
                 return self.submit(400, {"erro": "dias vale de 1 a 3650."})
-            if not isinstance(datum, dict) or len(text.norm(datum.get("nome") or "")) < 2:
+            if len(text.norm(datum.get("nome") or "")) < 2:
                 return self.submit(400, {"erro": "Mande nome."})
             return self.submit(200, inventory.inventaria_comprado(datum.get("nome"), days, *inventory._page_notice(datum)))
         if route == "/api/reposicao/desfeito":  # O Desfazer do Comprei hoje, com o Dura até de antes da compra
             datum = self._body()
             if datum is None:
                 return None
-            datum = datum if isinstance(datum, dict) else {}
             name, until = " ".join(str(datum.get("nome") or "").split())[:NAME], datum.get("dura_ate")
             if len(text.norm(name)) < 2 or until != "" and not (isinstance(until, str) and dates.data_ok(until)):
                 return self.submit(400, {"erro": "Mande nome e dura_ate (AAAA-MM-DD, ou vazio)."})

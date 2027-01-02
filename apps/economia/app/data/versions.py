@@ -67,6 +67,18 @@ def list_versions():
     return out
 
 
+def write_keeping_last(cfg, by=None, note="", swap=False):
+    """Com a cfg_lock: guarda a versão de antes, grava a configuração com a revisão nova e anota no registro o que mudou. Sem espaço para a cópia, grava assim mesmo."""
+    try:
+        store_version("auto")
+    except OSError as e:
+        settings.log(f"versão anterior: {e}")
+    new_item = config.write_config(cfg, by=by, swap=swap)
+    if note:
+        settings.log(note)
+    return new_item
+
+
 def restore_version(name):
     if not re.match(r"^config-\d{8}-\d{6}-[a-z]+\.json$", str(name or "")):
         raise settings.SearchError("Versão não encontrada.")

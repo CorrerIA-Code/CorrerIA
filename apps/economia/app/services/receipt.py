@@ -115,15 +115,6 @@ def _invoice_store(emitter, cfg, of):
     return max(names, key=len) if names else " ".join(str(emitter or "").split())[:NAME]
 
 
-def _invoice_write(cfg, app, log_text):
-    try:
-        versions.store_version("auto")
-    except OSError as e:
-        settings.log(f"versão anterior: {e}")
-    config.write_config(cfg, by=app)
-    settings.log(f"{app}: {log_text}")
-
-
 def invoice_bought(datum, app="InventarIA"):
     """{data, loja, total, itens: [{produto, valor, qtd}]} → {marcados: [produto], id}. produto: o nome do item na lista; valor, o
     total da linha. O mesmo item em duas linhas soma."""
@@ -149,7 +140,7 @@ def invoice_bought(datum, app="InventarIA"):
         if not done:
             raise schema.ToolError("Estes itens não estão mais na lista do EconomIA.")
         if changed:
-            _invoice_write(cfg, app, f"nota fiscal, {len(done)} na lista")
+            versions.write_keeping_last(cfg, app, f"{app}: nota fiscal, {len(done)} na lista")
     paid = None
     if paid_items:
         total = round(sum(spending._paid_amount(x.get("valor")) or 0 for x in datum["itens"] if isinstance(x, dict)), 2)
@@ -175,7 +166,7 @@ def invoice_undo(datum, app="InventarIA"):
         cfg = config.load_config()
         undone = sum(purchase_record.undo(cfg, x, f["itens"]) for x in f["itens"])
         if undone:
-            _invoice_write(cfg, app, f"nota fiscal desfeita, {undone} na lista")
+            versions.write_keeping_last(cfg, app, f"{app}: nota fiscal desfeita, {undone} na lista")
     if f["pago"]:
         try:
             spending.paid_undo(f["pago"])

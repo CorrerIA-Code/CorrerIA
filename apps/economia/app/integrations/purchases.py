@@ -264,12 +264,7 @@ def purchases_many(action, names, app):
                 if change_info["tipo"] == "novo":  # o que já existia e só voltou a faltar não sai no Desfazer
                     new_ones.append(n)
         if changes:
-            try:
-                versions.store_version("auto")
-            except OSError as e:
-                settings.log(f"versão anterior: {e}")
-            config.write_config(cfg, by=app)
-            settings.log(f"{app}: {action} {len(done)}")
+            versions.write_keeping_last(cfg, app, f"{app}: {action} {len(done)}")
     if changes and list_sync.sync_enabled(cfg):
         list_sync._sync_soon()
     pad = config.default_list(cfg) if (cfg.get("opcoes") or {}).get("listas") is True and len(cfg.get("listas") or []) > 1 else None
@@ -327,12 +322,7 @@ def shopping_do(datum, app="InventarIA"):
                         if app == "CronologIA":  # o remédio tem prazo certo
                             x["ritmo"] = False
                         change_info["item"] = dict(x)  # também no diário: senão, a página aberta que gravasse depois perderia a origem
-            try:
-                versions.store_version("auto")
-            except OSError as e:
-                settings.log(f"versão anterior: {e}")
-            config.write_config(cfg, by=app)
-            settings.log(f"{app}: {action} {change_info['produto']}")
+            versions.write_keeping_last(cfg, app, f"{app}: {action} {change_info['produto']}")
     if change_info and action not in ("repor", "tirar_repor") and list_sync.sync_enabled(cfg):
         list_sync._sync_soon()
     return dict(purchases_of(name, app=app), texto=message)
