@@ -32,9 +32,8 @@ class Choices(unittest.TestCase):
         for sel in (".seg button", ".pick"):
             r = rule_def(sel)
             self.assertIn("border:1.5px solid color-mix(in srgb,var(--surface) 81%,var(--ink))", r, sel)
-            self.assertIn("font-weight:500", r, sel)
             self.assertIn("color:var(--ink-2)", r, sel)
-        self.assertIn("font-size:14px", rule_def(".pick"))
+        self.assertIn("font-size:14px;font-weight:500", rule_def(".copy,.pick,.seg button,.linkbtn"))
         for sel in ('.seg button[aria-pressed="true"]', '.seg.theme-list button[aria-checked="true"]', '.pick[aria-pressed="true"]'):
             self.assertIn("font-weight:600", rule_def(sel), sel)
         self.assertNotIn('.pick[aria-pressed="true"] span::before', P, "a marcada sem o ✓ escrito")

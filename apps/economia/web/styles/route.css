@@ -21,12 +21,12 @@
 .hist-dot{fill:var(--accent-text)}
 .i-hist .i-size p.hist-dates{display:flex;justify-content:space-between;width:100%;font-size:12px;color:var(--muted);margin:2px 0 4px}
 .ic-btn:disabled{color:var(--muted)}
-.size-list li{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;font-size:13px;padding:5px 8px;border:1px solid var(--line);border-radius:7px}
+.size-list li{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;padding:5px 8px;border:1px solid var(--line);border-radius:7px}
 .size-list li.top{border-color:var(--accent-text)}
 .size-list li{flex-wrap:nowrap;align-items:center}
 .size-list b{color:var(--ink);font-weight:600}
 .size-list .pu{margin-left:auto;color:var(--ink);font-weight:600;white-space:nowrap}
-.confirm-box{display:flex;flex-direction:column;gap:10px;background:var(--deal-soft);border-radius:10px;padding:12px;font-size:13.5px}
+.confirm-box{display:flex;flex-direction:column;gap:10px;background:var(--deal-soft);border-radius:10px;padding:12px}
 /* todo botão que apaga é vermelho, com o contorno e o texto (também na confirmação, onde é o único vermelho) */
 .btn.risk,.ghost.big.risk{background:var(--surface);border-color:color-mix(in srgb,var(--deal) 55%,transparent);color:var(--deal);font-weight:500}
 .link.risk{color:var(--deal)}
@@ -40,7 +40,7 @@
 .route-ctrl .seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);width:100%}
 .route-ctrl .seg button{padding:9px 4px}
 /* A Lista do roteiro, uma escolha só como Paradas e O que comprar; muitas listas quebram a linha */
-.set-line{display:flex;align-items:center;gap:10px;font-size:14px;cursor:pointer}
+.set-line{display:flex;align-items:center;gap:10px;cursor:pointer}
 .online-options{display:flex;flex-direction:column;gap:8px}  /* Em Configurações › Casa › Onde */
 .online-options > .set-row{padding:0;border-top:0}
 .online-options > .sub-op{padding-bottom:0}
@@ -48,16 +48,16 @@
 .online-options .field{width:100%;box-sizing:border-box}
 #route-result{display:flex;flex-direction:column;gap:12px}
 .route-total{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;background:var(--accent-soft);border-radius:10px;padding:10px 12px}
-.route-total .lbl{font-size:13px;font-weight:600;color:var(--accent-text)}
-.route-sub{font-size:13px;color:var(--ink)}
+.route-total .lbl{color:var(--accent-text)}
+.route-sub{color:var(--ink)}
 .route-total .route-sub + .route-sub{flex-basis:100%;color:var(--muted)}
 .stops{display:flex;flex-direction:column;gap:10px}
 .stop{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
 .stop-h{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
 .stop-h b{font-weight:650}
-.stop-h .sub{margin-left:auto;font-size:13px;color:var(--muted)}
-.stop-n{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--accent);color:var(--on-accent);font-weight:700;font-size:13px;flex:none}
-.stop ul{display:flex;flex-direction:column;gap:3px;font-size:13px}
+.stop-h .sub{margin-left:auto;color:var(--muted)}
+.stop-n{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--accent);color:var(--on-accent);font-weight:700;flex:none}
+.stop ul{display:flex;flex-direction:column;gap:3px}
 /* O Comprar agora, a lista de uma parada para marcar na loja: no celular, a tela toda; as linhas altas (o toque vale na linha inteira), com o
    círculo na ponta esquerda e o preço na direita; no pé, preso, o total e o Terminar */
 @media (max-width:999px){.window.purchase{height:100vh;height:100dvh;max-height:none;border-radius:0;padding-top:env(safe-area-inset-top,0px)}.window.purchase .window-body{flex:1;display:flex;flex-direction:column}.window.purchase #purchase-list{flex:1 0 auto}}
@@ -127,7 +127,7 @@
 .route-notice.ra-err{background:color-mix(in srgb,var(--deal) 10%,var(--surface));border-color:color-mix(in srgb,var(--deal) 35%,transparent);color:var(--deal-ink)}
 .route-notice.ra-err .ra-n{background:color-mix(in srgb,var(--deal) 14%,transparent);color:var(--deal-ink)}
 .route-notice.ra-rotate .ra-ic{animation:rotate .9s linear infinite}
-.r-tip{display:block;color:var(--accent-text);font-size:12px;font-weight:600}
+.r-tip{display:block;color:var(--accent-text);font-weight:600}
 /* O que põe itens na lista, junto (some sem lista aberta, com as listas ligadas); o mesmo espaço do .panel */
 /* Na janela Novo item, 18 px entre os blocos (os quadrinhos, o Item, o Onde comprar, a Lista e o pé) e 7 px do título de cada campo ao campo (o
    .window-field) */
