@@ -13,7 +13,7 @@ import { refuse } from "../shared/refuse-field.js";
 import { joinWithAnd } from "./lists.js";
 import { renderList } from "./list.js";
 import { renderScreenOffers } from "./offers.js";
-import { ALLERG, asksAllergy } from "./settings-extras.js";
+import { asksAllergy, ALLERGIES } from "./settings-extras.js";
 
 // Os ids são os do food_rules.py e da tabela de alergias, que o CronologIA também lê
 export var FOODS = [['leite', 'Leite'], ['lactose', 'Lactose'], ['gluten', 'Glúten'], ['ovo', 'Ovo'], ['amendoim', 'Amendoim'], ['castanhas', 'Castanhas'], ['soja', 'Soja'], ['peixe', 'Peixe'], ['mar', 'Frutos do mar'],
@@ -40,7 +40,7 @@ export function summaryOf(p){
 }
 // a casa toda é o que some das Ofertas; as Restrições de antes acompanham, para quem ainda as lê
 function keepOldField(){ var h = state.comida.filter(function(p){ return !p.nome; })[0]; state.perfil.restricoes = h ? h.nao_pode.filter(function(k){ return ['lactose', 'gluten', 'vegetariano', 'acucar'].indexOf(k) >= 0; }) : []; }
-function fromCronologia(){ return MODE === 'addon' ? arr(ALLERG && ALLERG.de_la) : []; }
+function fromCronologia(){ return MODE === 'addon' ? arr((ALLERGIES.data || {}).de_la) : []; }
 var IC_TRASH = drawIcon(icons.TRASH);
 var ARROW = drawIcon(icons.CHEVRON_RIGHT, 'restock-go');
 export function renderFoodPeople(){

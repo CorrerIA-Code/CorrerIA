@@ -23,7 +23,7 @@ import { CHECK, INV_BEFORE, SELL, renderList } from "./list.js";
 import { bought, asList, currentList, listObj, listsOn, listName, canPut, byBlocked, joinWithAnd } from "./lists.js";
 import { renderToRestock } from "./to-restock.js";
 import { ITINERARY, limitWithout, purchaseList, renderItinerary } from "./route.js";
-import { asksAllergy, asksHome, asksPhotos, asksGenerics, asksLimit, renderAllergyOp, renderHomeOp, renderPhotosOp, renderGenericOp, renderLimitOp } from "./settings-extras.js";
+import { asksLimit, renderAllergyOp, renderHomeOp, renderPhotosOp, renderGenericOp, renderLimitOp, asksAboutList } from "./settings-extras.js";
 
 // ===== Reposição ===== O que se compra de tempos em tempos (Mais › Reposição): cada item com o seu "A cada" (dias, semanas ou meses). O tempo conta
 // de `desde`; na hora, o item aparece no cartão Hora de repor, no alto da Minha lista, com Pôr na lista e Já tenho (os dois recomeçam a contagem de
@@ -108,7 +108,7 @@ export function loadsRepeatSources(){
 export function repCameBack(){
   if (document.hidden) return;
   if (state && state.repor.limite) asksLimit();
-  if (state){ asksHome(); asksAllergy(); asksGenerics(); asksPhotos(); }
+  if (state) asksAboutList();
   renderRestock();
   if (MODE !== 'addon' || !RESTOCK_F || RESTOCK_F_ASKING || !(state.repor.inventario || state.repor.cronologia) || Date.now() - RESTOCK_F_T < 60000 || INV_QUEUE.all().length) return;
   RESTOCK_F_ASKING = true;

@@ -31,7 +31,7 @@ import { undoPaid } from "./paid-price.js";
 import { RESTOCK_F, RESTOCK_PHOTO_FAILED, RESTOCK_F_ASKING, loadsRepeatSources, renderRestockBought, renderRestock, restockBought, repDesfazInventaria, restockPhotos, setREPCOMP } from "./restock.js";
 import { ICO_STAR } from "./review.js";
 import { renderItinerary } from "./route.js";
-import { ALLERG_WAIT, HOME_WAIT, PHOTOS_WAIT, GEN_WAIT, aboveCls, photoButton, homeOf, allergyChip, photoOf, allergyRow, homeRow, genericRow, asksAllergy, asksHome, asksPhotos, asksGenerics, viewPhoto } from "./settings-extras.js";
+import { aboveCls, photoButton, homeOf, allergyChip, photoOf, allergyRow, homeRow, genericRow, viewPhoto, asksAboutList } from "./settings-extras.js";
 import { renderSync } from "./settings-house.js";
 import { iaOn } from "./settings-options.js";
 import { hasToSend } from "./shopping.js";
@@ -39,10 +39,7 @@ import { hasToSend } from "./shopping.js";
 export function renderList(){ oneDraw(drawList); }
 function drawList(){
   clearHighlight();
-  if (!HOME_WAIT) asksHome();
-  if (!PHOTOS_WAIT) asksPhotos();
-  if (!ALLERG_WAIT) asksAllergy();
-  if (!GEN_WAIT) asksGenerics();
+  asksAboutList();
   renderLists(); renderRestock();  // O Hora de repor diz o que já está na lista
   var opened = currentList();
   var allItems = state.lista.map(function(it, i){ var r = pace(it); return {it:it, i:i, r:r, fim:daysLeft(it, r)}; }).filter(function(x){ return inCurrentList(x.it); });

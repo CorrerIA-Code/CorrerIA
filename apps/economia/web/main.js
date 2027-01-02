@@ -37,6 +37,7 @@ import "./components/icons.js";
 import "./screens/access.js";
 import "./api/server.js";
 import "./api/ai-reading.js";
+import "./api/list-questions.js";
 import "./core/save.js";
 import "./helpers/offers.js";
 import "./core/navigation.js";
