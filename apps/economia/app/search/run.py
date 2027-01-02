@@ -9,7 +9,7 @@ from flyers import store_site, weekly
 from helpers import dates, text_economia as text
 from matching import vocabulary
 from search import focused, merge, queue, results, silent_stores, without_ai
-from services import options, price_drop, shopping_list
+from services import options, price_drop, restock, shopping_list
 import settings
 import state
 from stores import find, home_mark, house_stores, map as map_mod, region, site_age, sites as sites_mod, turns
@@ -276,11 +276,14 @@ class FullSearch:
             if silent_stores.SILENT_STORES and self.failures:
                 raise settings.SearchError("As lojas e a IA não responderam. " + ("Os preços de antes continuam." if self.had else "Tente de novo."))
             raise settings.SearchError(self.failures[0] if self.failures else "A busca não trouxe resultados.")
-        still_missing = [n for n in shopping_list.list_names(self.cfg) if n not in item_list]
+        to_buy = restock.left_to_buy(self.cfg)
+        still_missing = [n for n in shopping_list.list_names(self.cfg) if n not in item_list and text.norm(n) in to_buy]
         if still_missing and options.option("itens_sem_preco", self.cfg):
             state.SEARCH.update({"etapa": "1 item sem preço" if len(still_missing) == 1 else f"{len(still_missing)} itens sem preço"})
             try:
-                focused.merge_focused(self.new_list, self.partials, focused.focused_search(self.cfg, still_missing, self.cats))
+                asked = turns.next_ones("ia", still_missing, focused.MAX_FOCUSED)
+                focused.merge_focused(self.new_list, self.partials, focused.focused_search(self.cfg, asked, self.cats))
+                turns.took_turn("ia", asked, shopping_list.list_names(self.cfg))
                 item_list = self.items()
                 left_out = focused.left_out_notice(self.cfg, still_missing, self.cats)
             except settings.SearchError as e:

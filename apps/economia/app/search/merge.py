@@ -45,8 +45,8 @@ def _what_stays(previous, old, cats, without_ai, names):
         if prod not in names:
             continue
         networks = set(ent["precos"]) | {t.get("rede") for t in ent["tamanhos"] + ent["similares"] if isinstance(t, dict)}
-        # E o que veio pelo Google Shopping, quando ele não respondeu pelo item (o limite do SerpApi acabou no meio)
-        no_google = {rid for rid, v in ent["vistos"].items() if (v or {}).get("via") == "api"} if silent_stores._is_muted(prod, "Google Shopping") else set()
+        # E o que veio pelo Google Shopping, quando ele não respondeu pelo item (o limite do SerpApi acabou no meio) ou o item já comprado não foi perguntado
+        no_google = {rid for rid, v in ent["vistos"].items() if (v or {}).get("via") == "api"} if silent_stores._is_muted(prod, "Google Shopping") or text.norm(prod) in silent_stores.SPARED else set()
         _strip_networks(ent, {rid for rid in networks if not silent_stores._is_muted(prod, name_of.get(rid, ""))
                           and not ((str(rid)[:5] in pre_failures or rid in no_google) and not silent_stores.QUERY.get((text.norm(prod), text.norm(name_of.get(rid, "")))))})
         if ent["precos"] or ent["tamanhos"]:

@@ -19,6 +19,7 @@ _SEARCH = {}  # durante o Buscar item: norm(item) -> {"achou": [], "nada": [], "
 # (seriam 15 s em cada item): duas esperas estouradas ou três erros seguidos, e ela fica para a próxima, com os preços de antes e um aviso.
 QUERY = {}  # (norm do item, norm da loja) -> se ela respondeu por ele; ("", norm da loja): a loja toda sem resposta
 LATER = set()  # (norm do item, norm da loja) que ficou para a próxima busca (stores/turns.py); ("", norm da loja): a loja toda
+SPARED = set()  # norm dos itens já comprados: as consultas que gastam o plano da casa não perguntam por eles
 SILENT_STORES = []  # as lojas largadas ou sem nenhuma resposta, pelo nome
 GIVES_UP = 3  # a conta dos erros seguidos: a espera estourada vale 2; outro erro, 1
 
@@ -35,6 +36,7 @@ def reset_query():
     queue.RESPONSES.update(ok=0, falhou=0)
     QUERY.clear()
     LATER.clear()
+    SPARED.clear()
     SILENT_STORES.clear()
     _new_query.update(falta=True, rede=False)
 
