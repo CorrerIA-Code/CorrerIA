@@ -184,6 +184,98 @@ class UsageSensor(Base):
             self.assertEqual(self.log, ["sensor de uso da IA: fora do ar"])
 
 
+class Web(Base):
+    def setUp(self):
+        super().setUp()
+        self.W = importlib.import_module("integrations.web")
+        self.read = []
+
+    def answer(self, body, left=None):
+        def read(most=None):
+            self.read.append(most)
+            return body[:most]
+        r = mock.MagicMock(read=read, length=left, headers={"Content-Type": "application/pdf; x"}, status=200, geturl=lambda: "https://sol.example/")
+        r.__enter__.return_value = r
+        return r
+
+    def test_an_answer_cut_short(self):
+        """Parar no limite pedido não é resposta cortada; antes dele, é."""
+        self.assertEqual(self.W._read_it(self.answer(b"abcdef", 3), 3), b"abc")
+        with self.assertRaisesRegex(OSError, "faltaram 3 bytes"):
+            self.W._read_it(self.answer(b"ab", 3), 3)
+
+    def test_the_largest_file(self):
+        """Lê um byte a mais que o limite, para saber se passou dele."""
+        for size, fits in ((10, True), (11, False)):
+            self.swap(self.W, "_data_opener", mock.Mock(open=lambda *a, size=size, **k: self.answer(b"x" * size)))
+            if fits:
+                self.assertEqual(self.W.download("https://sol.example/a.pdf", 10), (b"x" * 10, "application/pdf"))
+            else:
+                with self.assertRaisesRegex(ValueError, "grande demais"):
+                    self.W.download("https://sol.example/a.pdf", 10)
+        self.assertEqual(self.read, [11, 11])
+
+    def test_four_megas_of_a_page(self):
+        self.swap(self.W, "_opener", mock.Mock(open=lambda *a, **k: self.answer("café".encode())))
+        self.assertEqual(self.W.answer_page("https://sol.example/")[:3], ("café", 200, "https://sol.example/"))
+        self.assertEqual(self.read, [4_194_305])
+
+
+class OpenMap(Base):
+    def setUp(self):
+        super().setUp()
+        self.O = importlib.import_module("integrations.overpass")
+        self.swap(self.O, "TEST_SERVERS", ["https://um.example", "https://dois.example"])
+        self.swap(self.O.time, "monotonic", lambda: 10_000.0)
+
+    def test_half_an_answer(self):
+        """A que passou do tempo traz o que achou e o erro; a que não traz a lista também não vale."""
+        for body, ok in ((b'{"elements": [{"id": 1}]}', True), (b'{"elements": [{"id": 1}], "remark": "runtime error: timed out"}', False), (b'{"elements": "torto"}', False)):
+            self.swap(self.O.web, "_read_it", lambda r, most, body=body: body)
+            self.swap(self.O.urllib.request, "urlopen", mock.MagicMock())
+            if ok:
+                self.assertEqual(self.O._ask("https://um.example", "q"), [{"id": 1}])
+            else:
+                with self.assertRaisesRegex(ValueError, "pela metade"):
+                    self.O._ask("https://um.example", "q")
+
+    def test_the_server_that_failed_goes_last(self):
+        """Por um tempo; passado ele, volta para a vez dele."""
+        asked = []
+        self.swap(self.O, "_ask", lambda server, query: asked.append(server) or [{"id": 1}])
+        for ago, first in ((self.O.REST - 1, "https://dois.example"), (self.O.REST, "https://um.example")):
+            self.swap(self.O, "_failed", {"https://um.example": 10_000.0 - ago})
+            self.O.ask("q")
+            self.assertEqual(asked[-1], first, ago)
+
+
+class BrokenDatabase(Base):
+    def test_one_try_at_mending(self):
+        """O banco que não abre é refeito uma vez; se continua sem abrir, a cópia do ruim fica guardada e vale o de reserva."""
+        documents, done = importlib.import_module("data.documents"), []
+
+        def broken(doc):
+            raise ValueError("torto")
+        self.swap(documents, "DATABASE", mock.Mock(read=broken, file=__file__))
+        self.swap(documents.config, "_redo_database", lambda e: done.append("refeito"))
+        self.swap(documents.config, "_store_bad", lambda file, why: done.append("guardado"))
+        self.assertEqual(documents._read_from_database("ofertas", "x", {"reserva": 1}), {"reserva": 1})
+        self.assertEqual(done, ["refeito", "guardado"])
+
+    def test_the_keys_that_did_not_open(self):
+        """Só o arquivo das chaves estragado ganha uma cópia ao lado; os outros se refazem sozinhos."""
+        files, kept = importlib.import_module("data.files"), []
+        self.swap(files.config, "_store_bad", lambda path, why: kept.append(path))
+        with tempfile.TemporaryDirectory() as folder:
+            keys, other = os.path.join(folder, "chaves.json"), os.path.join(folder, "mapa.json")
+            self.swap(files.settings, "SECRETS", keys)
+            for file in (keys, other):
+                with open(file, "w", encoding="utf-8") as f:
+                    f.write("{torto")
+                self.assertEqual(files.read_json(file, {}), {})
+            self.assertEqual(kept, [keys])
+
+
 class Texts(Base):
     def test_how_long_a_link_can_be(self):
         text = importlib.import_module("helpers.text_economia")
