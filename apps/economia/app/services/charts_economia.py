@@ -438,6 +438,12 @@ ICON_SET = {  # os da tela (24 x 24), para o PDF
 SIGNAL_TXT = {"ruim": "Atenção", "bom": "Bom"}
 
 
+def from_the_first(months, has):
+    """O gráfico começa no primeiro mês que tem alguma coisa e cresce até chegar a 12; sem nenhum, todos."""
+    first = next((i for i, m in enumerate(months) if has(m)), 0)
+    return months[first:]
+
+
 def _by_month(months, say):
     """Os números de um gráfico para quem ouve: «ago, R$ 12,30; set, R$ 8,00». Um mês sem nada fica de fora."""
     return "; ".join(f"{month_label(x['mes'])}, {text}" for x in months if (text := say(x)))
@@ -456,7 +462,7 @@ def blocks(d, wid=W, letter=0):
     out = []
     screen = {"wid": wid, "letter": letter}
     p = d["pago"]
-    ms = p["meses"]
+    ms = from_the_first(p["meses"], lambda x: x["n"])
     out.append({
         "id": "pago_acima", "titulo": "Pago acima do menor preço", "ic": "cesta", "pergunta": "Você está pagando o menor preço que o EconomIA acha?",
         "sinal": p["sinal"], "texto": paid_text(p) if p["total"] >= 2 else "",
@@ -467,7 +473,7 @@ def blocks(d, wid=W, letter=0):
         "legenda": [("ruim", "Pago a mais")],
         "nota": "O que você pagou contra o menor preço do mesmo tamanho que o EconomIA achou no dia (ou até 7 dias antes)."})
     e = d["economia"]
-    ms = e["meses"]
+    ms = from_the_first(e["meses"], lambda x: x["n"])
     out.append({
         "id": "economia", "titulo": "Economia de verdade", "ic": "porco", "pergunta": "Quanto você economizou comprando onde é mais barato?",
         "sinal": e["sinal"], "texto": economy_text(e) if e["n"] >= 2 else "",
@@ -479,7 +485,7 @@ def blocks(d, wid=W, letter=0):
         "legenda": [("bom", "Abaixo da média das lojas"), ("ruim", "Acima")],
         "nota": "A média das lojas (do mesmo tamanho, sem os preços à parte) menos o que você pagou, em cada compra."})
     g = d["gasto"]
-    ms = g["meses"]
+    ms = from_the_first(g["meses"], lambda x: x["total"])
     colors = [f"l{i}" for i in range(len(g["lojas"]))]
     out.append({
         "id": "gasto", "titulo": "Gasto por mês e por loja", "ic": "seta", "pergunta": "Você está gastando mais ou menos que antes?",
@@ -492,10 +498,11 @@ def blocks(d, wid=W, letter=0):
         "nota": "As notas lidas e as compras com o preço pago. No mesmo dia e loja, a nota vale pelo todo."})
     x = d.get("cesta")
     if x is not None:
+        basket = from_the_first(x["meses"], lambda m: m["pct"] is not None)
         out.append({
             "id": "inflacao", "titulo": "A inflação da sua casa", "ic": "subindo", "pergunta": "A lista de sempre está mais cara?",
             "sinal": x["sinal"], "texto": basket_text(x), "vazio": "",
-            "desenho": rows([month_label(m["mes"]) for m in x["meses"]], [([m["pct"] for m in x["meses"]], "traco")], fmt=lambda v: on_axis(v) + "%", **screen),
+            "desenho": rows([month_label(m["mes"]) for m in basket], [([m["pct"] for m in basket], "traco")], fmt=lambda v: on_axis(v) + "%", **screen),
             "numbers": _by_month(x["meses"], lambda m: "" if m["pct"] is None else on_axis(round(m["pct"], 1)) + "%"),
             "legenda": [("traco", f"Desde {month_name(x['de'])} de {x['de'][:4]}")],
             "nota": "O preço dos mesmos itens, mês a mês. O que a casa compra mais pesa mais. Num mês sem preço, o item fica fora da conta."})
@@ -510,7 +517,7 @@ def blocks(d, wid=W, letter=0):
         "nota": "O intervalo médio entre as últimas compras (até 6) contra o da Reposição. Em vermelho, o que acaba bem antes do que você marcou."})
     c = d.get("combustivel")
     if c is not None:
-        ms = c["meses"]
+        ms = from_the_first(c["meses"], lambda x: any(x[p] for p, _, _ in COMB_PRODUCTS))
         out.append({
             "id": "combustivel", "titulo": "Combustível", "ic": "bomba", "pergunta": "O combustível está subindo? Etanol ou gasolina?",
             "sinal": c["sinal"], "texto": fuel_chart.phrase(c) if c["n"] >= 2 else "",
@@ -557,12 +564,18 @@ def _in_range(wid):
     return round(min(max(v, 200), 2400)) if v else None
 
 
+def _to_adjust(b):
+    """No gráfico da Reposição, os itens com o intervalo diferente do real, para a tela acertar todos de uma vez."""
+    off = [{k: i[k] for k in ("nome", "real", "plano")} for i in b.get("itens") or [] if i["estado"] != "ok"] if b["id"] == "reposicao" else []
+    return {"ajustar": off} if off else {}
+
+
 def to_screen(d, wid=None, full_screen=None):
     """O que a página recebe: os números, os blocos com o SVG pronto e os itens. larg: a largura do desenho no cartão; cheia: a
     do cartão que sobra sozinho na última linha (no computador, em linhas de dois), que vai no svg_cheia."""
     wid, full_screen = _in_range(wid) or W, _in_range(full_screen)
     drawing = lambda b: svg(b["desenho"], spoken(b)) if b["desenho"] and not b["vazio"] else ""  # noqa: E731
-    bs = [{k: b[k] for k in ("id", "titulo", "ic", "pergunta", "sinal", "texto", "vazio", "legenda", "nota")} | {"svg": drawing(b)} for b in blocks(d, wid, FONT)]
+    bs = [{k: b[k] for k in ("id", "titulo", "ic", "pergunta", "sinal", "texto", "vazio", "legenda", "nota")} | {"svg": drawing(b)} | _to_adjust(b) for b in blocks(d, wid, FONT)]
     if full_screen:
         for b, c in zip(bs, blocks(d, full_screen, FONT)):
             b["svg_cheia"] = drawing(c)
@@ -717,11 +730,8 @@ def generate_pdf(d, color="#8BD45F", items=False, when="", ink=None, card_list=R
                     doc.text(x + 10, y + 55, sub, 7.5, False, PDF_MUTED)
         return y + 64 + 22
 
-    def empty(b):  # A frase inteira, em até três linhas (acabava em «…»)
-        return pdf.break_text(b["vazio"], W_, 9.5)[:3]
-
     def top_edge(b):
-        body = 3 + 13 * len(empty(b)) if b["vazio"] or not b["desenho"] else b["desenho"]["h"] + (16 if b["legenda"] else 0)
+        body = 3 if not b["desenho"] else b["desenho"]["h"] + (16 if b["legenda"] else 0)
         return 30 + (13 * len(pdf.break_text(b["texto"], W_, 9.5)[:3]) if b["texto"] else 0) + body + 28
 
     def chart(b, y):
@@ -729,7 +739,7 @@ def generate_pdf(d, color="#8BD45F", items=False, when="", ink=None, card_list=R
             y = sheet()
         doc.board_icon(M, y - 13, 18, ICON_SET.get(b["ic"], ICON_SET["lista"]), INK, hue(0.14))
         doc.text(M + 25, y, b["titulo"], 12.5, True, PDF_TXT, tag="H2")
-        if b["sinal"] in SIGNAL_TXT and not b["vazio"]:
+        if b["sinal"] in SIGNAL_TXT:
             doc.text(DIR, y, SIGNAL_TXT[b["sinal"]], 9.5, True, pdf.rgb_color(PDF_COLOR[b["sinal"]]), "direita")
         doc.row(M, y + 6, DIR, y + 6, COLOR, 1.4)
         y += 22
@@ -739,11 +749,7 @@ def generate_pdf(d, color="#8BD45F", items=False, when="", ink=None, card_list=R
                     doc.text(M, y, t, 9.5, False, PDF_TXT)
                     y += 13
             y += 2
-        if b["vazio"] or not b["desenho"]:
-            with doc.tag("P"):
-                for t in empty(b):
-                    doc.text(M, y + 6, t, 9.5, False, PDF_MUTED)
-                    y += 13
+        if not b["desenho"]:
             y += 3
         else:
             no_pdf(doc, b, M, y, COLOR, INK)
@@ -794,7 +800,7 @@ def generate_pdf(d, color="#8BD45F", items=False, when="", ink=None, card_list=R
 
     def title(y):  # logo embaixo do cartão do alto: o quadro do ícone sobe 13 acima da letra (os números começam no y)
         return y + 13 if y == start else y
-    bs = {b["id"]: b for b in blocks(d, W_)}
+    bs = {b["id"]: b for b in blocks(d, W_) if not b["vazio"]}  # o vazio não vai para o papel
     for c in card_list:
         if c == "numeros":
             y = numbers(y)
@@ -806,6 +812,6 @@ def generate_pdf(d, color="#8BD45F", items=False, when="", ink=None, card_list=R
         elif c == "itens" and items and d["lista"]:
             y = item_list(title(y))
     if y == start:
-        doc.text(M, y + 12, "Todos os cartões estão escondidos. Mostre algum em Ordem dos cartões.", 9.5, False, PDF_MUTED)
+        doc.text(M, y + 12, "Os gráficos aparecem com as primeiras compras com o preço pago." if card_list else "Todos os cartões estão escondidos. Mostre algum em Ordem dos cartões.", 9.5, False, PDF_MUTED)
     pdf_parts.foot(doc, M, DIR, COLOR, INK, 30)
     return doc.bytes()

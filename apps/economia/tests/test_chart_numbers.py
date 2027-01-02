@@ -173,9 +173,9 @@ class Cards(Base):
         """Um centavo já tem o número em cima, e o zero não; o mês de agora é o do destaque."""
         prices = {"cafe": {"nome": "Café", "dias": {"2026-06-09": [0.5, "x", 0.52], "2026-05-09": [0.1, "x", 0.12]}}}
         _, drawn = self.blocks({"cafe": [["2026-06-10", 0.53, "x"], ["2026-05-10", 0.11, "x"]]}, prices, {"2026-06-10": [{"loja": "Sol", "total": 0.01}], "2026-05-10": [{"loja": "Sol", "total": 0.5}]})
-        self.assertEqual([kw["top"][-3:] for _, kw in drawn], [["", "0,01", "0,03"], ["", "0,01", "−0,01"], ["", "0,50", "0,01"]])
-        self.assertEqual([kw["emphasis"] for _, kw in drawn], [11, 11, 11])
-        self.assertEqual([s[0][1] for s in drawn[1][0][-3:]], ["bom", "bom", "ruim"])
+        self.assertEqual([kw["top"][-3:] for _, kw in drawn], [["0,01", "0,03"], ["0,01", "−0,01"], ["0,50", "0,01"]], "de maio, o primeiro mês com compra, em diante")
+        self.assertEqual([kw["emphasis"] for _, kw in drawn], [1, 1, 1])
+        self.assertEqual([s[0][1] for s in drawn[1][0][-3:]], ["bom", "ruim"])
 
     def test_what_goes_to_correria(self):
         """A frase da Reposição, o mês que só tem o gasto, e o mês em que a ANP só trouxe a gasolina."""

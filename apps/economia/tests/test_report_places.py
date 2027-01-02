@@ -97,15 +97,14 @@ class Report(OneServer):
         self.assertEqual(seen[1][4], near((0.55 * 128 / 255, 0.55, 0.0)))
 
     def test_a_chart(self):
-        """O título, a faixa, a frase, o gráfico, a legenda e a nota, um embaixo do outro; depois, um que ainda não tem o que mostrar."""
+        """O título, a faixa, a frase, o gráfico, a legenda e a nota, um embaixo do outro. O que ainda não tem o que mostrar fica fora do papel."""
         lower = lambda s, by: (*s[:2], s[2] + by, s[3], s[4] + by) if s[0] == "linha" else (*s[:2], s[2] + by, *s[3:])
         C, empty = self.C, self.block(id="economia", titulo="Economia", sinal="ruim", texto="", vazio="Falta|uma compra", desenho={"h": 50})
         seen = [s[:4] + s[6:7] if s[0] == "texto" else s[:5] for s in self.make(("gasto", "economia", "gasto"), [self.block(), empty])]
         ink = near(tuple(v / 255 for v in (26, 51, 77)))
         self.assertEqual(seen, [("icone", 36, 100, 18, ink), ("texto", 61, 113, "Gasto", "esquerda"), ("texto", 536, 113, "Bom", "direita"), ("linha", 36, 119, 536, 119), ("texto", 36, 135, "Uma frase", "esquerda"), ("grafico", 36, 150),
                                 ("quadro", 36, 254, 8, 8), ("texto", 48, 261, "abc", "esquerda"), ("quadro", 75, 254, 8, 8), ("texto", 87, 261, "de", "esquerda"), ("texto", 36, 274, "Nota", "esquerda"),
-                                ("icone", 36, 285, 18, ink), ("texto", 61, 298, "Economia", "esquerda"), ("linha", 36, 304, 536, 304), ("texto", 36, 326, "Falta", "esquerda"), ("texto", 36, 339, "uma compra", "esquerda"), ("texto", 36, 357, "Nota", "esquerda"),
-                                *(lower(s, 268) for s in seen[:11])], "o terceiro, igual ao primeiro, 268 abaixo")
+                                *(lower(s, 185) for s in seen[:11])], "o terceiro, igual ao primeiro, logo abaixo dele: o vazio não entra")
         self.assertEqual(C.SIGNAL_TXT, {"ruim": "Atenção", "bom": "Bom"})
 
     def test_a_chart_that_says_nothing(self):
@@ -121,9 +120,8 @@ class Report(OneServer):
     def test_when_the_sheet_ends(self):
         """O que termina justo no fim fica na folha; por um ponto, vai inteiro para a outra."""
         number = [("Gasto", "9", "neutro", "seta", "")]
-        empty = self.block(texto="", vazio="Falta|uma compra")
         for end, cards, k in ((164, ("numeros",), {"resume": number}), (113 + 30 + 13 + 116 + 28, ("gasto",), {"blocks": [self.block()]}), (113 + 30 + 26 + 116 + 28, ("gasto",), {"blocks": [self.block(texto="Uma|frase")]}), (113 + 30 + 13 + 100 + 28, ("gasto",), {"blocks": [self.block(legenda=[])]}),
-                              (113 + 30 + 3 + 26 + 28, ("gasto",), {"blocks": [empty]}), (113 + 30 + 13 + 3 + 28, ("gasto",), {"blocks": [self.block(desenho=None)]}), (173, ("itens",), {"items": [{"produto": "Café"}]})):
+                              (113 + 30 + 13 + 3 + 28, ("gasto",), {"blocks": [self.block(desenho=None)]}), (173, ("itens",), {"items": [{"produto": "Café"}]})):
             self.assertEqual([self.turns(end, cards, **k), self.turns(end - 1, cards, **k)], [1, 2], (end, cards))
 
     def test_the_new_sheet(self):

@@ -37,8 +37,8 @@ export function renderReport(){
   var itemList = it && n ? html`<section class="panel" aria-labelledby="rel-h-itens"><div class="sec-head"><h2 id="rel-h-itens"><span class="h-ic" aria-hidden="true">${icGr('lista')}</span>Itens</h2></div><ul class="report-list">${
     GR.itens.map(function(x){ return html`<li><span>${x.produto}</span><span class="m">${x.loja || '—'}${x.visto ? html`<small class="i-watched">visto em ${brDate(x.visto)}</small>` : ''}</span><b>${x.preco != null ? brl.format(x.preco) : 'sem preço'}</b></li>`; })}</ul></section>` : '';
   var brand = html`<footer class="report-brand"><span class="report-bolt" aria-hidden="true">${svgOver('zap')}</span><b>Correr<span>IA</span> Code</b><small>desenvolvimento de softwares</small></footer>`;
-  var has = screenCards('relatorio'), gap = cardsToShow('relatorio', state).filter(function(id){ return has[id]; }).map(function(id){ return id === 'compras' ? tripsCard() : id === 'numeros' ? nums : id === 'itens' ? itemList : has[id]; })
-    .concat(GR.blocos.filter(function(b){ return CARDS.relatorio.indexOf(b.id) < 0; }));
+  var has = screenCards('relatorio'), gap = cardsToShow('relatorio', state).filter(function(id){ return has[id] && !has[id].vazio; }).map(function(id){ return id === 'compras' ? tripsCard() : id === 'numeros' ? nums : id === 'itens' ? itemList : has[id]; })
+    .concat(GR.blocos.filter(function(b){ return CARDS.relatorio.indexOf(b.id) < 0 && !b.vazio; }));
   // no computador, os gráficos são dois por linha: o que sobra sozinho antes de um cartão da largura toda (ou no fim) ocupa a linha
   var isBlock = function(b){ return !!b.id; }, side = 0, body = chunks(gap.map(function(b, i){
     if (!isBlock(b)){ side = 0; return b; }

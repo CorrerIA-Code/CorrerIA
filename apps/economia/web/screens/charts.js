@@ -1,4 +1,5 @@
 /* Os Gráficos. */
+import { adjustDaysButton } from "./real-days.js";
 import { errorMsg, toast, openJson, sendJson, noResponseTxt } from "../api/server.js";
 import { appliesFolds } from "../components/folds.js";
 import { drawIcon } from "../components/icons.js";
@@ -45,11 +46,13 @@ export function loadsCharts(){
 // novo
 var GR_WIDE = [0, 0], GR_RZ = null;
 function inCharts(){ return ui.view === 'mais' && /^(graficos|relatorio)$/.test(ui.maisTela); }
+// dois por linha no notebook e três no monitor
+function columnsOf(el){ return getComputedStyle(el).gridTemplateColumns.split(' ').length; }
 function chartWidth(){
   var el = $(ui.maisTela === 'relatorio' ? 'report-body' : 'gr-body'), w = el.clientWidth, two = getComputedStyle(el).display === 'grid';
   if (!w) return GR_WIDE;
   if (two && innerWidth === document.documentElement.clientWidth) w -= 16;
-  var l = two ? [Math.floor((w - 18) / 2) - 38, w - 38] : [w - 38, 0];
+  var cols = two ? columnsOf(el) : 1, l = two ? [Math.floor((w - 18 * (cols - 1)) / cols) - 38, w - 38] : [w - 38, 0];
   if (Math.abs(l[0] - GR_WIDE[0]) > 9 || !l[1] !== !GR_WIDE[1]) GR_WIDE = l;
   return GR_WIDE;
 }
@@ -80,8 +83,13 @@ export function blockGr(b, pre, so){  // so: o que sobra sozinho na última linh
   var signal = !b.vazio && (b.sinal === 'ruim' || b.sinal === 'bom') ? html`<span class="g-sign s-${b.sinal}">${b.sinal === 'ruim' ? 'Atenção' : 'Bom'}</span>` : '';
   return html`<section class="panel g-block${so ? ' only' : ''}" data-g="${b.id}" aria-labelledby="${id}"><div class="sec-head"><h2 id="${id}"><span class="h-ic" aria-hidden="true">${icGr(b.ic)}</span>${b.titulo}</h2>${signal}</div>${
     b.texto ? html`<p class="g-phrase s-${b.sinal}">${b.texto}</p>` : ''}${
-    b.vazio ? html`<p class="g-no-data">${b.vazio}</p>` : html`<div class="g-drawing">${isReady(so && b.svg_cheia || b.svg)}</div>${leg}`}<p
+    b.vazio ? html`<p class="g-no-data">${b.vazio}</p>` : html`<div class="g-drawing">${isReady(so && b.svg_cheia || b.svg)}</div>${leg}`}${pre === 'gr-' ? adjustDaysButton(b) : ''}<p
     class="sec-meta g-note">${b.nota}</p></section>`;
+}
+// os que não têm o que mostrar ficam num cartão só, com o que falta para cada um
+export function missingCharts(l){
+  return !l.length ? '' : html`<section class="panel g-missing" aria-labelledby="gr-missing-t"><div class="sec-head"><h2 id="gr-missing-t"><span class="h-ic" aria-hidden="true">${icGr('lista')}</span>${l.length > 1 ? 'Os outros gráficos' : 'O outro gráfico'}</h2></div><ul class="rows">${
+    l.map(function(b){ return html`<li class="row"><span class="r-name">${b.titulo}<small>${b.vazio}</small></span></li>`; })}</ul></section>`;
 }
 export function renderCharts(){
   renderReading();
@@ -89,10 +97,11 @@ export function renderCharts(){
   // Na Ordem dos cartões, sem os escondidos; no fim, o botão dela
   var seenItems = blocksGr(), shows = cardsToShow('graficos', state).filter(function(id){ return seenItems[id]; }).map(function(id){ return seenItems[id]; })
     .concat(GR.blocos.filter(function(b){ return CARDS.graficos.indexOf(b.id) < 0; }));
-  var n = shows.length + (hasQuotas() ? 1 : 0), so = n % 2 ? n - 1 : -1, quotas = quotasChartHtml(so === shows.length);
+  var lacks = shows.filter(function(b){ return b.vazio; }); shows = shows.filter(function(b){ return !b.vazio; });
+  var n = shows.length + (hasQuotas() ? 1 : 0), so = n % columnsOf($('gr-body')) === 1 ? n - 1 : -1, quotas = quotasChartHtml(so === shows.length);
   draw([GR.erro ? noResponse(GR.erro, 'graficos')
     : !GR.blocos.length ? html`<p class="hint">Os gráficos aparecem no EconomIA instalado, com as suas compras.</p>` : '',
-  shows.map(function(b, i){ return blockGr(b, 'gr-', i === so); }), quotas, GR.blocos.length && !shows.length ? ALL_HIDDEN : '', GR.blocos.length ? orderButton('grOrdem', 'graficos') : ''], $('gr-body'));
+  shows.map(function(b, i){ return blockGr(b, 'gr-', i === so); }), quotas, missingCharts(lacks), GR.blocos.length && !shows.length && !lacks.length ? ALL_HIDDEN : '', GR.blocos.length ? orderButton('grOrdem', 'graficos') : ''], $('gr-body'));
   renderReport();
   appliesFolds();  // Os cartões abrem e fecham pela seta, e o Abrir tudo no alto
   if (!DRAGGING) renderDialogOrder();  // no meio de um arrastar, a janela espera o soltar

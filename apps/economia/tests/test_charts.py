@@ -460,7 +460,7 @@ class Drawings(Scenario):
         self.assertNotIn("Itens", without, "sem o Mostrar itens: o cabeçalho, os números e os gráficos")
         empty = [t for p in read_pdf(G.generate_pdf(G.data({}, {}, {}, [], {}, TODAY), items=True)) for t in p]
         self.assertIn("0 itens na lista", empty)
-        self.assertIn("O gráfico aparece com 2 compras com o preço pago.", empty)
+        self.assertFalse([t for t in empty if "O gráfico aparece" in t], "o vazio não vai para o papel")
         self.assertFalse([t for t in empty if "juntando" in t])
         self.assertEqual(G.file_name(d), "economia-relatorio-2026-12-14.pdf")
         many = everything(item_list=[{"produto": f"Item {k}", "loja": "Mercado Sol", "preco": k + 1} for k in range(90)])

@@ -176,6 +176,8 @@ input[type="checkbox"][switch]:focus-visible{outline:3px solid var(--accent-text
   #gr-body > :not(.g-block),#report-body > :not(.g-block),.g-block.only{grid-column:1 / -1}
   #gr-body > .folded{align-self:start}
 }
+@media (min-width:1600px){#gr-body{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.g-missing small{display:block;color:var(--muted);font-size:14px;font-weight:400}
 .report-items{gap:12px}
 .report-header{display:flex;gap:14px;align-items:center;border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:var(--r-card);padding:14px 16px;margin:0 0 14px;background:var(--surface)}
 .report-ic svg{width:48px;height:48px;color:var(--ink);display:block}
