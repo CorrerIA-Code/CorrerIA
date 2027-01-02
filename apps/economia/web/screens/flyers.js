@@ -1,8 +1,9 @@
 /* Ler um encarte. */
+import { awaitReading } from "../api/ai-reading.js";
 import { reloads } from "../api/search.js";
-import { errorMsg, noHA, getJson, sendJson } from "../api/server.js";
+import { errorMsg, sendJson } from "../api/server.js";
 import { drawIcon } from "../components/icons.js";
-import { SUG_SOURCES, encSel, encT, renderEnc, setEncSel, setEncT, sugClosing } from "../components/suggestions.js";
+import { SUG_SOURCES, encSel, renderEnc, setEncSel, sugClosing } from "../components/suggestions.js";
 import { T_IC } from "../components/title-icons.js";
 import { DLG, openDialog, closeDialog } from "../components/window.js";
 import { $, arr } from "../core/boot.js";
@@ -42,21 +43,18 @@ export function openEnc(){
 }
 // A leitura de agora: o Fechar da caixa larga a de antes, e o que ela trouxer não mexe nas fotos novas
 var READING = 0;
-$('flyer-close').addEventListener('click', function(){ clearTimeout(encT); READING++; $('flyer-read').disabled = false; setEncSel([]); $('flyer-store').value = ''; sugClosing(); renderEnc(); if (DLG && ENC_BOX.closest('#window-body')) closeDialog(); });
+$('flyer-close').addEventListener('click', function(){ READING++; $('flyer-read').disabled = false; setEncSel([]); $('flyer-store').value = ''; sugClosing(); renderEnc(); if (DLG && ENC_BOX.closest('#window-body')) closeDialog(); });
 document.addEventListener('click', function(e){
   var b = e.target.closest('[data-enc]'); if (!b) return;
   if (b.dataset.enc) $('flyer-store').value = b.dataset.enc;
   $('flyer-file').click();
 });
-function waitEnc(id, n, done, sent, turn){
-  setEncT(setTimeout(function(){
-    getJson('api/ler-lista?id=' + encodeURIComponent(id)).then(function(j){
-      if (turn !== READING) return;
-      var now = Number(arr(j.partes)[0]) || 0, unread = function(read){ setEncSel(encSel.filter(function(u){ return read.indexOf(u) < 0; })); renderEnc(); $('flyer-box').hidden = false; };
-      if (j.status === 'lendo' && (n < 120 || now > (done || 0))) return waitEnc(id, now > (done || 0) ? 0 : n + 1, now, sent, turn);
+function waitEnc(id, sent, turn){
+  var msg = $('flyer-msg'), unread = function(read){ setEncSel(encSel.filter(function(u){ return read.indexOf(u) < 0; })); renderEnc(); $('flyer-box').hidden = false; };
+  awaitReading(id, {isCurrent:function(){ return turn === READING; },
+    failure:function(why){ $('flyer-read').disabled = false; msg.className = 'hint err'; msg.textContent = why; },
+    ready:function(j){
       $('flyer-read').disabled = false;
-      var msg = $('flyer-msg');
-      if (j.status !== 'pronto'){ msg.className = 'hint err'; msg.textContent = j.erro || 'A leitura demorou demais. Tente de novo.'; return; }
       var itemList = arr(j.precos);
       msg.className = 'hint ok';
       msg.textContent = (j.ofertas ? 'Li ' + j.ofertas + (j.ofertas > 1 ? ' ofertas' : ' oferta') + ' do ' + j.loja + '.' : 'Não achei ofertas legíveis do ' + j.loja + '.')
@@ -67,8 +65,7 @@ function waitEnc(id, n, done, sent, turn){
       }
       unread(sent);  // as fotos escolhidas durante a leitura ficam, para o próximo toque
       reloads();
-    }).catch(function(){ if (turn !== READING) return; if (n < 120) waitEnc(id, n + 1, done, sent, turn); else { $('flyer-read').disabled = false; $('flyer-msg').className = 'hint err'; $('flyer-msg').textContent = noHA(); } });
-  }, 1500));
+    }});
 }
 $('flyer-read').addEventListener('click', function(){
   var store = $('flyer-store').value.trim(), msg = $('flyer-msg'), b = this;
@@ -78,6 +75,6 @@ $('flyer-read').addEventListener('click', function(){
   msg.className = 'hint'; msg.textContent = 'A IA está lendo ' + (encSel.length > 1 ? 'as fotos' : 'a foto') + ' do encarte… pode levar até um minuto.'; travar(b);
   var cat = CAT && CAT.id !== 'online' ? CAT.id : 'mercados', sent = encSel.slice(), turn = ++READING;
   sendJson('api/ler-encarte', {imagens:sent, loja:store, categoria:cat}, 'Não consegui enviar. As fotos podem estar grandes demais.')
-    .then(function(j){ if (turn === READING) waitEnc(j.id, 0, 0, sent, turn); })
+    .then(function(j){ if (turn === READING) waitEnc(j.id, sent, turn); })
     .catch(function(err){ if (turn !== READING) return; b.disabled = false; msg.className = 'hint err'; msg.textContent = errorMsg(err); });
 });

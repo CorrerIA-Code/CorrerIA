@@ -125,7 +125,7 @@ function finishSpeech(noHist){
       return;
     }
     return sendJson('api/ler-lista', {texto:r.texto, origem:'fala'}, 'Não consegui enviar. Tente de novo.')
-      .then(function(j){ if (turn === readingTurn()) waitReading(j.id, 0, turn); });
+      .then(function(j){ if (turn === readingTurn()) waitReading(j.id, turn); });
   }).catch(function(err){ if (turn !== readingTurn()) return; setVoiceRec('off'); renderRecording(); msg.className = 'hint err'; msg.textContent = errorMsg(err); });
 }
 $('speech-mic-button').addEventListener('click', function(){ if (voiceRec === 'on'){ if (HOME_VOICE) readySpeech(); else finishSpeech(); } else if (voiceRec === 'off') startsSpeech(); });

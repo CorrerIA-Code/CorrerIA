@@ -1,5 +1,6 @@
 /* Os cupons. */
-import { errorMsg, noHA, getJson, sendJson } from "../api/server.js";
+import { awaitReading } from "../api/ai-reading.js";
+import { errorMsg, sendJson } from "../api/server.js";
 import { openCam, camCan } from "../components/barcode.js";
 import { drawIcon } from "../components/icons.js";
 import { onOpen, bIc } from "../components/title-icons.js";
@@ -62,16 +63,6 @@ export function renderAccounts(){ renderCouponList(); }
 export var couponPhotos = [], coupT = null;
 var COUP_READ = [], COUP_REST = false;  // os cupons já lidos, e se a leitura parou no meio: os prints que faltaram ficam para o próximo toque
 var COUP_TURN = 0;  // a leitura de agora: o Fechar larga a de antes
-function awaitReading(id, n, isReady, failure, turn, done){
-  coupT = setTimeout(function(){
-    getJson('api/ler-lista?id=' + encodeURIComponent(id)).then(function(j){
-      if (turn !== COUP_TURN) return;
-      var now = Number(arr(j.partes)[0]) || 0;  // muitos prints vão em partes: a cada parte lida, a espera recomeça
-      if (j.status === 'lendo' && (n < 120 || now > (done || 0))) return awaitReading(id, now > (done || 0) ? 0 : n + 1, isReady, failure, turn, now);
-      if (j.status === 'pronto') isReady(j); else failure(j.erro || 'A leitura demorou demais. Tente de novo.');
-    }).catch(function(){ if (turn !== COUP_TURN) return; if (n < 120) awaitReading(id, n + 1, isReady, failure, turn, done); else failure(noHA()); });
-  }, 1500);
-}
 function couponCloses(){
   clearTimeout(coupT); COUP_TURN++; couponPhotos = []; COUP_READ = []; COUP_REST = false;
   $('coupon-box').hidden = true; draw(nothing, $('coupon-prev')); draw(nothing, $('coupon-items')); $('coupon-add-row').hidden = true; $('coupon-msg').textContent = ''; $('coupon-read').disabled = false;
@@ -142,7 +133,8 @@ $('coupon-read').addEventListener('click', function(){
   }
   var turn = ++COUP_TURN;
   sendJson('api/ler-lista', {imagens:couponPhotos, tipo:'cupons'}, 'Não consegui enviar. Os prints podem estar grandes demais.')
-    .then(function(j){ if (turn === COUP_TURN) awaitReading(j.id, 0, function(res){ b.disabled = false; readCoupons(res); }, function(err){ b.disabled = false; msg.className = 'hint err'; msg.textContent = err; }, turn); })
+    .then(function(j){ if (turn === COUP_TURN) awaitReading(j.id, {isCurrent:function(){ return turn === COUP_TURN; }, ready:function(res){ b.disabled = false; readCoupons(res); },
+      failure:function(err){ b.disabled = false; msg.className = 'hint err'; msg.textContent = err; }}); })
     .catch(function(e){ if (turn !== COUP_TURN) return; b.disabled = false; msg.className = 'hint err'; msg.textContent = errorMsg(e); });
 });
 $('coupon-add').addEventListener('click', function(){

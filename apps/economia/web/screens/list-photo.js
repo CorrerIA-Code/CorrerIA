@@ -1,5 +1,6 @@
 /* Ler a lista de uma foto ou de um texto. */
-import { errorMsg, noHA, getJson, sendJson } from "../api/server.js";
+import { awaitReading } from "../api/ai-reading.js";
+import { errorMsg, sendJson } from "../api/server.js";
 import { CODE_ID, openCod } from "../components/barcode.js";
 import { drawIcon } from "../components/icons.js";
 import { setVoiceRec, voiceRec } from "../components/voice.js";
@@ -197,25 +198,15 @@ export function readForList(){
   READ.forEach(function(i){ var before = i.ja; i.ja = onChosenList(i.produto); if (i.ja !== before) i.marcado = !i.ja && !i.casa; });
   renderRead();
 }
-// Uma mensagem comprida ou muitas fotos vão em partes: a cada parte lida, a espera recomeça
-export function waitReading(id, n, turn, done, more, photos){
+export function waitReading(id, turn, more, photos){
   var over = function(failure){  // failure: por que não deu, ou '' com a leitura pronta
     $('photo-read').disabled = false;
     if (voiceRec === 'lendo'){ setVoiceRec('off'); $('speech-box').hidden = !failure; renderRecording(); }
     if (failure){ $('photo-rest').hidden = !more; $('photo-msg').className = 'hint err'; $('photo-msg').textContent = failure; }
   };
-  readingT = setTimeout(function(){
-    getJson('api/ler-lista?id=' + encodeURIComponent(id)).then(function(j){
-      if (turn !== TURN) return;
-      var parts = arr(j.partes), now = Number(parts[0]) || 0;
-      if (j.status === 'lendo' && (n < 120 || now > (done || 0))){
-        if (parts[1] > 1) $('photo-msg').textContent = 'A IA está lendo: parte ' + (now + 1) + ' de ' + parts[1] + '…';
-        return waitReading(id, now > (done || 0) ? 0 : n + 1, turn, now, more, photos);
-      }
-      over(j.status === 'pronto' ? '' : j.erro || 'A leitura demorou demais. Tente de novo.');
-      if (j.status === 'pronto'){ showRead(j.itens, more); readRest(j, arr(photos)); }
-    }).catch(function(){ if (turn !== TURN) return; if (n < 120) waitReading(id, n + 1, turn, done, more, photos); else over(noHA()); });
-  }, 1500);
+  awaitReading(id, {isCurrent:function(){ return turn === TURN; }, failure:over,
+    part:function(n, of){ $('photo-msg').textContent = 'A IA está lendo: parte ' + n + ' de ' + of + '…'; },
+    ready:function(j){ over(''); showRead(j.itens, more); readRest(j, arr(photos)); }});
 }
 // A IA parou no meio: o que veio fica na tela, e o Ler o resto manda só o que faltou. SENT: as fotos do último pedido, de onde o resto conta
 var REST = null, SENT = [];
@@ -246,6 +237,6 @@ function readNow(){
 function sendReading(body, more){
   var turn = TURN;
   sendJson('api/ler-lista', body, 'Não consegui enviar. As fotos podem estar grandes demais.')
-    .then(function(j){ if (turn === TURN) waitReading(j.id, 0, turn, 0, more, body.imagens); })
+    .then(function(j){ if (turn === TURN) waitReading(j.id, turn, more, body.imagens); })
     .catch(function(e){ if (turn !== TURN) return; $('photo-read').disabled = false; $('photo-rest').hidden = !more; $('photo-msg').className = 'hint err'; $('photo-msg').textContent = errorMsg(e); });
 }

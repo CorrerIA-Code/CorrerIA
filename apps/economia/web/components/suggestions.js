@@ -67,8 +67,7 @@ document.addEventListener('click', function(e){
 });
 
 // ===== Encarte ou print de preços: a IA lê e os preços entram nas ofertas e na lista
-export var encSel = [], encT = null;
-export function setEncT(v) { return (encT = v); }
+export var encSel = [];
 export function setEncSel(v) { return (encSel = v); }
 export function renderEnc(){
   $('flyer-box').hidden = !encSel.length;
