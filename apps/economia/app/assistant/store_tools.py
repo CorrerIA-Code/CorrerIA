@@ -61,10 +61,8 @@ def _tool_change_store(a, cfg, of):
     if not isinstance(a.get("acompanhar"), bool):
         raise schema.ToolError('Falta "acompanhar": true (volta a acompanhar) ou false (deixa de acompanhar).')
     info, is_tracking = export.followed_networks(cfg, of)
-    n, outside = text.norm(name), {}
-
-    def finds():
-        return [r for r, i in info.items() if text.norm(i["nome"]) == n] or [r for r, i in info.items() if n in text.norm(i["nome"])]
+    outside = {}
+    finds = lambda: common.stores_named(info, info, name, a.get("categoria"))  # noqa: E731
     found = finds()
     if not found and "online" in (cfg.get("categorias") or settings.CATEGORIES):
         # A loja online que a última busca não trouxe: a desmarcada sai da busca, e o CorrerIA precisa achá-la para voltar
@@ -74,15 +72,16 @@ def _tool_change_store(a, cfg, of):
     if not found:
         raise schema.ToolError(f'Não achei a loja "{name}". Veja os nomes em economia_lojas.')
     if len(found) > 1:
-        raise schema.ToolError("Mais de uma loja com esse nome: " + ", ".join(sorted(info[r]["nome"] for r in found)[:8]) + ".")
+        raise schema.ToolError(common.which_store(info, found) + (" Mande também a categoria." if len({text.norm(info[r]["nome"]) for r in found}) < len(found) else ""))
     network, wants = found[0], a["acompanhar"]
+    label = common.store_label(info, network)
     if is_tracking(network) == wants:
-        return f'{info[network]["nome"]} já {"é acompanhada" if wants else "está inativa"}.', None
+        return f'{label} já {"é acompanhada" if wants else "está inativa"}.', None
     mkt = names.mkt_id(info[network]["nome"]) if info[network]["cat"] == "online" else None
     _apply_store(cfg, network, wants, keep=True, mkt=mkt)
     if wants and not outside and not export.followed_networks(cfg, of)[1](network):
-        raise schema.ToolError(f'{info[network]["nome"]} não volta por aqui: o tipo de loja dela está desligado (Configurações › Casa) ou a opção dela em Mais › Lojas › Online.')
-    return (f'{info[network]["nome"]}: ' + ("acompanhada de novo; " + ("os preços dela vêm na próxima busca." if outside else "as ofertas e os preços dela voltam.")
+        raise schema.ToolError(f'{label} não volta por aqui: o tipo de loja dela está desligado (Configurações › Casa) ou a opção dela em Mais › Lojas › Online.')
+    return (f'{label}: ' + ("acompanhada de novo; " + ("os preços dela vêm na próxima busca." if outside else "as ofertas e os preços dela voltam.")
                                        if wants else "inativa; as ofertas e os preços dela saem.")), \
         dict({"tipo": "loja", "produto": info[network]["nome"], "rede": network, "ativa": wants, "manter": True}, **({"mkt": mkt} if mkt else {}))
 
@@ -161,7 +160,7 @@ def _tool_itinerary(a, cfg, of):
 def _tool_store_coupon(a, cfg, of):
     info, is_tracking = export.followed_networks(cfg, of)
     networks = [r for r in info if is_tracking(r)] or list(info)
-    network = common._match_store(info, networks, a.get("loja"))
+    network = common._match_store(info, networks, a.get("loja"), a.get("categoria"))
     if not network:
         name_list = ", ".join(sorted(info[r]["nome"] for r in networks)[:30]) or "nenhuma"
         raise schema.ToolError((f"Loja não encontrada: {a['loja']}." if str(a.get("loja") or "").strip() else "Falta a loja.") + f" As lojas acompanhadas: {name_list}.")
@@ -178,7 +177,7 @@ def _tool_store_coupon(a, cfg, of):
     k = {"id": "meu-" + secrets.token_hex(4), "rede": network, "beneficio": ben, "codigo": code, "condicao": " ".join(str(a.get("condicao") or "").split())[:NAME],
          "valido_ate": until, "produto": " ".join(str(a.get("produto") or "").split())[:NAME], "criado": dates.today_br()}
     mine_list.append(k)
-    return (f"Cupom guardado: {info[network]['nome']}, {ben}" + (f" (código {code})" if code else "") + (f", até {dates.br_date(until)}" if until else "") + "."), \
+    return (f"Cupom guardado: {common.store_label(info, network)}, {ben}" + (f" (código {code})" if code else "") + (f", até {dates.br_date(until)}" if until else "") + "."), \
         {"tipo": "cupom", "produto": ben, "cupom": k}
 
 
@@ -237,8 +236,8 @@ def _tool_site(a, cfg, of):
 def _tool_club(a, cfg, of):
     if not isinstance(a.get("ligado"), bool):
         raise schema.ToolError("ligado: true (a casa é do clube) ou false.")
-    network, name = (a["_rede"], a["_rede"]) if a.get("_rede") else common._network_by_name(cfg, of, a.get("loja"), only_followed=False)
-    clubs = cfg.setdefault("clubes", [])
+    network, name = (a["_rede"], a["_rede"]) if a.get("_rede") else common._network_by_name(cfg, of, a.get("loja"), only_followed=False, kind=a.get("categoria"))
+    name, clubs = common.spoken_store(cfg, of, network, name), cfg.setdefault("clubes", [])
     if a["ligado"] == (network in clubs):
         return f"{name}: o preço de clube já estava {'ligado' if a['ligado'] else 'desligado'}.", None
     if a["ligado"]:
@@ -254,7 +253,7 @@ def _tool_discount(a, cfg, of):
         network, name = a["_rede"], a.get("_nome") or a["_rede"]
     else:
         try:
-            network, name = common._network_by_name(cfg, of, a.get("loja"), only_followed=False)
+            network, name = common._network_by_name(cfg, of, a.get("loja"), only_followed=False, kind=a.get("categoria"))
         except common.AmbiguousError:
             raise
         except schema.ToolError:
@@ -271,7 +270,7 @@ def _tool_discount(a, cfg, of):
             return f"{name} não tinha desconto fixo.", None
         ds.pop(network, None)
         ds.pop(money.desc_key(name), None)
-        return f"Sem desconto fixo: {name}.", common._redoes("desconto_loja", dict(back, tirar=True), name)
+        return f"Sem desconto fixo: {common.spoken_store(cfg, of, network, name)}.", common._redoes("desconto_loja", dict(back, tirar=True), name)
     pct = a.get("pct")
     if isinstance(pct, bool) or not isinstance(pct, (int, float)) or not 0.5 <= pct <= 50:
         raise schema.ToolError("pct: o desconto em %, de 0,5 a 50 (5 para 5%).")
@@ -279,7 +278,7 @@ def _tool_discount(a, cfg, of):
     how = text.clipped_text(a.get("como"), 40) or ""
     ds[network] = {"pct": pct, **({"como": how} if how else {})}
     pct_txt = str(pct).replace(".", ",").removesuffix(",0")
-    return f"Desconto fixo de {pct_txt}% em {name}" + (f" ({how})" if how else "") + ": vale no mais barato e no roteiro.", \
+    return f"Desconto fixo de {pct_txt}% em {common.spoken_store(cfg, of, network, name)}" + (f" ({how})" if how else "") + ": vale no mais barato e no roteiro.", \
         common._redoes("desconto_loja", dict(back, pct=pct, como=how), name)
 
 

@@ -14,6 +14,9 @@ class ToolError(ValueError):
     pass
 
 
+STORE_CAT = {"type": "string", "enum": list(CORRERIA_CATS), "description": "O tipo da loja, quando há duas com o mesmo nome."}
+
+
 def _obj(props, required=()):
     return {"type": "object", "properties": props, "required": list(required), "additionalProperties": False}
 
