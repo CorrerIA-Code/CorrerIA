@@ -1,4 +1,5 @@
 /* O cartão Para repor do Agora: o que está acabando, pela Reposição e pelo InventarIA, e ainda falta pôr na lista. O que já está nela vira uma linha. */
+import { lookAheadDay } from "../helpers/next-trip.js";
 import { consOf, restockUpcoming, RESTOCK_KEPT } from "../helpers/restock-days.js";
 import { drawIcon, IC_HOME } from "../components/icons.js";
 import { bIc } from "../components/title-icons.js";
@@ -54,6 +55,7 @@ export function renderToRestock(){
   draw(onList.length ? html`<details class="on-list" ?open=${live(ON_LIST_OPEN)}><summary>${bIc('check')}<span><b>${(missing.length ? '' : onList.length > 1 ? 'Os ' : 'O ') + onList.length + (onList.length > 1 ? ' já estão na lista' : ' já está na lista')}</b><small>${
     joinWithAnd(onList.map(function(x){ return x.nome; }))}.</small></span>${IC_MORE}</summary><ul class="rep-items">${onList.map(function(x){ return row(x, true); })}</ul></details>` : '', $('restock-on-list'));
   $('restock-now-all').hidden = missing.length < 2;
+  $('restock-now-until').hidden = !lookAheadDay(); $('restock-now-until').textContent = lookAheadDay() ? 'Com o que acaba antes da compra de ' + brDate(lookAheadDay()) + '.' : '';
 }
 var HAVE = [['semana', 7, 'Mais uma semana', 'calendar'], ['mes', 30, 'Mais um mês', 'calendar'], ['cheio', 0, 'Está cheio', 'check']];
 /* O Já tenho: por mais quanto tempo? O tempo conta a partir de hoje; Está cheio recomeça o intervalo inteiro */

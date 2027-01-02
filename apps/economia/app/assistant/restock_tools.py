@@ -6,7 +6,7 @@ from datetime import datetime, timedelta
 from assistant import common
 from data import config, export
 from helpers import dates, money, text_economia as text
-from services import popular_pharmacy, restock, restock_rhythm, running_out
+from services import next_trip, popular_pharmacy, restock, restock_rhythm, running_out
 from assistant import schema
 
 NOW_MAX = 40  # as linhas do agora: cada quadro do CorrerIA mostra só um tipo, e poucas esconderiam as dele
@@ -53,12 +53,12 @@ def _now_detail(i):
     return " · ".join(parts)
 
 
-def _restock_status(r, today, na=()):
+def _restock_status(r, today, na=(), window=None):
     """«na hora de repor, desde 30/10/2026», «volta em 08/11/2026, já no Para repor» ou «volta em 19/11/2026», e se já está na lista. O
     quadro Compras da semana do CorrerIA lê o começo daqui (o RESTOCK_RE, em board/ de lá): mudou aqui, mude lá."""
     nxt = restock.restock_next(r)
     t = "na hora de repor" + (f", desde {dates.br_date(nxt)}" if nxt < today else "") if nxt <= today else \
-        f"volta em {dates.br_date(nxt)}" + (", já no Para repor" if restock.restock_in_now(r, today) else "")
+        f"volta em {dates.br_date(nxt)}" + (", já no Para repor" if restock.restock_in_now(r, today, window) else "")
     return t + ("; já está na lista" if text.norm(r["nome"]) in na else "")
 
 
@@ -76,7 +76,7 @@ def _tool_restocking(a, cfg, of):
     for r in items:
         src = {"cronologia": " (remédio do CronologIA)", "inventario": " (consumível do InventarIA)"}.get(r.get("origem"), "")
         g = popular_pharmacy.free_txt(free_of_charge.get(text.norm(r["nome"])))
-        rows.append(f'- {r["nome"]}{src}: {restock.every_txt(r)}; ' + _restock_status(r, today, na) + (f"; {g}" if g else ""))
+        rows.append(f'- {r["nome"]}{src}: {restock.every_txt(r)}; ' + _restock_status(r, today, na, next_trip.window(cfg, today)) + (f"; {g}" if g else ""))
     for source, title in (("inventario", "Acabando no InventarIA"), ("ritmo", "Acabando pelo ritmo das compras, já na lista")):
         found = [x for x in ending if x["de"] == source and (source == "ritmo" or text.norm(x["nome"]) not in na)]
         if found:

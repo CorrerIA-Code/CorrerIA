@@ -5,7 +5,7 @@ from datetime import datetime, timedelta
 from data import config
 from helpers import dates, text_economia as text
 from integrations import inventory, purchases
-from services import dog_food, item_record, restock
+from services import dog_food, item_record, next_trip, restock
 
 
 def consumables_read(cfg):
@@ -59,8 +59,8 @@ def days_left(cfg, item, entries=None, consumables=None):
 
 
 def is_ending(end, today, window=None):
-    """Acabou, acaba hoje ou nos próximos dias do prazo. Nunca antes de um dia da contagem: o que dura 5 dias não está acabando no dia da compra."""
-    window = restock.RUNNING_OUT_DAYS if window is None else window
+    """Acabou, acaba hoje ou nos próximos dias do prazo (o do next_trip.window, da casa). Nunca antes de um dia da contagem: o que dura 5 dias não está acabando no dia da compra."""
+    window = next_trip.DAYS if window is None else window
     if end and end.get("adiado"):
         window = 0
     elif end and end["desde"]:
@@ -73,8 +73,8 @@ def running_out(cfg, consumables=None, today=None):
     ritmo, os itens da lista."""
     today = today or dates.today_br()
     consumables = consumables_read(cfg) if consumables is None else consumables
-    entries = restock.restock_items(cfg)
-    turn = [(r["nome"], end) for r in entries if is_ending(end := of_restock(r), today)]
+    entries, window = restock.restock_items(cfg), next_trip.window(cfg, today)
+    turn = [(r["nome"], end) for r in entries if is_ending(end := of_restock(r), today, window)]
     endings = {name for name, _ in turn}
     answered = [r for r in entries if r["nome"] in endings or restock.postponed(r)]
     seen = {text.norm(r["nome"]) for r in answered} | restock._turn_names(answered)
@@ -87,7 +87,7 @@ def running_out(cfg, consumables=None, today=None):
         if not name or text.norm(name) in seen:
             continue
         end = item_end(cfg, item, entries, consumables)
-        if end and end["de"] == "ritmo" and is_ending(end, today):
+        if end and end["de"] == "ritmo" and is_ending(end, today, window):
             seen.add(text.norm(name))
             turn.append((name, end))
     return sorted(({"nome": n, **{k: v for k, v in end.items() if k not in ("desde", "adiado") and v}} for n, end in turn), key=lambda x: (x["quando"], text.norm(x["nome"])))

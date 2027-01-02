@@ -6,7 +6,7 @@ import re
 
 from data import config
 from helpers import dates, text_economia as text
-from services import restock, running_out
+from services import next_trip, restock, running_out
 
 ASKED, LATER, CALM, HOME = "pedido", "depois", "calma", "casa"
 NAMES = {ASKED: "Pedidos", LATER: "Para mais tarde", CALM: "Sem pressa", HOME: "Em casa"}
@@ -32,17 +32,17 @@ def _bought(cfg, item):
     return last
 
 
-def is_home(cfg, item, today, entries=None, consumables=None):
+def is_home(cfg, item, today, entries=None, consumables=None, window=None):
     """Foi comprado e não está para acabar: volta à lista sozinho quando o ritmo ou a Reposição disser. Sem ritmo nenhum, espera alguém dizer que acabou."""
     last = _bought(cfg, item)
     if not last:
         return False
     if MONTH.fullmatch(str(item.get("a_partir") or "")):  # o de todo ano: o do ano passado já acabou
         return last[:7] == today[:7]
-    return last >= today or not running_out.is_ending(running_out.item_end(cfg, item, entries, consumables), today)
+    return last >= today or not running_out.is_ending(running_out.item_end(cfg, item, entries, consumables), today, next_trip.window(cfg, today) if window is None else window)
 
 
-def why_waits(cfg, item, today=None, entries=None, consumables=None):
+def why_waits(cfg, item, today=None, entries=None, consumables=None, window=None):
     """Por que o item espera: pedido, depois, calma ou casa; "" quando é para comprar."""
     if not isinstance(item, dict):
         return ""
@@ -53,18 +53,18 @@ def why_waits(cfg, item, today=None, entries=None, consumables=None):
         return LATER
     if item.get("calma") is True:
         return CALM
-    return HOME if is_home(cfg, item, today, entries, consumables) else ""
+    return HOME if is_home(cfg, item, today, entries, consumables, window) else ""
 
 
 def all_waiting(cfg):
     """{nome sem acento: por que espera}, do que está na lista e não é para comprar agora."""
     today, entries, consumables = dates.today_br(), restock.restock_items(cfg), running_out.consumables_read(cfg)
     done = {l.get("id"): restock._bought_from(l) for l in cfg.get("listas") or [] if isinstance(l, dict)} if restock.enabled_lists(cfg) else {}
-    found = {}
+    found, window = {}, next_trip.window(cfg, today)
     for item in cfg.get("lista") or []:
         name = text.norm(config.name_of_item(item))
         if name:
-            found[name] = why_waits(cfg, item, today, entries, consumables) or (HOME if _marked(item, name, done) else "")
+            found[name] = why_waits(cfg, item, today, entries, consumables, window) or (HOME if _marked(item, name, done) else "")
     return {name: reason for name, reason in found.items() if reason}
 
 

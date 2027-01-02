@@ -197,7 +197,7 @@ Em **Mais › Reposição** fica o que você compra de tempos em tempos: o filtr
 
 A mesma janela abre dentro de cada item da lista, na linha **Volta a cada**: o item e a Reposição dele são uma coisa só, mesmo com nomes diferentes. A tela mostra primeiro o que está na hora, com **Pôr na lista** e **Já tenho**, e depois o resto, do que acaba antes para o que acaba depois. No computador, é uma tabela. Em **Pelo que vocês já compraram** fica o que a casa compra sempre e ainda não está aqui, com os dias calculados: **Pôr** põe.
 
-- **Para repor**, no alto do Agora: o que já acabou e o que acaba nos próximos 7 dias, pela Reposição e, com ele ligado, pelo InventarIA. **Pôr na lista** põe um, e **Pôr todos na lista**, os que faltam. O que já está na lista vira uma linha só, que abre no toque. Um item que volta a cada semana ou menos só aparece depois de um dia.
+- **Para repor**, no alto do Agora: o que já acabou e o que acaba nos próximos 7 dias, pela Reposição e, com ele ligado, pelo InventarIA. Na véspera e no dia da compra, entra também o que acaba antes da compra seguinte: pelos **Dias de mercado** de vocês ou, sem eles, pelo ritmo das compras. Quem compra uma vez por mês vê o mês inteiro. **Pôr na lista** põe um, e **Pôr todos na lista**, os que faltam. O que já está na lista vira uma linha só, que abre no toque. Um item que volta a cada semana ou menos só aparece depois de um dia.
 - **Já tenho** pergunta por mais quanto tempo: **Mais uma semana** e **Mais um mês** deixam o item quieto até o dia, e **Está cheio** começa a conta de novo, a partir de hoje.
 - **Acabando quer dizer a mesma coisa em todo lugar**: no Para repor, nas Oportunidades, no Roteiro com **Acabando**, nos sensores e no que a IA responde. Vale o **A cada** da Reposição ou o **Dura até** do InventarIA, o que acabar antes; sem nenhum dos dois, o ritmo das suas compras.
 - Toque num item para mudar os dias ou apagar, com **Desfazer**. **Selecionar** marca vários, para **Pôr na lista**, **Mudar os dias** ou **Apagar**.
@@ -214,7 +214,7 @@ Em **Mais › Configurações › Opções › Reposição** (desligadas de iní
 
 Com os **Consumíveis do InventarIA**:
 
-- Os que acabam nos próximos 7 dias aparecem no **Para repor**, no Agora. Um toque na linha abre a ficha lá.
+- Os que acabam logo aparecem no **Para repor**, no Agora. Um toque na linha abre a ficha lá.
 - O **Comprei hoje** de um lado vale no outro, e o **Desfazer** também. Com o InventarIA fechado, a compra espera até 7 dias.
 - A ficha de lá mostra as compras daqui, com **Pôr na lista** e **Repor**. Vale o nome igual ou o que só diz mais: o Leite integral é o Leite; o Leite de coco, não.
 - A **Nota fiscal** de lá marca os itens da lista como comprados, com o preço, a loja e o dia da nota.

@@ -114,6 +114,7 @@ import "./screens/save-more.js";
 import "./screens/care.js";
 import "./screens/home.js";
 import "./helpers/restock-days.js";
+import "./helpers/next-trip.js";
 import "./helpers/running-out.js";
 import "./helpers/item-wait.js";
 import "./helpers/last-paid.js";

@@ -5,7 +5,7 @@ from datetime import datetime, timedelta
 from data import config
 from helpers import dates, text_economia as text
 from integrations import inventory, purchases
-from services import item_wait, medicine_names, running_out, shopping_list
+from services import item_wait, medicine_names, next_trip, running_out, shopping_list
 
 
 SHOWS = {"casa": lambda cfg: inventory._integration_of("inventario") is not None,
@@ -114,15 +114,14 @@ def _restock_one(cfg, name):
                                         f'"{name}" bate com mais de um item da Reposição')]
 
 
-# ---------- Os consumíveis do InventarIA que acabaram ou acabam em até RUNNING_OUT_DAYS dias, para o agora e o por_acabando (na página, o cartão
+# ---------- Os consumíveis do InventarIA que acabaram ou acabam no prazo do next_trip.window, para o agora e o por_acabando (na página, o cartão
 # Acabando no InventarIA: inv_running_out) ----------
-RUNNING_OUT_DAYS = 7
 _STORED_CONS = {"t": 0.0, "itens": None}
 
 
-def restock_in_now(r, today):
-    """O item da Reposição está acabando: vencido (de qualquer data), no dia ou até RUNNING_OUT_DAYS dias antes (running_out.is_ending)."""
-    return running_out.is_ending(running_out.of_restock(r), today)
+def restock_in_now(r, today, window=None):
+    """O item da Reposição está acabando: vencido (de qualquer data), no dia ou no prazo (running_out.is_ending)."""
+    return running_out.is_ending(running_out.of_restock(r), today, window)
 
 
 def _restock_when_txt(nxt, today):
@@ -177,11 +176,11 @@ def _turn_names(occasion):
 
 
 def running_out_consumables(cfg, items):
-    """Dos consumíveis do InventarIA já lidos, os que acabaram ou acabam em até RUNNING_OUT_DAYS dias (o dura_ate), o mais perto
+    """Dos consumíveis do InventarIA já lidos, os que acabaram ou acabam no prazo do next_trip.window (o dura_ate), o mais perto
     primeiro; só com Consumíveis do InventarIA ligado."""
     if not restock_enabled(cfg, "inventario"):
         return []
-    until = (datetime.strptime(dates.today_br(), "%Y-%m-%d") + timedelta(days=RUNNING_OUT_DAYS)).date().isoformat()
+    until = (datetime.strptime(dates.today_br(), "%Y-%m-%d") + timedelta(days=next_trip.window(cfg))).date().isoformat()
     return sorted((c for c in items or [] if isinstance(c, dict) and c.get("nome") and dates.data_ok(str(c.get("dura_ate") or "")) and c["dura_ate"] <= until),
                   key=lambda c: (c["dura_ate"], text.norm(c["nome"])))
 

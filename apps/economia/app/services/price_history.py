@@ -6,7 +6,7 @@ from services import price_rhythm
 from data import config, documents, files as data_files
 from helpers import dates, money, text_economia as text
 from integrations import inventory, purchases
-from services import cheapest, restock, running_out
+from services import cheapest, next_trip, restock, running_out
 from services.number_options import number
 import settings
 from shared import safe_files
@@ -127,11 +127,11 @@ def home_write_offs(cfg, items=None):
     today, out = dates.today_br(), {}
     items = [i for i in (cfg.get("lista") or [] if items is None else items) if config.name_of_item(i)]
     src = _drops_of([config.name_of_item(i) for i in items], today) if items else {}
-    reps = restock.restock_items(cfg) if any(src.values()) else []
+    reps, window = restock.restock_items(cfg) if any(src.values()) else [], next_trip.window(cfg, today)
     for i in items:
         b = src.get(text.norm(config.name_of_item(i)))
         if b:
-            ending = running_out.is_ending(running_out.item_end(cfg, i, reps), today)  # quem está acabando não espera
+            ending = running_out.is_ending(running_out.item_end(cfg, i, reps), today, window)  # quem está acabando não espera
             out[text.norm(config.name_of_item(i))] = {"txt": price_rhythm.sentence(b, today), "agora": b["agora"], "proxima": b["proxima"],
                                        "esperar": not ending and price_rhythm.can_be_awaited(b, _has_until(cfg, i, reps), today)}
     return out

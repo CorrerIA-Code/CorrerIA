@@ -1,4 +1,5 @@
 /* A reposição. */
+import { lookAhead } from "../helpers/next-trip.js";
 import { restockUpcoming, RESTOCK_KEPT, restockSources, consOf, postponedTo, repFromName } from "../helpers/restock-days.js";
 import { listsOfKey, purchaseList } from "./route-prep.js";
 import { forNow, wantsNow } from "../helpers/item-wait.js";
@@ -39,7 +40,7 @@ export var RESTOCK_F_ASKING = false, RESTOCK_F_T = 0, RESTOCK_EDIT = null;
 export function setREPEDIT(v) { return (RESTOCK_EDIT = v); }
 export function restockEveryTxt(r){ return 'A cada ' + everyOf(r) + (r.ritmo && r.medido ? ', pelas últimas compras' : ''); }
 export function restartRestock(r, day, times){ r.desde = day; r.adiado = undefined; r.vezes = times > 0 && times !== 1 ? Math.round(times * 1000) / 1000 : undefined; }
-// No Para repor do Agora, o vencido (de qualquer data), o do dia e o que vence em até 7 dias, como o Acabando no InventarIA; nunca antes de um dia
+// No Para repor do Agora, o vencido (de qualquer data), o do dia e o que vence no prazo do lookAhead, como o Acabando no InventarIA; nunca antes de um dia
 // da contagem (o de 1 semana entra 6 dias antes, o de 1 dia só no dia), para o Já tenho e o Pôr na lista, que recomeçam de hoje, tirarem o item do
 // cartão. A mesma conta do repor_no_agora do servidor (o agora e o por_acabando do CorrerIA)
 export function restockInNow(r){ return isEnding(restockEnd(r)); }
@@ -206,11 +207,11 @@ export function putAll(names, onPut){
     return (stillMissing.length > 1 ? stillMissing.length + ' itens entraram ' : '1 item entrou ') + (listsOn() ? 'em ' + listName(currentList()) : 'na lista');
   });
 }
-// os consumíveis do InventarIA que acabaram ou acabam em até 7 dias (o dura_ate), o mais perto primeiro; os que já estão no
+// os consumíveis do InventarIA que acabaram ou acabam no prazo do lookAhead (o dura_ate), o mais perto primeiro; os que já estão no
 // Hora de repor ficam só lá (o consumiveis_acabando do servidor faz a mesma conta, para o agora e o por_acabando do CorrerIA)
 export function invRunningOut(occasion){
   if (!state.repor.inventario) return [];
-  var until = new Date(utc(todayISO()) + 7 * 86400000).toISOString().slice(0, 10), already = {};
+  var until = new Date(utc(todayISO()) + lookAhead() * 86400000).toISOString().slice(0, 10), already = {};
   arr(occasion).concat(state.reposicao.filter(postponedTo)).forEach(function(r){  // Também com outro nome lá; o adiado pelo Já tenho fica quieto
     var c = r.origem === 'inventario' ? consOf(r.nome) : null;
     already[norm(r.nome)] = true; if (c) already[norm(c.nome)] = true;

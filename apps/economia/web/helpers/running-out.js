@@ -1,11 +1,11 @@
 /* O que está acabando: uma conta só para todas as telas. A Reposição, o InventarIA e, sem nada escrito neles, o ritmo das compras. A mesma do services/running_out.py. */
 import { pace, takenOn } from "./pace.js";
 import { consOf, postponedTo, repFromName, restockSince, restockUpcoming } from "./restock-days.js";
+import { lookAhead } from "./next-trip.js";
 import { arr } from "../core/boot.js";
 import { bagDays } from "./dog-food.js";
 import { daysUntil, total, utc } from "./format.js";
 
-export var RUNNING_OUT_DAYS = 7;
 var DAY = /^\d{4}-\d{2}-\d{2}$/;
 function daysBetween(a, b){ return (utc(b) - utc(a)) / 86400000; }
 /* Quando acaba um item da lista: {quando, desde, de} ou null. desde: de quando conta (null no InventarIA, que só diz até quando dura) */
@@ -24,7 +24,7 @@ function firstBag(it){
 // o adiado pelo Já tenho fica quieto até o dia: sem o prazo de antes
 export function restockEnd(rep){ return {quando:restockUpcoming(rep), desde:restockSince(rep), de:'reposicao', rep:rep.id, adiado:!!postponedTo(rep)}; }
 export function isEnding(end, days){
-  var window = end && end.adiado ? 0 : days == null ? RUNNING_OUT_DAYS : days;
+  var window = end && end.adiado ? 0 : days == null ? lookAhead() : days;
   if (end && end.desde && !end.adiado) window = Math.min(window, daysBetween(end.desde, end.quando) - 1);
   return !!end && daysUntil(end.quando) <= window;
 }

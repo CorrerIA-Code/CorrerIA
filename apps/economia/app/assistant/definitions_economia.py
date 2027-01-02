@@ -174,7 +174,7 @@ CORRERIA_TOOLS = [
                      ["produto"])},
     # O Pôr todos na lista dos cartões Para repor e Acabando no InventarIA do Agora
     {"nome": "por_acabando", "titulo": "Pôr na lista o que está acabando", "grava": True, "apaga": False,
-     "descricao": "Põe na lista de compras, de uma vez, o que acabou ou acaba em até 7 dias: o da Reposição, os consumíveis do "
+     "descricao": "Põe na lista de compras, de uma vez, o que acabou ou acaba em até 7 dias (na véspera da compra, até a compra seguinte): o da Reposição, os consumíveis do "
                   "InventarIA e o que o ritmo das compras diz. A contagem da Reposição só recomeça na compra. O que já está na lista fica como está. Com as listas "
                   "prontas ligadas, se não disser qual lista, entra na lista padrão: não pergunte qual.",
      "entrada": schema._obj({"de": {"type": "string", "enum": ["tudo", "reposicao", "inventario"],

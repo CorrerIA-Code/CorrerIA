@@ -1,4 +1,5 @@
 /* O roteiro das compras. */
+import { lookAheadDay } from "../helpers/next-trip.js";
 import { pace } from "../helpers/pace.js";
 import { waitingHtml, agendaButton } from "./after-purchase.js";
 import { sendButton } from "./send-list.js";
@@ -224,7 +225,7 @@ function drawItinerary(){
   if (!state.lista.length) return empty('Adicione itens à lista para montar o roteiro.');
   if (!routeItems().length && state.roteiro.escopo !== 'acabando') return empty(state.lista.some(function(it){ return !ofList || asList(it, ofList); }) ? 'Tudo comprado.' : 'Nenhum item nas listas escolhidas.');
   var c = computeRoute();
-  if (!c.itens.length) return empty('Nada acaba nos próximos 7 dias. Escolha "Lista toda" para montar o roteiro com tudo.');
+  if (!c.itens.length) return empty('Nada acaba ' + (lookAheadDay() ? 'antes da compra de ' + brDate(lookAheadDay()) : 'nos próximos 7 dias') + '. Escolha "Lista toda" para montar o roteiro com tudo.');
   if (!c.porK) return empty('Os preços aparecem depois da próxima busca. Aí o roteiro fica pronto.');
   var view = viewOf(c), pl = withUsual(c, view.pl), n = view.pl.ids.length, echo = economiaPlan(pl), left = pl.fora.length + c.semPreco.length;
   ITINERARY = {pl:pl, sem:c.semPreco, limite:routeLimit(pl, c.semPreco)};
