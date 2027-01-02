@@ -41,6 +41,34 @@ test("blocos: o que o Store recusa (e a mensagem), o nome vazio, a ordem e o tem
   assert.equal(store.data.blocks.length, n);
 });
 
+test("onde o bloco fica: os cômodos e os equipamentos entram uma vez cada, ficam quando se muda outra coisa, e a lista vazia os tira", () => {
+  const { store } = house();
+  const { id } = store.saveBlock({ name: "Manuais", rooms: ["sala", "sala", "cozinha"], equips: ["tv-001", "não serve"] });
+  const where = () => [store.block(id).rooms, store.block(id).equips];
+  assert.deepEqual(where(), [["sala", "cozinha"], ["tv-001"]]);
+  store.saveBlock({ id, name: "Manuais da casa" });
+  assert.deepEqual(where(), [["sala", "cozinha"], ["tv-001"]]);
+  store.saveBlock({ id, rooms: [] });
+  assert.deepEqual(where(), [undefined, ["tv-001"]]);
+  refusal(() => store.saveBlock({ id, equips: "tv-001" }), "equipamentos inválidos");
+  store.saveBlock({ id, equips: null });
+  assert.deepEqual(where(), [undefined, undefined]);
+});
+
+test("os prazos do bloco: ficam quando se muda outra coisa, e vazio volta ao de início; fora do que vale, a recusa", () => {
+  const { store } = house();
+  const { id } = store.saveBlock({ name: "Receitas", parado: 90, vence: 45 });
+  const days = () => [store.block(id).parado, store.block(id).vence];
+  store.saveBlock({ id, name: "Receitas da casa" });
+  assert.deepEqual(days(), [90, 45]);
+  for (const bad of [{ parado: 1 }, { parado: 3651 }, { vence: 366 }, { vence: 2.5 }]) refusal(() => store.saveBlock({ id, ...bad }), "prazo inválido");
+  store.saveBlock({ id, parado: 2, vence: 365 });
+  assert.deepEqual(days(), [2, 365]);
+  assert.deepEqual([normalize(store.data).blocks.find((b) => b.id === id)].map((b) => [b.parado, b.vence]), [[2, 365]], "e voltam de um arquivo");
+  store.saveBlock({ id, parado: null });
+  assert.deepEqual(days(), [undefined, 365]);
+});
+
 test("quantos blocos a casa quiser: o 201º entra", () => {
   const { store } = house((d) => {
     for (let i = d.blocks.length; i < 600; i++) d.blocks.push({ id: `bloco${String(i).padStart(6, "0")}`, name: `Bloco ${i}` });
@@ -227,6 +255,13 @@ test("a IA de fotos: um nome de entidade que não é de IA não fica", () => {
   assert.equal(store.data.app.ai_photos, undefined);
 });
 
+test("importar: um bloco simples volta só com o que ele tinha, sem nenhuma opção ligada", () => {
+  const block = { id: "simples0001", name: "Recados", color: "azul", paper: "liso", periods: [], times: [], order: 0, created: 1000, updated: 2000 };
+  assert.deepEqual(normalize({ blocks: [block], pages: [] }).blocks, [block]);
+  const whole = { ...block, nb: true, nb_auto: true, cardapio: true, archived: 1500, parado: 90 };
+  assert.deepEqual(normalize({ blocks: [whole], pages: [] }).blocks, [whole]);
+});
+
 test("importar: um arquivo que não é backup; um backup com lixo, ids repetidos, nomes que não são texto e blocos demais", () => {
   refusal(() => normalize(null), "Esse arquivo não parece um backup do MemorIA.");
   refusal(() => normalize({ blocks: [] }), /não parece um backup/);
@@ -378,6 +413,67 @@ test("revisão: sem conseguir guardar o arquivo que não abre, nada é salvo por
   assert.equal(s.timer, null);
   assert.deepEqual(files(dir), ["ilegivel", "memoria.json", "versoes", "voltou.json"]);
   assert.deepEqual(kept(dir).blocks.map((b) => b.name), ["Ana"]);
+});
+
+test("cada opção liga e desliga, e fica como está ao reabrir; os horários do dia também", () => {
+  const { dir, store } = house((d) => Object.assign(d, { app: {} }));
+  // [a opção, o que se guarda quando ela sai do de início]
+  const options = [...["rooms_on", "equips_on", "bens_on", "gravar_on", "receita_on", "correria", "ai_off", "cats_off", "owners_off", "full_off"].map((k) => [k, true]), ["accent_daily", false], ["backup_auto", false]];
+  const reopened = () => {
+    store.flush();
+    return new Store(dir, fakeLog()).data;
+  };
+  for (const [key, value] of options) {
+    store.saveSettings({ app: { [key]: value } });
+    assert.deepEqual([store.data.app, reopened().app], [{ [key]: value }, { [key]: value }], key);
+    store.saveSettings({ app: { [key]: !value } });
+    assert.deepEqual([store.data.app, reopened().app], [{}, {}], `${key} volta ao de início`);
+  }
+  store.saveSettings({ periods: { manha: "6:30", noite: "20:00" } });
+  assert.deepEqual(reopened().periods, { manha: "06:30", tarde: "12:00", noite: "20:00" });
+  refusal(() => store.saveSettings({ periods: { tarde: "25:00" } }), "horário inválido para tarde");
+});
+
+test("quem escreveu vai com a folha para o histórico, e só naquela hora, também quando a gravação é recusada", () => {
+  const { store } = house();
+  const wrote = [];
+  store.onText = (page, before, who) => wrote.push([page.text, who]);
+  const block = store.data.blocks[0].id;
+  store.withAuthor("Ana", () => {
+    store.savePage({ block, text: "da Ana" });
+    store.withAuthor("Beto", () => store.savePage({ block, text: "do Beto" }));
+    store.savePage({ block, text: "da Ana de novo" });
+  });
+  assert.throws(() => store.withAuthor("Ana", () => store.savePage({ block: "naoexiste01", text: "x" })));
+  store.savePage({ block, text: "sem saber quem" });
+  assert.deepEqual(wrote, [["da Ana", "Ana"], ["do Beto", "Beto"], ["da Ana de novo", "Ana"], ["sem saber quem", ""]]);
+});
+
+test("o bloco apagado com várias folhas volta com as marcas de cada uma", () => {
+  const { store } = house();
+  const { id: block } = store.saveBlock({ name: "Viagem" });
+  const pages = ["Mala", "Passeios", "Contas"].map((text) => store.savePage({ block, text }).id);
+  const now = new Date();
+  const at = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}T00:00`;
+  store.saveMarks(pages[0], at, ["Meias"]);
+  store.saveMarks(pages[2], at, ["Hotel"]);
+  store.saveMarks("pg000000002", at, ["Carvão"]); // de outro bloco
+  store.deleteBlock(block);
+  const marks = { [pages[0]]: { at, lines: ["Meias"] }, [pages[2]]: { at, lines: ["Hotel"] } };
+  assert.deepEqual([store.restaurar(block).marks, Object.fromEntries(Object.entries(store.data.marks).filter(([id]) => pages.includes(id)))], [marks, marks]);
+  assert.deepEqual(store.data.marks.pg000000002, { at, lines: ["Carvão"] }, "a do outro bloco continua marcada");
+});
+
+test("a casa nova guarda o exemplo já: aberta de novo, sem ninguém ter mexido, são os mesmos blocos e as mesmas opções de início", (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout", "Date"], now: new Date(2026, 11, 20, 9).getTime() });
+  const dir = tmpDir("memoria-nova-");
+  const first = new Store(dir, fakeLog());
+  const before = structuredClone(first.data);
+  assert.deepEqual([before.blocks.map((b) => b.name), before.app.owners_off], [["Diário", "Rascunhos"], true]);
+  t.mock.timers.tick(1000);
+  t.mock.timers.setTime(new Date(2026, 11, 21, 9).getTime());
+  const again = new Store(dir, fakeLog()).data;
+  assert.deepEqual([again.blocks, again.pages, again.app], [before.blocks, before.pages, before.app]);
 });
 
 test("a cor do app que não é mais da paleta e não tem uma perto sai do arquivo", () => {

@@ -41,6 +41,18 @@ describe("a conta da divisão", () => {
     assert.deepEqual([weightOf({}, "tempo"), weightOf({}, "pontos"), weightOf({ m: 40 }, "quantidade")], [NO_TIME, 1, 1]);
   });
 
+  it("a mais pesada não puxa as leves: recebe quem tem menos peso; com o mesmo peso, quem tem menos tarefas; e as iguais, na ordem da lista", () => {
+    for (const [heavy, other] of [["Ana", "Beto"], ["Beto", "Ana"]]) {
+      const only = { nao: [other] }; // a primeira vai para a heavy, também quando ela não é a primeira da casa
+      const points = [{ k: "a", pontos: 10, ...only }, { k: "b", pontos: 3 }, { k: "c", pontos: 3 }, { k: "d", pontos: 3 }];
+      assert.deepEqual(divide(points, ["Ana", "Beto"], "pontos"), { a: heavy, b: other, c: other, d: other }, "10 contra 9");
+      const time = [{ k: "a", m: 30, ...only }, { k: "b", m: 15 }, { k: "c", m: 15 }, { k: "d", m: 10 }];
+      assert.deepEqual(divide(time, ["Ana", "Beto"], "tempo"), { a: heavy, b: other, c: other, d: heavy }, "30 minutos cada, uma tarefa contra duas");
+    }
+    assert.deepEqual(divide(["a", "b", "c", "d"].map((k) => ({ k })), ["Ana", "Beto"]), { a: "Ana", b: "Beto", c: "Ana", d: "Beto" });
+    assert.deepEqual(loads([{ k: "a" }, { k: "b", m: 20, pontos: 5 }], ["Ana"], "tempo", { a: "Ana", b: "Ana" }).get("Ana"), { peso: 35, n: 2, m: 20, pontos: 5 }, "sem o tempo dito, a conta usa 15 minutos, e o total mostra só os ditos");
+  });
+
   it("quem não faz não recebe; o que ninguém faz fica sem ninguém", () => {
     const t = [{ k: "x" }, { k: "y" }, { k: "z" }, { k: "vidro", nao: ["davi"] }, { k: "telhado", nao: ["Ana", "Davi"] }];
     const src = divide(t, ["Ana", "Davi"]);

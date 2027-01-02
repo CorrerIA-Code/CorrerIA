@@ -4,7 +4,7 @@ import { describe, it, beforeEach, afterEach, mock } from "node:test";
 import assert from "node:assert/strict";
 import { text, click, fire, labels, controls, hostOf, render } from "./_lit.mjs"; // antes da tela: o Lit pede um HTMLElement
 import { html } from "../frontend/vendor/lit-all.min.js";
-import { withAmount, dayOk, alreadyAsks, readTimes, cleanField, cleanItemTimes, withoutOverdue, durationInstructions, isTimeOk, TIME_BATCH } from "../rootfs/app/services/per-task.js";
+import { withAmount, dayOk, alreadyAsks, readTimes, cleanField, cleanItemTimes, withoutOverdue, durationInstructions, isTimeOk, staleOk, TIME_BATCH } from "../rootfs/app/services/per-task.js";
 import { Store, normalize } from "../rootfs/app/data/store.js";
 import { AI } from "../rootfs/app/ai/ai.js";
 import { OnNowMixin, thisWeek, timeTxt } from "../frontend/src/screens/now-extras.js";
@@ -64,6 +64,12 @@ describe("o que se guarda por tarefa", () => {
     assert.deepEqual([s.data.tempos, s.data.depois], [{}, {}]);
   });
 
+  it("os limites: 29 de fevereiro só no ano que o tem, de 1 a 600 minutos, e parada depois de 2 a 3650 dias", () => {
+    assert.deepEqual(["2028-02-29", "2027-02-29", "2027-12-31", "2027-04-31", "2027-13-01"].map(dayOk), ["2028-02-29", null, "2027-12-31", null, null]);
+    assert.deepEqual([1, 600, 0, 601].map((m) => isTimeOk(m)), [{ m: 1 }, { m: 600 }, null, null]);
+    assert.deepEqual([2, 3650, 1, 3651].map(staleOk), [2, 3650, null, null]);
+  });
+
   it("a última vez de cada pessoa: só dias que existem", () => {
     const s = new Store(tmpDir("resolvia-rever-"), fakeLog());
     s.setAppPrefs({ rever_em: { "u-ana": "2026-11-04", "u-beto": "ontem" } });
@@ -80,7 +86,8 @@ describe("o palpite da IA", () => {
     assert.deepEqual(items, [{ key: `${HOME}|Varrer`, lista: "Casa", texto: "Varrer a sala" }]);
     assert.equal(cleanItemTimes(Array.from({ length: 200 }, (_, i) => ({ key: `a${i}`, texto: "t" }))).length, TIME_BATCH);
     assert.deepEqual(cleanItemTimes("x"), []);
-    assert.match(durationInstructions(items), /1 \| Casa \| Varrer a sala/);
+    const asked = durationInstructions([...items, { lista: "Casa", texto: "Lavar o quintal" }]).split("\n").filter((l) => l.includes(" | Casa | "));
+    assert.deepEqual(asked, ["1 | Casa | Varrer a sala", "2 | Casa | Lavar o quintal"], "a resposta vem pelo número: o da primeira é o 1");
   });
 
   it("o que volta: número e minutos; o resto fica de fora", () => {

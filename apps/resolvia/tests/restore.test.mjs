@@ -171,6 +171,48 @@ describe("Restore.run: the app data", () => {
     assert.deepEqual(store.rooms["todo.casa"], { a: "cozinha" });
   });
 
+  // tudo o que o app guarda de cada tarefa, {campo do arquivo: [o valor da lista de outro id, o da lista com este id]}
+  const KEPT = {
+    points: [10, 20],
+    rooms: ["sala", "cozinha"],
+    equips: ["tv", "fogao"],
+    ext: ["Beto", "Ana"],
+    dues: ["2026-11-20", "2026-11-25"],
+    notas: ["de lá", "daqui"],
+    passos: [[{ t: "Separar" }], [{ t: "Lavar" }]],
+    chegar: [["zone.mercado"], ["zone.casa"]],
+    tempos: [{ m: 15 }, { m: 30 }],
+    depois: ["2026-10-01", "2026-10-20"],
+    quem: ["Beto", "Ana"],
+    nao_faz: [["Ana"], ["Beto"]],
+    folhas: [{ id: "f1", titulo: "De lá" }, { id: "f2", titulo: "Daqui" }],
+    photos: [["00112233445566aa.jpg"], ["00112233445566bb.jpg"]],
+  };
+  const lists = [{ entity_id: "todo.velha", name: "Casa" }, { entity_id: "todo.casa", name: "Casa" }];
+  for (const [field, [there, here]] of Object.entries(KEPT))
+    it(`${field}: vai junto para a lista achada pelo nome; com a do mesmo id também no arquivo, vale a dela, em qualquer ordem`, async (t) => {
+      const back = async (map, from) => {
+        const { r, store } = setup(t);
+        await r.run({ prefs: {}, [field]: map, lists: from }, "x");
+        const got = store.data[field] || {};
+        assert.deepEqual(Object.keys(got), ["todo.casa"]);
+        return JSON.stringify(got["todo.casa"].regar);
+      };
+      const read = async (value) => back({ "todo.casa": { regar: value } }, lists.slice(1));
+      const [one, other] = [await read(there), await read(here)];
+      assert.notEqual(one, other);
+      assert.equal(await back({ "todo.velha": { regar: there } }, lists.slice(0, 1)), one);
+      assert.equal(await back({ "todo.velha": { regar: there }, "todo.casa": { regar: here } }, lists), other);
+      assert.equal(await back({ "todo.casa": { regar: here }, "todo.velha": { regar: there } }, lists), other);
+    });
+
+  it("uma versão de antes de a lista trocar de id no Home Assistant: o registro diz qual é ela agora; as que não mudaram ficam", async (t) => {
+    const { r, store } = setup(t);
+    store.setIds({ r1: "todo.casa", r2: "todo.mercado" });
+    await r.run({ prefs: {}, ids: { r1: "todo.antiga", r2: "todo.mercado", r9: "todo.apagada" }, points: { "todo.antiga": { regar: 10 }, "todo.mercado": { leite: 5 }, "todo.apagada": { x: 1 } } }, "antes-de-restaurar", { items: false });
+    assert.deepEqual(store.points, { "todo.casa": { regar: 10 }, "todo.mercado": { leite: 5 }, "todo.apagada": { x: 1 } });
+  });
+
   it("repeating tasks whose item is not here bind again by name", async (t) => {
     const { r, store } = setup(t, { items: { "todo.casa": [{ uid: "here", summary: "Varrer", status: "needs_action" }] } });
     await r.run(
@@ -482,7 +524,10 @@ describe("Restore: the history of the charts and the age of each item (2.176.0)"
   it("one that never shows up stops waiting in 30 minutes", async (t) => {
     const { r } = setup(t);
     await r.run({ prefs: {}, lists: [{ entity_id: "todo.casa", name: "Casa", items: [item("Regar")] }] }, "antes-de-restaurar");
-    t.mock.timers.tick(31 * 60000);
+    t.mock.timers.tick(29 * 60000);
+    assert.deepEqual([...r.arrived("todo.mercado", null, [])], []);
+    assert.equal(r.voltam.length, 1, "a lista ainda pode demorar");
+    t.mock.timers.tick(2 * 60000);
     assert.deepEqual([...r.arrived("todo.casa", null, [{ uid: "n", summary: "Regar" }])], []);
     assert.deepEqual(r.voltam, []);
   });

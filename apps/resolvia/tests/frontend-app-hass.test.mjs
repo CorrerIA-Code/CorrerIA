@@ -151,10 +151,15 @@ describe("app-hass: calls", () => {
     assert.deepEqual(ws.last("call_service").service_data, {});
   });
   it("garbage and answers to nobody are ignored", async () => {
-    const { ws } = await start();
+    const { hass, ws, changes } = await start();
+    const request = hass.callWS({ type: "resolvia/points/get" });
+    const before = changes.length;
     ws.reply("not json {");
-    ws.reply({ type: "result", id: 999, success: true });
+    ws.reply({ type: "result", id: 999, success: true, result: { on: false } });
     ws.reply({ type: "event", id: 999, event: {} });
+    assert.equal(changes.length, before, "a tela não muda");
+    ws.ok(ws.last("resolvia/points/get").id, { on: true });
+    assert.deepEqual(await request, { on: true }, "o pedido de antes ainda recebe a resposta dele");
   });
   it("the resolvia helpers ask the right messages", async () => {
     const { hass, ws } = await start();

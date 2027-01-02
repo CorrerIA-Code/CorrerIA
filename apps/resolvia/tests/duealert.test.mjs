@@ -59,6 +59,7 @@ describe("dueText", () => {
     const lines = dueText({ today, late: 0 }).message.split("\n");
     assert.equal(lines.length, 6);
     assert.equal(lines.at(-1), "e mais 2");
+    assert.equal(dueText({ today: today.slice(0, 5), late: 0 }).message, "• T0\n• T1\n• T2\n• T3\n• T4", "cinco cabem");
   });
 });
 
@@ -213,6 +214,17 @@ describe("DueAlert", () => {
     assert.equal(down.sent.prazos, undefined);
     await down.da.tick(at(8, 30));
     assert.equal(down.sent.prazos, toIsoDay(at(8, 0)), "depois de meia hora, desiste");
+  });
+
+  it("o celular da Ana não recebeu, e nada vence para o Beto: o aviso dela sai de novo um minuto depois", async () => {
+    const { da: ofIt, ha, notes, sent } = house({ due_alert: true, due_alert_time: "08:00" }, { lists: () => new Map([["todo.casa", L("Casa", { prefs: { owner: "Ana" } })]]) });
+    const send = ha.send;
+    ha.send = async (m) => { if (m.domain === "notify") throw new Error("offline"); return send(m); };
+    assert.equal(await ofIt.tick(at(8, 0)), false);
+    assert.equal(sent.prazos, undefined);
+    ha.send = send;
+    assert.equal(await ofIt.tick(at(8, 1)), true);
+    assert.deepEqual(notes().map((n) => [n.service, n.service_data.message]), [["mobile_app_celular_da_ana", "• Trocar filtro"]]);
   });
 
   it("one phone got it: it counts as sent; two rounds at once send one alert", async () => {
@@ -381,9 +393,11 @@ describe("De quem é (2.42.0): the alert of a list with an owner goes only to th
     const st = new Store(dir, { warn() {}, error() {}, info() {} });
     st.setListPrefs("todo.ana", { owner: "  Ana " });
     st.setListPrefs("todo.casa", { color: "azul" });
+    st.setListPrefs("todo.trabalho", { name: "Escritório", color: "rosa" });
     assert.deepEqual(st.owners, { "todo.ana": "Ana" });
     assert.equal(st.adoptOwners({ "todo.ana": "Beto", "todo.trabalho": "Beto", "light.x": "Ana", "todo.y": "" }), 1);
     assert.deepEqual(st.owners, { "todo.ana": "Ana", "todo.trabalho": "Beto" });
+    assert.deepEqual(st.prefs.lists["todo.trabalho"], { name: "Escritório", color: "rosa", owner: "Beto" }, "o nome e a cor dela ficam");
     st.setListPrefs("todo.trabalho", { owner: null });
     assert.equal(st.adoptOwners({ "todo.trabalho": "Beto" }), 0, "once: made everyone's, it stays so");
     assert.deepEqual(st.owners, { "todo.ana": "Ana" });

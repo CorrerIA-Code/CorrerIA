@@ -3,6 +3,7 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { pinned, nextOne, first, following, label, interval, weekdayOf, daysBetween, businessDaySince, comesBackLater } from "../rootfs/app/services/repeat-types.js";
 import { Recurring } from "../rootfs/app/services/recurring.js";
+import { businessDay } from "../rootfs/app/shared/holidays.js";
 import { normalize } from "../rootfs/app/data/store.js";
 import { fakeLog, local, flushPromises } from "./_helpers.mjs";
 
@@ -85,6 +86,67 @@ describe("repete: os dias de uma regra fixa", () => {
   });
 });
 
+describe("contra o calendário, dia a dia", () => {
+  const DAY = 86400000;
+  const text = (t) => new Date(t).toISOString().slice(0, 10);
+  const shift = (d, n) => text(Date.parse(d) + n * DAY);
+  /** A regra cai neste dia? O último dia do mês é aquele em que o seguinte é dia 1º. */
+  const falls = (r, d) => {
+    const [y, m, n] = d.split("-").map(Number);
+    if (r.tipo === "semana") return r.dias.includes(new Date(`${d}T00:00:00Z`).getUTCDay());
+    if (!(n === r.dia || (n < r.dia && shift(d, 1).endsWith("-01")))) return false;
+    if (r.tipo === "ano") return m === r.mes;
+    if (r.tipo === "mes") return true;
+    const [y0, m0] = r.desde.split("-").map(Number);
+    const passed = (y - y0) * 12 + m - m0;
+    return passed >= 0 && passed % r.cada === 0;
+  };
+  const walk = (r, d) => {
+    do d = shift(d, 1);
+    while (!falls(r, d));
+    return d;
+  };
+  const moved = (r, d) => {
+    while (r.uteis && !businessDay(d)) d = shift(d, 1);
+    return d;
+  };
+  const rules = [
+    { tipo: "semana", dias: [0, 3] },
+    { tipo: "mes", dia: 30 },
+    { tipo: "ano", dia: 29, mes: 2 },
+    { tipo: "meses", cada: 2, dia: 31, desde: "2026-12" },
+    { tipo: "meses", cada: 5, dia: 29, desde: "2028-04" },
+    { tipo: "meses", cada: 18, dia: 1, desde: "2025-03" },
+  ];
+
+  it("a próxima vez e a seguinte ao prazo, feita no dia, antes ou atrasada, de 2027 a 2029", () => {
+    for (const r of rules.flatMap((x) => [x, { ...x, uteis: true }])) {
+      for (let today = "2027-01-01"; today < "2029-04-01"; today = shift(today, 13)) {
+        const why = `${JSON.stringify(r)}, ${today}`;
+        assert.equal(nextOne(r, today), moved(r, walk(r, today)), why);
+        assert.equal(first(r, today), moved(r, walk(r, shift(today, -1))), why);
+        for (const late of [0, 1, 40]) {
+          let day = walk(r, shift(today, -late));
+          while (moved(r, day) <= today) day = walk(r, day);
+          assert.equal(following(r, shift(today, -late), today), moved(r, day), `${why}, ${late} dias depois do prazo`);
+        }
+        assert.equal(following(r, shift(today, 9), today), moved(r, walk(r, shift(today, 9))), `${why}, 9 dias antes do prazo`);
+      }
+    }
+  });
+
+  it("os limites: o dia 1 e o 31, o fim de cada mês no ano, e de 2 a 120 meses, desde um mês que existe", () => {
+    assert.deepEqual(pinned("semana", [6, 0]), { tipo: "semana", dias: [0, 6] }, "o domingo é o dia 0");
+    for (const dia of [1, 31]) assert.deepEqual(pinned("mes", null, dia), { tipo: "mes", dia });
+    for (const [dia, mes] of [[1, 1], [31, 1], [29, 2], [30, 4], [31, 12]]) assert.deepEqual(pinned("ano", null, dia, { mes }), { tipo: "ano", dia, mes });
+    for (const [dia, mes] of [[0, 1], [32, 1], [30, 2], [31, 4], [1, 0], [1, 13]]) assert.throws(() => pinned("ano", null, dia, { mes }), /de 1 a/);
+    for (const cada of [2, 120]) assert.deepEqual(pinned("meses", null, 31, { cada, desde: "2027-01" }), { tipo: "meses", cada, dia: 31, desde: "2027-01" });
+    for (const cada of [1, 121, 2.5]) assert.throws(() => pinned("meses", null, 5, { cada, desde: "2027-01" }), /cada/);
+    for (const since of ["2027-00", "2027-13", "2027", ""]) assert.throws(() => pinned("meses", null, 5, { cada: 2, desde: since }), /desde/);
+    for (const dia of [0, 1.5, 32]) assert.throws(() => pinned("meses", null, dia, { cada: 2, desde: "2027-01" }), /dia/);
+  });
+});
+
 /** A Recurring with one list (todo.casa) and a clock the test moves. */
 function setup({ rules = {}, features = 127, now = local(2026, 11, 2, 10, 0), prazos: dueDates } = {}) {
   const clock = { t: now.getTime() };
@@ -120,6 +182,13 @@ describe("Recurring com a repetição fixa", () => {
     rec.process("todo.casa", [item({ status: "completed" })]);
     assert.equal(r.next_due, "2026-11-09");
     assert.equal(r.reopen_at, local(2026, 11, 9).getTime());
+  });
+
+  it("sem prazos, com a próxima vez já amanhã: volta amanhã", () => {
+    const r = pinRule({ dias: [1, 2] });
+    const { rec } = setup({ rules: { r1: r }, features: F.UPDATE }); // segunda, 2 de novembro
+    rec.process("todo.casa", [item({ status: "completed" })]);
+    assert.equal(r.reopen_at, local(2026, 11, 3).getTime());
   });
 
   it("o servidor diz se a lista mostra prazos (Controlar prazos, datas que são só informação)", () => {

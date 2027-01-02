@@ -86,6 +86,9 @@ test("1.104.0: as caixas de marcar: o item novo, o que vira ☑, o que volta a a
   r.t += DAY;
   h.wroteOut({ id: "p9", block: "b1", text: "☑ Velho\n☐ Antigo\nmais" }, { text: "☑ Velho\n☐ Antigo", updated: T0 }, "");
   assert.deepEqual(h.estado().checks[itemKey("p9", "Velho")], ["2026-10-29", "2026-12-11"]);
+  // um item de antes do registro que sai da folha: não há o que tirar, e os outros seguem
+  h.wroteOut({ id: "p9", block: "b1", text: "☐ Antigo" }, { text: "☐ Nunca visto\n☐ Antigo", updated: T0 }, "");
+  assert.deepEqual([h.estado().checks[itemKey("p9", "Nunca visto")], h.estado().checks[itemKey("p9", "Antigo")]], [undefined, ["2026-10-29"]]);
   h.gravar();
   const ck = read(dir, CHECKS);
   assert.equal(ck.versao, 1);

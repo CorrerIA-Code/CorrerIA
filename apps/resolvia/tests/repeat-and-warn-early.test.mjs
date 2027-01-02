@@ -200,6 +200,28 @@ describe("Apagados dos últimos 30 dias", () => {
     assert.equal(g.voltou("todo.casa", "Outra"), null);
   });
 
+  it("duas iguais apagadas, uma depois da outra: escrita de novo por fora, as duas saem daqui; a de mesmo nome de outra lista fica", () => {
+    const g = new Stored(appDatabase(tmpDir(), fakeLog()), fakeLog());
+    const here = { "todo.casa": ["Pilhas"], "todo.mercado": ["Pilhas"] };
+    const shown = () => g.fora((l) => here[l].map((summary) => ({ summary }))).map((x) => x.lista);
+    g.didDelete("todo.mercado", "Mercado", [{ ...X("Pilhas"), outras: 1 }]);
+    g.didDelete("todo.casa", "Casa", [{ ...X("Pilhas"), outras: 1 }]);
+    assert.deepEqual(shown(), ["todo.casa", "todo.mercado"]);
+    here["todo.casa"] = [];
+    g.didDelete("todo.casa", "Casa", [X("Pilhas")]);
+    assert.deepEqual(shown(), ["todo.casa", "todo.casa", "todo.mercado"]);
+    here["todo.casa"] = ["Pilhas"];
+    assert.deepEqual(shown(), ["todo.mercado"]);
+  });
+
+  it("uma lista que troca de nome no Home Assistant leva só os dela", () => {
+    const g = new Stored(appDatabase(tmpDir(), fakeLog()), fakeLog());
+    g.didDelete("todo.casa", "Casa", [X("Água")]);
+    g.didDelete("todo.mercado", "Mercado", [X("Pão")]);
+    g.replaceIds({ "todo.casa": "todo.lar" });
+    assert.deepEqual(g.itens.map((x) => [x.lista, x.item.summary]), [["todo.mercado", "Pão"], ["todo.lar", "Água"]]);
+  });
+
   it("um arquivo de antes estragado ou um cartão que falha só vai para o registro, e o que não se leu não é gravado por cima", () => {
     const dir = tmpDir();
     fs.writeFileSync(path.join(dir, "apagados.json"), "{estragado");
