@@ -50,6 +50,12 @@ def _when(iso):
         return None
 
 
+def is_within(iso, days):
+    """O instante é dos últimos dias; sem ele, não."""
+    at = _when(iso)
+    return at is not None and at >= datetime.now(timezone.utc).timestamp() - days * 86400
+
+
 def _month_br():
     return today_br()[:7]
 MONTHS = {"jan": 1, "fev": 2, "mar": 3, "abr": 4, "mai": 5, "jun": 6, "jul": 7, "ago": 8, "set": 9, "out": 10, "nov": 11, "dez": 12}

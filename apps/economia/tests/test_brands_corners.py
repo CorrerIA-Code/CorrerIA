@@ -60,6 +60,17 @@ class Brands(unittest.TestCase):
         self.assertEqual((names, tried, similar, [r["nome"] for r in rows]), (["Sol", "Lua"], 2, False, ["Café Sol", "Café Lua"]))
         self.assertEqual([(r["nome"], r["lojas"][0]["cat"]) for r in self.look(stores, ["farmacias"])[0]], [("Café Mil", "farmacias")])
 
+    def test_the_store_that_did_not_reply(self):
+        """A janela diz quem respondeu e quem não: sem isso, «não achei» parecia valer para todas."""
+        self.S.silent_stores.reset_query()
+        self.swap(self.B, "_zip_direct", lambda *a: [(k, {"nome": k}, "mercados", {}, None) for k in ("Sol", "Lua")])
+        self.swap(self.B.stores_direct, "search_vtex", lambda k, *a: [] if k == "Sol" else (_ for _ in ()).throw(OSError("caiu")))
+        self.swap(self.B.loose, "relax_vtex", lambda *a: [])
+        self.assertEqual(self.B.brands_in_stores({}, "Café", ["mercados"])[2], ["Sol"])
+        self.assertEqual(self.S.silent_stores.SILENT_STORES, ["Lua"])
+        self.B.store_brands("Café", {"item": "Café", "linhas": [], "lojas": ["Sol"], "sem_resposta": ["Lua"]})
+        self.assertEqual(self.B.item_brands("Café", {"lista": []})["sem_resposta"], ["Lua"])
+
     def test_the_lowest_price_of_each_store(self):
         site = {"categoria": "mercados", "site": "https://sol.example"}
         stores = {"Sol": (site, [found("Café Rex", 10, "1", link="a"), found("Café Rex", 9, "1", link="b")]), "Lua": ({}, [found("Café Rex", 11, "1", link="c"), found("Café Rex", 12, "1", link="d")]), "Mar": ({}, [found("Café Rex", 8, "1", link="")])}
@@ -102,6 +113,27 @@ class Brands(unittest.TestCase):
         self.assertEqual((cand["link"], cand["ean"]), ("https://sol.example/cafe", "7891000100103"))
         (cat, _), = blended
         self.assertEqual((cat["id"], cat["lojas"][0]["site"]), ("farmacias", "https://sol.example"))
+
+    def test_what_is_kept(self):
+        """O arquivo só crescia, e era lido inteiro a cada foto: 14 MB com 150 itens. Agora sai o que passou de um mês e o que a casa não tem mais."""
+        ago = lambda days: (datetime.now(timezone.utc) - timedelta(days=days)).isoformat()  # noqa: E731
+        row = lambda fid: {"linhas": [{"foto": fid}], "fotos": {fid: f"https://sol.example/{fid}.jpg"}}  # noqa: E731
+        self.S.write_json(self.B.BRANDS, {"leite": {"em": ago(29), **row("a")}, "arroz": {"em": ago(31), **row("b")}, "feijao": {"em": ago(2), **row("c")}, "sal": {"em": ago(0.5), **row("d")},
+                                          "cha": {"em": ago(20), **row("e")}, "cafe": {"em": ago(20), **row("f")}, "torta": 3})
+        cfg = {"lista": [{"produto": "Leite"}, {"produto": "Arroz"}, {"produto": "Café"}], "historico": [{"produto": "Chá"}]}
+        self.B.store_brands("Café", {"item": "Café", "em": ago(0), **row("g")}, cfg)
+        kept = self.S.read_json(self.B.BRANDS)
+        self.assertEqual((list(kept), [v for v in kept.values() if "fotos" in v]), (["leite", "sal", "cha", "cafe"], []))
+        self.assertEqual(sorted(self.S.read_json(self.B.PHOTO_URLS)), ["a", "d", "e", "g"])
+        self.B.store_brands("Café", {"item": "Café", "em": ago(0), "linhas": []}, cfg)
+        self.assertEqual(sorted(self.S.read_json(self.B.PHOTO_URLS)), ["a", "d", "e"], "a foto sai com a linha")
+
+    def test_the_photo_an_older_version_kept(self):
+        fid = "a" * 16
+        self.S.write_json(self.B.PHOTO_URLS, {})
+        self.S.write_json(self.B.BRANDS, {"cafe": {"fotos": {fid: "https://sol.example/foto.jpg"}}})
+        self.swap(self.B.web, "_data_opener", mock.Mock(open=lambda req, timeout: io.BytesIO(b"GIF89a")))
+        self.assertEqual(self.B.brand_photo(fid), (b"GIF89a", "image/gif"))
 
     def test_the_photo(self):
         webp = b"RIFF\x00\x00\x00\x00WEBP"

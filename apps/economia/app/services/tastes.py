@@ -10,6 +10,7 @@ from data import config
 from helpers import text_economia as text
 from integrations import inventory, web
 from matching import same_item
+from search import flyer_prices
 from services import restock
 import settings
 from shared.text_sizes import NAME
@@ -182,7 +183,9 @@ def not_hated(found, disliked, item):
 
 def no_price_txt(item):
     """Por que um item da lista está sem preço: a última busca não achou, ou só achou o que a casa odeia."""
-    return f"só achei {item['so_odiado']}, que está nos odiados" if item.get("so_odiado") else "sem preço na última busca"
+    if item.get("so_odiado"):
+        return f"só achei {item['so_odiado']}, que está nos odiados"
+    return "sem preço: o encarte com ele venceu" if item.get("encarte_vencido") else "sem preço na última busca"
 
 
 def search_disliked(cfg, tastes=None):
@@ -208,8 +211,9 @@ def loved_offer(loved, obs, product):
 def without_disliked(of, cfg=None, tastes=None):
     """As ofertas sem o que a casa odeia: os preços, os outros tamanhos, os similares e as promoções com uma marca ou um produto odiado no
     nome; fica o que a pessoa escreveu no próprio item. O item que só tinha odiados leva o `so_odiado`, com o nome deles. É uma cópia: as
-    ofertas guardadas não mudam (tirado o Odiei lá, tudo volta). Já com as de um site novo marcadas."""
-    of = site_age.mark_new_sites(of)
+    ofertas guardadas não mudam (tirado o Odiei lá, tudo volta). Já com as de um site novo marcadas, e sem os preços
+    dos encartes vencidos."""
+    of = site_age.mark_new_sites(flyer_prices.without_expired(of))
     g = home_tastes(cfg) if tastes is None else tastes
     od = g.get("odiados") or []
     if not od or not isinstance(of, dict):

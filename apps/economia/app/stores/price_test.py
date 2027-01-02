@@ -5,7 +5,7 @@ import urllib.request
 from datetime import datetime
 
 from data import files as data_files
-from flyers import flyer_sites, instagram, weekly
+from flyers import aggregators, flyer_sites, instagram, weekly
 from helpers import dates, money, text_economia as text
 from integrations import aliexpress, page_browser, postal_code, serpapi, shopee
 from matching import item_name, vocabulary
@@ -214,6 +214,7 @@ def testa_preco_loja(cat_id, name, l, memo, city, cache_f, cfg, flyer_searches, 
         elif flyer_searches[0] < 8:
             flyer_searches[0] += 1
             if force:  # procura a loja de novo nos sites de encartes, sem a memória de "não tem"
+                aggregators.forget_silence()
                 for k in [k for k in (cache_f.get("_lojas") or {}) if k.endswith(":" + text.slug(name, 40))]:
                     cache_f["_lojas"].pop(k, None)
             target_f = {"nome": name, "categoria": cat_id}
@@ -278,6 +279,7 @@ def probe_stores(cfg):
         PROBE["total"] = len(targets)
         memo = data_files.read_json(stores_direct.SITE_STORES, {}) or {}
         cache_f = data_files.read_json(settings.FLYERS, {}) or {}
+        aggregators.forget_silence()
         city, _ = postal_code.cep_city(cfg.get("cep"), cache_f)
         left = 0
         still_missing = [{"nome": name, "endereco": l.get("endereco")} for _, _, name, l in targets if sites.without_site(l, name, city or "", cfg)]

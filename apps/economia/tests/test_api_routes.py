@@ -450,10 +450,11 @@ class Integrations(RouteList):
         self.assertNotIn("chave123", json.dumps(d), "a chave nunca volta para a página")
         self.asks("PUT", "/api/integracoes", {"serpapi": {"amazon": False}})
         self.assertEqual(S.secret_keys()["serpapi"], {"key": "chave123", "amazon": False, "shopping": True, "ml": True}, "sem a chave no pedido, vale a guardada")
-        S.write_json(S.SERPAPI_CACHE, {"leite": {}})
+        S.write_json(S.SERPAPI_CACHE, {"_conta": {}})
+        S.serpapi_answers.store("leite", {"preco": 5})
         self.asks("PUT", "/api/integracoes", {"serpapi": None})
         self.assertNotIn("serpapi", S.secret_keys())
-        self.assertIsNone(S.read_json(S.SERPAPI_CACHE), "sem a chave, os preços guardados dele saem")
+        self.assertEqual((S.read_json(S.SERPAPI_CACHE), S.serpapi_answers.read("leite")), (None, None), "sem a chave, os preços guardados dele saem")
 
     def test_reclame_aqui(self):
         """A nota da loja da internet que o Comparar preço pede; o resto, no test_reclame_aqui.py."""

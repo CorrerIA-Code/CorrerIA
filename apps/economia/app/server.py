@@ -555,9 +555,7 @@ class Panel(Request):
                 new_item = datum.get("serpapi")
                 if not new_item:
                     sec.pop("serpapi", None)
-                    for file in (serpapi.SERPAPI_CACHE, store_rating.RECLAME_AQUI):
-                        with contextlib.suppress(OSError):
-                            os.remove(file)
+                    serpapi.forget_answers()
                 else:
                     current = sec.get("serpapi") if isinstance(sec.get("serpapi"), dict) else {}
                     key = re.sub(r"\s", "", str(new_item.get("key") or ""))[:160] or str(current.get("key") or "")

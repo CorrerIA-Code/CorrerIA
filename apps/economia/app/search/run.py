@@ -8,7 +8,7 @@ from data import config, files as data_files
 from flyers import store_site, weekly
 from helpers import dates, text_economia as text
 from matching import vocabulary
-from search import focused, merge, queue, results, silent_stores, without_ai
+from search import answers, focused, merge, queue, results, silent_stores, without_ai
 from services import options, price_drop, shopping_list
 import settings
 import state
@@ -114,9 +114,10 @@ class FullSearch:
         merge.blend_result(self.scripts, self.cfg, self.report, self.map_data, full=True)
         mapped = bool(self.map_data and not self.map_notice)
         state.SEARCH["chamadas_ia"] = 0
-        state.SEARCH["avisos"] = silent_stores._silent_notice(self.had) + turns.notice() + self.map_notice
+        silent = silent_stores._silent_notice(self.had)
+        state.SEARCH["avisos"] = silent + turns.notice() + self.map_notice
         if not self.scripts:
-            state.SEARCH["avisos"] = ["Nenhum site trouxe preço agora" + ("; as lojas foram atualizadas pelo mapa." if mapped else "."), *self.map_notice]
+            state.SEARCH["avisos"] = ["Nenhum site trouxe preço agora" + ("; as lojas foram atualizadas pelo mapa." if mapped else "."), *silent, *self.map_notice]
         settings.log("busca sem IA: " + (", ".join(self.sources) or "nenhum site trouxe preço") + (", mapa atualizado" if mapped else ""))
 
     def asks_each_category(self):
@@ -269,6 +270,11 @@ class FullSearch:
             state.SEARCH.update({"etapa": "encarte de " + name})
             try:
                 cat, partial = store_site.read_flyer({"nome": name, "site": l["site"], "categoria": c["id"]}, self.cfg)
+            except answers.DidNotReply as e:
+                l["encarte_sem_resposta"] = e.who
+                answers.note_unanswered(e.who, answers.FLYERS_WAIT)
+                settings.log(f"encarte automático de {name}: {e}")
+                continue
             except settings.SearchError as e:
                 l["site_sem_encarte"] = True
                 settings.log(f"encarte automático de {name}: {e}")
@@ -280,6 +286,11 @@ class FullSearch:
             self.partials.append(partial)
             l["encarte_auto"] = True
             l["fontes"] = sorted(set(l.get("fontes") or []) | {"Encarte"})
+
+    def who_is_silent(self):
+        """A IA que falhou numa categoria já tem a frase dela nos avisos; aqui entra o nome."""
+        ai_failed = any(not r["ok"] for r in self.report["categorias"].values())
+        return list(dict.fromkeys([*silent_stores.who_is_silent(), *([answers.AI] if ai_failed else [])]))
 
     def items(self):
         return results.merge_categories(self.partials, results.list_departments(self.cfg))
@@ -299,6 +310,7 @@ class FullSearch:
                 item_list = self.items()
                 left_out = focused.left_out_notice(self.cfg, still_missing, self.cats)
             except settings.SearchError as e:
+                answers.note_unanswered(answers.AI, "Os itens sem preço ficam para a próxima busca.")
                 settings.log(f"busca dos itens sem preço: {e}")
         return item_list, left_out
 
@@ -314,6 +326,7 @@ class FullSearch:
             report["sem_preco"] = [n for n in shopping_list.list_names(self.cfg) if n not in item_list]
             report["sugestoes"] = vocabulary.suggestions_for(report["sem_preco"])
             report["falhas"] = self.failures
+            report["sem_resposta"] = self.who_is_silent()
             report["chamadas_ia"] = state.SEARCH["chamadas_ia"] = usage._local_usage.calls
             sites_mod.mark_sources(self.new_list)
             usual = results.usual_prices()

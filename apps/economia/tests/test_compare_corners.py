@@ -63,6 +63,19 @@ class Comparing(Base):
         self.assertEqual(self.verdict(14.5, 16), ["Café Sol: mais barato em Loja 0."])
 
 
+    def test_who_did_not_reply(self):
+        """«A oferta é o menor preço» era dito também com a outra loja fora do ar; sem nenhum preço, nada era dito."""
+        def scripts(*a, **k):
+            self.S.silent_stores._searched("Café Sol", "Shopee", "falhou")
+            self.S.silent_stores._searched("Café Sol", "Sol", "falhou")
+            return [], None, None
+        self.verdict()
+        self.assertEqual((self.C.state.SEARCH["avisos"], "sem_resposta" in self.C.comparisons()["x"]), ([], False))
+        self.swap(self.C.without_ai, "search_scripts", scripts)
+        self.C.compare_offer("x")
+        self.assertEqual((self.C.state.SEARCH["avisos"], self.C.comparisons()["x"]["sem_resposta"]), (["Café Sol: Shopee não respondeu."], ["Shopee"]), "a loja da oferta não entra")
+
+
 class Offers(Base):
     def test_by_the_measure(self):
         for size, said in (((2, "kg"), "R$ 5,00 por kg"), ((.5, "L"), "R$ 20,00 por litro"), ((1, "kg"), None), ((0, "kg"), None), (None, None)):

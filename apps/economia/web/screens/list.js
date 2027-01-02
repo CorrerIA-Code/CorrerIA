@@ -14,7 +14,7 @@ import { save } from "../core/save.js";
 import { D, G, MODE, DEPARTMENTS, state, setToastT, toastT, ui } from "../core/state.js";
 import { saveUI } from "../core/theme.js";
 import { todayISO, norm } from "../helpers/format.js";
-import { chosenTimes, noteTaken, takenOn, openLink, separateBlock, searchedBlock, chooseButton, isChoice, choiceOf, purchaseLink, pctTxt, pricesOf, pace, linkArrow, departmentOf, watchedHtml, onlyHated, costOf, storeMeasure, unitLine, oneDraw, signHtml, pricesAge } from "../helpers/price-math.js";
+import { chosenTimes, noteTaken, takenOn, openLink, separateBlock, searchedBlock, chooseButton, isChoice, choiceOf, purchaseLink, pctTxt, pricesOf, pace, linkArrow, departmentOf, watchedHtml, onlyHated, costOf, storeMeasure, unitLine, oneDraw, signHtml, pricesAge, expiredOf } from "../helpers/price-math.js";
 import * as icons from "../shared/icon-set.js";
 import { attrs, draw, desenhoSvg, asText, html, keyed, keyedRow, keyedRows, live, nothing, chunks } from "../shared/lit.js";
 import { LOVED, ICO_LOVED, lovedBlock, freeChip, freeOf, freeRow } from "./benefits.js";
@@ -22,7 +22,7 @@ import { onComputer } from "./chat.js";
 import { CMP, baseOf, similarBlock, cmpAttr, clubHint, bestSize, renderCmp, renderSectorAdd, plural, q0Of, qtyOf, leaveCompare, qtySelector, departmentSelector, setCMP_REG, enabledDepartments, timesOf } from "./compare.js";
 import { renderHero } from "./home.js";
 import { DET_OPEN, historyBlock, choiceBox, writeOffChip, purchaseDetails, lowRow, whenPrices } from "./list-item.js";
-import { bought, itemIcon, currentList, listObj, listsOn, inCurrentList, listName, renderLists } from "./lists.js";
+import { bought, itemIcon, currentList, listObj, listsOn, inCurrentList, listName, renderLists, didNotReply } from "./lists.js";
 import { renderSameAsks } from "./same-question.js";
 import { IC_ACTIONS } from "./offers.js";
 import { undoPaid } from "./paid-price.js";
@@ -112,14 +112,14 @@ function drawList(){
     };
     if (!p.length){
       var searched = arr((D.relatorio || {}).sem_preco).map(norm).indexOf(norm(x.it.produto)) >= 0;
-      var hated = onlyHated(x.it.produto);
+      var hated = onlyHated(x.it.produto), silent = didNotReply((D.relatorio || {}).sem_resposta), silentTxt = silent ? ' ' + silent : '';
       var searching = itSearching(x.it.produto), errorB = itError(x.it.produto), sug = ((D.relatorio || {}).sugestoes || {})[x.it.produto];
       return html`<li class="item wait" data-k="${norm(x.it.produto)}"><div class="i-head" ${attrs(closeRes(x, summarizedOne))}>${itemIcon(x.it.produto)}<p class="i-prod">${x.it.produto}${aloneChip(x.it)}</p>${photoItemHtml(x.it.produto)}</div>${
         x.r.txt ? html`<p class="rhythm${soon ? ' soon' : ''}">${x.r.txt}</p>` : ''}${
         allergyRow(x)}${freeRow(x.it.produto)}${genericRow(x)}${homeRow(x, opened)}${lowRow(x)}${lovedBlock(x, [])}<div
         class="i-best"><span class="lbl">Sem preço</span>${
         // O quadro só com o aviso e a sugestão numa linha dela; embaixo, as ações retraídas
-        errorB ? html`<span class="i-wait i-error" role="status">${errorB}</span>` : hated ? html`<span class="i-wait">Só achei ${hated}, que está nos odiados.</span>` : itNothing(x.it.produto) ? html`<span class="i-wait">${itNothing(x.it.produto)}</span>` : searched ? html`<span class="i-wait">A última busca não achou.</span>${sug ? html`<span class="i-tried">Quis dizer <button type="button" class="link fix-btn" data-de="${x.it.produto}" data-para="${sug}">${sug}</button>? Toque no nome para trocar.</span>` : ''}` : ''}</div
+        errorB ? html`<span class="i-wait i-error" role="status">${errorB}</span>` : hated ? html`<span class="i-wait">Só achei ${hated}, que está nos odiados.</span>` : itNothing(x.it.produto) ? html`<span class="i-wait">${itNothing(x.it.produto)}</span>` : expiredOf(x.it.produto) ? html`<span class="i-wait">${expiredOf(x.it.produto)}: o encarte venceu.</span>` : searched ? html`<span class="i-wait">A última busca não achou.${silentTxt}</span>${sug ? html`<span class="i-tried">Quis dizer <button type="button" class="link fix-btn" data-de="${x.it.produto}" data-para="${sug}">${sug}</button>? Toque no nome para trocar.</span>` : ''}` : ''}</div
         >${
         separateBlock(x)}${searchedBlock(x.it.produto, '')}${backRow(x)}${
         actionsBlock(html`<button type="button" class="ghost big ic-btn i-search" data-buscapreco="${x.i}" aria-busy=${searching ? 'true' : nothing}><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.TAG)}</svg>${searching ? itSearchTxt(x.it.produto) : 'Buscar preço'}</button><button
@@ -284,10 +284,14 @@ $('old-prices').addEventListener('click', function(){ $('fetch').click(); });
 function whereRow(x, r, soon){
   return html`<small class="i-where">${r.onde}${signHtml(r.y, ' · ')}${watchedHtml(x.it.produto, r.id, ' · ')}${soon ? html` · <b class="i-soon">${soonTxt(x)}</b>` : ''}</small>`;
 }
+function goneRow(x, soon){
+  var gone = expiredOf(x.it.produto);
+  return !gone && !soon ? '' : html`<small class="i-where">${gone ? html`${gone} · <small class="i-sign gone">Encarte vencido</small>` : ''}${gone && soon ? ' · ' : ''}${soon ? html`<b class="i-soon">${soonTxt(x)}</b>` : ''}</small>`;
+}
 function briefRow(x, p, soon){
   var r = summaryPrice(x, p), k = norm(x.it.produto);
   return html`<li class="item mini" data-k="${k}"><button type="button" class="i-mini" data-abrir="${k}" aria-expanded="false">${itemIcon(x.it.produto, p.length ? G[p[0].id].cat : null)}<span
-    class="i-prod">${x.it.produto}${aloneChip(x.it)}${freeChip(freeOf(x.it.produto))}${homeOf(x.it.produto) ? html` <span class="chip seal">Tem em casa</span>` : ''}${writeOffChip(x)}${allergyChip(x.it.produto)}${r ? whereRow(x, r, soon) : soon ? html`<small class="i-where"><b class="i-soon">${soonTxt(x)}</b></small>` : ''}</span>${LOVED[x.it.produto] ? html`<span class="i-mini-loved" title="Vocês amam">${ICO_LOVED}</span>` : ''}${
+    class="i-prod">${x.it.produto}${aloneChip(x.it)}${freeChip(freeOf(x.it.produto))}${homeOf(x.it.produto) ? html` <span class="chip seal">Tem em casa</span>` : ''}${writeOffChip(x)}${allergyChip(x.it.produto)}${r ? whereRow(x, r, soon) : goneRow(x, soon)}</span>${LOVED[x.it.produto] ? html`<span class="i-mini-loved" title="Vocês amam">${ICO_LOVED}</span>` : ''}${
     r ? html`<span class="i-mini-v num"><b class="num${aboveCls(x, r.emb ? '' : r.id)}">${brl.format(r.v)}</b></span>`
       : html`<span class="i-mini-v no"><b>${itSearching(x.it.produto) ? itSearchTxt(x.it.produto) : 'Sem preço'}</b></span>`}</button></li>`;
 }

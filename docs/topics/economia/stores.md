@@ -7,6 +7,7 @@ Em **Mais › Lojas**, em abas: **Farmácias**, **Mercados**, **Pet shops** e **
 - **Quais aparecem**: todas as que o mapa mostra dentro da distância que você escolheu, uma por rede, a mais perto.
 - **Testar agora** testa de novo só aquela loja. Quando o site barra programas, o EconomIA não força a entrada: o preço vem da busca da IA.
 - **Muitas lojas ou uma lista comprida**: uma busca abre poucas páginas de cada site, para não pesar nele. O que não coube fica com o preço de antes e vai primeiro na busca seguinte. O aviso no fim da busca diz quantos itens e lojas ficaram.
+- **O folheto fica para a próxima busca** aparece quando um site de folhetos ou a IA não respondeu. Não quer dizer que a loja está sem folheto: a próxima busca pergunta de novo.
 - **Sem resposta desde** aparece quando a loja não respondeu em duas buscas seguidas. Os preços de antes continuam, com o dia.
 - **Inativas**: desmarque a que não quer acompanhar. Ela sai das ofertas e do roteiro, e dá para marcar de novo.
 - **Loja que não apareceu**: no fim da lista, escreva o nome, o tipo e, se quiser, o CEP, o endereço e o site. Sem endereço, ela fica em Online.
@@ -28,7 +29,7 @@ Em **Mais › Lojas**, em abas: **Farmácias**, **Mercados**, **Pet shops** e **
 Muitos mercados do bairro publicam as ofertas como imagem. O EconomIA acha o encarte no site, e a IA de fotos lê. Quantos encartes por busca, você escolhe em **Encartes lidos por busca**.
 
 - Loja **Sem preços**: toque em **Adicionar site** e cole o endereço da página do encarte, como `mercado-exemplo.com.br/ofertas`. Ele passa a ser lido sempre.
-- Mercado sem site: nas Ofertas, em **Encarte ou print de preços**, escolha as fotos, diga de qual loja é e toque em **Ler com IA**. Os preços valem até a próxima busca. Muitas fotos são lidas em partes: se a IA parar no meio, as que faltaram ficam para o próximo toque.
+- Mercado sem site: nas Ofertas, em **Encarte ou print de preços**, escolha as fotos, diga de qual loja é e toque em **Ler com IA**. Uma loja que você já tem entra no tipo dela, com qualquer aba aberta. Encarte vencido não entra: a janela diz quando ele venceu. Muitas fotos são lidas em partes: se a IA parar no meio, as que faltaram ficam para o próximo toque.
 - **Folhetos**: as lojas sem preço no site têm o folheto da semana procurado sozinho nos sites que juntam folhetos. Quais são, a opção **Folhetos dos sites de encartes** mostra, em **Mais › Configurações › Opções**: a lista vem da tabela **Sites de folhetos** e muda sem atualizar o módulo. A IA lê cada um uma vez, e as ofertas valem até ele vencer. Desligue em Mais › Configurações › Opções.
 - **Quanto a IA lê**: embaixo dos **Folhetos dos sites de encartes** ficam **Páginas por folheto** e **Lojas com folheto novo por busca**. Mais páginas gastam mais pedidos à IA. Num folheto maior que o limite, **Mais › Lojas** diz quantas foram lidas; se você aumentar, a IA lê só as que faltavam. A página que não baixou é lida na próxima busca.
 

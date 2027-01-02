@@ -84,7 +84,7 @@ class SerpApiTests(Scenario):
         S.write_json(S.SERPAPI_CACHE, {"_conta": {"mes": 100, "usadas": 130, "restam": None}})
         self.assertEqual(S.serpapi_status()["cota"]["restam"], 0)
         # só o limite: sem as usadas e sem o que resta, a tela não recebe a conta (não diz «restam 0»)
-        S.write_json(S.SERPAPI_CACHE, {})
+        S.serpapi.forget_answers()
         lj.route_list["/serpapi/account"] = lambda p: {"searches_per_month": 250}
         self.assertTrue(S.testar_serpapi()["ok"])
         self.assertNotIn("cota", S.serpapi_status())
@@ -169,12 +169,10 @@ class SerpApiTests(Scenario):
         self.assertEqual(S.search_serpapi_amazon(cfg_off), [])
 
         # cache sem cache_key e corte do cache no limite
-        S.SERPAPI_MAX_CACHE = 1
+        S.serpapi_answers.MOST = 1
         S.serpapi_search({"engine": "amazon", "k": "leite"}, cache_key="k2")
         S.serpapi_search({"engine": "amazon", "k": "leite"})
-        c = S.read_json(S.SERPAPI_CACHE, {})
-        self.assertIn("_conta", c)
-        self.assertEqual(len([k for k in c if k != "_conta"]), 1)
+        self.assertEqual((list(S.read_json(S.SERPAPI_CACHE, {})), len(os.listdir(S.serpapi_answers.ANSWERS))), (["_conta"], 1))
 
     def test_google_shopping_e_prioridade_em_busca_scripts(self):
         S, lj = self.S, self.stores
@@ -224,7 +222,7 @@ class SerpApiTests(Scenario):
         self.assertNotIn("onli-magalu", ent["precos"])
 
         # erros durante a busca interrompem o laço sem travar
-        S.write_json(S.SERPAPI_CACHE, {})
+        S.serpapi.forget_answers()
         lj.route_list["/serpapi"] = lambda p: {"error": "Your account has run out of searches"}
         self.assertEqual(S.search_serpapi_amazon(cfg), [])
         self.assertEqual(S.search_serpapi_shopping(cfg, ["online"]), [])
@@ -536,7 +534,7 @@ class LimitEndsMidway(Scenario):
         self.assertEqual((S.SEARCH["erro"], self.price_values()), (None, everything))
         for ran_out in ({"google_shopping": 1, "amazon": 1, "mercado_libre": 1}, {"google_shopping": 2, "amazon": 2, "mercado_libre": 2}):
             with self.subTest(ran_out):
-                S.write_json(S.SERPAPI_CACHE, {})
+                S.serpapi.forget_answers()
                 self.times, self.ran_out = {}, ran_out
                 S.fetch()
                 self.assertEqual((S.SEARCH["erro"], self.price_values()), (None, everything))
@@ -560,7 +558,7 @@ class LimitEndsMidway(Scenario):
                 raise http.client.IncompleteRead(b'{"organic_results"')
         key_domains.open_with_key = lambda service, req, **k: Truncated() if "engine=mercado_libre" in req.full_url and "Leite" in req.full_url else opens(service, req, **k)
         self.addCleanup(setattr, key_domains, "open_with_key", opens)
-        S.write_json(S.SERPAPI_CACHE, {})
+        S.serpapi.forget_answers()
         S.fetch()
         self.assertEqual((S.SEARCH["erro"], self.price_values()), (None, before))
         self.assertTrue(S._is_muted("Leite Tirol 1 L", "Mercado Livre"))
@@ -613,12 +611,13 @@ class LimitEndsMidway(Scenario):
         self.stores.route_list["/serpapi"] = serp
         S.serpapi_search({"engine": "reclameaqui", "q": "Loja Lume"}, "ra|loja lume")
         d = S.read_json(S.SERPAPI_CACHE)
-        self.assertEqual((set(d), d["_conta"]["usadas"], d["_conta"]["restam"]), ({"_conta", "amz|cafe", "ra|loja lume"}, 12, 238))
+        self.assertEqual((set(d), d["_conta"]["usadas"], d["_conta"]["restam"]), ({"_conta"}, 12, 238))
+        self.assertEqual([S.serpapi_answers.read(k) for k in ("amz|cafe", "ra|loja lume")], [{"organic_results": []}] * 2)
 
     def test_a_loja_que_respondeu_que_nao_tem_sai(self):
         S = self.S
         S.fetch()
-        S.write_json(S.SERPAPI_CACHE, {})
+        S.serpapi.forget_answers()
         self.times, self.ran_out = {}, {"google_shopping": 1}
         from_before = self.serp
         self.stores.route_list["/serpapi"] = lambda p: {"organic_results": []} if p.query["engine"][0] == "amazon" else from_before(p)

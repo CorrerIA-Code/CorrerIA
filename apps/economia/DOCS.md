@@ -321,8 +321,10 @@ Escreva como na embalagem: tipo, marca e tamanho. O tipo e a marca precisam esta
 - **Saco de lixo**, **copo** e **comprimido** se comparam por unidade. O saco de 50 litros só se compara com outro de 50 litros.
 - **Papel higiênico** com os rolos no nome («12 rolos») procura primeiro o pacote com os mesmos rolos. Depois, compara por metro.
 - Item contado em unidades que a loja só vende por quilo, como «Banana 6 unidades», mostra o preço da loja com a medida dela: «R$ 5,99 o quilo».
-- A economia compara só o mesmo tamanho. Ficam à parte o preço **sem tamanho**, o **fora do comum** (mais de 3 vezes o dos outros) e o **baixo demais** (menos de um terço).
+- A economia compara só o mesmo tamanho. Ficam à parte o preço **sem tamanho**, o **fora do comum** (mais de 3 vezes o dos outros) e o **baixo demais** (menos de um terço dos outros; com uma loja só, menos de um terço do que o item costuma custar, quando foi a IA que leu). Nenhum deles vira o mais barato, aviso no celular ou menor preço do histórico.
+- O preço de um encarte ou folheto sai da lista no dia em que ele vence, junto com a oferta.
 - **Procurado em**, embaixo do item, diz onde o EconomIA procurou e quem não respondeu.
+- **A última busca não achou**, com o nome de uma loja, de um site ou da IA que não respondeu: o preço pode estar lá. Busque de novo mais tarde. No fim da busca, um aviso diz os mesmos nomes.
 
 **Para reconhecer o mesmo produto nas lojas e ofertas**, em **Mais › Configurações › Integrações › IA**, com o **Gemini pelo CorrerIA**, compara também pelo sentido do nome: «Leite integral 1 L» acha o «Leite UHT Integral 1 litro». Vem escolhido sozinho quando o CorrerIA divide a chave do Gemini. O Claude e o ChatGPT não fazem isso. Vão só nomes de produtos, uma vez cada. Desligado, a comparação é só pelas letras.
 
@@ -374,6 +376,7 @@ Em **Mais › Lojas**, em abas: **Farmácias**, **Mercados**, **Pet shops** e **
 - **Quais aparecem**: todas as que o mapa mostra dentro da distância que você escolheu, uma por rede, a mais perto.
 - **Testar agora** testa de novo só aquela loja. Quando o site barra programas, o EconomIA não força a entrada: o preço vem da busca da IA.
 - **Muitas lojas ou uma lista comprida**: uma busca abre poucas páginas de cada site, para não pesar nele. O que não coube fica com o preço de antes e vai primeiro na busca seguinte. O aviso no fim da busca diz quantos itens e lojas ficaram.
+- **O folheto fica para a próxima busca** aparece quando um site de folhetos ou a IA não respondeu. Não quer dizer que a loja está sem folheto: a próxima busca pergunta de novo.
 - **Sem resposta desde** aparece quando a loja não respondeu em duas buscas seguidas. Os preços de antes continuam, com o dia.
 - **Inativas**: desmarque a que não quer acompanhar. Ela sai das ofertas e do roteiro, e dá para marcar de novo.
 - **Loja que não apareceu**: no fim da lista, escreva o nome, o tipo e, se quiser, o CEP, o endereço e o site. Sem endereço, ela fica em Online.
@@ -395,7 +398,7 @@ Em **Mais › Lojas**, em abas: **Farmácias**, **Mercados**, **Pet shops** e **
 Muitos mercados do bairro publicam as ofertas como imagem. O EconomIA acha o encarte no site, e a IA de fotos lê. Quantos encartes por busca, você escolhe em **Encartes lidos por busca**.
 
 - Loja **Sem preços**: toque em **Adicionar site** e cole o endereço da página do encarte, como `mercado-exemplo.com.br/ofertas`. Ele passa a ser lido sempre.
-- Mercado sem site: nas Ofertas, em **Encarte ou print de preços**, escolha as fotos, diga de qual loja é e toque em **Ler com IA**. Os preços valem até a próxima busca. Muitas fotos são lidas em partes: se a IA parar no meio, as que faltaram ficam para o próximo toque.
+- Mercado sem site: nas Ofertas, em **Encarte ou print de preços**, escolha as fotos, diga de qual loja é e toque em **Ler com IA**. Uma loja que você já tem entra no tipo dela, com qualquer aba aberta. Encarte vencido não entra: a janela diz quando ele venceu. Muitas fotos são lidas em partes: se a IA parar no meio, as que faltaram ficam para o próximo toque.
 - **Folhetos**: as lojas sem preço no site têm o folheto da semana procurado sozinho nos sites que juntam folhetos. Quais são, a opção **Folhetos dos sites de encartes** mostra, em **Mais › Configurações › Opções**: a lista vem da tabela **Sites de folhetos** e muda sem atualizar o módulo. A IA lê cada um uma vez, e as ofertas valem até ele vencer. Desligue em Mais › Configurações › Opções.
 - **Quanto a IA lê**: embaixo dos **Folhetos dos sites de encartes** ficam **Páginas por folheto** e **Lojas com folheto novo por busca**. Mais páginas gastam mais pedidos à IA. Num folheto maior que o limite, **Mais › Lojas** diz quantas foram lidas; se você aumentar, a IA lê só as que faltavam. A página que não baixou é lida na próxima busca.
 
@@ -519,14 +522,14 @@ Acha o site das lojas que o mapa trouxe sem ele, sem IA. Crie a chave em api-das
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/instagram.webp" width="260" alt="A chave de acesso do Instagram"></p>
 
-Muito mercado do bairro posta o encarte só no Instagram. O EconomIA olha os posts de oferta dos últimos 8 dias das lojas que você acompanha, pela API oficial, e a IA de fotos lê cada um uma vez. Precisa da IA e dos **Folhetos** ligados. Uma vez só:
+Muito mercado do bairro posta o encarte só no Instagram. O EconomIA olha os posts de oferta dos últimos 8 dias das lojas que você acompanha, pela API oficial, e a IA de fotos lê cada um uma vez. O encarte vale até o dia que está escrito nele. Precisa da IA e dos **Folhetos** ligados. Uma vez só:
 
 1. **Conta profissional no Instagram**: no app, perfil > ☰ > Tipo de conta e ferramentas > Mudar para conta profissional.
 2. **Página no Facebook ligada a ela**: crie uma página, que pode ser vazia, e conecte a conta em Contas vinculadas > Instagram.
 3. **App da Meta**: em developers.facebook.com, Meus apps > Criar app, escolha «Outro» e «Empresa». Ele fica em modo de desenvolvimento, só para você.
 4. **Chave de acesso**: em developers.facebook.com/tools/explorer, peça um token de usuário com `pages_show_list`, `pages_read_engagement`, `instagram_basic`, `instagram_manage_insights` e `business_management`, e marque a página e a conta.
 5. **Chave que dura**: em developers.facebook.com/tools/debug/accesstoken, «Estender token de acesso» dá uma que vale mais tempo: o teste do cartão diz até quando. Para uma que não vence, crie um usuário do sistema em business.facebook.com, dê a ele a página e a conta e gere a chave com validade «Nunca» e as mesmas permissões, mais `ads_read`.
-6. No cartão, abra o **Instagram**, cole a chave e toque em **Salvar e testar**. O teste diz até quando ela vale, e a busca avisa quando ela para de valer.
+6. No cartão, abra o **Instagram**, cole a chave e toque em **Salvar e testar**. O teste diz até quando ela vale, e a busca avisa quando ela para de valer. Com a chave nova, a busca seguinte já lê as lojas.
 
 O @ de cada loja vem do mapa ou de você, em **Adicionar site**, na loja. Só contas comerciais ou de criador podem ser lidas.
 

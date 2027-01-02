@@ -9,7 +9,7 @@ import { cuts, brDate, daysUntil, todayISO, norm, total, validity } from "../hel
 import * as icons from "../shared/icon-set.js";
 import { draw, desenhoSvg, asText, html, live, nothing, chunks, travar, valorVivo } from "../shared/lit.js";
 import { renderHero } from "./home.js";
-import { ICO_MORE, shrinksAll } from "./list-photo.js";
+import { ICO_MORE, noteLeftOut, shrinksAll } from "./list-photo.js";
 import { setSELLUNDO, toastUndo } from "./list.js";
 import { IC_L, joinWithAnd } from "./lists.js";
 import { NOTHING_FOUND, OF_SEARCH, OVERDUE_OPEN, findCoupon, renderScreenOffers, setOVERDUEOPEN } from "./offers.js";
@@ -85,8 +85,8 @@ export function renderCouponPhotos(){
 $('coupon-file').addEventListener('change', function(){
   var inp = this, fileList = [].slice.call(inp.files || []);
   if (!fileList.length){ inp.value = ''; return; }
-  shrinksAll(fileList).then(function(urls){ couponPhotos = couponPhotos.concat(urls); inp.value = ''; renderCouponPhotos(); },
-    function(){ inp.value = ''; $('coupon-msg').className = 'hint err'; $('coupon-msg').textContent = 'Não consegui abrir essa foto. Use JPG ou PNG.'; });
+  shrinksAll(fileList).then(function(r){ couponPhotos = couponPhotos.concat(r.fotos); inp.value = ''; renderCouponPhotos(); noteLeftOut('coupon-msg', r.fora); },
+    function(e){ inp.value = ''; $('coupon-msg').className = 'hint err'; $('coupon-msg').textContent = e.message; });
 });
 $('coupon-prev').addEventListener('click', function(e){
   var b = e.target.closest('.photo-rm'); if (!b) return;

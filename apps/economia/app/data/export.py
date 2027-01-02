@@ -169,9 +169,9 @@ def list_data(cfg=None, of=None):
         item = {"produto": prod, "quantidade": n, "mais_barato": cheapest.cheapest(ps), "precos": ps,
                 "economia": (round(money.unit_price(cmp_[-1], n) - money.unit_price(cmp_[0], n), 2) or None) if len(cmp_) > 1 else None,
                 "compras": purchases, "compra_a_cada_dias": pace}
-        hated = (book.found.get(text.norm(prod)) or {}).get("so_odiado")
-        if hated and not ps:
-            item["so_odiado"] = hated
+        found = book.found.get(text.norm(prod)) or {}
+        if not ps:
+            item.update({k: found[k] for k in ("so_odiado", "encarte_vencido") if found.get(k)})
         am = loved.get(prod)
         if am:
             at = next((p for r, p in zip(rows, ps) if r["rede"] in am["redes"]), None)

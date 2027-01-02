@@ -1,16 +1,16 @@
 """O SerpApi: Amazon, Google Shopping e Mercado Livre."""
+import contextlib
 import json
 import os
 import re
-import time
 import urllib.request
 
 from ai import search_prompts
 from data import files as data_files
 from helpers import dates, money, text_economia as text
-from integrations import aliexpress, keys, shopee, store_rating, web
+from integrations import aliexpress, keys, serpapi_answers, shopee, store_rating, web
 from matching import item_name, size
-from search import direct as search_direct, results, silent_stores
+from search import answers, direct as search_direct, results, silent_stores
 from services import shopping_list
 import settings
 import state
@@ -20,11 +20,7 @@ from shared import key_domains, mercado_livre_condition, monthly_quota, safe_fil
 # O SerpApi (Amazon Brasil, Google Shopping Brasil e Mercado Livre): preços pela API, sem IA. A chave fica em /data/segredos.json, com as
 # opções amazon, shopping (padrão True) e ml (serpapi_ml_option). Os resultados ficam guardados por 12 h, para economizar buscas do plano
 # grátis.
-SERPAPI_CACHE = os.path.join(settings.DATA, "serpapi_cache.json")
-SERPAPI_TTL = 12 * 3600
-SERPAPI_MAX_CACHE = 300
-
-
+SERPAPI_CACHE = os.path.join(settings.DATA, "serpapi_cache.json")  # a conta do mês; as respostas, no serpapi_answers.py
 SERPAPI_MUTED = "O SerpApi não respondeu. Tente de novo."
 ML_NOT_SEPARATED = "O Mercado Livre não separou os produtos novos dos usados: os preços dele ficam de fora hoje."
 
@@ -144,37 +140,37 @@ def serpapi_search(params, cache_key=None):
     key = serpapi_key()
     if not key:
         raise SerpApiError("Falta a chave do SerpApi em Mais › Configurações › Integrações › Mais fontes de preço.")
-    now_ts = time.time()
-    cache = data_files.read_json(SERPAPI_CACHE, {}) or {}
-    if cache_key and isinstance(cache.get(cache_key), dict) and now_ts - float(cache[cache_key].get("em") or 0) < SERPAPI_TTL:
-        return cache[cache_key].get("dados") or {}
-    d = serpapi_ask(settings.SERPAPI_API, dict(params, api_key=key))
-    # A nota da loja e o Testar agora perguntam no meio de uma busca: relê, para não apagar o que a outra guardou enquanto esta esperava
     with safe_files.lock(SERPAPI_CACHE):
-        _serpapi_store(cache_key, d)
+        serpapi_answers.split(SERPAPI_CACHE)
+    kept = serpapi_answers.read(cache_key) if cache_key else None
+    if kept is not None:
+        return kept
+    d = serpapi_ask(settings.SERPAPI_API, dict(params, api_key=key))
+    if cache_key:
+        serpapi_answers.store(cache_key, d)
+    # A nota da loja e o Testar agora perguntam no meio de uma busca: relê, para não apagar o que a outra contou enquanto esta esperava
+    with safe_files.lock(SERPAPI_CACHE):
+        _count_search()
     return d
 
 
-def _serpapi_store(cache_key, d):
-    """A resposta de uma consulta e a conta do mês (chame com a trava do arquivo)."""
+def forget_answers():
+    """Sem a chave, saem os preços guardados, a conta do mês e as notas das lojas."""
+    serpapi_answers.clear()
+    for file in (SERPAPI_CACHE, store_rating.RECLAME_AQUI):
+        with contextlib.suppress(OSError):
+            os.remove(file)
+
+
+def _count_search():
+    """Mais uma na conta do mês (chame com a trava do arquivo)."""
     cache = data_files.read_json(SERPAPI_CACHE, {}) or {}
     account = monthly_quota.this_month(cache.get("_conta"), dates.today_br()) if isinstance(cache.get("_conta"), dict) else None
     if account and account.get("mes"):
-        cache["_conta"] = account
         account["usadas"] = int(account.get("usadas") or 0) + 1
         if account.get("restam") is not None:
             account["restam"] = max(0, int(account["restam"]) - 1)
-    if cache_key:
-        cache[cache_key] = {"em": int(time.time()), "dados": d}
-        items_c = [(k, v) for k, v in cache.items() if k != "_conta"]
-        if len(items_c) > SERPAPI_MAX_CACHE:
-            items_c = sorted(items_c, key=lambda kv: float((kv[1] or {}).get("em") or 0))[-SERPAPI_MAX_CACHE:]
-            cache = dict(items_c)
-            if account:
-                cache["_conta"] = account
-        data_files.write_json(SERPAPI_CACHE, cache)
-    elif account:
-        data_files.write_json(SERPAPI_CACHE, cache)
+        data_files.write_json(SERPAPI_CACHE, dict(cache, _conta=account))
 
 
 FREE_SHIPPING = ("frete gratis", "entrega gratis", "envio gratis", "frete gratuito", "entrega gratuita", "envio gratuito", "free delivery", "free shipping")
@@ -212,6 +208,8 @@ def _api_stopped(e, name_list, i, source, serv="serpapi"):
     settings.log(f"{serv} {'' if source == keys.SERVICE_LIST[serv][2:] else source + ' '}'{name_list[i]}': {e}")
     keys.note_refusal(serv, {"ok": False, "msg": str(e)})
     to = not str(e).startswith(keys.SERVICE_LIST[serv] + " recusou a consulta")
+    if to:
+        answers.note_unanswered(source, answers.PRICES_STAY)
     for n in name_list[i:] if to else name_list[i:i + 1]:
         silent_stores._searched(n, source, "falhou")
     return to

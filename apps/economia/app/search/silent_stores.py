@@ -5,7 +5,7 @@ from datetime import datetime, timedelta
 from data import files as data_files
 from helpers import dates, text_economia as text
 from integrations import keys, serpapi
-from search import queue
+from search import answers, queue
 import settings
 from stores import direct as stores_direct, store_list
 
@@ -36,6 +36,7 @@ def reset_query():
     QUERY.clear()
     LATER.clear()
     SILENT_STORES.clear()
+    answers.SILENT_SOURCES.clear()
     _new_query.update(falta=True, rede=False)
 
 
@@ -110,16 +111,17 @@ def _is_muted(item, store):
 
 def _nobody_replied(result):
     """As lojas foram perguntadas e nenhuma respondeu (a internet caiu, os sites fora do ar)."""
-    return bool(SILENT_STORES) and not any(QUERY.values()) and not any(p or c.get("ofertas") for c, p in result)
+    return bool(SILENT_STORES or answers.SILENT_SOURCES.get(answers.PRICES_STAY)) and not any(QUERY.values()) and not any(p or c.get("ofertas") for c, p in result)
 
 
 def _silent_notice(before=True):
-    """[o aviso das lojas que não responderam, o da chave do Instagram que parou de valer]. antes: havia preços de antes."""
-    refused = list(keys.key_refusal("instagram").values())
-    if not SILENT_STORES:
-        return refused
-    who = SILENT_STORES[0] if len(SILENT_STORES) == 1 else ", ".join(SILENT_STORES[:-1]) + " e " + SILENT_STORES[-1]
-    return [who + (" não respondeu." if len(SILENT_STORES) == 1 else " não responderam.") + (" Os preços de antes continuam." if before else ""), *refused]
+    """[os avisos de quem não respondeu, o da chave do Instagram que parou de valer]. antes: havia preços de antes."""
+    return answers.notices(SILENT_STORES, before) + list(keys.key_refusal("instagram").values())
+
+
+def who_is_silent():
+    """Quem não respondeu na busca de agora, para o relatório dela: as lojas e o resto."""
+    return list(dict.fromkeys([*SILENT_STORES, *answers.silent_names()]))
 
 
 def _searched(item, source, how):

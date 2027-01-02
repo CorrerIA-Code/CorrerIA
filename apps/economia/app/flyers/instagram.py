@@ -10,6 +10,7 @@ from data import files as data_files
 from flyers import store_site, weekly
 from helpers import dates, text_economia as text
 from integrations import keys, web
+from search import answers
 from services import options, shopping_list
 import settings
 import state
@@ -47,6 +48,10 @@ def insta_handle(u):
 
 
 EXPIRED = "venceu ou foi cancelada"
+NOT_BUSINESS = "conta não encontrada ou não é comercial (a API só lê contas comerciais e de criador)"  # a única recusa que é da conta da loja
+
+
+STOPS = (EXPIRED, "pediu para esperar", "não tem as permissões")  # é da chave: as outras lojas ouviriam o mesmo
 
 
 def graph_get(full_path, params, token, timeout=25):
@@ -66,7 +71,7 @@ def graph_get(full_path, params, token, timeout=25):
         if c in (4, 17, 32, 613):
             raise settings.SearchError("O Instagram pediu para esperar (limite de consultas). Tento de novo mais tarde.") from e
         if c == 110 or err.get("error_subcode") == 2207013 or "cannot find user" in msg.lower():
-            raise settings.SearchError("conta não encontrada ou não é comercial (a API só lê contas comerciais e de criador)") from e
+            raise settings.SearchError(NOT_BUSINESS) from e
         if c in (10, 200) or "permission" in msg.lower():
             raise settings.SearchError("a chave não tem as permissões instagram_basic, instagram_manage_insights, pages_show_list e pages_read_engagement") from e
         raise settings.SearchError(settings.with_reason("O Instagram recusou o pedido. Veja o motivo no Registro do EconomIA.", f"{e.code}: {msg}")) from e
@@ -127,12 +132,13 @@ def testar_instagram():
 
 
 def insta_posts(handle, cache, force=False):
-    """Posts recentes de uma conta comercial, guardados por 12 horas: (posts, erro)."""
+    """Posts recentes de uma conta comercial: (posts, erro). O que o Instagram disse da conta vale por 12 horas; o erro da chave e a falta de resposta, não: com
+    outra chave, a loja continuava sem ser lida."""
     token, ig = insta_key()
     accounts = cache.setdefault("contas", {})
     c = accounts.get(handle) or {}
     half_day = (datetime.now(timezone.utc) - timedelta(hours=12)).isoformat(timespec="seconds")
-    if c.get("em", "") >= half_day and not force:
+    if c.get("em", "") >= half_day and not force and c.get("erro") in (None, NOT_BUSINESS):
         return c.get("posts") or [], c.get("erro")
     fields = ("business_discovery.username(" + handle + "){username,media.limit(12)"
               "{id,caption,media_type,media_url,permalink,timestamp,children{media_type,media_url}}}")
@@ -146,7 +152,8 @@ def insta_posts(handle, cache, force=False):
     except settings.SearchError as e:
         if EXPIRED in str(e):
             keys.note_refusal("instagram", {"ok": False, "msg": str(e)})  # o cartão e a busca dizem, até entrar outra chave
-        accounts[handle] = {"em": dates.now(), "posts": [], "erro": str(e)}
+        if str(e) == NOT_BUSINESS:
+            accounts[handle] = {"em": dates.now(), "posts": [], "erro": str(e)}
         return [], str(e)
     except (OSError, ValueError) as e:  # sem conexão ou a resposta cortada: a próxima busca pergunta de novo, e os encartes já lidos continuam
         return [], settings.with_reason("o Instagram não respondeu", f"@{handle}: {e}")
@@ -212,6 +219,37 @@ def instagram_result(store, p, r, cfg):
     return cat, partial
 
 
+def _cleans(read_set, today):
+    """Sai o encarte que venceu, pelo dia em que vence: pelo dia da leitura, o do mês inteiro sumia no décimo. O vencido espera o post envelhecer: antes, a IA o
+    leria de novo."""
+    oldest = (datetime.fromisoformat(today) - timedelta(days=INSTA_DAYS)).date().isoformat()
+    stale = (datetime.now(timezone.utc) - timedelta(days=10)).isoformat(timespec="seconds")
+    for k in [k for k, v in read_set.items() if (v["ate"] < today if v.get("ate") else v.get("lido_em", "") < stale) and (v.get("de") or "") < oldest]:
+        read_set.pop(k)
+
+
+def _reads_post(store, p, cfg, today):
+    """A IA lê o encarte de um post: a linha do guardado, ou None quando as imagens não abriram."""
+    data = []
+    for u in p["imgs"]:
+        try:
+            data.append(web.download(u, 8_000_000))
+        except Exception:  # noqa: BLE001
+            continue
+    if not data:
+        return None
+    state.SEARCH["etapa"] = "Instagram · " + store["nome"] + " (lendo o encarte)"
+    r = requests.ai_with_files(usage.task_ai("encarte"), store_site.flyer_instructions(dict(store, site=p["url"]), "Legenda do post: " + p["legenda"], len(data), cfg), data)
+    r, names = r if isinstance(r, dict) else {}, shopping_list.list_names(cfg)
+    r["lista"] = [dict({k: v for k, v in it.items() if k != "item"}, produto=shopping_list.match_item(it, names))
+                  for it in r.get("lista") or [] if isinstance(it, dict) and shopping_list.match_item(it, names)]
+    until = dates.data_ok(r.get("validade"))
+    empty, expired = not [o for o in r.get("ofertas") or [] if isinstance(o, dict)], bool(until and until < today)
+    settings.log(f"Instagram de {store['nome']}: post de {p['de']} " + ("sem ofertas" if empty else "vencido" if expired else f"{len(r.get('ofertas') or [])} oferta(s)"))
+    return {"handle": store["handle"], "loja": store["nome"], "url": p["url"], "de": p["de"],
+            "ate": until or (datetime.fromisoformat(p["de"]) + timedelta(days=7)).date().isoformat(), "lido_em": dates.now(), "r": None if empty or expired else r}
+
+
 def search_instagram(cfg, cats, already, read=True, max_new=MAX_NEW_INSTA):
     """Encartes que as lojas postaram no Instagram. Devolve [(categoria, parcial)]."""
     if not insta_ready() or not options.option("folhetos", cfg):
@@ -220,58 +258,42 @@ def search_instagram(cfg, cats, already, read=True, max_new=MAX_NEW_INSTA):
     if not stores:
         return []
     skip = {text.norm(n) for v in (already or {}).values() for n in v}
-    today = dates.today_br()
-    out, new_ones = [], 0
+    today, out, new_ones, asks, silent = dates.today_br(), [], 0, read and options.is_ai_enabled(cfg), 0
     cache = data_files.read_json(INSTAGRAM, {}) or {}
     read_set = cache.setdefault("lidos", {})
-    stale = (datetime.now(timezone.utc) - timedelta(days=10)).isoformat(timespec="seconds")
-    for k in [k for k, v in read_set.items() if (v.get("ate") or "9999") < today or v.get("lido_em", "") < stale]:
-        read_set.pop(k, None)
+    _cleans(read_set, today)
     for store in stores:
         if text.norm(store["nome"]) in skip:
             continue  # já tem preço pelo site
-        for k, v in read_set.items():
+        for v in read_set.values():
             if v.get("handle") == store["handle"] and v.get("r") and (v.get("ate") or "9999") >= today:
                 out.append(instagram_result(store, {"url": v.get("url"), "ate": v.get("ate")}, v["r"], cfg))
-        if not read or not options.is_ai_enabled(cfg) or new_ones >= max_new:
+        if not asks or new_ones >= max_new:
             continue
         state.SEARCH["etapa"] = "Instagram · " + store["nome"]
         posts, error = insta_posts(store["handle"], cache)
         if error:
             settings.log(f"Instagram de {store['nome']} (@{store['handle']}): {error}")
+            if error != NOT_BUSINESS and EXPIRED not in error:  # a chave vencida tem o aviso dela
+                answers.note_unanswered("Instagram", answers.FLYERS_WAIT)
+            silent += error != NOT_BUSINESS
+            asks = silent < 2 and not any(t in error for t in STOPS)
             continue
         for p in flyer_posts(posts):
             if p["id"] in read_set or new_ones >= max_new:
                 continue
-            data = []
-            for u in p["imgs"]:
-                try:
-                    data.append(web.download(u, 8_000_000))
-                except Exception:  # noqa: BLE001
-                    continue
-            if not data:
-                continue
-            state.SEARCH["etapa"] = "Instagram · " + store["nome"] + " (lendo o encarte)"
             try:
-                r = requests.ai_with_files(usage.task_ai("encarte"),
-                                    store_site.flyer_instructions(dict(store, site=p["url"]), "Legenda do post: " + p["legenda"], len(data), cfg), data)
+                row = _reads_post(store, p, cfg, today)
             except settings.SearchError as e:
                 settings.log(f"Instagram de {store['nome']}: {e}")
+                answers.note_unanswered(answers.AI, answers.FLYERS_WAIT)
                 break
+            if not row:
+                continue
             new_ones += 1
-            r = r if isinstance(r, dict) else {}
-            names = shopping_list.list_names(cfg)
-            r["lista"] = [dict({k: v for k, v in it.items() if k != "item"}, produto=shopping_list.match_item(it, names))
-                          for it in r.get("lista") or [] if isinstance(it, dict) and shopping_list.match_item(it, names)]
-            until = dates.data_ok(r.get("validade"))
-            empty = not [o for o in r.get("ofertas") or [] if isinstance(o, dict)]
-            expired = bool(until and until < today)
-            read_set[p["id"]] = {"handle": store["handle"], "loja": store["nome"], "url": p["url"], "de": p["de"],
-                              "ate": until or (datetime.fromisoformat(p["de"]) + timedelta(days=7)).date().isoformat(),
-                              "lido_em": dates.now(), "r": None if (empty or expired) else r}
+            read_set[p["id"]] = row
             data_files.write_json(INSTAGRAM, cache)
-            settings.log(f"Instagram de {store['nome']}: post de {p['de']} " + ("sem ofertas" if empty else "vencido" if expired else f"{len(r.get('ofertas') or [])} oferta(s)"))
-            if not empty and not expired:
-                out.append(instagram_result(store, dict(p, ate=read_set[p["id"]]["ate"]), r, cfg))
+            if row["r"]:
+                out.append(instagram_result(store, dict(p, ate=row["ate"]), row["r"], cfg))
     data_files.write_json(INSTAGRAM, cache)
     return out

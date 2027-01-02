@@ -33,9 +33,8 @@ def normalize(cat_id, raw, cfg):
         radius_limit = max(float(cfg.get("raio_km") or 2), 1.0) * 2 + 1
     except (TypeError, ValueError):
         radius_limit = 5.0
-    seen = {"em": dates.now(), "via": raw.get("_via") if raw.get("_via") in ("site", "api", "encarte") else "web"}
-    if seen["via"] == "encarte" and dates.data_ok(raw.get("_ate")):  # até quando vale o encarte: a tela diz, e avisa o vencido
-        seen["ate"] = raw["_ate"]
+    until = {"ate": raw["_ate"]} if raw.get("_ate") else {}  # o encarte: o preço dele vence com ele
+    seen = {"em": dates.now(), "via": raw.get("_via") if raw.get("_via") in ("site", "api", "encarte") else "web", **until}
 
     def network_id(name):
         name = text.clipped_text(name, 60)
@@ -239,7 +238,7 @@ def normalize(cat_id, raw, cfg):
             if (rid, m[0]) in seen_items:
                 continue
             seen_items.add((rid, m[0]))
-            other_size = {"rede": rid, "quantidade": m[0]}
+            other_size = {"rede": rid, "quantidade": m[0], **until}
             if text.clipped_text(t.get("embalagem"), 40):
                 other_size["embalagem"] = text.clipped_text(t.get("embalagem"), 40)
             if isinstance(value, dict):
@@ -363,7 +362,7 @@ def merge_item(dest, ent):
     # esta categoria usou outro tamanho como base: os preços dela viram tamanhos
     d_watched.update({r: v for r, v in seen_items.items() if r not in dest["precos"]})
     for rid, v in ent["precos"].items():
-        t = {"rede": rid, "quantidade": nb["quantidade"]}
+        t = {"rede": rid, "quantidade": nb["quantidade"], **{k: v for k, v in (seen_items.get(rid) or {}).items() if k == "ate"}}
         if isinstance(v, dict):
             t.update({k: v[k] for k in ("preco", "frete", "prazo_dias", "carrinho", "nome") if k in v})
         else:
@@ -464,12 +463,17 @@ def usual_prices():
     return out
 
 
+def is_ai_reading(ent, rid):
+    """O preço foi lido pela IA (a busca na web, o encarte), e não dito pelo site ou pela API da loja."""
+    return ((ent.get("vistos") or {}).get(rid) or {}).get("via") not in ("site", "api")
+
+
 def unusual(ent, already=(), usual=None):
-    """{rede: "kit" ou "baixo"}: o preço que deve estar errado e fica fora do mais barato e da economia. "kit": o por quilo ou litro mais de
+    """{rede: "kit", "baixo" ou "confira"}: o preço que deve estar errado e fica fora do mais barato e da economia. "kit": o por quilo ou litro mais de
     3 vezes a mediana dos outros do item, um kit ou uma caixa que a busca não entendeu. "baixo": o que não chega a um terço de todos os
     outros e também foge do de costume do item (do histórico); sem histórico, o que foge de duas lojas de rua que concordam entre si, ou
-    o 30 vezes menor (nenhum kit tem tanto). Entre duas lojas de rua sem histórico não dá para saber qual está errado: "confira"."""
-    q = money.qty_ok((ent.get("base") or {}).get("quantidade"))
+    o 30 vezes menor (nenhum kit tem tanto). Sozinho, só o que a IA leu (a vírgula no lugar errado) e só com o histórico. Entre duas lojas de rua sem histórico não dá para saber qual está errado: "confira"."""
+    q = money.qty_ok((ent.get("base") or {}).get("quantidade")) or (1 if usual and len(ent["precos"]) == 1 and not ent.get("tamanhos") else 0)
     if not q:
         return {}
     pus = {}
@@ -482,7 +486,7 @@ def unusual(ent, already=(), usual=None):
     out, street = {}, lambda r: network_cat(r) != "online"
     for rid, pu in sorted(pus.items(), key=lambda x: x[1]):  # do mais baixo para cima
         other_items = [(r, x) for r, x in list(pus.items()) + size_list if r != rid and r not in out]
-        if not other_items or min(x for _, x in other_items) <= 3 * pu:
+        if min((x for _, x in other_items), default=float("inf")) <= 3 * pu or not other_items and not (usual and is_ai_reading(ent, rid)):
             break
         street_ones = [x for r, x in other_items if street(r)]
         if usual:
@@ -503,6 +507,22 @@ def unusual(ent, already=(), usual=None):
     return out
 
 
+def set_aside(ent, usual=None):
+    """{rede: o porquê} dos preços fora das contas. Com todos à parte, não há o que comparar e eles ficam como estão, fora o baixo demais: sozinho, ele seria
+    o mais barato, o aviso no celular e o menor da história."""
+    ap = {r: v for r, v in (ent.get("a_parte") or {}).items() if r in ent["precos"] and v == "tamanho"} if ent.get("base") else {}
+    ap.update(unusual(ent, ap, usual))
+    return ap if len(ap) < len(ent["precos"]) else {r: v for r, v in ap.items() if v == "baixo"}
+
+
+def compare_again(item, usual):
+    """O `a_parte` de um item do documento, depois que um preço dele saiu."""
+    ap = set_aside(dict(item, precos=item.get("precos") or {}), usual.get(text.norm(item.get("produto"))))
+    item.pop("a_parte", None)
+    if ap:
+        item["a_parte"] = ap
+
+
 def item_offers(prod, ent, usual=None):
     out = {"produto": prod, "precos": ent["precos"]}
     links = {r: u for r, u in (ent.get("links") or {}).items() if r in ent["precos"]}
@@ -512,12 +532,11 @@ def item_offers(prod, ent, usual=None):
     seen_items = {r: v for r, v in (ent.get("vistos") or {}).items() if r in with_}
     if seen_items:
         out["vistos"] = seen_items
+    ap = set_aside(ent, (usual or {}).get(text.norm(prod)))
+    if ap:
+        out["a_parte"] = ap
     if ent.get("base"):
         out["base"] = ent["base"]
-        ap = {r: v for r, v in (ent.get("a_parte") or {}).items() if r in ent["precos"] and v == "tamanho"}
-        ap.update(unusual(ent, ap, (usual or {}).get(text.norm(prod))))
-        if ap and len(ap) < len(ent["precos"]):  # todos à parte: nenhum dá para comparar, ficam como estão
-            out["a_parte"] = ap
         if ent["tamanhos"]:
             per_unit = lambda t: (t["preco"] + (t.get("frete") or 0)) / t["quantidade"]  # noqa: E731
             out["tamanhos"] = sorted(dedupe_sizes(ent["tamanhos"]), key=per_unit)

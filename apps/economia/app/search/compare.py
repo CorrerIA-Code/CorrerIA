@@ -6,7 +6,7 @@ from ai import usage
 from data import config, files as data_files
 from helpers import dates, money, text_economia as text
 from matching import item_name, size, vocabulary
-from search import focused, queue, results, silent_stores, without_ai
+from search import answers, focused, queue, results, silent_stores, without_ai
 from services import food_rules, options
 import settings
 import state
@@ -172,10 +172,32 @@ def comparisons():
 
 
 def store_comparison(oid, datum):
-    every_one = comparisons()
-    every_one.pop(oid, None)
+    """Guarda a comparação desta oferta e tira as de mais de um mês e, depois de um dia, as das ofertas que já saíram."""
+    offers = {o.get("id") for c in (data_files.read_json(settings.OFFERS, {}) or {}).get("categorias") or [] if isinstance(c, dict) for o in c.get("ofertas") or [] if isinstance(o, dict)}
+    every_one = {k: v for k, v in comparisons().items() if k != oid and isinstance(v, dict) and dates.is_within(v.get("em"), 30 if k in offers else 1)}
     every_one[oid] = datum
     data_files.write_json(COMPARISONS, every_one)
+
+
+def _ask_sites(cfg, cats, search_term):
+    """(o que os sites acharam, as lojas que não responderam por ele)."""
+    silent_stores._SEARCH.clear()
+    asked = silent_stores._SEARCH[text.norm(search_term)] = {"achou": [], "nada": [], "falhou": []}
+    try:
+        return without_ai.search_scripts(cfg, cats, [search_term], read_flyers=False)[0], asked["falhou"]
+    finally:
+        silent_stores._SEARCH.clear()
+
+
+def _verdict(search_term, cheap, price_values, new_offer, ai_error, silent):
+    """A frase do fim. Sem preço nas outras lojas, nenhuma: só a de quem não respondeu, que podia ter."""
+    if cheap:
+        return f"{search_term}: mais barato em {cheap[0]['loja']}."
+    if price_values:
+        return None if new_offer else f"{search_term}: a oferta é o menor preço."
+    if ai_error:
+        return f"{search_term}: {ai_error}"
+    return f"{search_term}: {answers.did_not_reply(silent)}" if silent else None
 
 
 def compare_offer(oid):
@@ -196,7 +218,7 @@ def compare_offer(oid):
         # a oferta de uma loja do bairro: as lojas do mesmo tipo e o online; a do online: todas
         cats = [c for c in active if c in (cat_id, "online")] if cat_id in active and cat_id != "online" else active
         cfg_c = dict(cfg, lista=[{"produto": search_term}])
-        result, _, _ = without_ai.search_scripts(cfg_c, cats, [search_term], read_flyers=False)
+        result, failed = _ask_sites(cfg_c, cats, search_term)
 
         def prices_for(res):
             names = {r["id"]: r["nome"] for c, _ in res for r in c.get("redes") or [] if isinstance(r, dict) and r.get("id")}
@@ -212,21 +234,14 @@ def compare_offer(oid):
                 ai_error = queue._after_and(e)
                 settings.log(f"comparar {search_term}: a IA falhou ({e}); ficam os preços dos sites")
         total = round(money.number(o["preco_oferta"]) + (money.shipping_ok(o.get("frete")) or 0), 2)
-        store_comparison(oid, {"em": dates.now(), "produto": search_term, "preco": total, "precos": price_values})
+        silent = [n for n in dict.fromkeys([*failed, *silent_stores.who_is_silent(), *([answers.AI] if ai_error else [])]) if n not in (store, *(p["loja"] for p in price_values))]
+        store_comparison(oid, {"em": dates.now(), "produto": search_term, "preco": total, "precos": price_values, **({"sem_resposta": silent} if silent else {})})
         # O preço de um site com menos de 6 meses fica na lista, mas nunca é o menor
         site_age.ask_sites([site_age.site_do_link(p.get("fonte")) for p in price_values if p.get("online")], len(price_values))
         new_ones = site_age._the_new_ones()
         new_offer = results.network_cat(o.get("rede")) == "online" and site_age.site_do_link(o.get("fonte")) in new_ones
         cheap = [p for p in price_values if p["equivale"] < total - 0.005 and not (p.get("online") and site_age.site_do_link(p.get("fonte")) in new_ones)]
-        # Sem preço nas outras lojas, nenhum aviso; só a falha da IA, que é um erro
-        if cheap:
-            notice = f"{search_term}: mais barato em {cheap[0]['loja']}."
-        elif price_values and new_offer:
-            notice = None
-        elif price_values:
-            notice = f"{search_term}: a oferta é o menor preço."
-        else:
-            notice = f"{search_term}: {ai_error}" if ai_error else None
+        notice = _verdict(search_term, cheap, price_values, new_offer, ai_error, silent)
         state.SEARCH["avisos"] = [notice] if notice else []
         state.SEARCH["chamadas_ia"] = usage._local_usage.calls
         settings.log(f"comparar {search_term}: {len(price_values)} preço(s) em outras lojas, {len(cheap)} mais barato(s), {usage._local_usage.calls} chamada(s) de IA")

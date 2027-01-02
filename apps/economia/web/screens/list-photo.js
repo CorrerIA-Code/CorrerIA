@@ -79,16 +79,26 @@ export function shrinks(f, side, q){  // Lado e q, para a foto de um item
   });
 }
 // várias de uma vez: o map direto passaria o número da foto como o tamanho dela
-export function shrinksAll(fileList){ return Promise.all(fileList.map(function(f){ return shrinks(f); })); }
+// Entram as que abriram: {fotos, fora: o aviso das que não}; sem nenhuma, a promessa falha com o aviso
+export function shrinksAll(fileList){
+  return Promise.allSettled(fileList.map(function(f){ return shrinks(f); })).then(function(rs){
+    var photos = rs.filter(function(r){ return r.status === 'fulfilled'; }).map(function(r){ return r.value; });
+    if (!photos.length) throw new Error(rs.length > 1 ? 'Não consegui abrir essas fotos. Use JPG ou PNG.' : 'Não consegui abrir essa foto. Use JPG ou PNG.');
+    return {fotos:photos, fora:leftOutTxt(rs.length - photos.length)};
+  });
+}
+export function leftOutTxt(n){ return !n ? '' : n > 1 ? n + ' fotos não abriram e ficaram de fora. Use JPG ou PNG.' : '1 foto não abriu e ficou de fora. Use JPG ou PNG.'; }
+// O aviso vem depois do texto de sempre da caixa
+export function noteLeftOut(id, txt){ if (txt){ $(id).className = 'hint err'; $(id).textContent = ($(id).textContent + ' ' + txt).trim(); } }
 $('photo-file').addEventListener('change', function(){
   var inp = this, msg = $('photo-msg');
   if ($('photo-box').hidden || !$('fotoTxt').hidden) photosSel = [];
   var fileList = [].slice.call(inp.files || []);
   if (!fileList.length){ inp.value = ''; return; }
-  shrinksAll(fileList).then(function(urls){
-    photosSel = photosSel.concat(urls); inp.value = ''; $('fotoTxt').value = '';
-    opensPhoto('fotos');
-  }, function(){ opensPhoto('fotos'); msg.className = 'hint err'; msg.textContent = 'Não consegui abrir essa foto. Use JPG ou PNG.'; inp.value = ''; });
+  shrinksAll(fileList).then(function(r){
+    photosSel = photosSel.concat(r.fotos); inp.value = ''; $('fotoTxt').value = '';
+    opensPhoto('fotos'); noteLeftOut('photo-msg', r.fora);
+  }, function(e){ opensPhoto('fotos'); msg.className = 'hint err'; msg.textContent = e.message; inp.value = ''; });
 });
 // no exemplo não há IA: o texto é separado aqui mesmo e a foto mostra itens de demonstração
 export function sampleReading(txt){

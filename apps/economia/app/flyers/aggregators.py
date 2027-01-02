@@ -12,6 +12,7 @@ from data import files as data_files
 from flyers.flyer_sites import image_pattern, is_image_host, same_site
 from helpers import dates, text_economia as text
 from integrations import web
+from search import answers
 import settings
 from shared import robots
 
@@ -22,6 +23,34 @@ DATE_RANGE_DASH = re.compile(r"(\d{2})-(\d{2})-(\d{4})\D{1,12}?(\d{2})-(\d{2})-(
 CO_WIDTH_MIN = 700
 CO_FILE_SIZE = os.path.join(settings.DATA, "catalogos_tamanho.json")
 _robots_agreg = {}
+SILENT_FOR, GIVES_UP = 300, 2  # o site que não respondeu por duas lojas seguidas espera cinco minutos: cada tentativa são 20 s de busca parada
+_silent, _heard = {}, set()  # site -> (quantas lojas seguidas, quando); os que responderam nesta busca
+
+
+def forget_silence():
+    """Uma busca nova pergunta de novo a todos."""
+    _silent.clear()
+    _heard.clear()
+    for base in [b for b, g in _robots_agreg.items() if isinstance(g, tuple) and answers.is_silence(g[2])]:
+        del _robots_agreg[base]
+
+
+def count_reply(a, replied):
+    if replied:
+        _silent.pop(a["id"], None)
+        _heard.add(a["id"])
+    else:
+        _silent[a["id"]] = (_silent.get(a["id"], (0, 0))[0] + 1, time.time())
+
+
+def is_silent(a):
+    times, when = _silent.get(a["id"], (0, 0))
+    return times >= GIVES_UP and when > time.time() - SILENT_FOR
+
+
+def never_replied(a):
+    """Perguntado nesta busca, e sem nenhuma resposta."""
+    return a["id"] in _silent and a["id"] not in _heard
 
 
 def month_date_range(t):
@@ -68,14 +97,14 @@ def image_size(d):
 
 
 def aggreg_allows(url):
-    """O robots.txt do site de encartes deixa programas abrirem este endereço? (lido uma vez por dia)"""
+    """O robots.txt do site de encartes deixa programas abrirem este endereço? (lido uma vez por dia; o que não respondeu, de novo daqui a pouco)"""
     sp = urllib.parse.urlsplit(url)
     if settings.TEST_FLYERS and url.startswith(settings.TEST_FLYERS):
         base, full_path = settings.TEST_FLYERS.rstrip("/") + "/" + sp.path.strip("/").split("/")[0], "/" + "/".join(sp.path.strip("/").split("/")[1:])
     else:
         base, full_path = f"{sp.scheme}://{sp.netloc}", sp.path or "/"
     g = _robots_agreg.get(base)
-    if not g or g[0] < time.time() - 86400:
+    if not g or g[0] < time.time() - (SILENT_FOR if answers.is_silence(g[2]) else 86400):
         reason = "o site não deixa o EconomIA ler os preços"
         try:
             txt = web.page_txt(base + "/robots.txt")
@@ -91,11 +120,11 @@ def aggreg_allows(url):
                 reason = f"o site recusou o acesso de programas (erro {e.code})" if e.code in (401, 403, 429) else f"o site respondeu com erro {e.code}"
         except Exception as e:  # noqa: BLE001
             rule_list = [("disallow", "/")]  # sem resposta: não abre
-            reason = settings.with_reason("o site não respondeu", f"{base}: {getattr(e, 'reason', e)}")
+            reason = settings.with_reason(answers.SITE_SILENT, f"{base}: {getattr(e, 'reason', e)}")
         g = _robots_agreg[base] = (time.time(), rule_list, reason)
     if robots.is_allowed(g[1], full_path + (("?" + sp.query) if sp.query else "")):
         return True
-    _robots_agreg["_ultimo"] = g[2] if len(g) > 2 else "o site não deixa o EconomIA ler os preços"
+    _robots_agreg["_ultimo"] = g[2]
     return False
 MAX_STORE_FLYERS = 2
 BR_DATE = re.compile(r"(\d{1,2})/(\d{1,2})(?:/(\d{2,4}))?")
@@ -171,17 +200,17 @@ def page_flyers(a, store_url, html_txt):
 
 
 def flyer_pages(a, f):
-    """Endereços das páginas do folheto, na ordem (e a validade, se a página do folheto disser)."""
+    """Endereços das páginas do folheto, na ordem (e a validade, se a página do folheto disser). `mudo`: o site não respondeu."""
     if f.get("paginas") is not None:
         return f["paginas"]
     if not aggreg_allows(f["url"]):
-        f["paginas"] = []
+        f["paginas"], f["mudo"] = [], answers.is_silence(_robots_agreg["_ultimo"])
         return []
     try:
         html_txt = web.page_txt(f["url"])
     except Exception as e:  # noqa: BLE001
         settings.log(f"folheto {f['url']}: {e}")
-        f["paginas"] = []
+        f["paginas"], f["mudo"] = [], answers.fell(e)
         return []
     if not f.get("ate"):
         desc = re.search(r"(?:name|property)=[\"'](?:og:)?description[\"'][^>]*content=[\"']([^\"']+)", html_txt, re.I)
@@ -203,7 +232,9 @@ def flyer_pages(a, f):
             if m.group(1) == fid and (n not in pages or (m.group(7).lower() == "webp" and not pages[n].lower().endswith(".webp"))):
                 pages[n] = urllib.parse.urljoin(f["url"], m.group(0))
         big = large_pages(a, [pages[k] for k in sorted(pages)])
-        f["pequeno"] = bool(pages) and not big
+        f["mudo"] = big is None
+        big = big or []
+        f["pequeno"] = bool(pages) and not big and not f["mudo"]
         f["paginas"] = big
         return big
     if a["leitor"] == "kimbino":
@@ -236,12 +267,12 @@ def flyer_pages(a, f):
     if not settings.TEST_FLYERS:
         f["paginas"] = [u for u in f["paginas"] if is_image_host(u, a)]
     if f["paginas"] and not aggreg_allows(f["paginas"][0]):  # o servidor de imagens também precisa deixar
-        f["paginas"] = []
+        f["paginas"], f["mudo"] = [], answers.is_silence(_robots_agreg["_ultimo"])
     return f["paginas"]
 
 
 def large_pages(a, thumbnails):
-    """Troca a pasta de tamanho das miniaturas pela maior que o servidor de imagens tiver (o tamanho achado fica guardado)."""
+    """Troca a pasta de tamanho das miniaturas pela maior que o servidor de imagens tiver (o tamanho achado fica guardado). None: ele não respondeu."""
     if not thumbnails:
         return []
     g = data_files.read_json(CO_FILE_SIZE, {}) or {}
@@ -252,20 +283,23 @@ def large_pages(a, thumbnails):
         return [swap(u, g["pasta"]) for u in thumbnails]
     if g.get("nenhum") and g.get("em", "") >= week:
         return []
-    best = None
+    best, silent = None, False
     for t in a["tamanhos"]:  # a página do folheto só traz miniaturas de 260 px
         u = swap(thumbnails[0], t)
         if not aggreg_allows(u):
             continue
         try:
             datum, _ = web.download(u, 6_000_000, timeout=15)
-        except Exception:  # noqa: BLE001
+        except Exception as e:  # noqa: BLE001
+            silent = silent or answers.fell(e)
             continue
         wh = image_size(datum)
         if wh and wh[0] >= CO_WIDTH_MIN and (not best or wh[0] > best[1]):
             best = (t, wh[0])
             if wh[0] >= 1000:
                 break
+    if not best and silent:
+        return None
     data_files.write_json(CO_FILE_SIZE, {"pasta": best[0], "largura": best[1], "em": dates.now()} if best else {"nenhum": True, "em": dates.now()})
     settings.log(f"{a['nome']}: " + (f"páginas em {best[0]} ({best[1]} px)" if best else "só miniaturas, pequenas demais para ler"))
     return [swap(u, best[0]) for u in thumbnails] if best else []

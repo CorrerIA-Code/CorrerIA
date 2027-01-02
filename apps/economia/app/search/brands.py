@@ -28,6 +28,7 @@ import contextlib
 # Escolher uma linha põe os preços dela nas ofertas com o nome do produto (a página troca o nome do item). O amar e o odiar da linha gravam
 # no InventarIA (/api/integracao/gostos).
 BRANDS = os.path.join(settings.DATA, "marcas.json")
+PHOTO_URLS = os.path.join(settings.DATA, "marcas_fotos.json")  # {id da foto: endereço}: à parte, para a foto de cada linha da janela não ler as buscas todas
 BRANDS_PER_STORE = 40  # os produtos pedidos a cada loja
 FRESH_BRANDS = 6 * 3600  # até quando a janela mostra a busca guardada sem buscar de novo
 BRAND_ERRORS = {}  # norm(item) -> {"msg", "em"}
@@ -134,6 +135,7 @@ def brands_in_stores(cfg, name, cats):
         except Exception as e:  # noqa: BLE001
             settings.log(f"marcas {store['nome']} '{name}': {e}")
             silent_stores._queried(name, store["nome"], False)
+            silent_stores._went_mute(store["nome"])
             continue
         silent_stores._queried(name, store["nome"], True)
         stores.append(store["nome"])
@@ -176,12 +178,27 @@ def _stored_brands():
     return d if isinstance(d, dict) else {}
 
 
-def store_brands(name, datum):
+def _known_names(cfg):
+    """Os nomes da lista, do Histórico e da Reposição."""
+    return {text.norm(config.name_of_item(i) or "") for k in ("lista", "historico") for i in cfg.get(k) or []} | {text.norm(r.get("nome") or "") for r in cfg.get("reposicao") or [] if isinstance(r, dict)}
+
+
+def store_brands(name, datum, cfg=None):
+    """Guarda a busca deste item e tira as que não servem mais: as de mais de um mês e, depois de um dia (o nome que se escreve ainda não está na lista), as do
+    que não está na lista, no Histórico nem na Reposição."""
+    names, key = _known_names(config.raw_config() if cfg is None else cfg), text.norm(name)
     with safe_files.lock(BRANDS):
-        every_one = _stored_brands()
-        every_one.pop(text.norm(name), None)
-        every_one[text.norm(name)] = datum
+        every_one = {k: v for k, v in _stored_brands().items() if k != key and isinstance(v, dict) and dates.is_within(v.get("em"), 30 if k in names else 1)}
+        every_one[key] = dict(datum)
+        now = {fid: u for v in every_one.values() for fid, u in (v.pop("fotos", None) or {}).items()}  # a de antes guardava as fotos junto
+        used = {l.get("foto") for v in every_one.values() for l in v.get("linhas") or [] if isinstance(l, dict)}
+        data_files.write_json(PHOTO_URLS, {**{fid: u for fid, u in _photo_urls().items() if fid in used}, **now})
         data_files.write_json(BRANDS, every_one)
+
+
+def _photo_urls():
+    d = data_files.read_json(PHOTO_URLS, {}) or {}
+    return d if isinstance(d, dict) else {}
 
 
 def search_brands(name):
@@ -203,7 +220,7 @@ def search_brands(name):
             raise settings.SearchError("Nenhuma loja com busca no site atende o seu CEP. Veja em Mais › Lojas.")
         if not stores:  # «não achei» só quando alguma loja respondeu
             raise settings.SearchError(queue.DID_NOT_REPLY)
-        store_brands(name, {"item": name, "em": dates.now(), "linhas": rows, "parecido": similar, "lojas": stores, "fotos": photos})
+        store_brands(name, {"item": name, "em": dates.now(), "linhas": rows, "parecido": similar, "lojas": stores, "fotos": photos, "sem_resposta": list(silent_stores.SILENT_STORES)}, cfg)
         settings.log(f"marcas de {name}: {len(rows)} produto(s) em {len(stores)} loja(s)")
     except settings.SearchError as e:
         BRAND_ERRORS[text.norm(name)] = {"msg": str(e), "em": time.time()}
@@ -271,7 +288,7 @@ def item_brands(name, cfg=None, taste_list=None):
             x["contra"] = round((x["por_unidade"] / smaller[x["unidade"]] - 1) * 100)
     rows.sort(key=lambda x: 0 if x.get("amado") else 2 if x.get("odiado") else 1)  # a ordem do preço fica dentro de cada grupo
     middle = [x for x in rows if not x.get("amado") and not x.get("odiado")]
-    out.update(em=was_saved.get("em"), parecido=bool(was_saved.get("parecido")), lojas=list(was_saved.get("lojas") or []),
+    out.update(em=was_saved.get("em"), parecido=bool(was_saved.get("parecido")), lojas=list(was_saved.get("lojas") or []), sem_resposta=list(was_saved.get("sem_resposta") or []),
                linhas=[x for x in rows if x.get("amado")] + middle + [x for x in rows if x.get("odiado")])
     return out
 
@@ -346,8 +363,8 @@ def brand_photo(fid, big=False):
     key = f"{fid}:g" if big else fid
     if key in BRAND_PHOTOS:
         return BRAND_PHOTOS[key]
-    u = next((s["fotos"][fid] for s in _stored_brands().values() if isinstance(s, dict) and isinstance(s.get("fotos"), dict)
-              and fid in s["fotos"]), None)
+    u = _photo_urls().get(fid) or next((s["fotos"][fid] for s in _stored_brands().values() if isinstance(s, dict) and isinstance(s.get("fotos"), dict)
+                                       and fid in s["fotos"]), None)  # a busca guardada por uma versão antiga
     if not text.url_ok(u):
         return None
     size = "600-600" if big else "120-120"

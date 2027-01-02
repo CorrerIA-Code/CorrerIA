@@ -83,12 +83,27 @@ class Looking(Base):
 
     def test_when_it_looks_again(self):
         """O site que não tinha a loja é visto de novo depois de uma semana; até lá, a tela diz o motivo."""
-        self.look({"url": None, "em": ago(3), "motivo": "o site respondeu com erro 500"})
-        self.assertEqual((self.opened, self.store["_diag"]), ([], {"Encartes Mar": "o site respondeu com erro 500"}))
+        self.look({"url": None, "em": ago(3), "motivo": "o site recusou o acesso de programas (erro 403)"})
+        self.assertEqual((self.opened, self.store["_diag"]), ([], {"Encartes Mar": "o site recusou o acesso de programas (erro 403)"}))
         self.look({"url": None, "em": ago(3), "motivo": None})
         self.assertEqual((self.opened, self.store["_diag"]), ([], {}))
-        self.look({"url": None, "em": ago(10), "motivo": "o site respondeu com erro 500"})
+        self.look({"url": None, "em": ago(10), "motivo": "o site recusou o acesso de programas (erro 403)"})
         self.assertEqual(self.opened, ["sol-lua", "sol"])
+
+    def test_who_did_not_reply_is_asked_in_the_next_search(self):
+        """Só o «não tem» que o site disse fica guardado. A queda de um minuto deixava a loja sete dias sem folheto, e a guardada por uma versão antiga também não conta."""
+        for fell in ("o site não respondeu", "o site respondeu com erro 503", "o site recusou o acesso de programas (erro 429)"):
+            self.look({"url": None, "em": ago(1), "motivo": fell})
+            self.assertEqual(self.opened, ["sol-lua", "sol"], fell)
+        self.pages = {"sol-lua": 503, "sol": 503}
+        self.look()
+        self.assertEqual((self.cache["_lojas"], self.store["_sem_resposta"]), ({}, ["Encartes Mar"]))
+        known = {"url": "https://mar.exemplo.com/sol", "em": ago(3)}
+        self.look(known)
+        self.assertEqual(self.cache["_lojas"]["ag:mercado-sol-lua"], known, "a página que já se conhecia continua")
+        self.pages = {"sol-lua": 404, "sol": 404}
+        self.look()
+        self.assertEqual((self.cache["_lojas"]["ag:mercado-sol-lua"]["url"], self.store["_sem_resposta"]), (None, []), "o «não tem» fica")
 
     def test_the_known_page(self):
         """A página que já se achou é a única aberta."""
@@ -184,11 +199,11 @@ class Searching(Base):
         return [c["id"] for c, _ in out]
 
     def test_what_is_still_good(self):
-        """O folheto guardado sai no dia seguinte ao fim dele; o que não diz a data, uma semana depois de lido. E cada loja só vê os dela."""
+        """O folheto guardado sai no dia seguinte ao fim dele; o que não diz a data, uma semana depois de lido, e nenhum dos dois é lido de novo. E cada loja só vê os dela."""
         items = {"hoje": self.kept("Mercado Sol", ate=TODAY, lido_em=ago(20)), "ontem": self.kept("Mercado Sol", ate="2026-06-19"), "sem-data": self.kept("Mercado Sol"),
                  "sem-data-velho": self.kept("Mercado Sol", lido_em=ago(20)), "da-lua": self.kept("Mercado Lua"), "nao-lido": self.kept("Mercado Sol", r=None)}
         self.assertEqual(self.search(["Mercado Sol"], items, only_stored=True), ["hoje", "sem-data"])
-        self.assertEqual((self.looked, sorted(self.saved["_vencidos"])), ([], ["ontem"]))
+        self.assertEqual((self.looked, sorted(self.saved["_vencidos"])), ([], ["ontem", "sem-data-velho"]))
 
     def test_eight_new_stores_at_a_time(self):
         """A loja nunca procurada espera a vez depois de oito; a já conhecida e o que já está guardado, não."""

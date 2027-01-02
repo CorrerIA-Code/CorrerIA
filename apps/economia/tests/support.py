@@ -324,13 +324,13 @@ os.environ.setdefault("OFERTAS_REDE_LOCAL", "1")
 os.environ.setdefault("OFERTAS_DATA", tempfile.mkdtemp(prefix="economia-teste-"))
 
 # onde moram as funções do servidor: os testes usam tudo pelo nome S (o facade.py)
-SERVER_MODULES = """ai.conversation ai.meaning ai.memory ai.reading ai.requests_economia ai.search_prompts ai.speech ai.usage assistant.common assistant.definitions_economia
+SERVER_MODULES = """search.answers search.flyer_prices ai.conversation ai.meaning ai.memory ai.reading ai.requests_economia ai.search_prompts ai.speech ai.usage assistant.common assistant.definitions_economia
 assistant.files assistant.list_tools assistant.option_tools assistant.price_tools assistant.restock_tools assistant.run assistant.schema
 assistant.store_tools assistant.food_tools data.backup data.config data.documents data.export data.files data.page_revisions data.versions flyers.aggregators flyers.flyer_sites data.old_names
 flyers.instagram flyers.store_site flyers.weekly helpers.dates helpers.money helpers.text_economia integrations.aliexpress integrations.correria_economia
 integrations.cronologia integrations.google_routes integrations.tomtom integrations.home_assistant integrations.inventory integrations.keys
 integrations.mercado_livre integrations.overpass integrations.postal_code integrations.purchases integrations.quotas
-integrations.sensors integrations.serpapi integrations.shopee integrations.store_rating integrations.web matching.barcodes matching.item_name matching.loose
+integrations.sensors integrations.serpapi integrations.serpapi_answers integrations.shopee integrations.store_rating integrations.web matching.barcodes matching.item_name matching.loose
 matching.match matching.sections matching.size matching.suggestions matching.vocabulary search.brands search.compare search.direct matching.same_item services.same_question services.fuel_choice services.fuel_chart services.refuels services.kitchen_gas assistant.fuel_tools
 search.focused search.merge search.queue search.results search.run search.silent_stores search.without_ai services.allergy services.at_home services.cleared_prices ai.chat_tools services.cheapest services.shopping_account
 services.ethanol services.fair_price services.fuel services.generics services.list_sync services.month_limit services.notices services.number_options services.numbers

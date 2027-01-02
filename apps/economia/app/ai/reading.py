@@ -13,6 +13,7 @@ from search import merge, results
 from services import allergy, at_home
 import settings
 import state
+from stores import direct as stores_direct
 from shared.text_sizes import NAME
 
 # ---------- ler a lista de fotos ou texto ----------
@@ -180,6 +181,20 @@ def reading_starts(datum):
 
 
 # ---------- encarte ou print de preços mandado pelo morador ----------
+def kind_of_store(name, asked):
+    """O tipo da loja que a casa já conhece, e não o da aba aberta: a farmácia virava também um mercado, com os preços no setor errado. O da aba só ganha
+    quando a loja dele tem lugar, ou quando nenhuma tem."""
+    wanted, found = text.norm(stores_direct.direct_name(name)), []
+    for c in (data_files.read_json(settings.OFFERS, {}) or {}).get("categorias") or []:
+        if not isinstance(c, dict) or c.get("id") not in settings.CATEGORIES or c["id"] == "online":
+            continue
+        ids = {r.get("id") for r in c.get("redes") or [] if isinstance(r, dict) and text.norm(r.get("nome") or "") == wanted}
+        found += [(bool(l.get("endereco") or l.get("distancia_km") is not None), c["id"] == asked, c["id"]) for l in c.get("lojas") or [] if isinstance(l, dict) and l.get("rede") in ids]
+    found += [(False, a["categoria"] == asked, a["categoria"]) for a in (config.raw_config().get("lojas") or {}).get("adicionar") or []
+              if isinstance(a, dict) and a.get("categoria") in settings.CATEGORIES and a["categoria"] != "online" and text.norm(str(a.get("nome") or "").split(",")[0]) == text.norm(name)]
+    return max(found)[2] if found else asked
+
+
 def read_flyer_photos(job, photos, store):
     try:
         cfg = config.load_config()
@@ -196,6 +211,9 @@ def read_flyer_photos(job, photos, store):
             state.READINGS[job]["partes"] = [min(i + PHOTOS_A_REQUEST, len(photos)), len(photos)]
         answers = [r for r in answers if isinstance(r, dict)]
         r = {"validade": next((r["validade"] for r in answers if r.get("validade")), None), **{k: [x for r in answers for x in r.get(k) or []] for k in ("ofertas", "lista")}}
+        until = dates.data_ok(r.get("validade"))
+        if until and until < dates.today_br():
+            raise settings.SearchError(f"Esse encarte venceu em {dates.br_date(until)}: nenhum preço dele entrou.")
         cat, partial = results.normalize(store["categoria"], store_site.flyer_raw(store, r), cfg)
         for l in cat["lojas"]:
             l["fontes"] = sorted(set(l.get("fontes") or []) | {"Encarte"})
@@ -225,7 +243,7 @@ def flyer_starts(datum):
     if not photos or not name:
         return None
     job = assistant_files._new_reading()
-    threading.Thread(target=read_flyer_photos, args=(job, photos, {"nome": name, "site": None, "categoria": cat}), daemon=True).start()
+    threading.Thread(target=read_flyer_photos, args=(job, photos, {"nome": name, "site": None, "categoria": kind_of_store(name, cat)}), daemon=True).start()
     return job
 
 
