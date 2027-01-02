@@ -2,6 +2,7 @@
 import { beforeEach, describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { at } from "./helpers.mjs";
+import { eventTime } from "../rootfs/app/helpers/event-weather.js";
 import { Weather } from "../rootfs/app/integrations/weather.js";
 import { CalendarNotifies } from "../rootfs/app/services/calendar-notices.js";
 import { quietOf } from "../rootfs/app/services/house-hours.js";
@@ -176,5 +177,34 @@ describe("A chuva de amanhã", () => {
     await tick(no(28, 18));
     assert.equal(toPhones[0].title, "🌧️ Chuva nos compromissos de amanhã");
     assert.equal(toPhones[0].message, "15:00 Churrasco: chuva às 15h\n18:00 Jogo: chuva às 18h");
+  });
+});
+
+describe("O tempo na hora do compromisso", () => {
+  const hour = (h, chance, mm = null, how = "cloudy") => [no(28, h), 20 + h, chance, mm, how];
+  const at2 = (from, to) => ({ start: new Date(from), end: new Date(to) });
+  const prev = { horas: [hour(14, 0), hour(15, 49), hour(16, 50), hour(17, 90)], dias: [["2026-12-28", 30, 18, 80, null, "rainy"], ["2026-12-29", 29, 17, 10, null, "sunny"]] };
+
+  it("chove com 50% ou mais e, sem a chance, com dois décimos de milímetro na hora", () => {
+    assert.equal(eventTime(prev, at2(no(28, 14), no(28, 18)), no(28, 10)).hora, no(28, 16));
+    const rain = (mm) => eventTime({ horas: [hour(14, null, mm)] }, at2(no(28, 14), no(28, 15)), no(28, 10)).chove;
+    assert.deepEqual([rain(0.2), rain(0.19), rain(0)], [true, false, false]);
+  });
+  it("o que acabou agora já passou; o lembrete sem duração vale até a hora dele", () => {
+    const now = no(28, 14);
+    assert.equal(eventTime(prev, at2(no(28, 13), now), now), null);
+    assert.equal(eventTime(prev, at2(no(28, 15), no(28, 15)), now).graus, 35);
+    assert.equal(eventTime(prev, at2(now, now), now), null);
+    assert.equal(eventTime(prev, at2(no(28, 15), no(28, 13)), now), null, "o que acaba antes de começar");
+  });
+  it("até 12 horas, hora por hora; o mais comprido e o de dia todo, pelo dia", () => {
+    assert.equal(eventTime(prev, at2(no(28, 14), no(29, 2)), no(28, 10)).dia, undefined);
+    assert.equal(eventTime(prev, at2(no(28, 14), no(29, 2, 1)), no(28, 10)).dia, true);
+    const all = eventTime(prev, { start: "2026-12-28", end: "2026-12-29" }, no(27, 10));
+    assert.deepEqual([all.dia, all.chove, all.max, all.min], [true, true, 30, 18]);
+  });
+  it("a chuva de quando ele começa no meio da hora é dita na hora cheia", () => {
+    assert.equal(eventTime(prev, at2(no(28, 16, 30), no(28, 18)), no(28, 10)).hora, no(28, 16));
+    assert.equal(eventTime({ ...prev, horas: [hour(16, 90)] }, at2(no(28, 16, 30), no(28, 17)), no(28, 10)).hora, no(28, 16));
   });
 });
