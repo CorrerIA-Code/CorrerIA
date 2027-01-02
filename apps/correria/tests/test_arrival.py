@@ -342,8 +342,10 @@ class InServer(Base):
             self.assertIsNone(says())
             datum["agenda"] = {"eventos": [{"titulo": "Recesso da escola", "dia_todo": True, "de": "Davi"}]}
             self.assertIs(says(), True)
-            datum["resumo"] = {"ferias": {"de": "2026-10-30", "ate": "2026-11-05"}}
-            self.assertIs(says(), True)
+            datum.update(agenda={"eventos": []}, feriados="Nenhum feriado nacional nesse período.")
+            for src, until, rests in (("2026-10-30", "2026-11-05", True), ("2026-11-02", "2026-11-02", True), ("2026-11-03", "2026-11-05", False), ("2026-10-20", "2026-11-01", False), ("2026-10-30", None, False)):
+                datum["resumo"] = {"ferias": {"de": src, "ate": until}}
+                self.assertIs(says(), rests, (src, until))
             datum["resumo"] = OSError("fora")
             self.assertIsNone(says())
 
