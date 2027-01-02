@@ -10,6 +10,8 @@ import sys
 
 NAME = os.environ.get("BROWSER", "")
 PERMISSIONS = {"geolocation", "notifications"}  # as que os três têm
+# no celular, o módulo só aceita o foco num campo que a pessoa tocou (o phone-keyboard.js), e o fill() destes dois põe o foco sem tocar
+TOUCH = "(e) => e.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true }))"
 
 
 def swap(api):
@@ -34,6 +36,14 @@ def swap(api):
     without(api.Browser, "new_page", context)
     grant = api.BrowserContext.grant_permissions
     api.BrowserContext.grant_permissions = lambda self, permissions, **options: grant(self, [p for p in permissions if p in PERMISSIONS], **options)
+
+    if api.__name__ == "playwright.sync_api":
+        fill = api.Locator.fill
+
+        def touched(self, value, **options):
+            self.evaluate(TOUCH, timeout=options.get("timeout"))
+            fill(self, value, **options)
+        api.Locator.fill = touched
 
 
 class Finder(importlib.abc.MetaPathFinder):
