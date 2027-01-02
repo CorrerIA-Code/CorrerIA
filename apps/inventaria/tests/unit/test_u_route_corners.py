@@ -2,6 +2,7 @@
 import contextlib
 import json
 import os
+import pathlib
 import unittest
 import unittest.mock as mock
 
@@ -166,12 +167,12 @@ class Files(UnitBase):
         self.assertEqual((st, r["chunk"]), (201, 4 * 1024 * 1024))
         url = f"/api/upload/{r['id']}"
         part, meta = restore.upload_paths(r["id"])
-        self.assertEqual(json.load(open(meta, encoding="utf-8"))["name"], "N" * 200)
+        self.assertEqual(json.loads(pathlib.Path(meta).read_text(encoding="utf-8"))["name"], "N" * 200)
         self.assertEqual(ask("PUT", url, raw=b"12345"), (200, {"received": 5, "size": 10}))
         self.assertEqual(ask("PUT", url + "?offset=5", raw=b"678"), (200, {"received": 8, "size": 10}))
         self.assertEqual(ask("PUT", url + "?offset=5", raw=b"67"), (200, {"received": 7, "size": 10}), "a mesma parte de novo")
         self.assertEqual(ask("PUT", url + "?offset=7", raw=b"890"), (200, {"received": 10, "size": 10}))
-        self.assertEqual(open(part, "rb").read(), b"1234567890")
+        self.assertEqual(pathlib.Path(part).read_bytes(), b"1234567890")
         st, r = ask("PUT", url + "?offset=10", raw=b"1")
         self.assertEqual((st, r["error"]), (400, "O arquivo passou do tamanho informado."))
         for offset in ("-1", "11"):
@@ -192,7 +193,7 @@ class Files(UnitBase):
         for size in (1, 4 * 1024 ** 3):
             self.assertEqual(ask("POST", "/api/upload", {"size": size})[0], 201, size)
         _part, meta = restore.upload_paths(ask("POST", "/api/upload", {"size": 1})[1]["id"])
-        self.assertEqual(json.load(open(meta, encoding="utf-8"))["name"], "")
+        self.assertEqual(json.loads(pathlib.Path(meta).read_text(encoding="utf-8"))["name"], "")
 
     def test_an_attachment(self):
         """O anexo entra com o nome do arquivo da pessoa, baixa com ele, e a cópia menor é só da nota em imagem."""
