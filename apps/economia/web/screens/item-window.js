@@ -12,6 +12,7 @@ import { closePanels } from "./list-photo.js";
 import { icList, currentList, defaultList, listsOn } from "./lists.js";
 import { setADDOTHER } from "./restock-form.js";
 import { tasteHint, readTastesPg } from "./review.js";
+import { clearNewAsk } from "./same-question.js";
 import { NEW_PHOTO, renderNewPhoto, setNEWPHOTO } from "./settings-extras.js";
 
 /* ----- o Adicionar do CorrerIA (?novo=<tipo>&janela=1). A janela de cadastro sozinha (a página é a janela) e os avisos à página em
@@ -34,7 +35,7 @@ export function openItemDialog(){  // o Adicionar item (os quadrinhos, o Item, o
   ADD_LIST = currentList() || (listsOn() && pad ? pad.id : '');
   openDialog('Novo item', 'h-lista', $('addArea'), null, true);
   DLG.add = true;
-  $('addMsg').textContent = ''; $('addMsg').className = 'hint';
+  $('addMsg').textContent = ''; $('addMsg').className = 'hint'; clearNewAsk();
   readTastesPg(); tasteHint();  // A dica do amado e do odiado
   if (ADD_SPEECH) ADD_SPEECH = false; else closePanels();  // Tudo fechado, menos o que o Falar trouxe para conferir
   renderSectorAdd(); renderListAdd(); renderHist(); renderNewPhoto();

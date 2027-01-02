@@ -7,9 +7,8 @@ from ai import meaning
 from assistant import common
 from data import config
 from helpers import dates, text_economia as text
-from matching import vocabulary
+from matching import same_item, vocabulary
 from services import item_record, restock
-from stores import direct as stores_direct
 from assistant import schema
 
 
@@ -23,16 +22,12 @@ def match_item(it, names):
     exact = {text.norm(n): n for n in names}
     if target in exact:
         return exact[target]
-    root = lambda w: w[:-1] if len(w) > 3 and w.endswith("s") else w  # noqa: E731
-    blanks = {"de", "da", "do", "das", "dos", "para", "com", "em", "e", "a", "o"}
-    pa = {root(w) for w in target.split()} - blanks
-    best, note = None, 0.0
+    said, best, note = set(same_item.every_word(target)), None, 0.0
     for n in names:
-        pn = {root(w) for w in text.norm(n).split()} - blanks
-        if pn:
-            shared = len(pn & pa) / len(pn)
-            if shared > note:
-                best, note = n, shared
+        wanted = set(same_item.every_word(n))
+        shared = len(wanted & said) / len(wanted) if wanted and not same_item.lacks_code(n, target) else 0
+        if shared > note:
+            best, note = n, shared
     return best if note >= 0.75 else None
 
 
@@ -54,7 +49,7 @@ def rename_item(cfg, src, to):
         if text.norm(entry.get("item")) == kd:
             entry["item"] = to
     if kd != kp:
-        for field in ("escolha", "similares", "ean", "foto"):
+        for field in ("escolha", "similares", "ean", "foto", "parecido_com"):
             item.pop(field, None)
         item_record.of_history(cfg, item)
         for l in cfg.get("listas") or []:
@@ -76,25 +71,6 @@ def list_names(cfg):
     return [config.name_of_item(i) for i in (cfg.get("lista") or []) if config.name_of_item(i)]
 
 
-def _singularize(w):
-    """A palavra sem o plural, para comparar nomes (os dois lados passam por aqui): «ovos» → «ovo», «pães» e «pão» → «pao»,
-    «limões» → «limao», «papéis» → «papel», «flores» → «flor», «bombons» → «bombom»."""
-    if len(w) > 3 and w.endswith(("oes", "aes")):
-        return w[:-3] + "ao"
-    if len(w) > 4 and w.endswith("eis"):
-        return w[:-3] + "el"
-    if len(w) > 3 and w.endswith("ns"):
-        return w[:-2] + "m"
-    if len(w) > 4 and w.endswith(("res", "zes")):
-        return w[:-2]
-    if len(w) > 2 and w.endswith("s") and not w.endswith(("ss", "us", "is")):
-        return w[:-1]
-    return w
-
-
-def _name_key(t):
-    """As palavras de um nome sem acento, sem plural e sem «de», «com»…: «Pães de queijo» → [pao, queijo]."""
-    return [_singularize(w) for w in text.norm(t).split() if w not in stores_direct.EMPTY_SEARCHES]
 
 
 def _near_word(a, b):
@@ -108,54 +84,33 @@ def _near_word(a, b):
     return vocabulary._distance(a, b, lim) <= lim
 
 
-def _almost_inside(a, b):
-    """Cada palavra de a tem a sua em b (uma para cada), pelo _near_word."""
-    free_list = list(b)
-    for w in a:
-        x = next((x for x in free_list if _near_word(w, x)), None)
-        if x is None:
-            return False
-        free_list.remove(x)
-    return True
-
-
-def _similar_on_list(name, names):
-    """Quando nem o nome igual nem a palavra inteira acham o item: sem o plural e sem o acento (o mesmo nome, ou um
-    dentro do outro) e, sem nada assim, com um erro de digitação por palavra. Os índices de todos os que batem."""
-    q = _name_key(name)
-    if not q:
-        return []
-    keys = [(i, _name_key(n)) for i, n in names]
-    equal = [i for i, c in keys if c == q]
-    if equal:
-        return equal
-    together = lambda a, b: f" {' '.join(a)} " in f" {' '.join(b)} "  # noqa: E731
-    inside = [i for i, c in keys if c and (together(q, c) or together(c, q))]
-    return inside or [i for i, c in keys if c and (_almost_inside(q, c) or _almost_inside(c, q))]
+def find_one(name, names, no_one, several, choose=None):
+    """O índice de quem é este item, pela regra do same_item. Com mais de um, ou quando só pode ser, nunca escolhe: common.AmbiguousError, com os candidatos.
+    no_one: o erro sem nenhum; several: o começo da frase com mais de um; choose: quem desempata os que são, com certeza."""
+    answer, found = same_item.find(name, names, _near_word)
+    if answer == same_item.OTHER:
+        raise schema.ToolError(no_one)
+    if answer == same_item.SAME:
+        i = found[0] if len(found) == 1 else choose(found) if choose else None
+        if i is not None:
+            return i
+    shown = "; ".join(names[i] for i in found[:8])
+    raise common.AmbiguousError(f"{several}: {shown}. Pergunte qual e use o nome inteiro." if len(found) > 1
+                                else f'"{name}" pode ser {shown}, ou outra coisa. Pergunte se é e, se for, use o nome inteiro.', found)
 
 
 def _index_in_list(cfg, name):
-    """O item da lista pelo nome: igual, ou o único que contém (ou está contido em) o nome dado. Sem esses, o único pelo plural, pelo acento ou por
-    um erro de digitação (_similar_on_list); com mais de um, nunca escolhe: common.ErroAmbiguo, com os candidatos."""
+    """O item da lista pelo nome: o igual ou o único que é ele, também pelo plural, pelo acento ou com um erro de digitação."""
     item_list = cfg.get("lista") or []
-    k = text.norm(name)
-    names = [(i, text.norm(config.name_of_item(it))) for i, it in enumerate(item_list) if config.name_of_item(it)]
-    is_equal = [i for i, n in names if n == k]
-    if is_equal:
-        return is_equal[0]
-    if not _name_key(k):  # só «de», «com»…: o «de» acharia o «Pão de queijo»
-        raise schema.ToolError(f'"{name}" não está na lista. Os itens estão em economia_lista.')
-    similars = [i for i, n in names if f" {k} " in f" {n} " or f" {n} " in f" {k} "] or _similar_on_list(k, names)
-    if len(similars) == 1:
-        return similars[0]
-    if len(similars) > 1:  # O sentido escolhe só com certeza e folga sobre o segundo; senão, pergunta
-        i = meaning._best_by_meaning(cfg, name, [(j, config.name_of_item(item_list[j])) for j in similars])
-        if i is not None:
-            return i
-    if similars:
-        raise common.AmbiguousError(f'"{name}" bate com mais de um item da lista: ' + "; ".join(config.name_of_item(item_list[i]) for i in similars[:8])
-                          + ". Pergunte qual e use o nome inteiro.", similars)
-    raise schema.ToolError(f'"{name}" não está na lista. Os itens estão em economia_lista.')
+    places = [i for i, it in enumerate(item_list) if config.name_of_item(it)]
+    names = [config.name_of_item(item_list[i]) for i in places]
+    try:
+        # O sentido escolhe só com certeza e folga sobre o segundo; senão, pergunta
+        return places[find_one(name, names, f'"{name}" não está na lista. Os itens estão em economia_lista.', f'"{name}" bate com mais de um item da lista',
+                               lambda found: meaning._best_by_meaning(cfg, name, [(i, names[i]) for i in found]))]
+    except common.AmbiguousError as e:
+        e.candidates = [places[i] for i in e.candidates]
+        raise
 
 
 def find_ready_list(all_lists, name):

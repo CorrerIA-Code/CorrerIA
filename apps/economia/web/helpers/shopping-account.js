@@ -2,7 +2,7 @@
    app/services/shopping_account.py, que responde à Conversa, ao CorrerIA e ao sensor: mudou uma, mude a outra (o tests/test_same_bill.py compara as duas). */
 import { G } from "../core/state.js";
 import { qtyOf, timesOf } from "../screens/compare.js";
-import { choiceOf, costOf, orderLines, pricesOf, rightOnes, sumOf } from "./price-math.js";
+import { choiceOf, costOf, orderLines, pricesOf, rightOnes, storeMeasure, sumOf } from "./price-math.js";
 
 var FIRST_ONES = 16;  // as lojas que mais aparecem com bom preço; a mais barata de cada item entra sempre, também fora delas
 var MAX_SETS = 8000;  // até quantas combinações de lojas a conta olha uma a uma; acima, ela melhora a de uma parada a menos
@@ -14,7 +14,9 @@ export function takeOf(it, prices){
   return {it:it, n:n, p:p, es:es, y:y, v:y ? costOf(y, n) : 0};
 }
 /* Onde sai o item e por quanto, na linha da lista resumida */
-export function takeTxt(t){ return (t.n > 1 ? t.n + ' × · ' : '') + G[t.y.id].nome + (t.es && t.es.emb ? ' · ' + t.es.emb : ''); }
+export function takeTxt(t){
+  return [!t.es && storeMeasure(t.it.produto), t.n > 1 && t.n + ' ×', G[t.y.id].nome, t.es && t.es.emb].filter(Boolean).join(' · ');
+}
 
 /* A compra nestas lojas: cada item na mais barata delas */
 function planIn(items, stops, online, distance){

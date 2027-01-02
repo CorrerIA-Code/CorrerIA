@@ -47,7 +47,7 @@ class Expense(Base):
 class Paid(Base):
     def comps(self, *rows):
         """(dia, item, pago, menor, média)."""
-        return [{"data": d, "mes": d[:7], "item": i, "pago": p, "menor": m, "media": a, "loja": ""} for d, i, p, m, a in rows]
+        return [{"data": d, "mes": d[:7], "item": i, "pago": p, "menor": m, "media": a, "loja": "", "n": 1} for d, i, p, m, a in rows]
 
     def test_what_is_compared(self):
         """O preço da loja no dia, com a loja e a média (também a igual ao menor); uma linha torta não derruba as outras."""

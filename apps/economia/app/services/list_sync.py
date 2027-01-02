@@ -4,16 +4,17 @@ import time
 from datetime import datetime, timedelta
 
 from ai import usage
-from data import config, files as data_files
+from data import config, files as data_files, old_names
 from helpers import dates, text_economia as text
 from integrations import home_assistant, inventory, sensors
-from services import fuel, generics, item_record, notices, purchase_record, restock, restock_rhythm, running_out, shopping_list
+from services import fuel, generics, item_record, notices, purchase_record, restock, restock_rhythm, running_out, same_question, shopping_list
 import settings
 import state
 from shared.text_sizes import NAME
 from stores import benefits, routine, site_age
 
 _sync_lock = threading.Lock()
+MANY_GONE_WAIT = 180
 
 
 def _ha_name(it):
@@ -50,6 +51,31 @@ def _done_there(kept, name):
     return done
 
 
+def _gone_for_sure(status, now_uids):
+    """Os que estavam a fazer e sumiram da lista do Home Assistant. Quase tudo sumido de uma vez pode ser ele que ainda está abrindo: só vale depois de
+    MANY_GONE_WAIT segundos sem voltar."""
+    gone = [u for u, situation in status["status"].items() if situation == "needs_action" and u not in now_uids]
+    since, now = status.get("sumiram") or {}, int(time.time())
+    status["sumiram"] = {u: min(now, int(since.get(u) or now)) for u in gone}
+    to_do = sum(1 for situation in status["status"].values() if situation == "needs_action")
+    if len(gone) <= 3 or len(gone) * 2 <= to_do:
+        status["sumiram"] = {}
+        return gone
+    if not since:
+        settings.log(f"lista do HA: {len(gone)} itens sumiram de uma vez; saem daqui se não voltarem em {MANY_GONE_WAIT // 60} minutos")
+    return [u for u in gone if now - status["sumiram"][u] >= MANY_GONE_WAIT]
+
+
+def _with_names_of_now(status, cfg):
+    """O estado guardado antes de o apóstrofo do iPhone separar as palavras, com os nomes de agora."""
+    keys = old_names.moved(old_names.names_of(cfg))
+    if keys:
+        status["enviados"] = [keys.get(k, k) for k in status.get("enviados") or []]
+        status["nomes"] = {u: keys.get(k, k) for u, k in (status.get("nomes") or {}).items()}
+        for part in ("acabando", "comprado", "de_la"):
+            status[part] = old_names.rekey(status.get(part) or {}, keys)
+
+
 def _sync_list():
     cfg = config.load_config()
     conf = cfg.get("sync") or {}
@@ -60,6 +86,7 @@ def _sync_list():
     first = status.get("entidade") != ent
     if first:
         status = {"entidade": ent, "status": {}, "enviados": [text.norm(config.name_of_item(i)) for i in cfg.get("lista") or []], "acabando": {}}
+    _with_names_of_now(status, cfg)
     status.setdefault("nomes", {})  # O nome (norm) de cada uid do HA, para saber o que saiu de lá
     status.setdefault("comprado", {})  # a compra de hoje que o HA já sabe (o dia), por item
     status.setdefault("ultima", {})  # a última compra de cada item na volta de antes: a que chega depois, feita sem sinal, também conclui lá
@@ -98,7 +125,7 @@ def _sync_list():
                 sent.discard(src)
             # (um que o EconomIA conhecia e saiu da Minha lista não volta: sai do HA logo abaixo)
             if situation == "needs_action" and before is None and k not in idx and k not in sent:
-                idx[k] = item_record.new_item(cfg, name, origem="ha")
+                idx[k] = same_question.mark(cfg, item_record.new_item(cfg, name, origem="ha"))
                 sent.add(k)
                 changes.append(f"novo: {name}")
             if situation == "completed" and before is not None and before != "completed":
@@ -122,24 +149,17 @@ def _sync_list():
                     changes.append(f"reabriu: {name}")
             status["status"][uid] = situation
             status["nomes"][uid] = k
-        # O que foi apagado da lista do HA (estava a fazer e sumiu) sai da Minha lista, para o histórico. Se sumir quase tudo de uma vez, é o HA que
-        # não respondeu direito: fica para a próxima volta.
-        now_uids = {str(it.get("uid") or _ha_name(it)) for it in items}
-        disappeared_list = [u for u, status in status["status"].items() if status == "needs_action" and u not in now_uids]
-        to_do = sum(1 for status in status["status"].values() if status == "needs_action")
-        if disappeared_list and not (len(disappeared_list) > 3 and len(disappeared_list) * 2 > to_do):
-            for u in disappeared_list:
-                k = status["nomes"].get(u)
-                item = idx.get(k) if k and k not in to_do_there else None  # Apagado um repetido, o outro continua lá
-                if item is not None and item in item_list:
-                    item_list.remove(item)
-                    item_record.goes_to_history(cfg, item, today)
-                    idx.pop(k, None)
-                    changes.append(f"saiu: {item.get('produto')}")
-                status["status"].pop(u, None)
-                status["nomes"].pop(u, None)
-        elif disappeared_list:
-            settings.log(f"lista do HA: {len(disappeared_list)} itens sumiram de uma vez; fica para a próxima volta")
+        # O que foi apagado da lista do HA (estava a fazer e sumiu) sai da Minha lista, para o histórico
+        for u in _gone_for_sure(status, {str(it.get("uid") or _ha_name(it)) for it in items}):
+            k = status["nomes"].get(u)
+            item = idx.get(k) if k and k not in to_do_there else None  # Apagado um repetido, o outro continua lá
+            if item is not None and item in item_list:
+                item_list.remove(item)
+                item_record.goes_to_history(cfg, item, today)
+                idx.pop(k, None)
+                changes.append(f"saiu: {item.get('produto')}")
+            status["status"].pop(u, None)
+            status["nomes"].pop(u, None)
         if changes:
             config.write_config(cfg, by="Home Assistant")
             settings.log(f"lista do HA: {len(changes)} mudança(s)")

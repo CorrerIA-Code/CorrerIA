@@ -110,6 +110,9 @@ def _expense_record(data, store, total, source, product="", products=None):
         g = expenses_read(today)
         store = " ".join(str(store or "").split())[:NAME]
         es, they_leave = [e for e in g["dias"].get(data) or [] if isinstance(e, dict)], []
+        before = [e for e in es if source == "item" and e.get("fonte") == "item" and text.norm(e.get("produto")) == text.norm(product)]
+        if not store and len(before) == 1:  # o preço dito de novo, sem a loja, é a correção daquela compra
+            store = str(before[0].get("loja") or "")
         new_item = {"loja": store, "total": round(float(total), 2), "fonte": source, **({"produto": str(product)[:NAME]} if product else {}),
                     **({"produtos": products} if products else {})}
         they_leave = _meets_receipt(g, es, new_item)
@@ -117,7 +120,7 @@ def _expense_record(data, store, total, source, product="", products=None):
         if source == "nota" and any(e.get("fonte") == "nota" and text.norm(e.get("loja")) == text.norm(store) and e.get("total") == round(total, 2) for e in es):
             return None, []  # a mesma nota lida de novo
         if source == "item":  # o mesmo item no mesmo dia e loja: vale o último preço (como no pagos.json)
-            they_leave += [e for e in es if e.get("fonte") == "item" and text.norm(e.get("produto")) == text.norm(product) and text.norm(e.get("loja")) == text.norm(store)]
+            they_leave += [e for e in before if text.norm(e.get("loja")) == text.norm(store)]
         g["dias"][data] = [e for e in es if e not in they_leave] + [new_item]
         _expenses_write(g, today)
     return new_item, they_leave

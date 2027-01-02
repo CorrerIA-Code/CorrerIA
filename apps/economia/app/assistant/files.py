@@ -6,7 +6,7 @@ from datetime import datetime
 from ai import reading, requests_economia as requests, usage
 from data import config
 from helpers import dates, money, text_economia as text
-from integrations import purchases
+from matching import same_item
 from services import at_home, spending
 import settings
 import state
@@ -38,7 +38,7 @@ def read_correria_invoice(photos, hint=""):
     names = [config.name_of_item(i) for i in (config.load_config().get("lista") or []) if config.name_of_item(i)]
     rows = []
     for prod, price, qty_count in items:
-        na = purchases.similar_name(prod, names)
+        na = same_item.closest(prod, names)
         rows.append(f"- {prod}" + (f" ({spending._qty_txt(qty_count)})" if qty_count and qty_count != 1 else "") + f": {money.br_price(price)}" + (f" [na lista: «{na}»]" if na else ""))
     hdr = "; ".join(x for x in (f"loja: {store}" if store else "", f"data: {data}" if data else "", f"total: {money.br_price(total)}") if x)
     return (f"Nota de compra (lida pela IA do EconomIA; {hdr}), {'1 item' if len(items) == 1 else f'{len(items)} itens'}:\n" + "\n".join(rows)

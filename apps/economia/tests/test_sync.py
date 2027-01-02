@@ -470,6 +470,33 @@ class Sync(SyncBase):
         with self.assertRaisesRegex(S.SearchError, r"^O Home Assistant recusou o pedido. Tente de novo.$"):
             S.sync_list()
 
+    def test_quase_tudo_apagado_la_sai_daqui_depois_da_espera(self):
+        S, clock = self.S, [1_800_000_000]
+        names = ("Arroz", "Feijão", "Café", "Sabão")
+        self.config(sync=self.sync(), lista=[{"produto": n, "compras": ["2026-10-01"]} for n in names])
+        for n in names:
+            self.ha.item(self.ENT, n)
+        with unittest.mock.patch.object(S.list_sync.time, "time", lambda: clock[0]):
+            S.sync_list()
+            self.assertEqual(len(self.item_list()), 5)
+            kept, self.ha.all_items[self.ENT] = self.ha.all_items[self.ENT], []
+            S.sync_list()
+            self.assertEqual(len(self.item_list()), 5, "pode ser o Home Assistant ainda abrindo")
+            self.ha.all_items[self.ENT] = kept
+            clock[0] += 200
+            S.sync_list()
+            self.ha.all_items[self.ENT] = [i for i in kept if i["summary"] == "Café"]
+            S.sync_list()
+            self.assertEqual(len(self.item_list()), 5, "voltaram no meio: a espera recomeça")
+            clock[0] += 200
+            S.sync_list()
+        self.assertEqual(sorted(self.item_list()), ["Café"])
+        self.assertEqual(sorted(h["produto"] for h in S.load_config()["historico"]), ["Arroz", "Feijão", "Pão francês", "Sabão"], "com as compras, no Histórico")
+
+    def test_a_lista_que_nao_abriu_nao_e_uma_lista_vazia(self):
+        with unittest.mock.patch.object(self.S.home_assistant, "ha_api", lambda *a, **k: {"service_response": {}}), self.assertRaises(self.S.SearchError):
+            self.S.items_ha(self.ENT)
+
 
 class SyncBorders(SyncBase):
     """Nomes curtos demais, item concluído no HA que ninguém tinha na lista, e itens estranhos na lista do painel."""

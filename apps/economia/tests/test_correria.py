@@ -326,19 +326,19 @@ class Tools(Scenario):
         k = S.norm("Café Pilão 500 g")
         self.assertEqual(S.read_json(S.PAID_ALL, {})[k], [[TODAY, 21.5, "Mercado Sol Centro"]])
         self.assertEqual(self.uses("comprei", produto="café pilão", preco_pago=20), f"A compra de Café Pilão 500 g em {S.br_date(TODAY)} já estava anotada. Pago: R$ 20,00.")
-        self.assertEqual(S.paid_for("Café Pilão 500 g"), [[TODAY, 20.0, ""]], "o preço do mesmo dia troca o de antes")
+        self.assertEqual(S.paid_for("Café Pilão 500 g"), [[TODAY, 20.0, "Mercado Sol Centro"]], "dito de novo, é a correção daquela compra")
         self.uses("comprei", produto="café pilão", data="2026-10-20", preco_pago=23.9, loja="Mercado Lua")
         h = S.read_json(S.DAY_PRICES, {})
         h[k]["dias"]["2026-10-10"] = [25.9, "Mercado Lua"]
         S.write_json(S.DAY_PRICES, h)
-        self.assertIn("Você pagou: R$ 23,90 em 20/10/2026 (Mercado Lua); R$ 20,00 em 02/11/2026.", self.uses("historico_precos", produto="café pilão"))
+        self.assertIn("Você pagou: R$ 23,90 em 20/10/2026 (Mercado Lua); R$ 20,00 em 02/11/2026 (Mercado Sol Centro).", self.uses("historico_precos", produto="café pilão"))
         for v in (0, -1, "caro", 1000000, [12]):
             with self.assertRaisesRegex(S.ToolError, "preco_pago"):
                 self.uses("comprei", produto="café pilão", preco_pago=v)
         # a revisão: "12,50" (como a pessoa escreve) passava no numero e quebrava no 0 < "12,50"; a conexão fechava sem resposta
         self.assertEqual(self.uses("comprei", produto="café pilão", data="2026-10-20", preco_pago="12,50"),
                          "A compra de Café Pilão 500 g em 20/10/2026 já estava anotada. Pago: R$ 12,50.")
-        self.assertIn(["2026-10-20", 12.5, ""], S.paid_for("Café Pilão 500 g"))
+        self.assertIn(["2026-10-20", 12.5, "Mercado Lua"], S.paid_for("Café Pilão 500 g"))
         self.assertIn("pagos.json", S.BACKUP_FILE)
         self.assertEqual(S.paid_for("nada"), [])
         for i in range(60):
@@ -495,7 +495,9 @@ class Tools(Scenario):
         self.assertEqual(self.uses("apagar_cupom", cupom="colgate", loja="sol"), "Cupom apagado: 20% em Colgate.")
         self.assertEqual(S.load_config()["cupons_meus"], [])
         self.uses("repor", item="Filtro de água", a_cada=6, unidade="mes")
-        self.assertEqual(self.uses("tirar_da_reposicao", item="filtro"), "Tirado da Reposição: Filtro de água.")
+        with self.assertRaisesRegex(S.ToolError, '"filtro" pode ser Filtro de água, ou outra coisa. Pergunte se é'):
+            self.uses("tirar_da_reposicao", item="filtro")
+        self.assertEqual(self.uses("tirar_da_reposicao", item="filtros de agua"), "Tirado da Reposição: Filtro de água.")
         self.assertEqual(S.load_config().get("reposicao"), [])
         self.uses("nova_lista", nome="Churrasco")
         self.uses("por_na_lista", produto="Carvão", lista="Churrasco")
@@ -916,7 +918,7 @@ class Tools(Scenario):
         InventarIA e do OdisseIA, com o que vale: a IA corrige na hora."""
         S = self.S
         before = S.load_config()
-        for name, a, msg in (("por_na_lista", {"produto": "Leite", "quantidade": 3}, "Argumento desconhecido: quantidade. Valem: produto, lista."),
+        for name, a, msg in (("por_na_lista", {"produto": "Leite", "quantidade": 3}, "Argumento desconhecido: quantidade. Valem: produto, e_o_mesmo, sao_dois, lista."),
                              ("lista", {"cor": "azul", "agora": 1}, "Argumento desconhecido: agora, cor. Valem: nenhum."),
                              ("ler_arquivo", {"foto": "x"}, "Argumento desconhecido: foto. Valem: dica, nota."),
                              ("fazer_backup", {"nome": "x"}, "Argumento desconhecido: nome. Valem: nenhum.")):
@@ -1132,7 +1134,7 @@ class Tools(Scenario):
     def test_reposto(self):
         S = self.S
         self.prepares(reposicao=json.loads(json.dumps(self.RESTOCK)), sync={"ativo": True, "entidade": "todo.compras"})
-        self.assertEqual(self.uses("reposto", item="filtro"), "Filtro de água: a contagem recomeçou hoje; volta em 02/05/2027.")
+        self.assertEqual(self.uses("reposto", item="filtro de agua"), "Filtro de água: a contagem recomeçou hoje; volta em 02/05/2027.")
         self.assertEqual(next(x for x in S.load_config()["reposicao"] if x["id"] == "aaaa1")["desde"], TODAY)
         self.assertEqual(self.uses("reposto", item="Filtro de água"), "A contagem de Filtro de água já começou hoje: volta em 02/05/2027.")
         self.assertIn("; 1 para repor)", self.uses("reposicao"))
@@ -1144,7 +1146,7 @@ class Tools(Scenario):
         self.prepares(reposicao=[dict(self.RESTOCK[0]), dict(self.RESTOCK[0], id="ffff6", nome="Filtro do ar")])
         with self.assertRaises(S.ToolError) as e:
             self.uses("reposto", item="filtro")
-        self.assertEqual(str(e.exception), '"filtro" bate com mais de um item: Filtro de água, Filtro do ar. Veja os nomes em economia_reposicao.')
+        self.assertEqual(str(e.exception), '"filtro" bate com mais de um item da Reposição: Filtro de água; Filtro do ar. Pergunte qual e use o nome inteiro.')
 
     def test_reposicao_o_diario_junta_a_gravacao_da_pagina(self):
         """A página abriu antes: a gravação dela (revisão velha) não perde o que o CorrerIA fez na Reposição."""
@@ -1270,7 +1272,7 @@ class Tools(Scenario):
         with unittest.mock.patch.object(S, "serpapi_key", return_value="chave-de-exemplo"), unittest.mock.patch.object(S, "serpapi_account", autospec=True, return_value=None):
             self.assertIsNone(json.loads(S._tool_quotas({}, {}, {}))["apis"][0]["limite"])
         # o que vem torto do arquivo das ofertas fica de fora
-        self.assertEqual(S._similar_on_list("  ", [(0, "Arroz")]), [])
+        self.assertEqual(S.same_item.find("  ", ["Arroz"]), (S.same_item.OTHER, []))
         crooked = {"categorias": ["torta", {"id": "online", "lojas": [{"rede": "ml"}]}]}
         self.assertEqual(S._stores_with_place({}, crooked), {})
         self.assertEqual(S._live_offers({}, crooked)[0], [])

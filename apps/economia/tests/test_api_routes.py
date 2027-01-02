@@ -389,7 +389,8 @@ class Config(RouteList):
         self.assertEqual(self.asks("POST", "/api/limpar-preco", {"produto": " "}), (400, {"erro": "Mande o produto."}))
         long = "Ração seca Bom Bicho para gatos adultos castrados, sabor salmão com arroz integral, vegetais selecionados e fibras naturais, pacote econômico com fecho que abre e fecha, de 10,1 kg"
         S.write_json(S.OFFERS, {"categorias": [], "lista": [{"produto": long, "precos": {}}], "relatorio": {}})
-        self.assertEqual(self.asks("POST", "/api/limpar-preco", {"produto": long}), (200, {"ok": True, "produto": long}))
+        st, r = self.asks("POST", "/api/limpar-preco", {"produto": long})
+        self.assertEqual((st, r["produto"]), (200, long))
         self.assertEqual(S.read_json(S.OFFERS)["lista"], [], "o nome vai até 200 letras: cortado com 160, dizia que limpou e o preço ficava")
 
     def test_a_memoria_da_ia(self):

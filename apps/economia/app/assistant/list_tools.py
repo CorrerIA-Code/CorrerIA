@@ -7,7 +7,7 @@ from assistant import common, restock_tools
 from data import config, export
 from helpers import dates, money, text_economia as text
 from integrations import inventory, purchases
-from services import allergy, at_home, cheapest, generics, item_record, offers, popular_pharmacy, price_history, purchase_record, restock, running_out, shopping_account, shopping_list, spending, tastes
+from services import allergy, at_home, cheapest, generics, item_record, offers, popular_pharmacy, price_history, purchase_record, restock, running_out, same_question, shopping_account, shopping_list, spending, tastes
 from stores import site_age
 from assistant import schema
 from shared.text_sizes import NAME
@@ -78,6 +78,8 @@ def _tool_list(a, cfg, of):
             n = len(i["compras"])
             parts.append(("comprado 1 vez" if n == 1 else f"comprado {n} vezes") + f', a última em {dates.br_date(i["compras"][-1])}'
                           + (f', a cada {i["compra_a_cada_dias"]} dias' if i["compra_a_cada_dias"] else ""))
+        if same_question.waiting(cfg, raws.get(text.norm(i["produto"]))):
+            parts.append(f"pode ser o mesmo que {same_question.waiting(cfg, raws[text.norm(i['produto'])])}: pergunte, e responda com economia_por_na_lista")
         if text.norm(i["produto"]) not in missing:
             parts.append("já comprado")
         rows.append(f'- {i["quantidade"]} × {i["produto"]}: ' if i["quantidade"] > 1 else f'- {i["produto"]}: ')
@@ -85,7 +87,36 @@ def _tool_list(a, cfg, of):
     return "\n".join(rows)
 
 
-def _tool_put(a, cfg, of):
+def _tool_put_asking(a, cfg, of):
+    """O Pôr na lista da IA: com um parecido na lista, nada entra até a pessoa dizer se é o mesmo (e_o_mesmo) ou se são dois (sao_dois)."""
+    prod = common._arg_text(a, "produto")
+    item = next((i for i in cfg.get("lista") or [] if text.norm(config.name_of_item(i)) == text.norm(prod)), None)
+    if str(a.get("e_o_mesmo") or "").strip():
+        return _put_as_the_same(a, cfg, of, prod, item)
+    if a.get("sao_dois") is True:
+        if isinstance(item, dict) and item.pop("parecido_com", None):
+            return f"{item['produto']} continua na lista como outro item.", {"tipo": "campos", "produto": item["produto"], "campos": {"parecido_com": None}}
+        return _tool_put(a, cfg, of, asked=True)
+    like = same_question.already_there(cfg, prod) if item is None else None
+    if like is not None:
+        name = config.name_of_item(like)
+        return (f'Nada entrou: já há {name} na lista. Pergunte se {prod} é o mesmo. Se for, chame de novo com e_o_mesmo "{name}"; se são dois, ou se a pessoa '
+                "já tinha dito que quer os dois, com sao_dois true."), None
+    return _tool_put(a, cfg, of)
+
+
+def _put_as_the_same(a, cfg, of, prod, item):
+    kept = cfg["lista"][shopping_list._index_in_list(cfg, common._arg_text(a, "e_o_mesmo"))]
+    name = config.name_of_item(kept)
+    if item is None or item is kept:
+        return _tool_put(dict(a, produto=name), cfg, of)
+    if not isinstance(kept, dict):
+        kept = cfg["lista"][cfg["lista"].index(kept)] = {"produto": name, "compras": []}
+    same_question.same(cfg, item, kept)
+    return f"{prod} é {name}: ficou um item só.", {"tipo": "saiu", "produto": prod, "data": dates.today_br()}
+
+
+def _tool_put(a, cfg, of, asked=False):
     prod = common._arg_text(a, "produto")
     k = text.norm(prod)
     item_list = cfg.setdefault("lista", [])
@@ -99,6 +130,8 @@ def _tool_put(a, cfg, of):
             return f'Pus {already["produto"]} na lista {target["nome"]}.', {"tipo": "lista", "produto": already["produto"], "lista": target["id"]}
         return f"{config.name_of_item(already)} já está na lista" + (f' {target["nome"]}' if target else "") + ".", None
     item = item_record.new_item(cfg, prod, **({"listas": [target["id"]]} if target else {}))
+    if not asked:
+        same_question.mark(cfg, item)
     n = len(item["compras"])
     return (f'Pus {item["produto"]} na lista' + (f' {target["nome"]}' if target else "") + (f", de volta do histórico com {n} compra(s)" if n else "")
             + ". O preço vem na próxima busca do EconomIA." + at_home._home_notice(item["produto"], cfg) + allergy._allergy_notice(item, cfg)), {"tipo": "novo", "produto": item["produto"], "item": item}

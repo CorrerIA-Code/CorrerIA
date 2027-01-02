@@ -187,7 +187,7 @@ class ItemInList(Scenario):
 
     def test_as_palavras(self):
         S = self.S
-        self.assertEqual([S._singularize(w) for w in ("ovos", "paes", "pao", "limoes", "papeis", "flores", "bombons", "lapis", "virus", "gas", "de")],
+        self.assertEqual([S.same_item.singular(w) for w in ("ovos", "paes", "pao", "limoes", "papeis", "flores", "bombons", "lapis", "virus", "gas", "de")],
                          ["ovo", "pao", "pao", "limao", "papel", "flor", "bombom", "lapis", "virus", "ga", "de"])
         self.assertTrue(S._near_word("detergente", "detregente"))
         self.assertFalse(S._near_word("arroz", "barroz"), "a primeira letra igual")

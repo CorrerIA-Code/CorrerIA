@@ -45,6 +45,8 @@ Com a tela de 1000 pixels ou mais, as abas viram uma **barra lateral**, com a Re
 
 O **+** abre a janela **Novo item**. Escreva o **Item** e toque em **Adicionar**, ou em **Adicionar e abrir outro**. Embaixo ficam os outros jeitos: **Escolher fotos**, **Colar mensagem**, **Falar**, **Histórico** e **Código de barras**.
 
+Quando o nome se parece com um da lista, o EconomIA pergunta: «Já há **Leite integral 1 L**. É o mesmo?». **É o mesmo** fica com o que já estava, e **São dois** põe o outro também. Ele nunca junta sozinho. A pergunta vem também nos itens lidos de uma foto ou mensagem, e a IA pergunta na conversa. O que chega da lista do Home Assistant ou de outro módulo entra, e a pergunta aparece em cima da lista. A Vitamina C e a Vitamina D são itens diferentes, e ele não pergunta.
+
 Em cada item da lista:
 
 - **O preço**: toque nele para abrir o produto na loja; sem link, **Procurar** abre a busca da loja. A «economia de» é contra a segunda loja mais barata. O dia dos preços fica embaixo dos similares.
@@ -104,7 +106,7 @@ Em **Mais › Configurações › Integrações › Lista do Home Assistant**, e
 
 - O que você pedir ao Assist aparece no Agora em até um minuto. O que você adiciona aqui, ou pelo CorrerIA, vai para lá, e os itens que estão acabando entram sozinhos (dá para desligar as duas coisas).
 - Concluir lá conta como **Comprei hoje**, e o contrário também. Marcou por engano? Reabra no mesmo dia, e tudo volta.
-- Apagar ou trocar o nome de um lado vale no outro.
+- Apagar ou trocar o nome de um lado vale no outro. Quem apaga quase tudo lá de uma vez espera uns 3 minutos para sair daqui: pode ser só o Home Assistant reiniciando.
 - **Com a Alexa**: a integração **Alexa Devices** do Home Assistant (2026.7 ou mais novo) traz a lista de compras dela. O **Como usar a lista da Alexa**, no mesmo cartão, tem os passos. O EconomIA acompanha uma lista por vez.
 - O **Google Tasks** também serve, pela integração do Home Assistant, que a atualiza sozinho.
 
@@ -192,7 +194,7 @@ Com os **Consumíveis do InventarIA**:
 
 - Os que acabam nos próximos 7 dias aparecem no **Para repor**, no Agora. Um toque na linha abre a ficha lá.
 - O **Comprei hoje** de um lado vale no outro, e o **Desfazer** também. Com o InventarIA fechado, a compra espera até 7 dias.
-- A ficha de lá mostra as compras daqui, com **Pôr na lista** e **Repor**. Vale o nome igual ou parecido.
+- A ficha de lá mostra as compras daqui, com **Pôr na lista** e **Repor**. Vale o nome igual ou o que só diz mais: o Leite integral é o Leite; o Leite de coco, não.
 - A **Nota fiscal** de lá marca os itens da lista como comprados, com o preço, a loja e o dia da nota.
 
 **Receitas do MemorIA**, em **Mais › Configurações › Opções › Lista de compras** (desligado de início): o MemorIA põe na lista os ingredientes de uma folha.

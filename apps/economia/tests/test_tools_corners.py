@@ -92,8 +92,10 @@ class History(Base):
 
     def test_which_item_it_is(self):
         self.assertEqual(self.key("Café", "Café", "Café Sol"), "cafe", "o igual vale antes dos que têm a palavra")
-        self.assertEqual(self.key("Café Sol", "Café moído Sol", "Cafe"), "cafe moido sol")
-        self.assertEqual(self.key("Sol café", "Café Sol", "Arroz"), "cafe sol", "as mesmas palavras em outra ordem")
+        with self.assertRaisesRegex(self.S.ToolError, "Pergunte qual"):  # o moído e o «Cafe» servem os dois: a IA pergunta
+            self.key("Café Sol", "Café moído Sol", "Cafe")
+        with self.assertRaisesRegex(self.S.ToolError, "pergunte se é ele"):  # as mesmas palavras em outra ordem podem ser outro produto
+            self.key("Sol café", "Café Sol", "Arroz")
         self.assertEqual(self.key("arros", "Arroz", "Café"), "arroz")
         self.assertEqual(self.key("café", "Café Sol", "Café Lua", in_list=["Café Lua"]), "cafe lua")
         self.assertIsNone(self.key("de", "Café"))

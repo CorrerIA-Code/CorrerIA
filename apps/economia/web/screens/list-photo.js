@@ -8,6 +8,7 @@ import { norm } from "../helpers/format.js";
 import * as icons from "../shared/icon-set.js";
 import { draw, desenhoSvg, html, live, nothing, chunks, travar, valorVivo } from "../shared/lit.js";
 import { HIST_OPEN, isElsewhere, renderHist, setHISTOPEN } from "./history.js";
+import { likeOnList, sameAsk } from "./same-question.js";
 import { homeOf } from "./settings-extras.js";
 import { HOME_VOICE, stopSpeech, renderRecording } from "./speak.js";
 
@@ -141,11 +142,28 @@ export function showRead(items, more){  // more: o resto de uma leitura que paro
     + (items.some(function(i){ return i.escola && !i.ja; }) ? ' O material de uso coletivo é por conta da escola (Lei 12.886/2013).' : '');
   renderRead();
 }
+// o item da lista que pode ser este, enquanto a pessoa não disse que são dois
+function likeOf(i){ return i.ja || i.dois === norm(i.produto) ? '' : likeOnList(i.produto); }
+/* Falta responder a pergunta de algum item marcado? */
+export function readAsks(){
+  takeEdits(); renderRead();
+  return READ.some(function(i){ return i.marcado && likeOf(i); });
+}
+$('photo-items').addEventListener('change', function(e){ if (e.target.closest('textarea')){ takeEdits(); renderRead(); } });
+$('photo-items').addEventListener('click', function(e){
+  var b = e.target.closest('[data-same]'); if (!b) return;
+  takeEdits();
+  var i = READ[[].indexOf.call($('photo-items').children, b.closest('li'))], like = i && likeOf(i); if (!like) return;
+  if (b.dataset.same === 'two') i.dois = norm(i.produto);
+  else { i.produto = like; i.ja = onChosenList(like); i.marcado = !i.ja; }
+  renderRead();
+});
 function renderRead(){
   draw(chunks(READ.map(function(i){
     return html`<li><input type="checkbox" class="circle" ?disabled=${i.ja} .checked=${live(i.marcado)} aria-label="Adicionar ${i.produto}"><textarea
       class="field grow" rows="1" ?disabled=${i.ja} aria-label="Nome do item" .value=${valorVivo(i.produto)}></textarea>${
       i.ja ? html`<span class="chip">Já na lista</span>` : qtyRow(i.qtd, i.produto)}${
+      likeOf(i) ? sameAsk(likeOf(i)) : ''}${
       i.casa && !i.ja ? html`<p class="photo-note">${i.casa.txt + (i.casa.quais ? ' (' + i.casa.quais + ')' : '')}.</p>` : ''}${
       i.escola && !i.ja ? html`<p class="photo-note notice-panel">A escola não pode pedir.</p>` : ''}${
       i.alergia && !i.ja ? html`<p class="photo-note${i.alergia.tipo === 'tem' ? ' notice-panel' : ''}">${i.alergia.txt}</p>` : ''}</li>`;

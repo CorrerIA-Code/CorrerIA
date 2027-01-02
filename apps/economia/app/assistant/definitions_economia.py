@@ -116,8 +116,12 @@ CORRERIA_TOOLS = [
      "entrada": schema._obj({})},
     {"nome": "por_na_lista", "titulo": "Pôr na lista", "grava": True, "apaga": False,
      "descricao": "Põe um produto na lista de compras (se já saiu antes, volta com as compras de antes). O preço vem na "
-                  "próxima busca do EconomIA. Com as listas prontas ligadas, se não disser qual lista, entra na lista padrão: não pergunte qual.",
+                  "próxima busca do EconomIA. Com as listas prontas ligadas, se não disser qual lista, entra na lista padrão: não pergunte qual. "
+                  "Com um parecido na lista (Leite e Leite integral 1 L), nada entra: pergunte se é o mesmo e chame de novo com e_o_mesmo ou sao_dois. Servem também para o item que "
+                  "a economia_lista diz que pode ser o mesmo que outro.",
      "entrada": schema._obj({"produto": schema.PRODUCT,
+                      "e_o_mesmo": {"type": "string", "description": "O nome do item que já está na lista, quando a pessoa disse que é o mesmo: fica só ele."},
+                      "sao_dois": {"type": "boolean", "description": "true quando a pessoa disse que são dois itens diferentes: entra como outro item."},
                       "lista": {"type": "string", "description": "O nome da lista pronta, como \"Compra semanal\" (opcional: sem dizer, vai para a lista padrão)."}},
                      ["produto"])},
     # O Pôr todos na lista dos cartões Para repor e Acabando no InventarIA do Agora

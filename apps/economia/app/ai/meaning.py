@@ -9,7 +9,7 @@ from ai import usage
 from data import config, files as data_files
 from helpers import text_economia as text
 from integrations import correria_economia as correria, keys
-from matching import item_name, loose, vocabulary
+from matching import item_name, loose, same_item, vocabulary
 from services import options
 import settings
 import state
@@ -145,7 +145,7 @@ def _by_meaning(item, term_list, matches, vectors_of, other_items):
     recusa, não é. Entre os dois, ou sem os vetores, fica o das letras."""
     kind = loose.kind_words(item) or vocabulary.search_words(item)[:1]
     cand = [i for i, (t, b) in enumerate(zip(term_list, matches))
-            if b is True or b == "parecido" or (kind and all(item_name.word_matches(w, text.norm(t).split()) for w in kind))]
+            if not same_item.lacks_code(item, t) and (b is True or b == "parecido" or kind and all(item_name.word_matches(w, text.norm(t).split()) for w in kind))]
     rivals = [x for x in dict.fromkeys(other_items or ()) if text.norm(x) != text.norm(item)]
     vs = vectors_of([item] + rivals + [term_list[i] for i in cand]) if cand else None
     if not vs:

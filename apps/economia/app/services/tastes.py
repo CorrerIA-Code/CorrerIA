@@ -8,7 +8,8 @@ import urllib.request
 
 from data import config
 from helpers import text_economia as text
-from integrations import inventory, purchases, web
+from integrations import inventory, web
+from matching import same_item
 from services import restock
 import settings
 from shared.text_sizes import NAME
@@ -23,9 +24,9 @@ def tastes_enabled(cfg):
 def _loved_in(text_, loved, item=""):
     """O amado cujas palavras (sem tamanho nem plural) estão todas no nome: o produto ou a marca; o que é só o nome do
     item ("Leite", amado no InventarIA) não marca todas as linhas."""
-    t = set(purchases._similar_key(text_))
-    return next((a for a in loved or [] if purchases._similar_key(a["nome"]) and set(purchases._similar_key(a["nome"])) <= t
-                 and not _no_item(purchases._similar_key(a["nome"]), item)), None)
+    t = set(same_item.words(text_))
+    return next((a for a in loved or [] if same_item.words(a["nome"]) and set(same_item.words(a["nome"])) <= t
+                 and not _no_item(same_item.words(a["nome"]), item)), None)
 
 
 def _apply_taste(name, kind, taste):
@@ -151,15 +152,15 @@ def home_tastes(cfg=None, wait=False, already=False):
 
 def _no_item(key, item):
     """A marca ou o produto que a pessoa escreveu no próprio item da lista ("Sabão Rex") vale: ela pediu."""
-    return bool(key) and set(key) <= set(purchases._similar_key(item or ""))
+    return bool(key) and set(key) <= set(same_item.words(item or ""))
 
 
 def disliked_at(message, disliked, item=""):
     """O odiado (a marca ou o produto) que está no nome de uma oferta: todas as palavras dele, inteiras, sem o plural;
     None se nenhum, ou se ele está no nome do item."""
-    t = set(purchases._similar_key(message or ""))
+    t = set(same_item.words(message or ""))
     for o in disliked or []:
-        k = purchases._similar_key(o["nome"])
+        k = same_item.words(o["nome"])
         if k and set(k) <= t and not _no_item(k, item):
             return o
     return None
@@ -189,19 +190,19 @@ def search_disliked(cfg, tastes=None):
     g = home_tastes(cfg) if tastes is None else tastes
     items = [config.name_of_item(i) for i in cfg.get("lista") or [] if config.name_of_item(i)]
     return [("a marca " if o["tipo"] == "marca" else "o produto ") + o["nome"] for o in g["odiados"]
-            if not any(_no_item(purchases._similar_key(o["nome"]), n) for n in items)]
+            if not any(_no_item(same_item.words(o["nome"]), n) for n in items)]
 
 
 def loved_of(product, loved):
-    """O amado que é deste item da lista: o igual ou o parecido (o similar_name: "Sabonete" acha "Sabonete Rex Aveia")."""
-    n = purchases.similar_name(product, [a["nome"] for a in loved or []])
+    """O amado que é deste item da lista: o igual ou o parecido (o same_item.closest: "Sabonete" acha "Sabonete Rex Aveia")."""
+    n = same_item.closest(product, [a["nome"] for a in loved or []])
     return next((a for a in loved if a["nome"] == n), None) if n else None
 
 
 def loved_offer(loved, obs, product):
     """Esta oferta é o que vocês amam? As palavras do amado que não estão no item (a marca, a variante) no nome dela."""
-    rest = set(purchases._similar_key(loved["nome"])) - set(purchases._similar_key(product))
-    return bool(rest) and rest <= set(purchases._similar_key(obs or ""))
+    rest = set(same_item.words(loved["nome"])) - set(same_item.words(product))
+    return bool(rest) and rest <= set(same_item.words(obs or ""))
 
 
 def without_disliked(of, cfg=None, tastes=None):

@@ -34,7 +34,7 @@ class WhichItem(Base):
 
     def test_without_the_plural(self):
         for word, one in (("bens", "bem"), ("luzes", "luz"), ("flores", "flor"), ("paes", "pao"), ("limoes", "limao"), ("papeis", "papel"), ("gas", "ga"), ("arroz", "arroz"), ("tres", "tre")):
-            self.assertEqual(self.L._singularize(word), one)
+            self.assertEqual(importlib.import_module("matching.same_item").singular(word), one)
 
     def test_a_typing_mistake(self):
         self.assertTrue(self.L._near_word("kivi", "kiwi"))

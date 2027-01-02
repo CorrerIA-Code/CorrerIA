@@ -32,7 +32,7 @@ def finds(request, consumables):
     names = lambda c: [c.get("nome"), *(c.get("tambem") or [])]  # noqa: E731
     with_ = [c for c in consumables if c.get("foto")]
     equal = [c for c in with_ if target and target in map(fold_words, names(c))]
-    return max(equal or [c for c in with_ if any(at_home_rules.matches(request, n) for n in names(c))], key=_bought, default=None)
+    return max(equal or [c for c in with_ if any(at_home_rules.matches(request, n, certain=True) for n in names(c))], key=_bought, default=None)
 
 
 def last(paid_items):

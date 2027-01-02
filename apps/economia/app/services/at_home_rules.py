@@ -2,10 +2,9 @@
 {"txt", "quais"} ou None; escola(produto): material de uso coletivo, que a Lei 12.886/2013 deixa por conta da escola."""
 import re
 
+from matching import same_item
 from shared.text import fold_words
 
-BLANKS = {"x", "n", "de", "da", "do", "das", "dos", "com", "para", "pra", "e", "em", "a", "o", "as", "os", "um", "uma", "no", "na"}
-MEASUREMENT = re.compile(r"\b\d+(?: \d+)?(?: ?(?:kg|g|mg|ml|l|lts?|litros?|cm|mm|m|metros?|un|unidades?|folhas?|pacotes?|caixas?|pares|par|w|v|x))?\b")
 SLACK = 7  # o consumível que acaba em uma semana já é para comprar
 # as palavras dos cômodos que enganam: terminam sem «a», mas são «a garagem», «a suíte»
 FEMININE = {"garagem", "suite", "area", "torre", "parede", "estante", "lavanderia"}
@@ -17,26 +16,11 @@ SCHOOL = re.compile(
 SCHOOL_LIST = re.compile(r"\bmateria(?:l|is) escolar|\blista (?:escolar|da escola|de materia(?:l|is))")
 
 
-def _one(p):
-    """A palavra no singular, o bastante para comparar: «pincéis» e «pincel», «botões» e «botão», «tesouras» e «tesoura»."""
-    for end, swap in (("oes", "ao"), ("aes", "ao"), ("eis", "el"), ("ais", "al"), ("ns", "m"), ("res", "r"), ("zes", "z")):
-        if len(p) > len(end) + 1 and p.endswith(end):
-            return p[:-len(end)] + swap
-    return p[:-1] if len(p) > 3 and p.endswith("s") else p
-
-
-def words(name):
-    """As palavras que dizem o que é, sem a medida nem a quantidade: «Fita crepe 18 mm × 50 m» é [fita, crepe]."""
-    return [_one(p) for p in MEASUREMENT.sub(" ", fold_words(name)).split() if p not in BLANKS]
-
-
-def matches(request, name):
-    """O nome começa pela mesma palavra (o que a coisa é), e um dos dois diz tudo o que o outro diz: «Fita crepe» e «Fita crepe Lume».
-    O da casa com uma palavra só não serve para um pedido mais certo («Caneta» não é a «Caneta para lousa»)."""
-    a, b = words(request), words(name)
-    if not a or not b or a[0] != b[0]:
-        return False
-    return set(a) <= set(b) or (len(set(b)) > 1 and set(b) <= set(a))
+def matches(request, name, certain=False):
+    """O que há em casa é o que a lista pede? O que só pode ser também serve, quando diz mais que o pedido (Tesoura de jardim, para Tesoura): a frase leva o nome, e
+    a pessoa decide. certain: só o que é. O da casa com uma palavra só não serve para um pedido mais certo («Caneta» não é a «Caneta azul»)."""
+    a, b, answer = set(same_item.words(request)), set(same_item.words(name)), same_item.compare(request, name)
+    return answer == same_item.SAME and (a <= b or len(b) > 1) or answer == same_item.MAYBE and not certain and a < b
 
 
 def no(room):

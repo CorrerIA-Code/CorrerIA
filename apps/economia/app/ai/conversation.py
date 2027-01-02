@@ -9,6 +9,7 @@ from ai import requests_economia as requests, search_prompts, usage
 from assistant import option_tools, restock_tools, store_tools
 from data import config, export, files as data_files
 from helpers import dates, money, text_economia as text
+from matching import same_item
 from services import cheapest, offers, options, popular_pharmacy, restock, shopping_account, tastes
 import settings
 from stores import site_age
@@ -220,10 +221,10 @@ def valid_actions(actions, cfg):
                     continue
             else:
                 if k not in item_list:
-                    similars = [n for kk, n in item_list.items() if f" {k} " in f" {kk} " or f" {kk} " in f" {k} "]
-                    if len(similars) != 1:
+                    answer, found = same_item.find(prod, list(item_list))  # o que só pode ser fica de fora: a ação é feita num toque
+                    if answer != same_item.SAME or len(found) != 1:
                         continue
-                    k = text.norm(similars[0])
+                    k = list(item_list)[found[0]]
                 prod = item_list[k]
             action = {"tipo": kind, "produto": prod}
         else:

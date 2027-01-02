@@ -90,6 +90,7 @@ async def main():
         check(lin == [2, 1, "Já na lista"], f"a quantidade no − e + e o que já está na lista ({lin})")
         check("No Home Assistant, a sua IA lê a foto de verdade." in await pg.text_content("#photo-msg"), "o aviso do exemplo")
         before = await pg.locator("#wish li.item").count()
+        await pg.locator("#photo-items [data-same='two']").click()  # já há Café 500 g no exemplo
         await pg.click("#photo-add")
         await pg.wait_for_timeout(300)
         item_list = await pg.evaluate("() => JSON.parse(localStorage.getItem('ofertas-bairro:v3')).lista.map((x) => x.produto)")

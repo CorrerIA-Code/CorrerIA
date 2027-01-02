@@ -190,7 +190,7 @@ a chave (`Authorization: Bearer`, `hmac.compare_digest`) com a opção ligada; s
 vale) ou 404. Ferramentas: `lista`, `preco`, `ofertas` (`categoria`, `loja`, `busca`, `limite` até 50; 1.151.0: `ordem`, `so_da_lista`), `cupons` (leitura,
 com `followed_networks` e sem as escondidas) e `por_na_lista`, `tirar_da_lista`, `comprei` (`data` até hoje; 1.152.0: `outros` e `total_pago`), que gravam
 como a tela (`goesOnList`, `goesToHistory` → `goes_to_history`): o item é achado pelo nome igual ou pelo único que
-contém o nome (`_index_in_list`). Cada gravação guarda a versão anterior, sobe a `rev` com `mudou_por: "CorrerIA"` (a
+é aquele nome (`_index_in_list`). Cada gravação guarda a versão anterior, sobe a `rev` com `mudou_por: "CorrerIA"` (a
 página avisa "pelo CorrerIA"; a próxima gravação tira): a página
 que gravar com a revisão velha recebe 409 com o config de agora e junta ela mesma (`mergeThree`). O último uso fica em `CORRERIA_USAGE` e vai no `/api/estado`
 (`correria: {ligada, ultimo}`). `followed_networks` também tira, em Online, o marketplace fora de `online.marketplaces`
@@ -198,7 +198,7 @@ que gravar com a revisão velha recebe 409 com o config de agora e junta ela mes
 
 **Memória da IA**: `home_memories()` põe as frases que a casa pediu para a IA lembrar logo depois da guarda `AI_MATERIAL_ONLY` em toda chamada do `call_ai_task` (veja **A IA de cada uso**).
 
-**1.62.0, `ler_arquivo` com `nota: true`**: a foto de uma nota ou cupom de compra (`read_correria_invoice`, `invoice_instructions`, a chamada «EconomIA: ler nota»; na 1.134.1, `task_ai("nota")`): a loja, a data, o total e o preço de cada item, com os que estão na lista (`similar_name`); nada fica guardado e a foto sai da pasta de mídia; sem CPF, nome, endereço ou cartão. 1.153.0: a linha diz quantos vieram («Leite integral (3): R$ 15,00», ou os quilos), para o `comprei` achar o preço de um, e o número que a IA manda como texto («43,00») vale.
+**1.62.0, `ler_arquivo` com `nota: true`**: a foto de uma nota ou cupom de compra (`read_correria_invoice`, `invoice_instructions`, a chamada «EconomIA: ler nota»; na 1.134.1, `task_ai("nota")`): a loja, a data, o total e o preço de cada item, com os que estão na lista (`same_item.closest`); nada fica guardado e a foto sai da pasta de mídia; sem CPF, nome, endereço ou cartão. 1.153.0: a linha diz quantos vieram («Leite integral (3): R$ 15,00», ou os quilos), para o `comprei` achar o preço de um, e o número que a IA manda como texto («43,00») vale.
 
 **1.50.0, `ler_arquivo`**: ferramenta de leitura com `anexo: [image/jpeg, image/png, image/webp]` (o CorrerIA 1.24.0 manda a foto da conversa em `anexo`, fora dos argumentos; `use_tool(..., anexo=)`, `read_correria_file`): roda o `read_list` da página numa leitura só dela (`state.READINGS["correria-…"]`, apagada no fim), com os mesmos limites (até 6 MB), e devolve os itens em texto, marcando os que já estão na lista; nada é gravado. O pedido da rota aceita 12 MB.
 
@@ -557,7 +557,8 @@ A tela só diz que algo vai acontecer quando a opção ou a integração que faz
   `opcoes.folhetos`. Shopee ligada: "os preços vêm direto da Shopee" só com a aba Online (`search_shopee` só roda com
   `online` nas categorias); desligada: "entra pela busca com IA" só com IA, a aba Online e `shopee` em
   `online.marketplaces` (`online_mkts`).
-- **Lista do Home Assistant**: `#syncDesc` só com `sync.ativo` (sem lista, `sync_list` não faz nada).
+- **Lista do Home Assistant**: `#syncDesc` só com `sync.ativo` (sem lista, `sync_list` não faz nada). Mais de 3 itens sumidos de lá de uma vez, e mais da metade, só saem daqui
+  depois de `MANY_GONE_WAIT` segundos sem voltar (`_gone_for_sure`).
 - **Compras online** (`#onlineSec`): só com `online` em `estado.categorias`.
 - **Loja adicionada à mão**: com `usar_ia: false`, nem o encarte do site (`read_flyer`) nem o nome (no pedido da IA)
   entram na busca; a linha diz só "Adicionada por você" e o Adicionar, "adicionada".
@@ -613,7 +614,7 @@ O que se compra de tempos em tempos. Tudo na página (a configuração inteira v
   (`repCameBack`, no máximo uma vez por minuto) e a cada 10 minutos.
 - **A compra anotada no InventarIA**: `restock_since` (na página, `restockSince`) conta do `dura_ate` menos a duração, se é
   depois do `desde` do item e não passa de hoje. O consumível de um nome é o `consumable_of` (`consOf`): o igual, o `tambem`
-  (o nome de antes e os dos juntados, do InventarIA 1.226.1) e, por fim, o parecido.
+  (o nome de antes e os dos juntados, do InventarIA 1.226.1) e, por fim, o que é ele pela regra do `same_item`.
 - **Opções › Reposição** (`renderRestockOptions`): as duas chaves, cada uma com a linha do estado (quantos itens, o que falta no
   outro app ou "não está nesta casa"). No exemplo (fora do add-on), uma casa inventada (`RESTOCK_EX`).
 - **CorrerIA**: as ferramentas `reposicao` (ler), `repor` (pôr ou mudar o intervalo: `item`, `a_cada`, `unidade` dias|semanas|meses) e `reposto` (a contagem recomeça hoje), com a mesma conta da página (`restock_next`). 1.108.0: `repor_dias` (`item`, `dias` de -365 a 365, sem o zero), o − e o + da linha: o intervalo de agora em dias (até a próxima vez) mais os dados, de 1 a 365, em `unidade: dia`, o `desde` igual. O **Começar do zero** apaga a `reposicao` e deixa o `repor` (`STAYS_ON_RESET`).
@@ -1255,7 +1256,7 @@ arroz», e o número ficava de fora («Arroz 5 kg» no de 1 kg).
   do «ou»). Com tamanho no nome do item, a oferta de outro tamanho ou de outra medida (`offer_size`,
   `size.fits`) vai para `outras`; a sem tamanho e a por quilo (`unidade`) contam. Usam: `list_offers` (o sensor e o
   `economia_promocoes`), `_tool_price` (sem tamanho na pergunta, o do item da lista: «arroz» → «arroz 5 kg») e
-  `_tool_offers` (a `busca`; sem nada, a palavra inteira no nome pelo `_name_key`, com o aviso «Nenhuma é … mesmo»,
+  `_tool_offers` (a `busca`; sem nada, a palavra inteira no nome pelo `same_item.words`, com o aviso «Nenhuma é … mesmo»,
   menos para uma marca do vocabulário).
 - `_live_offers` tira a oferta com `valido_ate` antes de hoje, como os cupons.
 - O tamanho e o preço por medida: `size_txt` («500 g», «1,6 kg»), `by_measure_txt` («R$ 4,98 por kg»; nada com 1 da medida),
@@ -1263,9 +1264,18 @@ arroz», e o número ficava de fora («Arroz 5 kg» no de 1 kg).
   `_prices_row` (o `economia_preco`) põe, em cada loja, o preço por medida, o dia do `vistos[rede].em` quando não é o da
   busca e o porquê do à parte (`SEPARATE_TXT`); o `_tool_list` põe o tamanho de sempre e o preço por medida do mais barato,
   e os outros sem o à parte. O dia: `_when_search` («da busca de 12/12/2026», o `gerado_em`).
-- `_index_in_list`: depois do igual e da palavra inteira, `_similar_on_list` (sem o plural e o acento, `_singularize` e
-  `_name_key`; depois um erro de digitação por palavra, `_near_word`: 4 letras ou mais, a primeira igual, 1 erro, 2 a
-  partir de 8 letras, pelo `_distance`). Mais de um: `AmbiguousError` (um `ToolError` com os candidatos), que o
+- **Este nome é aquele item?** tem uma regra só, o `matching/same_item.py` (`compare`), com três respostas: `SAME` (é), `MAYBE` (pode ser) e `OTHER` (não é).
+  A irmã na tela é o `web/helpers/same-item.js`; o `tests/test_same_item.py` tem a tabela dos pares certos e compara as duas. O nome é lido sem a medida, o plural e
+  as ligações («de», «com»), mas guarda a letra que diz qual é (a Vitamina C, a Fralda P), a dose e o «sem». O nome curto que só diz menos é o item (Leite e Leite
+  integral); o que o outro diz a mais e muda o produto (`CHANGES`, `VAGUE`, um «de x» fora do `USUAL_PAIRS`) pode ser. O que cada parte faz com o «pode ser»:
+  - **A IA** (`find_one`: a lista, a Reposição) e o histórico de preços perguntam, e nunca escolhem. A Conversa não oferece a ação.
+  - **A Reposição, o InventarIA, a foto, os Gráficos e a nota** só usam o que é.
+  - **O Já tem em casa** mostra, com o nome.
+  - **O item novo** pergunta também no que é (`services/same_question.py` e `web/screens/same-question.js`): «Já há … É o mesmo?». O que entra sem ninguém para
+    responder leva o campo `parecido_com` no item da lista, até a resposta.
+  - **A busca** tem a regra dela (`match.home_list`), que só confere aqui a letra do item (`lacks_code`).
+- `_index_in_list`: o `find_one` na lista; sem ninguém, com um erro de digitação por palavra (`_near_word`: 4 letras ou mais, a primeira igual, 1 erro, 2 a
+  partir de 8 letras, pelo `_distance`). Mais de um, ou um que só pode ser: `AmbiguousError` (um `ToolError` com os candidatos), que o
   `_tool_price` mostra item por item.
 - As perguntas de teste: `tests/llm/questions.json` (25, com as ferramentas esperadas, os argumentos-chave, o que é errado e
   o `nao_deve`), conferidas pelo `tests/llm/test_questions.py` (as ferramentas existem e os argumentos valem pelo esquema; a

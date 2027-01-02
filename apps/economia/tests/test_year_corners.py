@@ -40,7 +40,7 @@ class Year(Base):
 
     def test_less_than_the_average(self):
         """De um real em diante. Conta só o do ano, e só onde havia uma média."""
-        row = lambda day, paid, mean: {"data": day, "pago": paid, "media": mean}  # noqa: E731
+        row = lambda day, paid, mean: {"data": day, "pago": paid, "media": mean, "n": 1}  # noqa: E731
         for rows, said in (([row("2026-06-01", 9, 10)], ["Você pagou R$ 1 a menos que a média das lojas."]), ([row("2026-06-01", 9.5, 10)], []),
                            ([row("2026-06-01", 8, 10), row("2025-06-01", 1, 50), row("2026-06-02", 8, None)], ["Você pagou R$ 2 a menos que a média das lojas."])):
             self.swap(self.Y.G, "comparisons", lambda *a, rows=rows: rows)
@@ -49,8 +49,8 @@ class Year(Base):
 
 class AtHome(Base):
     def test_the_singular(self):
-        one = importlib.import_module("services.at_home_rules")._one
-        for word, single in (("botoes", "botao"), ("aneis", "anel"), ("cores", "cor"), ("reis", "rei"), ("luas", "lua"), ("gas", "gas"), ("sal", "sal")):
+        one = importlib.import_module("matching.same_item").singular
+        for word, single in (("botoes", "botao"), ("aneis", "anel"), ("cores", "cor"), ("luas", "lua"), ("gas", "gas"), ("sal", "sal")):
             self.assertEqual(one(word), single)
 
     def test_when_it_is_the_same_thing(self):

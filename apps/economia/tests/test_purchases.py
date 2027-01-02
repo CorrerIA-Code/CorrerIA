@@ -114,7 +114,7 @@ class Shopping(Scenario):
 
     def test_o_nome_parecido_acha_o_item(self):
         """"Creme de Mãos" (o consumível) acha "Creme de mãos 50 g" (o item daqui); nunca outro tipo de coisa."""
-        P = self.S.similar_name
+        P = self.S.same_item.closest
         names = ["Creme de leite", "Creme de mãos Lume 50 g", "Sabão líquido 3 L", "Sabão em pó", "Leite integral"]
         self.assertEqual(P("Creme de Mãos", names), "Creme de mãos Lume 50 g")
         self.assertEqual(P("creme para a mão", names), "Creme de mãos Lume 50 g", "sem o plural e sem as palavras vazias")

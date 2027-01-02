@@ -187,7 +187,7 @@ class Fetch(Server):
         st, d = self.asks("POST", "/api/limpar-preco", {"produto": "   "})
         self.assertEqual(st, 400)
         st, d = self.asks("POST", "/api/limpar-preco", {"produto": "Sabão Azul 1 kg"})
-        self.assertEqual((st, d), (200, {"ok": True, "produto": "Sabão Azul 1 kg"}))
+        self.assertEqual((st, d["ok"], d["produto"]), (200, True, "Sabão Azul 1 kg"))
         of = S.read_json(S.OFFERS)
         self.assertEqual([i["produto"] for i in of["lista"]], ["Arroz 5 kg"])
         self.assertEqual(of["relatorio"]["sem_preco"], [])

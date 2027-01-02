@@ -64,4 +64,7 @@ def ha_lists():
 def items_ha(entity):
     r = ha_api("POST", "/services/todo/get_items?return_response=true",
                {"entity_id": entity, "status": ["needs_action", "completed"]}) or {}
-    return ((r.get("service_response") or {}).get(entity) or {}).get("items") or []
+    of_list = (r.get("service_response") or {}).get(entity)
+    if not isinstance(of_list, dict):  # a lista que não abriu não é uma lista vazia: tudo sairia daqui
+        raise settings.SearchError("A lista do Home Assistant não respondeu. O EconomIA tenta de novo em 1 minuto.")
+    return of_list.get("items") or []

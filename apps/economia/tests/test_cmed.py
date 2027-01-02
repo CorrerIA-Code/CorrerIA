@@ -416,6 +416,7 @@ class InList(RouteList):
     def test_o_generico_so_das_lojas_da_casa_e_com_o_desconto(self):
         """A farmácia desligada não é indicada, e o desconto fixo da loja entra na conta do genérico como na do remédio."""
         S, coza, gen = self.S, "Cozalume 50 mg 30 comprimidos", "Losartana Potássica 50mg Genérico Lume 30 comprimidos"
+        self.turns_on([{"produto": coza}])
         self.lowers()
 
         def found(**more):

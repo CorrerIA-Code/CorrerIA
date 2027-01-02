@@ -413,3 +413,8 @@ body:has(#v-lista:not([hidden]) #comecar:not([hidden])) #banner-action{display:n
 /* A Memória da IA: o campo de uma linha (aumenta puxando o canto) e a lista das frases, com a linha fina entre elas */
 .mem-field > textarea.field{flex:1 1 100%;width:100%;height:auto;min-height:50px;max-height:40vh;field-sizing:content;resize:vertical}
 .mem-field > textarea.field::placeholder{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* «Já há Leite integral 1 L. É o mesmo?» (same-question.js) */
+.same-ask{display:grid;gap:8px;margin:8px 0 4px}
+.list-same{display:grid;gap:12px;margin-bottom:14px}
+.list-same[hidden]{display:none}
+.photo-items .same-ask{flex:1 0 100%;padding-left:34px}

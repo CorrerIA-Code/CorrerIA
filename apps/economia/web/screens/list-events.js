@@ -71,7 +71,7 @@ $('wish').addEventListener('click', function(e){
         return;
       }
       if (already >= 0){ toast('"' + np + '" já está na lista'); return; }
-      if (goesOnList(np, orig && orig.setor) === null){ toast(byBlocked()); return; }
+      if (goesOnList(np, orig && orig.setor, 0, true) === null){ toast(byBlocked()); return; }
       save('"' + np + '" entrou na lista'); renderList(); renderScreenOffers(); renderHist();
     }); return;
   }

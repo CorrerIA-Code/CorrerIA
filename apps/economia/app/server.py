@@ -75,11 +75,10 @@ import threading
 import urllib.request
 from shared import voice_input
 
-from services import cleared_prices, purchase_photos
-from services import charts_economia as charts
+from services import charts_economia as charts, cleared_prices, purchase_photos
 from ai import conversation, meaning, memory, reading, requests_economia as requests, speech, usage
 from assistant import run as assistant_run
-from data import backup, config, export, files as data_files, page_revisions, versions
+from data import backup, config, export, files as data_files, old_names, page_revisions, versions
 from flyers import flyer_sites, instagram, weekly
 from helpers import dates, text_economia as text
 from integrations import (
@@ -1054,6 +1053,7 @@ def main():
     os.makedirs(settings.DATA, exist_ok=True)
     config.open_datastore()
     queue.tell_it_stopped()
+    old_names.move_house((price_history.DAY_PRICES, spending.PAID_ALL))
     settings.log("chave do Home Assistant: " + ("encontrada" if home_assistant.ha_token() else "AUSENTE (a busca e a lista do HA não vão funcionar)"))
     if home_assistant.ha_token():
         home_country.use(lambda: home_assistant.ha_api("GET", "/config", timeout=5))

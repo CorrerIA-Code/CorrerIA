@@ -37,9 +37,9 @@ class Purchases(unittest.TestCase):
 
     def test_the_closest_name(self):
         """O de todas as palavras vale antes do que tem uma a mais, e, dos incompletos, o que tem mais delas."""
-        self.assertIsNone(self.P.similar_name("Pera", ["Peru"]))
-        self.assertEqual(self.P.similar_name("Creme de mãos", ["Creme de mãos Sol", "Creme de mão 50 g"]), "Creme de mão 50 g")
-        self.assertEqual(self.P.similar_name("Creme de mãos Sol", ["Creme", "Creme de mãos"]), "Creme de mãos")
+        self.assertIsNone(importlib.import_module("matching.same_item").closest("Pera", ["Peru"]))
+        self.assertEqual(importlib.import_module("matching.same_item").closest("Creme de mãos", ["Creme de mãos Sol", "Creme de mão 50 g"]), "Creme de mão 50 g")
+        self.assertEqual(importlib.import_module("matching.same_item").closest("Creme de mãos Sol", ["Creme", "Creme de mãos"]), "Creme de mãos")
         self.assertEqual(self.P.consumable_of("Creme de mãos", ["estragado", {"detalhe": "sem nome"}, {"nome": "Creme de mão"}]), {"nome": "Creme de mão"})
 
     def test_how_often_it_is_bought(self):
@@ -89,7 +89,7 @@ class Purchases(unittest.TestCase):
         offers = {"categorias": [{"id": "mercados"}]}
         self.S.write_json(self.S.OFFERS, offers)
         seen = []
-        self.swap(self.P.list_tools, "_tool_put", lambda a, cfg, of: seen.append(of.get("categorias")) or ("", None))
+        self.swap(self.P.list_tools, "_tool_put", lambda a, cfg, of, asked=None: seen.append(of.get("categorias")) or ("", None))
         self.P.shopping_do({"acao": "lista", "nome": "Chá"})
         self.P.purchases_many("lista_varios", ["Chá"], "InventarIA")
         self.assertEqual(seen, [offers["categorias"]] * 2)
