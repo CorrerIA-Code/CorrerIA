@@ -92,7 +92,7 @@ O botão **Buscar** chama `ai_task.generate_data` pela API do Home Assistant (`h
 | POST | `/api/lojas-mapa/atualizar` | `{raio_km, categorias}`: lê o mapa agora (`force`) e junta as lojas ao documento `ofertas` (`blend_result` com `mapa`), sem buscar preços. Devolve `{ok, msg, lojas: {categoria: n}}`. |
 | GET | `/api/lojas-mapa/teste` | `{rodando, atual, total, loja, terminou_em, resumo}`: andamento do teste de preço. |
 | GET | `/api/lojas-mapa` | `{fontes, em, lojas: {categoria: [{nome, endereco, distancia_km, fonte}]}}`: as lojas do raio pelo mapa. |
-| GET | `/api/folhetos` | `{lojas: [{nome, categoria, status: {fonte, folhetos, lidos, guardados, ofertas, ate, erro, em}}]}`. |
+| GET | `/api/folhetos` | `{lojas: [{nome, categoria, status: {fonte, folhetos, lidos, guardados, ofertas, ate, erro, sem_resposta?, sem_folheto?, em}}]}`. |
 | GET | `/api/exportar/ofertas.json` | O documento `ofertas` da última busca. |
 | GET | `/api/uso-ia` | `{hoje, semana, mes: {chamadas, erros, cota, tokens, imagens, segundos, tipos, ias}, dias: [{dia, chamadas, erros, cota}], ultimas: [...]}`. Também vai em `/api/estado` como `uso_ia`. |
 | GET | `/api/saude` | Verificação simples. |

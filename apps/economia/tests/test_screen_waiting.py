@@ -18,7 +18,7 @@ class Waiting(unittest.TestCase):
 
     def test_the_question_that_did_not_get_there(self):
         """As Opções diziam «Nenhum item no InventarIA», como se a casa não tivesse nada."""
-        said = "Não deu para perguntar ao InventarIA agora. Tento de novo em alguns minutos."
+        said = "Não consegui perguntar ao InventarIA agora. Tento de novo em alguns minutos."
         self.assertEqual(self.see("homeSilent(null)"), {"tem": True, "total": 0, "itens": {}, "aviso": said})
         known = "{tem: true, aviso: '', total: 128, itens: {Café: {txt: 'Tem 2'}}}"
         self.assertEqual(self.see(f"homeSilent({known})"), {"tem": True, "total": 128, "itens": {"Café": {"txt": "Tem 2"}}, "aviso": said}, "o que já se sabia fica na lista")

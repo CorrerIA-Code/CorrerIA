@@ -77,7 +77,7 @@ export function homeOf(name){
   return HOME && HOME.itens[name] || null;
 }
 // A pergunta que não chegou: o que já se sabia fica, e a opção diz que não deu para perguntar, e não que a casa não tem nada
-function homeSilent(before){ return Object.assign({tem:true, total:0, itens:{}}, before, {aviso:'Não deu para perguntar ao InventarIA agora. Tento de novo em alguns minutos.'}); }
+function homeSilent(before){ return Object.assign({tem:true, total:0, itens:{}}, before, {aviso:'Não consegui perguntar ao InventarIA agora. Tento de novo em alguns minutos.'}); }
 export function asksHome(already){
   if (MODE !== 'addon' || !state.repor.casa || HOME_ASKING) return;
   var names = state.lista.map(function(i){ return i.produto; }), k = JSON.stringify(names);

@@ -72,18 +72,22 @@ Etiquetas permitidas em "tags": {', '.join(sorted(settings.TAGS))}. Todas as ofe
 FILES_A_REQUEST = 8  # o mesmo das páginas de um folheto (weekly.PAGES_A_REQUEST)
 
 
-def read_flyer(store, cfg):
-    """Abre o site de ofertas, baixa o encarte e pede para a IA de fotos ler. Devolve (categoria, lista)."""
-    # a página e o encarte vão para a IA
-    host = names.host_of(store["site"])
-    if not aggregators.aggreg_allows(store["site"]):
+def _open_site(url):
+    """(a página, o tipo) do site de ofertas da loja. A página e o encarte vão para a IA: o robots.txt dele manda."""
+    host = names.host_of(url)
+    if not aggregators.aggreg_allows(url):
         why = aggregators._robots_agreg["_ultimo"]
         raise answers.DidNotReply(why, host) if answers.is_silence(why) else settings.SearchError(why)
     try:
-        page, kind = web.download(store["site"], 3 * 1024 * 1024)
+        return web.download(url, 3 * 1024 * 1024)
     except Exception as e:  # noqa: BLE001
-        why = settings.with_reason("não consegui abrir o site", f"{store['site']}: {e}")
+        why = settings.with_reason("não consegui abrir o site", f"{url}: {e}")
         raise answers.DidNotReply(why, host) if answers.fell(e) else settings.SearchError(why) from e
+
+
+def read_flyer(store, cfg):
+    """Abre o site de ofertas, baixa o encarte e pede para a IA de fotos ler. Devolve (categoria, lista)."""
+    page, kind = _open_site(store["site"])
     data, pag_text, conselho, more, fell = [], "", "", False, False
     if kind == "application/pdf" or page[:4] == b"%PDF":
         data.append((page, "application/pdf"))
@@ -114,7 +118,7 @@ def read_flyer(store, cfg):
                 data.append((datum, t))
     if not data and len(pag_text) < 200:
         if fell:
-            raise answers.DidNotReply("o encarte do site não abriu", host)
+            raise answers.DidNotReply("o encarte do site não abriu", names.host_of(store["site"]))
         raise settings.SearchError("não achei encarte nem ofertas no site" + (f" (ele só abre num navegador).{conselho}" if conselho else ""))
     replies = []
     for i in range(0, max(1, len(data)), FILES_A_REQUEST):  # um encarte grande vai em partes; se uma falha, as lidas valem
