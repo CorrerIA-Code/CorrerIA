@@ -12,7 +12,7 @@ from tests import support
 from tests.support import S
 from ai import ai_odisseia as IA
 from data import backup, progress, store
-from services import covers, news, options, search, title_rules as R, titles
+from services import covers, news, options, search, title_rules as R, titles, watched
 
 ONE, TWO = "t00000001", "t00000002"
 JPG, PNG = support.COVERS["/viagem.jpg"], b"\x89PNG\r\n\x1a\n" + b"0" * 40
@@ -104,12 +104,20 @@ class Covers(Base):
         titles.COVERS_NOW["ate"] = 0.0
 
     def test_as_capas_so_do_que_entrou(self):
-        from services import watched
         self.house(title(1, "filme", "Um", tmdb=1, capa=ONE + ".jpg", capa_tmdb="/um.jpg"), title(2, "filme", "Dois", tmdb=2, capa=TWO + ".jpg", capa_tmdb="/dois.jpg"), title(3, "jogo", "Três", igdb=3, capa="t00000003.jpg"))
         self.cover(TWO + ".jpg")
         with mock.patch.object(covers, "download_cover", return_value=JPG) as download:
             watched.bring_covers([ONE, TWO])
         self.assertEqual([c[0] for c in download.call_args_list], [("filme", "/um.jpg")])
+
+
+class Imported(Base):
+    def test_o_erro_que_ninguem_espera_vai_ao_registro(self):
+        for error, said, logged in ((TypeError("torto"), "Não consegui guardar. Tente de novo.", 1), (ValueError("Nada para importar."), "Nada para importar.", 0)):
+            p = mock.Mock(before="pronto", written=0, prepare=mock.Mock(side_effect=error))
+            with mock.patch.object(watched.settings, "log") as log:
+                watched.write_search(p, [({}, {})])
+            self.assertEqual((p.error, p.state, log.call_count), (said, "pronto", logged))
 
 
 class Written(Base):
