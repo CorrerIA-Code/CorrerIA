@@ -60,7 +60,7 @@ class HomeAssistant(unittest.TestCase):
     def test_the_usage_sensor_that_fails_is_told_once_a_day(self):
         told = []
         with (mock.patch.object(settings, "TOKEN", "t"), mock.patch.object(settings, "IA_MOCK", False), mock.patch.object(home_assistant, "ha_request", side_effect=home_assistant.HaError("fora")),
-              mock.patch.object(usage.sensors, "enabled_sensors", lambda d: True), mock.patch.object(usage, "day_usage", lambda ts=None: "2026-06-19"), mock.patch.dict(usage._sensor_of_usage, {"dia": "2026-06-18"}), mock.patch.object(settings, "log", lambda *a: told.append(a))):
+              mock.patch.object(usage.sensors, "enabled_sensors", lambda d: True), mock.patch.object(usage, "is_ai_enabled", lambda d: True), mock.patch.object(usage, "day_usage", lambda ts=None: "2026-06-19"), mock.patch.dict(usage._sensor_of_usage, {"dia": "2026-06-18"}), mock.patch.object(settings, "log", lambda *a: told.append(a))):
             usage.publish_usage_of_sensor()
             self.assertEqual(len(told), 1)
             usage.publish_usage_of_sensor()
