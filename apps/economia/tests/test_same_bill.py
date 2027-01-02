@@ -234,5 +234,5 @@ class SameAsTheScreen(Scenario):
                 for name, total, _, _ in j["rua"]:
                     t = stores.setdefault(name, [0, 0])
                     t[0], t[1] = t[0] + 1, round(t[1] + total, 2)
-            order, _, info = self.S.totals_by_store(cfg, of)
+            order, _, _, info = self.S.totals_by_store(cfg, of)
             self.assertEqual({info[r]["nome"]: [t["itens"], t["total"]] for r, t in order}, stores)

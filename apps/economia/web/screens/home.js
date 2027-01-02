@@ -10,7 +10,7 @@ import { D, G, LABEL_TAG, state, example, setFilter, ui } from "../core/state.js
 import { saveUI } from "../core/theme.js";
 import { brDate, daysUntil, todayISO, norm } from "../helpers/format.js";
 import { hidden } from "../helpers/offers.js";
-import { itemOf, orderLines, pricesOf, pace, sumOf } from "../helpers/price-math.js";
+import { itemOf, pricesOf, pace, oneDraw } from "../helpers/price-math.js";
 import * as icons from "../shared/icon-set.js";
 import { draw, desenhoSvg, html, nothing } from "../shared/lit.js";
 import { bestSize, shortName, qtyOf } from "./compare.js";
@@ -21,18 +21,16 @@ import { computeRoute, economiaPlan, stopsTxt } from "./route.js";
 import { openSection } from "./speak.js";
 
 // ===== Abertura: oportunidades de economia =====
-function opportunities(){
-  var o = {total:0, acabando:0, acabandoNomes:[], paraVoce:0, cupom:null, tam:[], rot:null}, first = [], second = [];
+export function opportunities(){
+  var o = {total:0, acabando:0, acabandoNomes:[], paraVoce:0, cupom:null, tam:[], rot:null};
   state.lista.filter(toBuy).forEach(function(it){  // a lista aberta (com as listas ligadas), sem o já comprado
     var x = {n:qtyOf(it)}, p = pricesOf(it.produto, x.n), r = pace(it), mt = p.length ? bestSize(it, r, p) : null;
-    // Como no cartão do item, nunca contra um parecido
-    if (p.length > 1 && !p[1].parecido){ first.push({x:x, y:p[0]}); second.push({x:x, y:p[1]}); }
     if (isRunningOut(it, r)){ o.acabando++; o.acabandoNomes.push(shortName(it.produto)); }
     if (mt && mt.economia > 0) o.tam.push({nome:shortName(it.produto), e:mt.economia});
   });
-  o.total = Math.max(0, sumOf(orderLines(second)) - sumOf(orderLines(first)));  // em relação à segunda opção de cada item
-  var c = state.lista.filter(toBuy).length ? computeRoute(true) : {};
-  if (c.rec && c.rec.pl.ids.length) o.rot = {n:c.rec.pl.ids.length, ids:c.rec.pl.ids, online:c.rec.pl.online.length > 0, eco:economiaPlan(c.rec.pl), total:c.rec.pl.custo};
+    var c = state.lista.filter(toBuy).length ? computeRoute(true) : {};
+  if (c.rec && c.rec.pl.ids.length) o.rot = {n:c.rec.pl.ids.length, ids:c.rec.pl.ids, online:c.rec.pl.online.length > 0, eco:economiaPlan(c.rec.pl), total:c.rec.pl.total};
+  if (c.rec) o.total = economiaPlan(c.rec.pl);  // o mesmo número que o Roteiro mostra
   D.categorias.forEach(function(c){
     if (state.categorias.indexOf(c.id) < 0) return;
     arr(c.ofertas).forEach(function(of){ if (isTracking(of.rede) && !hidden(of) && !of.site_novo && whyIs(of)) o.paraVoce++; });
@@ -77,9 +75,10 @@ function couponWithoutValue(){
   if (!didSearch) return 'Toque em Buscar para descobrir quanto dá para economizar na sua lista';
   var more = Math.max.apply(null, l.map(function(it){ return pricesOf(it.produto).filter(function(x){ return !x.parecido; }).length; }));
   return !more ? 'Nenhum item da sua lista tem preço nas lojas que você acompanha' : more === 1 ? 'Nenhum item da sua lista tem preço em mais de uma loja'
-    : 'Os itens da sua lista custam o mesmo nas lojas';
+    : 'No Roteiro, a sua lista já sai pelo preço médio das lojas';
 }
-export function renderHero(){
+export function renderHero(){ oneDraw(drawHero); }
+function drawHero(){
   var o = opportunities();
   $('heroData').textContent = brDate(todayISO());
   // O Vamos começar é só para quem começa: lista vazia e nada no Histórico (limpar a lista leva tudo para lá). Só na instalação nova de verdade (o
@@ -105,10 +104,10 @@ export function renderHero(){
     $('heroSub').hidden = false;
   }
   $('hero-value').style.setProperty('--letters', $('hero-value').textContent.length);
-  var chips = [], sumSize = o.tam.reduce(function(s_, t){ return s_ + t.e; }, 0);
+  var chips = [];
   var names = function(l){ return l.length > 2 ? l.slice(0, 2).join(', ') + ' e mais ' + (l.length - 2) : l.join(' e '); };
   if (o.rot) chips.push(oppRow('', 'roteiro', '', ICON_DEFAULT.rota, 'Roteiro em ' + stopsTxt(o.rot.n), names(o.rot.ids.map(function(id){ return G[id].nome; })) + (o.rot.online ? ' + online' : ''), o.rot.eco > 0 ? brl.format(o.rot.eco) : brl.format(o.rot.total), o.rot.eco > 0 ? 'economia' : 'total'));
-  if (o.tam.length) chips.push(oppRow('', 'itens', '', ICON_DEFAULT.caixa, 'Melhor tamanho', 'Compensa em ' + names(o.tam.map(function(t){ return t.nome; })), brl.format(sumSize), 'economia'));
+  if (o.tam.length) chips.push(oppRow('', 'itens', '', ICON_DEFAULT.caixa, 'Melhor tamanho', 'Compensa em ' + names(o.tam.map(function(t){ return t.nome; })), String(o.tam.length), o.tam.length > 1 ? 'itens' : 'item'));
   if (o.acabando) chips.push(oppRow('warn', 'itens', '', ICON_DEFAULT.relogio, o.acabando > 1 ? 'Itens acabando' : 'Item acabando', names(o.acabandoNomes), String(o.acabando), o.acabando > 1 ? 'itens' : 'item'));
   if (o.paraVoce) chips.push(oppRow('neutro', 'ofertas', '', ICON_DEFAULT.etiqueta, 'Ofertas para você', state.perfil.interesses.length ? 'Combinam com ' + names(state.perfil.interesses.map(function(t){ return LABEL_TAG[t] || t; })) : 'Combinam com o perfil da casa', String(o.paraVoce), o.paraVoce > 1 ? 'ofertas' : 'oferta'));
   if (o.cupom) chips.push(oppRow('deal', 'ofertas', o.cupom.cat, ICON_DEFAULT.cupom, o.cupom.c.codigo ? 'Cupom ' + o.cupom.c.codigo : 'Seu cupom', G[o.cupom.c.rede].nome + ' · ' + o.cupom.c.beneficio, o.cupom.n === 0 ? 'Hoje' : o.cupom.n + (o.cupom.n > 1 ? ' dias' : ' dia'), o.cupom.n === 0 ? 'vence' : 'para vencer'));

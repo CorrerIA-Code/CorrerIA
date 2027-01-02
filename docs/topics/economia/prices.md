@@ -91,7 +91,7 @@ A Farmácia Popular é o programa do Ministério da Saúde que dá remédios de 
 
 Ligue em **Mais › Configurações › Opções › Lista de compras** (desligado de início). O remédio da lista ganha:
 
-- **Os genéricos**: quantos têm a mesma substância, dose, forma e quantidade, e o mais barato que o EconomIA já viu nas suas farmácias. **Procurar genéricos** mostra só os iguais; tocar num troca o item, com **Desfazer**.
+- **Os genéricos**: quantos têm a mesma substância, dose, forma e quantidade, e o mais barato que o EconomIA já viu nas farmácias que você acompanha, já com o seu desconto na loja. **Procurar genéricos** mostra só os iguais; tocar num troca o item, com **Desfazer**.
 - **Preço máximo por lei**: o maior que a farmácia pode cobrar no seu estado. Acima dele, fica em vermelho. O frete não entra nessa conta. O remédio de preço livre não tem.
 
 Trocar é sempre escolha sua. **Remédio com receita só se troca com o farmacêutico ou o médico.** O EconomIA acha o remédio pelo código de barras ou pelo nome com a dose e a quantidade; na dúvida, não diz nada.

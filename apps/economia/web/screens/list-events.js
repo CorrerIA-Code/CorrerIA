@@ -45,15 +45,7 @@ $('wish').addEventListener('click', function(e){
     if (SELL.sel[b.dataset.selit]) delete SELL.sel[b.dataset.selit]; else SELL.sel[b.dataset.selit] = true;
     renderList(); return;
   }
-  if (b.dataset.escI != null){
-    var ie = state.lista[Number(b.dataset.escI)]; if (!ie) return;
-    var info = itemOf(ie.produto), q0 = info && info.base ? Number(info.base.quantidade) : null, q = Number(b.dataset.escQ) || null;
-    if (q && q0 && sameQ(q, q0)) q = null;  // o tamanho de sempre: vale a loja
-    if (isChoice(ie, b.dataset.escRede, q, b.dataset.escObs)) delete ie.escolha;
-    else ie.escolha = {rede:b.dataset.escRede, q:q, q_base:q ? q0 || undefined : undefined, obs:q ? b.dataset.escObs : ''};
-    save(ie.escolha ? 'Escolhido: ' + G[ie.escolha.rede].nome + ' para ' + ie.produto : 'Escolha desfeita');
-    everything(); return;
-  }
+  if (b.dataset.escI != null){ togglesChoice(b.dataset); return; }
   if (b.classList.contains('fix-btn')){ swapName(b.dataset.de, b.dataset.para); return; }
   if (b.dataset.qtd != null){
     var iq = state.lista[Number(b.dataset.qtd)]; if (!iq) return;
@@ -105,10 +97,7 @@ $('wish').addEventListener('click', function(e){
     save(ies.escolha ? 'Escolhido o similar ' + ies.escolha.obs : 'Escolha desfeita');
     everything(); return;
   }
-  if (b.dataset.desescolher != null){
-    var idd = state.lista[Number(b.dataset.desescolher)]; if (idd) delete idd.escolha;
-    save('Escolha desfeita'); everything(); return;
-  }
+  if (b.dataset.desescolher != null){ togglesChoice(b.dataset); return; }
   if (b.dataset.limparPreco != null){
     var il = state.lista[Number(b.dataset.limparPreco)];
     if (!il) return;
@@ -173,3 +162,13 @@ $('clear-yes').addEventListener('click', function(){
     });
   });
 });
+// O Escolher esse, o Levar da embalagem que compensa e o Desfazer, venham da lista ou do Roteiro
+export function togglesChoice(d){
+  var it = state.lista[Number(d.escI != null ? d.escI : d.desescolher)]; if (!it) return;
+  var info = itemOf(it.produto), q0 = info && info.base ? Number(info.base.quantidade) : null, q = Number(d.escQ) || null;
+  if (q && q0 && sameQ(q, q0)) q = null;  // o tamanho de sempre: vale a loja
+  if (d.escI == null || isChoice(it, d.escRede, q, d.escObs)) delete it.escolha;
+  else it.escolha = {rede:d.escRede, q:q, q_base:q ? q0 || undefined : undefined, obs:q ? d.escObs : ''};
+  save(it.escolha ? 'Escolhido: ' + G[it.escolha.rede].nome + ' para ' + it.produto : 'Escolha desfeita');
+  everything();
+}

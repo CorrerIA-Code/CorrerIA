@@ -177,10 +177,10 @@ CORRERIA_TOOLS = [
                       "dias": {"type": "integer", "minimum": -365, "maximum": 365, "description": "Quantos dias a mais (positivo) ou a menos (negativo)."}},
                      ["item", "dias"])},
     {"nome": "reposto", "titulo": "Reposto", "grava": True, "apaga": False,
-     "descricao": "O Já tenho: a pessoa ainda tem um item da Reposição. Com por_mais_dias, ele dura mais esses dias e só volta a ser lembrado no dia "
+     "descricao": "O Já tenho: há em casa um item da Reposição. Com por_mais_dias, ele dura mais esses dias e só volta a ser lembrado no dia "
                   "(uma semana, 7; um mês, 30); sem isso, está cheio, e a contagem recomeça de hoje. Para pôr na lista de compras, use economia_por_na_lista.",
      "entrada": schema._obj({"item": {"type": "string", "description": "O item, com o nome como está na Reposição (de economia_reposicao)."},
-                             "por_mais_dias": {"type": "integer", "description": "Por quantos dias ainda dura, de 1 a 365 (opcional)."}}, ["item"])},
+                             "por_mais_dias": {"type": "integer", "description": "Quantos dias dura, de 1 a 365 (opcional)."}}, ["item"])},
     # O Ler com IA da lista (foto de uma lista escrita, de um bilhete, de um print), pelo CorrerIA. `anexo` diz ao CorrerIA que esta ferramenta
     # recebe o arquivo (ele manda em `anexo`, fora dos argumentos). Nada entra na lista: a IA de lá propõe.
     {"nome": "ler_arquivo", "titulo": "Ler foto da lista", "grava": False, "apaga": False, "anexo": ["image/jpeg", "image/png", "image/webp"],

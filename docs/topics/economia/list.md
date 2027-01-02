@@ -7,13 +7,14 @@ O **+** abre a janela **Novo item**. Escreva o **Item** e toque em **Adicionar**
 Em cada item da lista:
 
 - **O preço**: toque nele para abrir o produto na loja; sem link, **Procurar** abre a busca da loja. A «economia de» é contra a segunda loja mais barata. O dia dos preços fica embaixo dos similares.
-- **O ✓** ao lado de uma loja ou de um tamanho fixa **Sua escolha**, que vale também no Roteiro.
+- **O ✓** ao lado de uma loja ou de um tamanho fixa **Sua escolha**, que vale também no Roteiro, no Quanto pagou?, na Conversa e no CorrerIA.
+- **O pacote que compensa** aparece embaixo do preço, com quanto a mais sai agora e quanto a menos por litro, quilo ou unidade. **Levar** fica com ele; sem tocar, vale o que você pediu.
 - **− e +** escolhem quantas unidades (de 1 a 99). O total, a economia e o Roteiro contam a quantidade. Online, o frete é um só para todas, e a loja mais barata pode mudar com a quantidade.
 - **Comprei hoje**: com **Desfazer** e **Quanto pagou?**.
 - **Buscar item**, no que ficou sem preço, ou **Buscar de novo**. Dá para tocar em vários: o que não começa na hora fica **Na fila**. No **Buscar ofertas**, a IA procura 8 dos itens sem preço, e o aviso do fim diz quantos ficaram de fora.
 - **Tirar da lista** põe o item no **Histórico**, com as compras; um toque ali traz de volta. **Limpar lista**, no fim, tira todos, com **Desfazer**. O item que volta fica **Sem preço** até uma busca nova. Nada sai do **Histórico** sozinho: para achar um item antigo, escreva o nome em **Item**.
 
-**Quanto pagou?** vem com o preço da loja escolhida e as lojas em botões. Com 2 ou mais, o preço é o de cada um. Ele vai para o **Histórico de preços** e para os gastos. A loja pode ficar em branco. Sem conexão, ele espera no aparelho.
+**Quanto pagou?** vem com a loja e o preço que a lista mostra e as lojas em botões. Com 2 ou mais, o preço é o de cada um. Ele vai para o **Histórico de preços** e para os gastos. A loja pode ficar em branco. Sem conexão, ele espera no aparelho.
 
 ### Ver como, Agrupar por e Selecionar
 

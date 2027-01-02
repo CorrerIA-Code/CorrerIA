@@ -38,6 +38,8 @@ import "./screens/about.js";
 import "./screens/offers.js";
 import "./screens/coupons.js";
 import "./helpers/price-math.js";
+import "./helpers/shopping-account.js";
+import "./components/pack-offer.js";
 import "./screens/compare.js";
 import "./screens/history.js";
 import "./screens/lists.js";

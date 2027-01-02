@@ -1,0 +1,177 @@
+"""A conta da compra, uma só: para cada item, o que levar, quantos, em qual loja e quanto dá; para a lista, as lojas e o total. A mesma do
+web/helpers/shopping-account.js, que desenha a lista, o Roteiro e o Quanto pagou?: mudou uma, mude a outra (o tests/test_same_bill.py compara as duas)."""
+import itertools
+import math
+
+from data import config
+from helpers import money, text_economia as text
+from services import cheapest, restock
+
+FIRST_ONES = 16  # as lojas que mais aparecem com bom preço; a mais barata de cada item entra sempre, também fora delas
+MAX_SETS = 8000  # até quantas combinações de lojas a conta olha uma a uma; acima, ela melhora a de uma parada a menos
+DEFAULT_STOPS, MAX_STOPS = 2, 4
+FAR = 5  # km de uma loja sem a distância
+
+
+def _row(book, network, value, obs=""):
+    """Uma linha como as do Prices.ranked, para o tamanho ou o similar que a pessoa escolheu: com o desconto fixo da loja, como as outras."""
+    store = book.info.get(network)
+    one = money.store_value(book.cfg, network, value, network in book.partners, store["nome"]) if store and book.is_tracking(network) else None
+    if not one:
+        return None
+    shipping = (money.shipping_ok(value.get("frete")) or 0)
+    return {"rede": network, "online": store["cat"] == "online", "sem_frete": round(one - shipping, 2), "loja": store["nome"], "tipo": store["tipo"], "preco": one, "total": one,
+            **({"obs": obs} if obs else {})}
+
+
+def _chosen_similar(book, name, network, obs):
+    found = next((s for s in book.similar_of(name) if s.get("rede") == network and text.norm(s.get("nome")) == obs), None)
+    return found and _row(book, network, {"preco": found.get("preco")}, str(found.get("nome")))
+
+
+def _chosen_size(book, name, entry, network, quantity, obs):
+    """O tamanho escolhido: o de sempre, com o preço do item, ou um dos outros tamanhos."""
+    found, prices, base = [], entry.get("precos") or {}, (entry.get("base") or {}).get("quantidade")
+    if base and money.same_size(float(base), quantity):
+        found = [dict(r, obs=(prices[network] or {}).get("obs") or "") if isinstance(prices.get(network), dict) else r
+                 for r in book.ranked(name) if r["rede"] == network and not r.get("a_parte")]
+    for t in entry.get("tamanhos") or []:
+        if isinstance(t, dict) and t.get("rede") == network and money.qty_ok(t.get("quantidade")) and money.same_size(float(t["quantidade"]), quantity):
+            found.append(_row(book, network, {k: t[k] for k in ("preco", "frete") if k in t}, str(t.get("embalagem") or "")))
+    found = [r for r in found if r]
+    return next((r for r in found if not obs or text.norm(r.get("obs")) == obs), found[0] if found else None)
+
+
+def chosen(book, item):
+    """A linha do que a pessoa escolheu para o item (o Escolher esse, ou a loja dita à IA), com o preço da última busca; None sem escolha ou sem o preço."""
+    choice = item.get("escolha") if isinstance(item, dict) else None
+    if not isinstance(choice, dict) or not choice.get("rede"):
+        return None
+    name, network, obs = config.name_of_item(item), str(choice["rede"]), text.norm(choice.get("obs"))
+    if choice.get("sim"):
+        return _chosen_similar(book, name, network, obs)
+    entry = book.entry(name)
+    if money.qty_ok(choice.get("q")):
+        return _chosen_size(book, name, entry, network, float(choice["q"]), obs) if entry.get("base") else None
+    return next((r for r in book.ranked(name, config.item_qty(item)) if r["rede"] == network and r.get("a_parte") in (None, "novo")), None)
+
+
+def take(book, item):
+    """{"produto", "n", "rows", "escolha"}: o que levar deste item. rows: onde, do mais barato ao mais caro; com uma escolha da pessoa, só ela. Vale a
+    quantidade pedida: o pacote que compensa mais é uma sugestão da tela, e não entra na conta."""
+    name, choice = config.name_of_item(item), chosen(book, item)
+    n = 1 if choice and (item["escolha"].get("q") or item["escolha"].get("sim")) else config.item_qty(item)
+    return {"produto": name, "n": n, "rows": [choice] if choice else cheapest.right_ones(book.ranked(name, n)), "escolha": bool(choice)}
+
+
+def takes(book, only_missing=False):
+    """O take de cada item da lista; only_missing: só do que falta comprar."""
+    missing = restock.left_to_buy(book.cfg) if only_missing else None
+    items = [i for i in book.cfg.get("lista") or [] if config.name_of_item(i)]
+    return [take(book, i) for i in items if missing is None or text.norm(config.name_of_item(i)) in missing]
+
+
+def choices_txt(book):
+    """{o nome do item: «a casa escolheu o Mercado Lua: R$ 22,00»}, dos itens com uma escolha que tem preço agora."""
+    out = {}
+    for t in takes(book):
+        if t["escolha"]:
+            row = t["rows"][0]
+            out[text.norm(t["produto"])] = f'a casa escolheu o {row["loja"]}' + (f', {row["obs"]}' if row.get("obs") else "") + f': {money.br_price(row["total"])}'
+    return out
+
+
+def _shipping(row):
+    return round(row["preco"] - row["sem_frete"], 2)
+
+
+def order_lines(lines):
+    """Quanto custa cada linha (o item, a loja), com um frete só por loja: o maior dos itens dela, na linha dele."""
+    payer = {}
+    for at, (_, row) in enumerate(lines):
+        if row["rede"] not in payer or _shipping(row) > _shipping(lines[payer[row["rede"]]][1]):
+            payer[row["rede"]] = at
+    return [round(row["total"] - (0 if payer[row["rede"]] == at else _shipping(row)), 2) for at, (_, row) in enumerate(lines)]
+
+
+def _plan(items, stops, online, distance):
+    """A compra nestas lojas: cada item na mais barata delas."""
+    lines, outside = [], []
+    for taken in items:
+        row = next((r for r in taken["rows"] if (online if r["online"] else r["rede"] in stops)), None)
+        if row:
+            lines.append((taken, row))
+        else:
+            outside.append(taken)
+    stores = {r["rede"] for _, r in lines if not r["online"]}
+    return {"linhas": [{"item": t, "loja": r, "valor": v} for (t, r), v in zip(lines, order_lines(lines), strict=True)], "fora": outside, "lojas": sorted(stores, key=distance),
+            "total": round(sum(order_lines(lines)), 2)}
+
+
+def _rank(plan, distance):
+    """Primeiro a compra com mais itens; depois, a mais barata, a de menos paradas e a mais perto."""
+    return -len(plan["linhas"]), round(plan["total"] * 100), len(plan["lojas"]), sum(map(distance, plan["lojas"]))
+
+
+def _candidates(items):
+    """As lojas que entram na conta: com muitos mercados por perto, o pet shop que só vende a ração também."""
+    score, cheapest_ones = {}, set()
+    for taken in items:
+        street = [r for r in taken["rows"] if not r["online"]]
+        cheapest_ones |= {r["rede"] for r in street[:1]}
+        for row in street:
+            score[row["rede"]] = score.get(row["rede"], 0) + street[0]["preco"] / row["preco"]
+    order = sorted(score, key=lambda s: -score[s])
+    return [s for at, s in enumerate(order) if at < FIRST_ONES or s in cheapest_ones]
+
+
+def _sets(ids, k, best):
+    """As combinações de k lojas; quando são demais, a melhor de uma parada a menos com cada outra loja."""
+    if k == 1 or math.comb(len(ids), k) <= MAX_SETS:
+        return itertools.combinations(ids, k)
+    return ((*best["lojas"], s) for s in ids if s not in best["lojas"])
+
+
+def itinerary(book, only_missing=True, stops=None):
+    """O Roteiro que a tela recomenda: {"linhas": [{"item", "loja", "valor"}], "lojas", "fora", "total", "sem_preco"}; None sem nada com preço. Com menos
+    paradas quando a parada a mais economiza pouco."""
+    items = takes(book, only_missing)
+    priced = [t for t in items if t["rows"]]
+    if not priced:
+        return None
+
+    def distance(network):
+        km = book.info[network].get("dist")
+        return km if isinstance(km, (int, float)) else FAR
+
+    if stops is None:
+        kept = (book.cfg.get("roteiro") or {}).get("paradas")
+        stops = min(MAX_STOPS, max(1, kept)) if isinstance(kept, int) and not isinstance(kept, bool) and kept else DEFAULT_STOPS
+    online, ids, best, by_stops = "online" in (book.cfg.get("categorias") or []), _candidates(priced), None, []
+    for k in range(1, min(stops, len(ids)) + 1):
+        for combo in _sets(ids, k, best):
+            plan = _plan(priced, combo, online, distance)
+            if best is None or _rank(plan, distance) < _rank(best, distance):
+                best = plan
+        by_stops.append(best)
+    by_stops = by_stops or [_plan(priced, (), online, distance)]
+    full = [p for p in by_stops if len(p["linhas"]) == len(by_stops[-1]["linhas"])]
+    least = min(p["total"] for p in full)
+    return dict(next(p for p in full if p["total"] - least < max(5, min(15, least * 0.03))), sem_preco=[t for t in items if not t["rows"]])
+
+
+def by_store(book, only_missing=False):
+    """([(rede, {itens, total, economia})], quantos itens, o Roteiro): quanto dá a lista inteira em cada loja física. O item com a loja escolhida pela
+    pessoa só conta nela. Primeiro as lojas do Roteiro; em cada parte, da que tem mais itens e, entre elas, a de menor total."""
+    items, totals = takes(book, only_missing), {}
+    for taken in items:
+        rows = [r for r in taken["rows"] if not r["online"]]
+        average = sum(r["total"] for r in rows) / len(rows) if rows else 0
+        for row in rows:
+            t = totals.setdefault(row["rede"], {"itens": 0, "total": 0.0, "economia": 0.0})
+            t["itens"] += 1
+            t["total"] = round(t["total"] + row["total"], 2)
+            t["economia"] += average - row["total"]
+    plan = itinerary(book, only_missing)
+    stops = plan["lojas"] if plan else []
+    return sorted(totals.items(), key=lambda kv: (kv[0] not in stops, -kv[1]["itens"], kv[1]["total"], text.norm(book.info[kv[0]]["nome"]))), len(items), plan

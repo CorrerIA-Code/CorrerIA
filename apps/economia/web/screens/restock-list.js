@@ -31,7 +31,7 @@ function groupOf(r, how){
 var GROUP_IC = {mercados:IC_PICK.mercados, farmacias:IC_PICK.farmacias, petshops:IC_PICK.petshops, outros:'tag', hora:'clock', voce:desenhoSvg(icons.USER), cronologia:IC_PICK.farmacias, inventario:desenhoSvg(icons.BOX)};
 var GROUP_ORDER = {mercados:1, farmacias:2, petshops:3, outros:9, hora:1, depois:2, voce:1, cronologia:2, inventario:3};
 function isDue(r){ return isEnding(restockEnd(r)); }
-function renderGroupBy(){
+function renderRestockGroups(){
   var el = $('restock-grouping'), cur = groupBy(), shut = closedTop('repAgruparFechado'), name = GROUP_BY.filter(function(o){ return o[0] === cur; })[0][1];
   el.className = 'grouping' + (shut ? ' is-closed' : '');
   draw(html`<button type="button" class="grouping-l" id="restock-grouping-l" tabindex="-1" data-rep-agrupar-dobra aria-expanded="${!shut}">${icAg('layers')}<span>Agrupar por</span>${shut ? html`<span class="grouping-val">· ${name}</span>` : ''}</button>${
@@ -45,25 +45,25 @@ function photo(r, photos, opens){
   return opens ? html`<img class="restock-photo" src="${src}" alt="" width="56" height="56" loading="lazy" decoding="async" data-ver-foto="${src}" data-ver-tit="${r.nome}" data-foto="${ft}">`
     : html`<img class="restock-photo" src="${src}" alt="" width="56" height="56" loading="lazy" decoding="async" data-foto="${ft}">`;
 }
-function nameOf(r){ return html`<b>${r.nome}${r.origem ? html`<span class="restock-from">${RESTOCK_APP[r.origem]}</span>` : ''}${freeChip(freeOf(r.nome))}</b>`; }
+function restockName(r){ return html`<b>${r.nome}${r.origem ? html`<span class="restock-from">${RESTOCK_APP[r.origem]}</span>` : ''}${freeChip(freeOf(r.nome))}</b>`; }
 var IC_HOME = html`<svg class="b-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.HOUSE)}</svg>`;
 var ARROW = html`<svg class="restock-go" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.CHEVRON_RIGHT)}</svg>`;
-function selRow(r, photos){
+function restockSelRow(r, photos){
   var on = !!SELL.sel[r.id];
   return keyedRow(r.id, html`<li class="hist-row restock-sel${on ? ' on' : ''}"><button type="button" class="restock-selb" data-selrep="${r.id}" aria-pressed="${on}"><span
-    class="sel-brand" aria-hidden="true">${CHECK}</span>${photo(r, photos)}<span class="hist-add">${nameOf(r)}<small>${restockEveryTxt(r)} · ${restockWhen(r)}</small></span></button></li>`);
+    class="sel-brand" aria-hidden="true">${CHECK}</span>${photo(r, photos)}<span class="hist-add">${restockName(r)}<small>${restockEveryTxt(r)} · ${restockWhen(r)}</small></span></button></li>`);
 }
 // Uma linha serve aos dois: no celular, o nome, a conta e, na hora, os dois botões; no computador, as colunas Última vez, A cada, Próxima e Pôr na lista
-function row(r, photos){
+function restockRow(r, photos){
   var due = isDue(r), on = inSelList(r.nome);
-  return keyedRow(r.id, html`<li class="restock-row${due ? ' due' : ''}">${photo(r, photos, true)}<button type="button" class="hist-add" data-rep="${r.id}" aria-label="Editar ${r.nome}">${nameOf(r)}<small
+  return keyedRow(r.id, html`<li class="restock-row${due ? ' due' : ''}">${photo(r, photos, true)}<button type="button" class="hist-add" data-rep="${r.id}" aria-label="Editar ${r.nome}">${restockName(r)}<small
     class="restock-phone">${restockEveryTxt(r)} · ${due ? html`<b>${restockNowTxt(r)}</b>` : restockWhen(r)}</small></button><span class="restock-col num">${brDate(restockSince(r))}</span><span class="restock-col">${everyOf(r)}</span><span
     class="restock-col restock-next">${due ? bIc('clock') : ''}${due ? restockNowTxt(r) : restockWhen(r)}</span>${due ? '' : ARROW}<div class="row-form restock-do">${
     on ? html`<span class="restock-on">${bIc('check')}Na lista</span>` : html`<button type="button" class="ghost big" data-restock-put="${r.nome}">${bIc('plus')}Pôr na lista</button>`}<button type="button" class="ghost big restock-have" data-restock-have="${r.nome}">${
     IC_HOME}Já tenho</button></div></li>`);
 }
 var HEAD = html`<li class="restock-row restock-head" aria-hidden="true"><span>Item</span><span>Última vez</span><span>A cada</span><span>Próxima</span><span></span></li>`;
-function table(rows, photos){ return html`<ul class="restock-rows">${HEAD}${keyedRows(rows.map(function(r){ return row(r, photos); }))}</ul>`; }
+function table(rows, photos){ return html`<ul class="restock-rows">${HEAD}${keyedRows(rows.map(function(r){ return restockRow(r, photos); }))}</ul>`; }
 function card(id, name, n, body, k){
   return html`<section class="panel restock-grp" aria-labelledby="${id}"><div class="sec-head"><h2 id="${id}"><span class="h-ic" aria-hidden="true">${GROUP_IC[k] ? icAg(GROUP_IC[k]) : cloneIcon($('menu-restock').querySelector('.h-ic'))}</span>${name}${
     n != null ? html`<span class="sec-n">${n}</span>` : ''}</h2></div>${body}</section>`;
@@ -83,7 +83,7 @@ export function renderRestockList(){
     SELL.vis = seen.map(function(r){ return r.id; });
     Object.keys(SELL.sel).forEach(function(k){ if (SELL.vis.indexOf(k) < 0) delete SELL.sel[k]; });
   }
-  var body = function(rows){ return sel ? html`<ul class="rep-items">${keyedRows(rows.map(function(r){ return selRow(r, photos); }))}</ul>` : table(rows, photos); };
+  var body = function(rows){ return sel ? html`<ul class="rep-items">${keyedRows(rows.map(function(r){ return restockSelRow(r, photos); }))}</ul>` : table(rows, photos); };
   var parts = [];
   if (!all.length) parts.push(card('h-rep', 'Itens da reposição', null, html`<p class="sec-meta">O que você compra de tempos em tempos. Na hora de comprar, o item aparece no Agora.</p>`));
   else if (how === 'nenhum'){ if (seen.length) parts.push(card('h-rep', 'Itens da reposição', seen.length, body(seen))); }
@@ -101,7 +101,7 @@ export function renderRestockList(){
   $('restock-bar').hidden = !all.length || sel;
   $('restock-n').textContent = (q && seen.length !== all.length ? seen.length + ' de ' + all.length : all.length) + (all.length === 1 ? ' item' : ' itens');
   if (sel) renderSel();
-  if (all.length) renderGroupBy();
+  if (all.length) renderRestockGroups();
   appliesFolds();
 }
 /* O Pôr da sugestão: a reposição nasce no ritmo da casa, contando da última compra */

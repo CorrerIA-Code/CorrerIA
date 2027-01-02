@@ -91,7 +91,7 @@ class FromGerencia(Scenario):
 
     def test_nas_ferramentas(self):
         self.writes()
-        self.S.totals_by_store = lambda cfg, of, only_missing=False: ([("m1", {"itens": 1, "total": 10.0})], 1, {"m1": {"nome": "Mercado Solaris", "dist": 1.0}})
+        self.S.totals_by_store = lambda cfg, of, only_missing=False: ([("m1", {"itens": 1, "total": 10.0})], 1, {"lojas": ["m1"], "linhas": [{"item": {"produto": "Leite", "n": 1, "escolha": False}, "loja": {"rede": "m1", "online": False}, "valor": 10.0}], "fora": [], "sem_preco": [], "total": 10.0}, {"m1": {"nome": "Mercado Solaris", "dist": 1.0}})
         self.S.followed_networks = lambda cfg, of: ({}, lambda r: True)
         cfg = {"lista": ["Leite"], "repor": {"limite": True}}
         self.assertIn("Limite por mês no GerencIA (Mercado): R$ 420,50 de R$ 800,00; sobram R$ 379,50 até 30/11.", self.S._tool_itinerary({}, cfg, {}).replace("\xa0", " "))

@@ -331,7 +331,7 @@ integrations.cronologia integrations.google_routes integrations.tomtom integrati
 integrations.mercado_livre integrations.overpass integrations.postal_code integrations.purchases integrations.quotas
 integrations.sensors integrations.serpapi integrations.shopee integrations.store_rating integrations.web matching.barcodes matching.item_name matching.loose
 matching.match matching.sections matching.size matching.suggestions matching.vocabulary search.brands search.compare search.direct
-search.focused search.merge search.queue search.results search.run search.silent_stores search.without_ai services.allergy services.at_home services.cheapest
+search.focused search.merge search.queue search.results search.run search.silent_stores search.without_ai services.allergy services.at_home services.cheapest services.shopping_account
 services.ethanol services.fair_price services.fuel services.generics services.list_sync services.month_limit services.notices services.number_options services.numbers
 services.offers services.options services.popular_pharmacy services.price_drop services.price_history services.receipt services.restock services.food_rules services.allergy_rules services.restock_rhythm services.running_out services.item_record services.purchase_record
 services.reviews services.shopping_list services.spending services.tastes services.what_changed settings state stores.benefits stores.cart stores.catalog

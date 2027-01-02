@@ -48,13 +48,14 @@ O **+** abre a janela **Novo item**. Escreva o **Item** e toque em **Adicionar**
 Em cada item da lista:
 
 - **O preço**: toque nele para abrir o produto na loja; sem link, **Procurar** abre a busca da loja. A «economia de» é contra a segunda loja mais barata. O dia dos preços fica embaixo dos similares.
-- **O ✓** ao lado de uma loja ou de um tamanho fixa **Sua escolha**, que vale também no Roteiro.
+- **O ✓** ao lado de uma loja ou de um tamanho fixa **Sua escolha**, que vale também no Roteiro, no Quanto pagou?, na Conversa e no CorrerIA.
+- **O pacote que compensa** aparece embaixo do preço, com quanto a mais sai agora e quanto a menos por litro, quilo ou unidade. **Levar** fica com ele; sem tocar, vale o que você pediu.
 - **− e +** escolhem quantas unidades (de 1 a 99). O total, a economia e o Roteiro contam a quantidade. Online, o frete é um só para todas, e a loja mais barata pode mudar com a quantidade.
 - **Comprei hoje**: com **Desfazer** e **Quanto pagou?**.
 - **Buscar item**, no que ficou sem preço, ou **Buscar de novo**. Dá para tocar em vários: o que não começa na hora fica **Na fila**. No **Buscar ofertas**, a IA procura 8 dos itens sem preço, e o aviso do fim diz quantos ficaram de fora.
 - **Tirar da lista** põe o item no **Histórico**, com as compras; um toque ali traz de volta. **Limpar lista**, no fim, tira todos, com **Desfazer**. O item que volta fica **Sem preço** até uma busca nova. Nada sai do **Histórico** sozinho: para achar um item antigo, escreva o nome em **Item**.
 
-**Quanto pagou?** vem com o preço da loja escolhida e as lojas em botões. Com 2 ou mais, o preço é o de cada um. Ele vai para o **Histórico de preços** e para os gastos. A loja pode ficar em branco. Sem conexão, ele espera no aparelho.
+**Quanto pagou?** vem com a loja e o preço que a lista mostra e as lojas em botões. Com 2 ou mais, o preço é o de cada um. Ele vai para o **Histórico de preços** e para os gastos. A loja pode ficar em branco. Sem conexão, ele espera no aparelho.
 
 ### Ver como, Agrupar por e Selecionar
 
@@ -289,7 +290,7 @@ A Farmácia Popular é o programa do Ministério da Saúde que dá remédios de 
 
 Ligue em **Mais › Configurações › Opções › Lista de compras** (desligado de início). O remédio da lista ganha:
 
-- **Os genéricos**: quantos têm a mesma substância, dose, forma e quantidade, e o mais barato que o EconomIA já viu nas suas farmácias. **Procurar genéricos** mostra só os iguais; tocar num troca o item, com **Desfazer**.
+- **Os genéricos**: quantos têm a mesma substância, dose, forma e quantidade, e o mais barato que o EconomIA já viu nas farmácias que você acompanha, já com o seu desconto na loja. **Procurar genéricos** mostra só os iguais; tocar num troca o item, com **Desfazer**.
 - **Preço máximo por lei**: o maior que a farmácia pode cobrar no seu estado. Acima dele, fica em vermelho. O frete não entra nessa conta. O remédio de preço livre não tem.
 
 Trocar é sempre escolha sua. **Remédio com receita só se troca com o farmacêutico ou o médico.** O EconomIA acha o remédio pelo código de barras ou pelo nome com a dose e a quantidade; na dúvida, não diz nada.
@@ -327,9 +328,12 @@ Escreva como na embalagem: tipo, marca e tamanho. O tipo e a marca precisam esta
 
 Na aba **Roteiro**, em **Preparação**, diga em até quantas lojas você topa parar (1 a 4) e se é a lista toda ou só o que está acabando. O EconomIA testa as combinações e mostra:
 
-- o total e a economia sobre o preço médio, sem o que já foi comprado hoje;
+- o total e a economia sobre o preço médio, sem o que já foi comprado hoje. É a mesma **Economia possível** do alto do **Agora**. Se algum item ficou de fora por não ter preço, a linha de baixo diz quantos;
 - o que comprar em cada parada, com o link da rota no Maps. Com a chave do **TomTom**, também os km, o tempo com o trânsito e a melhor ordem; com o **Routes** do Google, também a distância até cada loja;
 - o que compensa pedir online, com **Online** marcado. Os itens da mesma loja vão num pedido só, e o frete conta uma vez;
+- **a quantidade que você pediu**. Se um pacote maior compensa, ele aparece embaixo do item como uma pergunta: quanto a mais sai agora e quanto a menos por litro, quilo ou unidade. **Levar** troca só aquele item, e **Desfazer** volta;
+- a loja, o tamanho ou o similar que você escolheu para um item, se escolheu;
+- a loja que só vende um item da lista, como o pet shop da ração, mesmo com muitos mercados por perto;
 - só o produto certo: um **Parecido** entra apenas quando nenhuma loja tem o que você pediu;
 - quanto uma parada a mais economizaria. Se for pouco, ele recomenda menos.
 
@@ -339,7 +343,7 @@ O total é o dos produtos, sem o combustível.
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/comprar.webp" width="260" alt="Comprar agora"></p>
 
-Em cada parada, abre a lista daquela loja numa tela só, para marcar com uma mão. O pé mostra quanto já está no carrinho e quantos faltam. A tela não apaga. **Terminar** faz o **Comprei hoje** dos marcados, com **Desfazer** e **Quanto pagou?**.
+Em cada parada, abre a lista daquela loja numa tela só, para marcar com uma mão. O preço de sócio vem com **clube** ao lado, e o item que você escolheu em outra loja mostra quanto custa nesta. O pé mostra quanto já está no carrinho e quantos faltam. A tela não apaga. **Terminar** faz o **Comprei hoje** dos marcados, com **Desfazer** e **Quanto pagou?**.
 
 O que você marcou fica no aparelho por 12 horas, também se o EconomIA fechar ou a internet cair: o botão vira **Continuar a compra**.
 

@@ -7,7 +7,7 @@ from assistant import common, restock_tools
 from data import config, export
 from helpers import dates, money, text_economia as text
 from integrations import inventory, purchases
-from services import allergy, at_home, cheapest, generics, item_record, offers, popular_pharmacy, price_history, purchase_record, restock, running_out, shopping_list, spending, tastes
+from services import allergy, at_home, cheapest, generics, item_record, offers, popular_pharmacy, price_history, purchase_record, restock, running_out, shopping_account, shopping_list, spending, tastes
 from stores import site_age
 from assistant import schema
 from shared.text_sizes import NAME
@@ -19,6 +19,7 @@ def _tool_list(a, cfg, of):
     items, generated = export.list_data(cfg, of)
     raws = {text.norm(config.name_of_item(i)): i for i in cfg.get("lista") or [] if config.name_of_item(i)}
     book, free_of_charge = cheapest.Prices(cfg, of), popular_pharmacy.home_free_stuff(cfg)
+    choices = shopping_account.choices_txt(book)
     home = at_home.at_home([i["produto"] for i in items], cfg)["itens"]
     allerg = allergy.allergies(allergy._allerg_items(cfg.get("lista") or []), cfg)["itens"]
     pace = price_history.home_write_offs(cfg)
@@ -58,6 +59,8 @@ def _tool_list(a, cfg, of):
                 parts.append("é um parecido: nenhuma loja tem o produto certo")
         elif not site_age.new_sites_txt(i):
             parts.append(tastes.no_price_txt(i))
+        if choices.get(text.norm(i["produto"])):
+            parts.append(choices[text.norm(i["produto"])])
         if site_age.new_sites_txt(i):
             parts.append(site_age.new_sites_txt(i))
         if free_of_charge.get(text.norm(i["produto"])):

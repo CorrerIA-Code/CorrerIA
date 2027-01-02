@@ -6,10 +6,10 @@ import re
 from datetime import datetime
 
 from ai import requests_economia as requests, search_prompts, usage
-from assistant import option_tools, restock_tools
+from assistant import option_tools, restock_tools, store_tools
 from data import config, export, files as data_files
 from helpers import dates, money, text_economia as text
-from services import cheapest, offers, options, popular_pharmacy, restock, tastes
+from services import cheapest, offers, options, popular_pharmacy, restock, shopping_account, tastes
 import settings
 from stores import site_age
 from assistant import schema
@@ -52,7 +52,7 @@ def chat_context(screen, cfg=None, of=None):
         rows.append("Lojas acompanhadas: " + "; ".join(
             f'{info[r]["nome"]} ({(info[r]["tipo"] or info[r]["cat"]).lower()}' + (f', {str(round(info[r]["dist"], 1)).replace(".", ",")} km' if isinstance(info[r]["dist"], (int, float)) else "") + ")"
             for r in stores[:30]) + (f"; e mais {len(stores) - 30}" if len(stores) > 30 else "") + ".")
-    order, n_list, _ = offers.totals_by_store(cfg, of, only_missing=True)
+    order, n_list, plan, _ = offers.totals_by_store(cfg, of, only_missing=True)
     if order:
         rows.append(f"Total {'do que falta comprar' if n_list < len(items) else 'da lista'} em cada loja física (os itens com preço nela, de {n_list}; com a quantidade; o clube só onde é sócia):")
         rows += [f'- {info[r]["nome"]}: {t["itens"]} {"item" if t["itens"] == 1 else "itens"}, {money.br_price(t["total"])}' + (f', {money.br_price(t["economia"])} a menos que a média' if t["economia"] > 0.005 else "")
@@ -60,6 +60,7 @@ def chat_context(screen, cfg=None, of=None):
         if len(order) > 10:
             left = len(order) - 10
             rows.append(f"E mais {left} {'loja' if left == 1 else 'lojas'}, com o total no Roteiro.")
+        rows += store_tools.plan_rows(plan, info)
     raws = {text.norm(config.name_of_item(i)): i for i in cfg.get("lista") or [] if config.name_of_item(i)}
     ready = {x["id"]: str(x["nome"]) for x in cfg.get("listas") or [] if isinstance(x, dict) and x.get("id") and x.get("nome")} \
         if (cfg.get("opcoes") or {}).get("listas") is True else None
@@ -77,6 +78,7 @@ def chat_context(screen, cfg=None, of=None):
     if items:
         rows.append(f"\nLista de compras ({len(items)} itens):")
         book = cheapest.Prices(cfg, of)
+        choices = shopping_account.choices_txt(book)
         for i in items[:MAX_CHAT_ITEMS]:
             parts = [(f'{i["quantidade"]} × ' if i["quantidade"] > 1 else "") + i["produto"]]
             if ready:
@@ -93,6 +95,8 @@ def chat_context(screen, cfg=None, of=None):
                     parts.append(f"a loja vende de outro jeito: o preço é {measure}")
             elif not site_age.new_sites_txt(i):
                 parts.append(tastes.no_price_txt(i))
+            if choices.get(text.norm(i["produto"])):
+                parts.append(choices[text.norm(i["produto"])])
             if site_age.new_sites_txt(i):
                 parts.append(site_age.new_sites_txt(i))
             if free_of_charge.get(text.norm(i["produto"])):

@@ -8,6 +8,7 @@ from matching import loose
 from search import results
 from services import offers, tastes
 import settings
+import state
 
 
 class Prices:
@@ -39,8 +40,10 @@ class Prices:
         if not since:
             return ent
         seen_items = ent.get("vistos") or {}
-        prices = {r: v for r, v in (ent.get("precos") or {}).items() if (dates._when((seen_items.get(r) or {}).get("em")) or 0) > since}
-        return dict(ent, precos=prices) if prices else {}
+        now = {r for r, v in seen_items.items() if (dates._when((v or {}).get("em")) or 0) > since}
+        prices = {r: v for r, v in (ent.get("precos") or {}).items() if r in now}
+        sizes = [t for t in self._sizes(ent) if t.get("rede") in now]  # a loja que só tem outro tamanho também foi vista
+        return dict(ent, precos=prices, tamanhos=sizes) if prices or sizes else {}
 
     def _department(self, ent):
         """O setor de um item sem um escolhido: o das lojas de rua em que ele mais aparece, como na tela."""
@@ -49,23 +52,44 @@ class Prices:
         present = [d for d in results.DEPARTMENTS if prices[d] or sizes[d]]
         return max(present, key=lambda d: (prices[d] + sizes[d], prices[d]), default=None)
 
+    def department(self, product):
+        """O setor do item: o que a pessoa escolheu ou o das lojas que o têm; None sem nenhum."""
+        key = text.norm(product)
+        return self.departments.get(key) or self._department(self._raw(key))
+
+    def similar_of(self, product):
+        """Os similares do item: os da última busca ou, sem nenhum, os guardados de uma busca de antes que não seja de antes de o item entrar na lista."""
+        found, department, since = self.entry(product).get("similares") or [], self.department(product), self.since.get(text.norm(product))
+        if found:
+            return found
+        saved = (data_files.read_json(state.SIMILAR_FILE, {}) or {}).get(text.norm(product)) or {}
+        if since and str(saved.get("em") or "") <= dates.house_day(since):
+            return []
+        return [s for s in saved.get("itens") or [] if isinstance(s, dict) and (not department or self._cat(s.get("rede")) in (department, "online"))]
+
     def entry(self, product, usual=False):
         """O item como a tela compara (o itemOf): só com as lojas do setor dele e as online e, sem nenhuma do setor no tamanho de sempre, no tamanho mais
         comum entre elas. usual: nunca em outro tamanho, para quem compara com o preço de antes ou com o máximo do remédio."""
         key = text.norm(product)
         ent = self._raw(key)
-        department = self.departments.get(key) or self._department(ent)
+        department = self.department(product)
         if not department:
             return ent
+        ent = dict(ent, similares=[s for s in ent.get("similares") or [] if isinstance(s, dict) and self._cat(s.get("rede")) in (department, "online")])
         prices = {r: v for r, v in (ent.get("precos") or {}).items() if self._cat(r) in (department, "online")}
         sizes = [t for t in self._sizes(ent) if self._cat(t.get("rede")) in (department, "online") and money.qty_ok(t.get("quantidade"))]
         account = Counter(float(t["quantidade"]) for t in sizes if self._cat(t["rede"]) == department)
         if usual or not ent.get("base") or not account or any(self._cat(r) == department for r in prices):
-            return dict(ent, precos=prices)
-        other = min(account, key=lambda q: (-account[q], q))
-        prices = {t["rede"]: {k: t.get(k) for k in ("preco", "frete", "prazo_dias") if k == "preco" or "frete" in t}
-                  for t in sizes if not t.get("site_novo") and money.same_size(float(t["quantidade"]), other)}
-        return dict(ent, precos=prices, base=dict(ent["base"], quantidade=other))
+            return dict(ent, precos=prices, tamanhos=sizes)
+        other, was = min(account, key=lambda q: (-account[q], q)), ent["base"].get("quantidade")
+        rest = [dict(v if isinstance(v, dict) else {"preco": v}, rede=r, quantidade=was) for r, v in prices.items()]  # os do tamanho de antes (online)
+        prices = {}
+        for t in sizes:
+            if t.get("site_novo") or not money.same_size(float(t["quantidade"]), other):
+                rest.append(t)
+            else:
+                prices[t["rede"]] = {k: t.get(k) for k in ("preco", "frete", "prazo_dias") if k == "preco" or "frete" in t} | ({} if "frete" in t else {"obs": t.get("embalagem") or ""})
+        return dict(ent, precos=prices, tamanhos=rest, base=dict(ent["base"], quantidade=other))
 
     def base(self, product):
         """(quantidade, unidade): o tamanho que está sendo comparado; None sem ele."""

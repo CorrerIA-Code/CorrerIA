@@ -172,13 +172,29 @@ def _medicine_prices(cfg, of):
     return out
 
 
-def _cheapest_generic(base, x, name, ceiling, similar, offer_list, brand_list):
+def _store_price(cfg, info, is_tracking):
+    """(loja, preço) -> o preço de uma loja pelo nome, com o desconto fixo que a casa tem nela; None na loja que a casa não acompanha."""
+    by_name = {}
+    for network, store in info.items():
+        by_name.setdefault(text.norm(store["nome"]), []).append(network)
+
+    def price_at(store, price):
+        networks = by_name.get(text.norm(store)) or []
+        tracked = next((r for r in networks if is_tracking(r)), None)
+        if networks and not tracked:
+            return None
+        return money.store_value(cfg, tracked, price, name=store) if tracked else money.number(price)
+    return price_at
+
+
+def _cheapest_generic(base, x, name, ceiling, similar, offer_list, brand_list, price_at):
     """O genérico mais barato que o app já achou nas farmácias (nos similares do item, nas ofertas e na busca das marcas), se sai menos que o
     teto, o preço do item; None sem nenhum."""
-    findings = [(money.number(s.get("preco")), s.get("nome"), s.get("loja")) for s in similar] + [(money.number(o.get("preco_oferta")), o["produto"], o["_loja"]) for o in offer_list]
+    findings = [(s.get("preco"), s.get("nome"), s.get("loja")) for s in similar] + [(o.get("preco_oferta"), o["produto"], o["_loja"]) for o in offer_list]
     for k in dict.fromkeys((text.norm(name), text.norm(x["busca"]))):
-        findings += [(money.number(l.get("preco")), l.get("nome"), l.get("loja")) for l in (brand_list.get(k) or {}).get("linhas") or [] if isinstance(l, dict)]
-    for price, product, store in sorted((a for a in findings if a[0] and a[1] and a[2]), key=lambda a: a[0]):
+        findings += [(l.get("preco"), l.get("nome"), l.get("loja")) for l in (brand_list.get(k) or {}).get("linhas") or [] if isinstance(l, dict)]
+    findings = [(price_at(store, price), product, store) for price, product, store in findings if product and store and money.number(price)]
+    for price, product, store in sorted((a for a in findings if a[0]), key=lambda a: a[0]):
         if ceiling and price >= ceiling - 0.005:
             break
         if base.is_generic(str(product)[:200], x["alvo"]):
@@ -199,7 +215,8 @@ def generics(items, cfg=None, of=None):
         return dict(out, buscando=False, aviso="")
     of = of if of is not None else tastes.without_disliked(data_files.read_json(settings.OFFERS, {}) or {}, cfg)
     out["uf"] = home_state_code(cfg)
-    price_values, info = _medicine_prices(cfg, of), export.followed_networks(cfg, of)[0]
+    price_values, (info, is_tracking) = _medicine_prices(cfg, of), export.followed_networks(cfg, of)
+    price_at = _store_price(cfg, info, is_tracking)
     farm = [o for o in offers._live_offers(cfg, of)[0] if o.get("_cat") in ("farmacias", "online")]
     week = (datetime.now(timezone.utc) - timedelta(days=7)).isoformat()
     brand_list = {k: v for k, v in brands._stored_brands().items() if isinstance(v, dict) and str(v.get("em") or "") > week}
@@ -225,7 +242,7 @@ def generics(items, cfg=None, of=None):
                 continue
             mine_list = price_values.get(text.norm(name)) or {}
             above = [r for r, (v, _) in mine_list.items() if x["maximo"] and x["nome_diz"] and v > x["maximo"] + 0.005]
-            cheap = _cheapest_generic(base, x, name, min((v for v, _ in mine_list.values()), default=0), yeses.get(text.norm(name)) or [], farm, brand_list) if n else None
+            cheap = _cheapest_generic(base, x, name, min((v for v, _ in mine_list.values()), default=0), yeses.get(text.norm(name)) or [], farm, brand_list, price_at) if n else None
             out["itens"][name] = {"genericos": n, "receita": x["receita"], "maximo": x["maximo"], "quantos": "" if x["nome_diz"] else x["quantos"], "acima": above,
                                   "acima_nomes": sorted({mine_list[r][1] for r in above}), "conferir": bool(above) and not x["lab"], "mais_barato": cheap, "busca": x["busca"],
                                   **({"tabela_velha": dates.br_date(out["tabela"])} if out["velha"] else {})}

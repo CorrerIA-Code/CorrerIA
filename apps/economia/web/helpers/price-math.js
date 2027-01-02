@@ -63,7 +63,7 @@ function autoDepartment(uncooked){
   arr(uncooked && uncooked.tamanhos).forEach(function(t){ total(t.rede, 0); });
   return Object.keys(DEPARTMENTS).filter(function(c){ return account[c]; }).sort(function(a, b){ return (account[b] - account[a]) || (base[b] - base[a]); })[0] || '';
 }
-export function departmentOf(product){ return chosenDepartment(product) || autoDepartment(rawItem(product)); }
+export function departmentOf(product){ return onceDrawn('setor', product, function(p){ return chosenDepartment(p) || autoDepartment(rawItem(p)); }); }
 export function catOf(id){ return (G[id] || {}).cat || ''; }
 export function inSector(s){ return function(id){ var c = catOf(id); return !s || c === s || c === 'online'; }; }
 // O item que entrou na lista (novo ou de volta do Histórico) só mostra o preço visto depois disso: um preço de antes daria a falsa ideia de que é o
@@ -76,9 +76,10 @@ function sinceOf(product){
 function rawItem(product){
   var k = norm(product), uncooked = arr(D.lista).filter(function(i){ return norm(i.produto) === k; })[0], d = sinceOf(product);
   if (!uncooked || !d) return uncooked;
-  var seenItems = uncooked.vistos || {}, priceValues = {};
-  Object.keys(uncooked.precos || {}).forEach(function(id){ if (seenItems[id] && Date.parse(seenItems[id].em) > d) priceValues[id] = uncooked.precos[id]; });
-  return Object.keys(priceValues).length ? Object.assign({}, uncooked, {precos:priceValues}) : null;
+  var seenItems = uncooked.vistos || {}, priceValues = {}, now = function(id){ return !!seenItems[id] && Date.parse(seenItems[id].em) > d; };
+  Object.keys(uncooked.precos || {}).forEach(function(id){ if (now(id)) priceValues[id] = uncooked.precos[id]; });
+  var sizes = arr(uncooked.tamanhos).filter(function(t){ return now(t.rede); });  // a loja que só tem outro tamanho também foi vista
+  return Object.keys(priceValues).length || sizes.length ? Object.assign({}, uncooked, {precos:priceValues, tamanhos:sizes}) : null;
 }
 // O odiado que era o único preço do item (o so_odiado do servidor), numa busca de depois de ele entrar na lista
 export function onlyHated(product){
@@ -87,7 +88,8 @@ export function onlyHated(product){
   var seenItems = raw.vistos || {};
   return !d || Object.keys(seenItems).some(function(id){ return Date.parse(seenItems[id].em) > d; }) ? raw.so_odiado : '';
 }
-export function itemOf(product){
+export function itemOf(product){ return onceDrawn('item', product, buildsItem); }
+function buildsItem(product){
   var uncooked = rawItem(product), s = departmentOf(product);
   if (!uncooked || !s) return uncooked;
   var ok = inSector(s), dele = function(id){ return catOf(id) === s; };
@@ -151,7 +153,21 @@ export function watchedAt(product, id){
 }
 export function watchedHtml(product, id, before){ var d = watchedAt(product, id); return d ? html`${before || ''}<small class="i-watched">${d}</small>` : ''; }
 // n: quantas unidades. Com mais de uma, o frete de cada loja online se divide, e a mais barata pode ser outra
-export function pricesOf(product, n){
+/* Enquanto fn desenha, a conta de cada item é feita uma vez só: a lista, os grupos, o Roteiro e o cupom perguntam a mesma */
+var DRAWN = null;
+export function oneDraw(fn){
+  if (DRAWN) return fn();
+  DRAWN = new Map();
+  try { return fn(); } finally { DRAWN = null; }
+}
+function onceDrawn(what, product, fn){
+  if (!DRAWN) return fn(product);
+  var k = what + '|' + product;
+  if (!DRAWN.has(k)) DRAWN.set(k, fn(product));
+  return DRAWN.get(k);
+}
+export function pricesOf(product, n){ return onceDrawn('p' + (n || 1), product, function(p){ return countsPrices(p, n); }).slice(); }
+function countsPrices(product, n){
   var item = itemOf(product);
   if (!item || !item.precos) return [];
   // O preço à parte (sem tamanho, ou fora do comum: um kit) não entra; o parecido (a busca solta) vem depois dos achados pelo nome e nunca é o mais
@@ -352,7 +368,9 @@ export function choiceOf(it, p){  // a escolha guardada, com o preço da última
   var e = it.escolha; if (!e || !G[e.rede] || !isTracking(e.rede)) return null;
   if (e.sim){  // um similar da mesma seção da loja ("sobrecoxa" no lugar da "coxinha da asa")
     var s = similarTo(it).filter(function(z){ return isYes(it, z); })[0];
-    return s ? {y:{id:s.rede, v:Number(s.preco), preco:Number(s.preco), frete:0, online:false, obs:s.nome, link:s.fonte || '', novo:s.site_novo}, emb:s.nome, total:Number(s.preco), q:Number(s.quantidade), sim:true} : null;
+    if (!s) return null;
+    var v = withDiscount(s.rede, Number(s.preco)), d = discountOf(s.rede);
+    return {y:{id:s.rede, v:v, preco:v, frete:0, online:catOf(s.rede) === 'online', obs:s.nome, link:s.fonte || '', novo:s.site_novo, desc:d ? d.pct : undefined}, emb:s.nome, total:v, q:Number(s.quantidade), sim:true};
   }
   if (!e.q){  // A escolha da pessoa vale também num site novo, com a etiqueta
     var y = p.concat(partOf(it.produto).filter(function(z){ return z.novo && !z.tam; })).filter(function(z){ return z.id === e.rede; })[0];

@@ -7,7 +7,7 @@ import { $, arr, brl } from "../core/boot.js";
 import { G, state, ui } from "../core/state.js";
 import { saveUI } from "../core/theme.js";
 import { todayISO, norm } from "../helpers/format.js";
-import { inSector, departmentOf, watchedAt } from "../helpers/price-math.js";
+import { inSector, departmentOf, watchedAt, pricesOf } from "../helpers/price-math.js";
 import { attrs, draw, html, live, chunks, repeat } from "../shared/lit.js";
 import { freeChip, freeOf } from "./benefits.js";
 import { onCellphone } from "./chat.js";
@@ -26,12 +26,22 @@ export function loosePurchases(ids){
     return html`<div class="stop"><div class="stop-h"><b>${c.nome}</b><span class="sub num">${n}${n === 1 ? ' item marcado' : ' itens marcados'}</span></div><div class="row-form cart-row">${purchaseButton(c.loja)}</div></div>`;
   }));
 }
+// o item que o Roteiro não pôs aqui (a escolha da pessoa é outra loja) pode ter preço nesta
+function priceHere(x, id){
+  var n = qtyOf(x.it), y = pricesOf(x.it.produto, n).filter(function(z){ return z.id === id; })[0], other = x.es && x.es.y.id !== id ? G[x.es.y.id] : null;
+  return {k:norm(x.it.produto), n:x.it.produto, q:n, v:y ? y.v : 0, c:!!(y && y.clube), d:y && other ? 'Sua escolha é no ' + other.nome : ''};
+}
+// os itens da compra nesta loja: os do Roteiro e, depois deles, os que ele não pôs em nenhuma
+export function purchaseItems(id){
+  var fromHere = arr(ITINERARY && ITINERARY.pl.lojas[id]).map(function(z){ return {k:norm(z.x.it.produto), n:z.x.it.produto, q:z.x.n, v:z.y.v, c:!!z.y.clube, d:stoppedHint(z, id), s:watchedAt(z.x.it.produto, id)}; });
+  // e os sem preço aqui, que a loja pode ter: os do tipo dela (um remédio não aparece no mercado)
+  if (fromHere.length) fromHere = fromHere.concat(ITINERARY.pl.fora.concat(ITINERARY.sem).filter(function(x){ return inSector(departmentOf(x.it.produto))(id); }).map(function(x){ return priceHere(x, id); }));
+  return fromHere;
+}
 export function openPurchase(id){
   var l = purchaseList(), key = id + '|' + l, g = startedPurchases()[key] || {itens:[], ok:[], nome:''}, stillMissing = {}, already = {}, now = {}, items = [];
   state.lista.forEach(function(it){ if ((!l || asList(it, l)) && leftToBuy(it, l)) stillMissing[norm(it.produto)] = it; });
-  var fromHere = arr(ITINERARY && ITINERARY.pl.lojas[id]).map(function(z){ return {k:norm(z.x.it.produto), n:z.x.it.produto, q:z.x.n, v:z.y.v, d:stoppedHint(z, id), s:watchedAt(z.x.it.produto, id)}; });
-  // e os sem preço aqui, que a loja pode ter: os do tipo dela (um remédio não aparece no mercado)
-  if (fromHere.length) fromHere = fromHere.concat(ITINERARY.pl.fora.concat(ITINERARY.sem).filter(function(x){ return inSector(departmentOf(x.it.produto))(id); }).map(function(x){ return {k:norm(x.it.produto), n:x.it.produto, q:qtyOf(x.it), v:0, d:''}; }));
+  var fromHere = purchaseItems(id);
   fromHere.forEach(function(x){ now[x.k] = x; });
   g.itens.concat(fromHere).forEach(function(x){ if (stillMissing[x.k] && !already[x.k]){ already[x.k] = 1; items.push(now[x.k] || x); } });
   var c = setPURCHASE({chave:key, loja:id, lista:l, nome:G[id] ? G[id].nome : g.nome, itens:items, ok:g.ok.filter(function(k){ return already[k]; })});
@@ -50,7 +60,7 @@ function purchaseRow(x){
   var f = PURCHASE.fotos[x.k];
   return html`<div class="purchase-line"><button type="button" class="purchase-l" role="checkbox" aria-checked="${live(String(PURCHASE.ok.indexOf(x.k) >= 0))}" data-cp="${x.k}"><span class="sel-brand" aria-hidden="true">${CHECK}</span><span
     class="purchase-t"><b>${x.n}${freeChip(freeOf(x.n))}</b>${x.q > 1 ? html`<small class="num">${x.q}${x.v ? ' × ' + brl.format(x.v) : ' unidades'}</small>` : ''}${x.d ? html`<small class="r-tip">${x.d}</small>` : ''}${x.s ? html`<small class="i-watched">${x.s}</small>` : ''}</span><span
-    class="purchase-v num${x.v ? '' : ' no'}">${x.v ? brl.format(x.v * x.q) : 'sem preço'}</span></button>${
+    class="purchase-v num${x.v ? '' : ' no'}">${x.v ? brl.format(x.v * x.q) : 'sem preço'}${x.v && x.c ? html` <small>clube</small>` : ''}</span></button>${
     f ? html`<button type="button" class="purchase-photo" ${attrs(viewPhoto(f))}><img src="${f.src}" alt="" width="48" height="48" decoding="async" data-foto="${f.id}"></button>` : PURCHASE.hasPhotos ? html`<span class="purchase-photo is-empty" aria-hidden="true">${itemIcon(x.n)}</span>` : ''}</div>`;
 }
 function purchaseClick(e){
@@ -157,7 +167,7 @@ function listText(){
   return [name].concat(groups.map(function(g){
     var total = g.its.reduce(function(s, z){ return s + z.v; }, 0);
     return g.nome + (groups.length > 1 ? ': ' + brl.format(total) + moreShipping(g.its) : '') + '\n' + g.its.map(function(z){
-      var e = z.x.it.escolha, obs = [z.y.clube ? 'clube' : '', z.y.carrinho ? '' : z.noFrete ? 'no mesmo frete' : z.y.frete ? 'com frete' : '', watchedAt(z.x.it.produto, z.y.id), z.x.auto ? z.y.obs : e && e.sim && e.rede === z.y.id ? 'similar: ' + e.obs : ''].filter(Boolean).join(', ');
+      var e = z.x.it.escolha, obs = [z.y.clube ? 'clube' : '', z.y.carrinho ? '' : z.noFrete ? 'no mesmo frete' : z.y.frete ? 'com frete' : '', watchedAt(z.x.it.produto, z.y.id), !z.x.es ? '' : e.sim ? 'similar: ' + e.obs : e.q ? z.x.es.emb : ''].filter(Boolean).join(', ');
       return item(z.x) + ': ' + brl.format(z.v) + moreShipping([z]) + (obs ? ' (' + obs + ')' : '');
     }).join('\n');
   }), without.length ? [(pl.fora.length ? 'Sem preço nestas lojas' : 'Sem preço') + '\n' + without.map(item).join('\n')] : [], ['Total: ' + brl.format(pl.total) + moreShipping(pl.online)]).join('\n\n').replace(/\u00a0/g, ' ');

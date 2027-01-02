@@ -413,6 +413,20 @@ class InList(RouteList):
         S.store_brands(LOS, {"item": LOS, "em": "2026-01-01T00:00:00+00:00", "linhas": [{"chave": "x", "nome": gen, "preco": 11.9, "loja": "Farmácia Lua"}]})
         self.assertIsNone(S.generics([(coza, "", "")])["itens"][coza]["mais_barato"], "o de mais de uma semana, não")
 
+    def test_o_generico_so_das_lojas_da_casa_e_com_o_desconto(self):
+        """A farmácia desligada não é indicada, e o desconto fixo da loja entra na conta do genérico como na do remédio."""
+        S, coza, gen = self.S, "Cozalume 50 mg 30 comprimidos", "Losartana Potássica 50mg Genérico Lume 30 comprimidos"
+        self.lowers()
+
+        def found(**more):
+            self.turns_on([{"produto": coza}], **{"descontos": {}, "lojas": {}, **more})
+            self.price_values({coza: {"farm-sol": 12.0}}, similar=[{"rede": "farm-lua", "nome": gen, "preco": 13.0, "quantidade": 30, "unidade": "un"}])
+            return S.generics([(coza, "", "")])["itens"][coza]["mais_barato"]
+
+        self.assertIsNone(found(), "R$ 13,00 não é mais barato que R$ 12,00")
+        self.assertEqual(found(descontos={"farm-lua": {"pct": 20}}), {"nome": gen, "preco": 10.4, "loja": "Farmácia Lua"})
+        self.assertIsNone(found(descontos={"farm-lua": {"pct": 20}}, lojas={"ignorar": ["farm-lua"]}))
+
     def test_o_icms_que_a_pessoa_escolheu(self):
         S, coza, gen = self.S, "Cozalume 50 mg 30 comprimidos", "Losartana 50 mg Lume 30 comprimidos"
         self.turns_on([{"produto": coza}])

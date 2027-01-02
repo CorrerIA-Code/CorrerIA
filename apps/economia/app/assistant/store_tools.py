@@ -98,9 +98,24 @@ def _tool_coupons(a, cfg, of):
         for k in offers.coupons_that_fit(coupons, MAX_COUPONS)] + ([f"E mais {left}, na tela Ofertas do EconomIA."] if left > 0 else []))
 
 
+def plan_rows(plan, info):
+    """O Roteiro como a tela recomenda: em cada parada, os itens com a quantidade e quanto dão; a loja escolhida pela pessoa vem dita."""
+    def item(taken):
+        return (f'{taken["n"]} × ' if taken["n"] > 1 else "") + taken["produto"]
+
+    stops = [*plan["lojas"], *dict.fromkeys(x["loja"]["rede"] for x in plan["linhas"] if x["loja"]["online"])]
+    rows = [f'Roteiro recomendado: {money.br_price(plan["total"])}' + (f' em {len(plan["lojas"])} {"parada" if len(plan["lojas"]) == 1 else "paradas"}' if plan["lojas"] else "") + "."]
+    for at, r in enumerate(stops, 1):
+        here = [x for x in plan["linhas"] if x["loja"]["rede"] == r]
+        rows.append(f'{at}. {info[r]["nome"]}{" (online)" if here[0]["loja"]["online"] else ""}, {money.br_price(sum(x["valor"] for x in here))}: ' + "; ".join(
+            f'{item(x["item"])} {money.br_price(x["valor"])}' + (" (a escolha da casa" + (f', {x["loja"]["obs"]}' if x["loja"].get("obs") else "") + ")" if x["item"]["escolha"] else "") for x in here) + ".")
+    left = [item(t) for t in plan["fora"] + plan["sem_preco"]]
+    return rows + ([f'Sem preço neste Roteiro: {"; ".join(left)}.'] if left else [])
+
+
 def _tool_itinerary(a, cfg, of):
     """O Roteiro: as lojas acompanhadas e o total da lista em cada uma (a conta da melhor loja). Só o que falta comprar, como na tela."""
-    order, n, info = offers.totals_by_store(cfg, of, only_missing=True)
+    order, n, plan, info = offers.totals_by_store(cfg, of, only_missing=True)
     _, is_tracking = export.followed_networks(cfg, of)
     stores = [r for r in info if is_tracking(r)]
     if not stores:
@@ -112,6 +127,7 @@ def _tool_itinerary(a, cfg, of):
         rows.append("A lista de compras está vazia." if not all_items else "Tudo comprado." if not n else
                       "Nenhum item da lista tem preço nas lojas físicas. Para buscar os preços, use economia_buscar_agora.")
         return "\n".join(rows)
+    rows += plan_rows(plan, info)
     discounts = [f'{info[r]["nome"]} {str(money.discount_pct(cfg, r, info[r]["nome"])).replace(".", ",").removesuffix(",0")}%' for r in info if is_tracking(r) and money.discount_pct(cfg, r, info[r]["nome"])]
     rows.append(f"Total {'do que falta comprar' if n < all_items else 'da lista'} em cada loja física (de {n} {'item' if n == 1 else 'itens'}"
                   + (f"; {all_items - n} já {'comprado' if all_items - n == 1 else 'comprados'} fora da conta" if n < all_items else "")

@@ -5,6 +5,7 @@ import threading
 
 from data import config, files as data_files
 from helpers import dates, money, text_economia as text
+from services import item_record
 from services.number_options import history_since
 import settings
 from assistant import schema
@@ -215,5 +216,5 @@ def _bought_price(a, item):
             raise schema.ToolError("preco_cada: o preço de uma unidade, um número maior que zero.")
     if total and each:
         return total, each, n
-    n = n or config.item_qty(item)
+    n = n or item_record.usual_take(item)[0]
     return total or (max(0.01, round(each * n, 2)) if each else None), each or (max(0.01, round(total / n, 2)) if total else None), n

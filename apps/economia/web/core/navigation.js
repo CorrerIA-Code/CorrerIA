@@ -1,4 +1,5 @@
 /* Abrir uma tela, o Voltar e o histórico do navegador. */
+import { oneDraw } from "../helpers/price-math.js";
 import { BASE, errorMsg, read, toast } from "../api/server.js";
 import { USAGE, loadsUsage } from "../components/ai-usage.js";
 import { closeDueDates } from "../components/custom-field.js";
@@ -234,7 +235,7 @@ dragScreens({pode:function(){ return state && !window.matchMedia('(min-width: 10
     v.animate([{opacity:0, transform:'translateX(' + (d > 0 ? 40 : -40) + 'px)'}, {opacity:1, transform:'none'}], {duration:280, easing:'cubic-bezier(0.2, 0.8, 0.2, 1)'});
 }});
 
-export function everything(){ homeColor(); renderScreenOffers(); renderList(); renderStores(); renderAccounts(); renderProfile(); renderSide(); renderHist(); renderRestock(); }
+export function everything(){ oneDraw(function(){ homeColor(); renderScreenOffers(); renderList(); renderStores(); renderAccounts(); renderProfile(); renderSide(); renderHist(); renderRestock(); }); }
 // A cor do app vale para a casa toda, como nos outros apps: fica no config.json (cor, cor_dia). O aparelho guarda uma cópia (ui.cor, ui.corDia) só
 // para o script do <head> pintar sem piscar. Na primeira vez, a casa adota a deste aparelho. só a cor vai para o servidor (api/cor), sem mexer no
 // resto da configuração; fora do add-on, fica no exemplo

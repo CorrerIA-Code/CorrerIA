@@ -35,14 +35,16 @@ def note_taken(item, day, count=1, size=1):
 
 
 def usual_take(item):
-    """(quantos, quantas vezes o tamanho) da compra de agora: a quantidade do item e o tamanho que a pessoa escolheu para ele."""
+    """(quantos, quantas vezes o tamanho) da compra de agora: a quantidade do item ou, com uma embalagem ou um similar escolhidos, um dele, como na conta
+    da compra (o shopping_account)."""
     chosen = item.get("escolha") if isinstance(item, dict) else None
     size = 1
     if isinstance(chosen, dict) and not chosen.get("sim"):
         picked, usual = chosen.get("q"), chosen.get("q_base")
         if all(isinstance(v, (int, float)) and not isinstance(v, bool) and v > 0 for v in (picked, usual)):
             size = picked / usual
-    return config.item_qty(item), size
+    picked_one = isinstance(chosen, dict) and bool(chosen.get("q") or chosen.get("sim"))
+    return 1 if picked_one else config.item_qty(item), size
 
 
 def half_up(value):

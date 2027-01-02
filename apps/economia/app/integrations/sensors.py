@@ -25,12 +25,12 @@ _sensors_lock = threading.Lock()
 
 
 def list_states(cfg=None, of=None):
-    """{entidade: corpo} dos dois sensores da lista. A melhor loja é a loja física acompanhada que tem preço de mais itens da lista e, entre
+    """{entidade: corpo} dos dois sensores da lista. A melhor loja é, entre as do Roteiro, a que tem preço de mais itens da lista e, entre
     elas, a de menor total; a economia é contra a média das lojas em cada item. A oferta liga com uma oferta das lojas acompanhadas que é
     um item da lista (ofertas_da_lista)."""
     cfg = config.load_config() if cfg is None else cfg
     of = tastes.without_disliked((data_files.read_json(settings.OFFERS, {}) or {}) if of is None else of, cfg)
-    order, n_items, info = offers.totals_by_store(cfg, of)
+    order, n_items, _, info = offers.totals_by_store(cfg, of)
     items = [(config.name_of_item(it), config.item_qty(it)) for it in cfg.get("lista") or [] if config.name_of_item(it)]
     attrs = {"friendly_name": "EconomIA: melhor loja", "icon": "mdi:store-check-outline", "atualizado": of.get("gerado_em")}
     if order:

@@ -111,7 +111,7 @@ export function renderSide(){
     html`<div class="side-items" id="side-items" data-results>${to.map(function(x){
       var p = pricesOf(x.it.produto, qtyOf(x.it)), k = norm(x.it.produto);  // O preço que a lista mostra (a sua escolha, o tamanho que compensa ou o mais barato)
       return html`<button type="button" class="side-item" data-resultado data-lado-item="${k}" data-bt="${foldTxt(x.it.produto)}" title="${x.it.produto}"><span class="sl-name">${x.it.produto}</span>${
-        p.length ? html`<span class="sl-num">${brl.format(summaryPrice(x, p).v)}</span>` : ''}</button>`;
+        summaryPrice(x, p) ? html`<span class="sl-num">${brl.format(summaryPrice(x, p).v)}</span>` : ''}</button>`;
     })}</div><p class="search-nothing side-nothing" id="side-nothing" hidden>${to.length ? NOTHING_FOUND : 'A lista está vazia.'}</p>`);
   draw(doMerge(h, html`<apps-do-site></apps-do-site><p class="side-foot">EconomIA${VERSION ? ' ' + VERSION : ''}${MODE !== 'addon' ? ' · exemplo' : ''}</p>`), el);
   applySideSearch(); renderAccount();

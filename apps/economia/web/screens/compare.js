@@ -34,14 +34,14 @@ export function similarBlock(x, p){
   if (!allItems.length && !state.opcoes.lojas_diretas) return html`<p class="i-sub yes-empty">Os similares vêm da busca direta nas lojas, desligada em Mais › Configurações › Opções.</p>`;
   if (!allItems.length) return html`<p class="i-sub yes-empty">${itSearching(x.it.produto) ? 'Buscando similares…' : 'Nenhum similar na última busca. Eles vêm da mesma seção das lojas com busca no próprio site.'}</p>`;
   var ref = best && b ? best.v / Number(b.quantidade) : null;
-  var pu = function(s){ return Number(s.preco) / Number(s.quantidade); };
+  var pu = function(s){ return withDiscount(s.rede, Number(s.preco)) / Number(s.quantidade); };
   var identical = function(s){ return !b || s.unidade === b.unidade; };
   var account = function(s){ return !!ref && identical(s) && !s.site_novo && pu(s) < ref * 0.98; };
   var ss = allItems.toSorted(function(a, c){ return !!a.site_novo - !!c.site_novo || (Number(identical(c)) - Number(identical(a))) || pu(a) - pu(c); });
   var nAccount = ss.filter(account).length;
   var unit = unitName(ss[0]);
   var lis = chunks(firstOf(k, ss, 6).map(function(s){
-    var q = Number(s.quantidade), pr = Number(s.preco), bu = {unidade:s.unidade}, cls = [isYes(x.it, s) ? 'chosen' : '', account(s) ? 'account' : ''].join(' ').trim();
+    var q = Number(s.quantidade), pr = withDiscount(s.rede, Number(s.preco)), bu = {unidade:s.unidade}, cls = [isYes(x.it, s) ? 'chosen' : '', account(s) ? 'account' : ''].join(' ').trim();
     // Embaixo de cada um, pôr na lista como item novo ou trocar o item por ele. O similar que já entrou na lista (como outro item, não
     // este) diz Tirar da lista
     var npS = YES_NAME[norm(s.nome)], iS = npS ? itemFromList(npS) : -1, naL = iS >= 0 && iS !== x.i;
@@ -239,7 +239,7 @@ export function bestSize(it, r, p){
   // O que a dica leva: o tamanho escolhido, onde, quanto sai e por quanto de cada medida
   var hintOf = function(x, more){
     echo = nextEcho(x);
-    hint = Object.assign({prox:nextTip(x), id:x.o.id, link:x.o.link, txt:howTxt(x, b) + ' por ' + brl.format(x.total), como:howTxt(x, b), total:x.total, online:x.o.online, frete:x.o.frete,
+    hint = Object.assign({prox:nextTip(x), id:x.o.id, packs:x.n, q:x.o.q, obs:x.o.obs || x.o.emb, link:x.o.link, txt:howTxt(x, b) + ' por ' + brl.format(x.total), como:howTxt(x, b), total:x.total, online:x.o.online, frete:x.o.frete,
       porBase:Math.round(x.total / (x.Q / q0) * 100) / 100, base:measurementTxt(q0, b), porUn:Math.round(x.total / x.Q * 100) / 100, un:unitName(b), q0:q0, b:b, Q:x.Q}, more);
     main = !afternoon(x);
     row = howTxt(x, b) + ' por ' + brl.format(x.total) + ' (' + whereText(x.o) + ') · ' + perUnit(x.total, x.Q, b);

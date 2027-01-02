@@ -18,7 +18,7 @@ import { ALLERG, asksAllergy } from "./settings-extras.js";
 export var FOODS = [['leite', 'Leite'], ['lactose', 'Lactose'], ['gluten', 'Glúten'], ['ovo', 'Ovo'], ['amendoim', 'Amendoim'], ['castanhas', 'Castanhas'], ['soja', 'Soja'], ['peixe', 'Peixe'], ['mar', 'Frutos do mar'],
   ['gergelim', 'Gergelim'], ['vegetariano', 'Carne'], ['acucar', 'Açúcar'], ['sal', 'Sal'], ['gordura', 'Gordura']];
 export var HOUSE = 'A casa toda';
-function nameOf(id){ return (FOODS.filter(function(f){ return f[0] === id; })[0] || ['', id])[1]; }
+function foodName(id){ return (FOODS.filter(function(f){ return f[0] === id; })[0] || ['', id])[1]; }
 function lower(t){ return t.charAt(0).toLowerCase() + t.slice(1); }
 /* As pessoas limpas; sem o `comida`, as Restrições de antes viram a linha da casa toda. A mesma leitura do own_people do servidor */
 export function readPeople(c){
@@ -34,7 +34,7 @@ export function readPeople(c){
   }).filter(function(p){ return p.nao_pode.length || p.evita.length || p.outras.length; });
 }
 export function summaryOf(p){
-  var cannot = p.nao_pode.map(function(k){ return lower(nameOf(k)); }).concat(p.outras), soft = p.evita.map(function(k){ return lower(nameOf(k)); });
+  var cannot = p.nao_pode.map(function(k){ return lower(foodName(k)); }).concat(p.outras), soft = p.evita.map(function(k){ return lower(foodName(k)); });
   return [cannot.length ? 'Não pode ' + joinWithAnd(cannot) : '', soft.length ? 'evita ' + joinWithAnd(soft) : ''].filter(Boolean).join('; ') + '.';
 }
 // a casa toda é o que some das Ofertas; as Restrições de antes acompanham, para quem ainda as lê

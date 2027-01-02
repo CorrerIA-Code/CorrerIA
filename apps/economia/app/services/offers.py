@@ -3,11 +3,11 @@ import threading
 
 from services import farmacia_popular
 from ai import meaning
-from data import config, export
+from data import export
 from helpers import dates, money, text_economia as text
 from matching import match, size, vocabulary
 from search import compare
-from services import cheapest, popular_pharmacy, restock, shopping_list
+from services import cheapest, popular_pharmacy, shopping_account, shopping_list
 from stores import direct as stores_direct, site_age
 from assistant import schema
 from shared.text_sizes import NAME
@@ -23,25 +23,10 @@ def watched_before(ent, generated=None):
 
 
 def totals_by_store(cfg, of, only_missing=False):
-    """A conta da melhor loja (a do sensor e do Roteiro): [(rede, {itens, total, economia})], para cada loja física acompanhada, quantos
-    itens da lista têm preço nela, quanto dá (com a quantidade; o clube só onde a pessoa é sócia) e a economia contra a média. Da que tem
-    mais itens e, entre elas, a de menor total. O preço à parte e o Parecido não contam, como na tela (cheapest.right_ones). only_missing: só o que falta
-    comprar, como no Roteiro; o sensor segue com a lista toda."""
+    """A conta da melhor loja (a do sensor e do Roteiro), com as lojas: o by_store do shopping_account. only_missing: só o que falta comprar, como no
+    Roteiro; o sensor segue com a lista toda."""
     book = cheapest.Prices(cfg, of)
-    items = [(config.name_of_item(it), config.item_qty(it)) for it in cfg.get("lista") or [] if config.name_of_item(it)]
-    if only_missing:
-        missing = restock.left_to_buy(cfg)
-        items = [x for x in items if text.norm(x[0]) in missing]
-    by_store = {}
-    for prod, q in items:
-        rows = [r for r in cheapest.right_ones(book.ranked(prod, q)) if not r["online"]]
-        media = sum(r["total"] for r in rows) / len(rows) if rows else 0
-        for r in rows:
-            t = by_store.setdefault(r["rede"], {"itens": 0, "total": 0.0, "economia": 0.0})
-            t["itens"] += 1
-            t["total"] = round(t["total"] + r["total"], 2)
-            t["economia"] += media - r["total"]
-    return sorted(by_store.items(), key=lambda kv: (-kv[1]["itens"], kv[1]["total"], text.norm(book.info[kv[0]]["nome"]))), len(items), book.info
+    return *shopping_account.by_store(book, only_missing), book.info
 
 
 def list_offers(cfg, of):
