@@ -589,6 +589,24 @@ describe("Store: list and app prefs", () => {
     assert.deepEqual([store.noteFor("todo.casa", "Varrer"), store.dueFor("todo.casa", "Varrer")], ["A sala também", "2026-11-20"]);
   });
 
+  it("o prazo guardado no app sai com a tarefa apagada, e isso vai para o disco", (t) => {
+    const { store, onDisk } = newStore(t);
+    store.setDue("todo.alexa", "Varrer", "2026-11-20");
+    store.setDue("todo.alexa", "Lavar", "2026-11-21");
+    const open = (uid, summary) => ({ uid, summary, status: "needs_action" });
+    t.mock.timers.tick(1000);
+    assert.deepEqual(store.followDues("todo.alexa", [open("b", "Lavar")], [open("a", "Varrer"), open("b", "Lavar")]), { sairam: 1, voltaram: 0 });
+    t.mock.timers.tick(1000);
+    assert.deepEqual(onDisk().dues, { "todo.alexa": { lavar: "2026-11-21" } });
+  });
+
+  it("restaurar um arquivo sem os ids do registro não esquece qual lista é qual", (t) => {
+    const { store } = newStore(t);
+    store.setIds({ r1: "todo.casa" });
+    store.replaceAll({ prefs: {}, points: { "todo.casa": { varrer: 5 } } }, "antes-de-restaurar");
+    assert.deepEqual([store.data.ids, store.points], [{ r1: "todo.casa" }, { "todo.casa": { varrer: 5 } }]);
+  });
+
   it("a lista que trocou de id se junta ao que a nova já tinha, que vale mais, em qualquer ordem", (t) => {
     const { store } = newStore(t);
     const [there, here] = [{ lixo: 10, louca: 5 }, { louca: 8, varrer: 3 }];
