@@ -249,6 +249,11 @@ CORRERIA_TOOLS = [
      "entrada": schema._obj({"item": {"type": "string", "description": "O item, com o nome como está na Reposição (de economia_reposicao)."},
                       "dias": {"type": "integer", "minimum": -365, "maximum": 365, "description": "Quantos dias a mais (positivo) ou a menos (negativo)."}},
                      ["item", "dias"])},
+    {"nome": "viagem", "titulo": "A casa viajou", "grava": True, "apaga": False,
+     "descricao": "A casa vai ficar vazia: de de até ate, a Reposição e o ritmo das compras param de contar, e o Para repor espera a volta. voltamos true: voltaram antes, ou não vão mais. "
+                  "Os Dias fora do CronologIA já fazem isso sozinhos.",
+     "entrada": schema._obj({"de": {"type": "string", "description": "O dia da saída, AAAA-MM-DD (padrão: hoje)."}, "ate": {"type": "string", "description": "O dia da volta, AAAA-MM-DD."},
+                             "voltamos": {"type": "boolean"}})},
     {"nome": "reposto", "titulo": "Reposto", "grava": True, "apaga": False,
      "descricao": "O Já tenho: há em casa um item da Reposição. Com por_mais_dias, ele dura mais esses dias e só volta a ser lembrado no dia "
                   "(uma semana, 7; um mês, 30); sem isso, está cheio, e a contagem recomeça de hoje. Para pôr na lista de compras, use economia_por_na_lista.",
@@ -311,7 +316,7 @@ CORRERIA_TOOLS = [
                   "Mais › Lojas; ou diz o que a casa não compra nela (nao_compro) e a ordem dos corredores dela (corredores). O nome é o de economia_lojas.",
      "entrada": schema._obj({"loja": {"type": "string", "description": "O nome da loja ou parte dele."}, "categoria": schema.STORE_CAT, "acompanhar": {"type": "boolean"},
                       "nao_compro": {"type": "array", "maxItems": 20, "items": {"type": "string"}, "description": "O que a casa não compra nesta loja: carne, hortifrúti, padaria, remédio ou um produto. Toma o lugar da lista de antes; vazia, tudo vale ali."},
-                      "corredores": {"type": "array", "maxItems": 20, "items": {"type": "string", "enum": list(aisles.NAMES.values())},
+                      "corredores": {"type": "array", "maxItems": 20, "items": {"type": "string", "enum": list(aisles.AISLE_NAMES.values())},
                                      "description": "A ordem dos corredores nesta loja, do primeiro ao último; os que faltarem vão para o fim. Vazia, a ordem de sempre."}}, ["loja"])},
     {"nome": "buscar_agora", "titulo": "Buscar preços agora", "grava": True, "apaga": False,
      "descricao": "Começa a busca de ofertas e de preços da lista, como o Buscar da tela; leva alguns minutos e roda sozinha. Com "

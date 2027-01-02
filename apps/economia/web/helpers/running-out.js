@@ -1,6 +1,7 @@
 /* O que está acabando: uma conta só para todas as telas. A Reposição, o InventarIA e, sem nada escrito neles, o ritmo das compras. A mesma do services/running_out.py. */
 import { pace, takenOn } from "./pace.js";
 import { consOf, postponedTo, repFromName, restockSince, restockUpcoming } from "./restock-days.js";
+import { awayNow } from "./away.js";
 import { lookAhead } from "./next-trip.js";
 import { arr } from "../core/boot.js";
 import { bagDays } from "./dog-food.js";
@@ -30,4 +31,4 @@ export function isEnding(end, days){
 }
 // quantos dias faltam (negativo: já acabou); null sem saber
 export function daysLeft(it, r){ var end = itemEnd(it, r); return end ? daysUntil(end.quando) : null; }
-export function isRunningOut(it, r){ return isEnding(itemEnd(it, r)); }
+export function isRunningOut(it, r){ return !awayNow() && isEnding(itemEnd(it, r)); }

@@ -10,7 +10,7 @@ from data import config
 from helpers import dates
 from integrations import home_assistant, inventory, sensors
 from search import on_its_own
-from services import fuel, generics, list_sync, notices, restock, restock_rhythm
+from services import away, fuel, generics, list_sync, notices, restock, restock_rhythm
 import settings
 from shared.late_call import after
 from stores import benefits, home_mark, routine, site_age
@@ -40,6 +40,7 @@ TASKS = (
     Task("sensor do uso da IA", _usage_of_the_day),
     Task("combustível na hora", after(fuel, "fuel_right_away")),
     Task("de que casa são os dados guardados", after(home_mark, "mark_what_is_kept")),
+    Task("os Dias fora do CronologIA", after(away, "follow_cronologia")),
     Task("o que entra na lista na hora de repor", after(restock_rhythm, "due_on_the_spot")),
     Task("encontrar lojas", after(routine, "stores_on_the_spot")),
     Task("preços em dia", after(on_its_own, "prices_on_the_spot")),

@@ -8,7 +8,7 @@ from search import queue
 from services import shopping_list
 import settings
 
-EVERY = 3
+PRICE_DAYS = 3
 NIGHT = (180, 360)  # das 3h às 6h, em minutos: cada casa na sua hora, para os sites não receberem todas de uma vez
 MINUTE = random.randrange(*NIGHT)  # noqa: S311  (não é segredo)
 TRIED = {"dia": ""}
@@ -18,12 +18,12 @@ def every(cfg):
     """De quantos em quantos dias; 0 é Nunca. O que não diz nada é o de início."""
     v = (cfg or {}).get("busca_cada")
     if v is None or isinstance(v, bool):
-        return EVERY
+        return PRICE_DAYS
     try:
         v = int(v)
     except (TypeError, ValueError):
-        return EVERY
-    return v if 0 <= v <= money.EVERY_LIMIT else EVERY
+        return PRICE_DAYS
+    return v if 0 <= v <= money.EVERY_LIMIT else PRICE_DAYS
 
 
 def is_time(cfg, last, now_=None):

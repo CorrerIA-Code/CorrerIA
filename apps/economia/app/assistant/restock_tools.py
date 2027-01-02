@@ -6,7 +6,7 @@ from datetime import datetime, timedelta
 from assistant import common
 from data import config, export
 from helpers import dates, money, text_economia as text
-from services import next_trip, popular_pharmacy, restock, restock_rhythm, running_out
+from services import away, days_away, next_trip, popular_pharmacy, restock, restock_rhythm, running_out
 from assistant import schema
 
 NOW_MAX = 40  # as linhas do agora: cada quadro do CorrerIA mostra só um tipo, e poucas esconderiam as dele
@@ -51,6 +51,21 @@ def _now_detail(i):
     if mb:
         parts.append(f'{money.qty_price(mb)}{" ao todo" if mb.get("total") else ""} · {mb["loja"]}{" · parecido" if mb.get("parecido") else ""}{dates.watched_txt(mb, " · ")}')
     return " · ".join(parts)
+
+
+def _tool_away(a, cfg, _of):
+    """O Vamos viajar da Reposição."""
+    if a.get("voltamos") is True:
+        was = next((p for p in days_away.periods(cfg) if p["ate"] > dates.today_br() and not p.get("origem")), None)
+        if was is None:
+            return "A Reposição não estava esperando nenhuma volta.", None
+        away.put(cfg, None, None)
+        return "A Reposição voltou a contar.", common._redoes("viagem", {"voltamos": True}, "Reposição")
+    start, end = str(a.get("de") or dates.today_br()), str(a.get("ate") or "")
+    if not away.valid(start, end):
+        raise schema.ToolError("ate: o dia da volta, AAAA-MM-DD, depois da saída (de) e em até um ano.")
+    away.put(cfg, start, end)
+    return f"De {dates.br_date(start)} a {dates.br_date(end)}, a Reposição espera a volta.", common._redoes("viagem", {"de": start, "ate": end}, "Reposição")
 
 
 def _restock_status(r, today, na=(), window=None):

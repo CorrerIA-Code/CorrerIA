@@ -7,11 +7,11 @@ from helpers import text_economia as text
 from matching import same_item, store_parts
 
 _TABLE = json.loads(Path(__file__).with_name("aisles.json").read_text(encoding="utf-8"))
-NAMES = {a["id"]: a["nome"] for a in _TABLE["corredores"]}
+AISLE_NAMES = {a["id"]: a["nome"] for a in _TABLE["corredores"]}
 _WORDS = {same_item.singular(w): a["id"] for a in _TABLE["corredores"] for w in a["palavras"].split()}
 _PHRASES = {" ".join(map(same_item.singular, phrase.split())): where for phrase, where in _TABLE["frases"].items()}
 OTHERS = "outros"  # no fim, o que a tabela não conhece
-IDS = (*NAMES, OTHERS)
+IDS = (*AISLE_NAMES, OTHERS)
 
 
 def aisle_of(name):
@@ -28,8 +28,8 @@ def order(cfg, network=""):
     """A ordem dos corredores nesta loja: a dela, a que a casa pôs para todas ou a de sempre. O corredor novo vai antes dos Outros."""
     stores = cfg.get("lojas") if isinstance(cfg.get("lojas"), dict) else {}
     kept = stores.get("corredores") if isinstance(stores.get("corredores"), dict) else {}
-    said = [a for a in kept.get(network) or kept.get("") or [] if a in NAMES]
-    return list(dict.fromkeys([*said, *NAMES, OTHERS]))
+    said = [a for a in kept.get(network) or kept.get("") or [] if a in AISLE_NAMES]
+    return list(dict.fromkeys([*said, *AISLE_NAMES, OTHERS]))
 
 
 def in_order(items, name_of, cfg, network=""):

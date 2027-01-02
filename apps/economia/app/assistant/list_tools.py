@@ -56,7 +56,7 @@ def _tool_list(a, cfg, of):
         parts = []
         if by_aisle and aisles.aisle_of(i["produto"]) != aisle:
             aisle = aisles.aisle_of(i["produto"])
-            rows.append(f"{aisles.NAMES.get(aisle, 'Outros')}:")
+            rows.append(f"{aisles.AISLE_NAMES.get(aisle, 'Outros')}:")
         if ready is not None:
             uncooked = raws.get(text.norm(i["produto"]))
             at = [ready[x] for x in (uncooked.get("listas") or []) if x in ready] if isinstance(uncooked, dict) else []

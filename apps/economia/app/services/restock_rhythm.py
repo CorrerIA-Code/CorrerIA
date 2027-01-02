@@ -4,7 +4,7 @@ from datetime import datetime
 from data import config
 from helpers import dates, text_economia as text
 from integrations import purchases
-from services import item_record, restock
+from services import days_away, item_record, restock
 import settings
 import state
 
@@ -54,6 +54,8 @@ def put_due(cfg, today=None):
     """Põe na lista o que venceu e a casa marcou para entrar sozinho, uma vez por vencimento: quem tira da lista não o vê voltar no minuto seguinte. O comprado
     de uma lista pronta volta a faltar. Devolve os nomes."""
     today, entered = today or dates.today_br(), []
+    if days_away.away_now(cfg, today):
+        return entered
     for entry in restock.restock_items(cfg):
         due = restock.restock_next(entry)
         if due > today or entry.get("entrou") == due or not enters_alone(cfg, entry):

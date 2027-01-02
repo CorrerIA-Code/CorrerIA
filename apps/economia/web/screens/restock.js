@@ -1,4 +1,5 @@
 /* A reposição. */
+import { renderAway } from "./away.js";
 import { lookAhead } from "../helpers/next-trip.js";
 import { restockUpcoming, RESTOCK_KEPT, restockSources, consOf, postponedTo, repFromName } from "../helpers/restock-days.js";
 import { listsOfKey, purchaseList } from "./route-prep.js";
@@ -145,7 +146,7 @@ export function openLater(){
 $('option-rep-enters').addEventListener('change', function(){ state.repor.entra = this.checked; save(this.checked ? 'O que vence entra na lista sozinho' : 'Nada entra na lista sozinho'); });
 export function renderRestock(){
   if (!state || !$('restock-items')) return;
-  renderRestockList();
+  renderRestockList(); renderAway();
   // escolher de outro app: só com alguma chave ligada e algo para escolher
   var f = restockSources(), has = {}, groups = '';
   state.reposicao.forEach(function(r){ if (!RESTOCK_EDIT || r.id !== RESTOCK_EDIT) has[norm(r.nome)] = true; });

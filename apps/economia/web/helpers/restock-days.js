@@ -1,4 +1,5 @@
 /* Quando um item da Reposição volta, e qual consumível do InventarIA é ele. */
+import { pushed } from "./away.js";
 import { closestName } from "./same-item.js";
 import { norm, utc, todayISO } from "./format.js";
 import { arr } from "../core/boot.js";
@@ -31,7 +32,11 @@ export function postponedTo(r){ return /^\d{4}-\d{2}-\d{2}$/.test(String(r.adiad
 // de: contando deste dia, no lugar do desde do item. Quem levou 3 no lugar de 1 espera 3 vezes o intervalo (o times_of do servidor)
 export function restockUpcoming(r, src){
   if (!src && postponedTo(r)) return r.adiado;
-  var a = (src || restockSince(r)).split('-').map(Number), every = r.cada * (r.vezes || 1), d;
+  var since = src || restockSince(r);
+  return pushed(since, countedEnd(r, since));
+}
+function countedEnd(r, since){
+  var a = since.split('-').map(Number), every = r.cada * (r.vezes || 1), d;
   if (r.unidade === 'mes' && every === Math.floor(every)){  // o mesmo dia do mês (ou o último dele: 31 de janeiro + 1 mês = 28 de fevereiro)
     d = new Date(Date.UTC(a[0], a[1] - 1 + every, 1));
     d.setUTCDate(Math.min(a[2], new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate()));

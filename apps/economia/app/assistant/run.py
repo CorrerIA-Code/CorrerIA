@@ -20,7 +20,7 @@ TOOL_IMPL = {"cep": store_tools._tool_cep, "carrinho": price_tools._tool_cart, "
              "escolher_marca": after(price_tools, "_tool_brands"), "avaliar_produto": after(price_tools, "_tool_rate"), "historico_precos": price_tools._tool_price_history, "preco_bom": price_tools._tool_good_price, "combustivel": fuel_tools._tool_fuel, "abastecimentos": fuel_tools._tool_refuels, "abasteci": fuel_tools._tool_refuel,
              "apagar_abastecimento": fuel_tools._tool_delete_refuel, "ofertas": price_tools._tool_offers, "promocoes": price_tools._tool_promotions, "cupons": store_tools._tool_coupons,
              "por_na_lista": list_tools._tool_put_asking, "por_acabando": list_tools._tool_put_running_low, "tirar_da_lista": list_tools._tool_remove, "comprei": list_tools._tool_i_bought,
-             "reposicao": restock_tools._tool_restocking, "repor": restock_tools._tool_restock, "repor_dias": restock_tools._tool_restock_days, "reposto": restock_tools._tool_restocked,
+             "reposicao": restock_tools._tool_restocking, "viagem": restock_tools._tool_away, "repor": restock_tools._tool_restock, "repor_dias": restock_tools._tool_restock_days, "reposto": restock_tools._tool_restocked,
              "compras": purchase_tools._tool_purchases, "corrigir_compra": purchase_tools._tool_fix, "apagar_compra": purchase_tools._tool_delete,
              "repetir_compra": purchase_tools._tool_repeat,
              "mudar_item": list_tools._tool_change, "nova_lista": list_tools._tool_new_list, "guardar_cupom": store_tools._tool_store_coupon,

@@ -5,7 +5,7 @@ from datetime import datetime, timedelta
 from data import config
 from helpers import dates, text_economia as text
 from integrations import inventory, purchases
-from services import item_wait, medicine_names, next_trip, running_out, shopping_list
+from services import days_away, item_wait, medicine_names, next_trip, running_out, shopping_list
 
 
 SHOWS = {"casa": lambda cfg: inventory._integration_of("inventario") is not None,
@@ -30,6 +30,7 @@ RESTOCK_ARG = {"dias": "dia", "dia": "dia", "semanas": "semana", "semana": "sema
 
 def restock_items(cfg):
     """Os itens da Reposição que valem (como o normaliza da página): nome, cada (1 a 365), unidade e desde."""
+    days_away.remember_away(cfg)
     out = []
     for r in cfg.get("reposicao") or []:
         if not isinstance(r, dict) or not str(r.get("nome") or "").strip() or not dates.data_ok(str(r.get("desde") or "")):
@@ -88,7 +89,12 @@ def restock_next(r, since=None):
     mesmo dia, ou o último do mês)."""
     if since is None and postponed(r):
         return r["adiado"]
-    d = datetime.strptime(since or restock_since(r), "%Y-%m-%d").date()
+    since = since or restock_since(r)
+    return days_away.pushed(since, _counted(r, since))
+
+
+def _counted(r, since):
+    d = datetime.strptime(since, "%Y-%m-%d").date()
     every = r["cada"] * times_of(r)
     if r["unidade"] != "mes" or every != int(every):  # um mês e meio não tem dia no calendário: 45 dias
         return (d + timedelta(days=int(every * UNIT_DAYS[r["unidade"]] + 0.5))).isoformat()

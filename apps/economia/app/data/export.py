@@ -11,7 +11,7 @@ from xml.sax.saxutils import escape as xml_esc
 from ai import search_prompts
 from data import backup, config, files as data_files, versions
 from helpers import dates, money, text_economia as text
-from services import cheapest, generics, item_fields, item_record, item_wait, tastes
+from services import cheapest, days_away, generics, item_fields, item_record, item_wait, tastes
 import settings
 import state
 from stores import names, region
@@ -148,6 +148,7 @@ def list_data(cfg=None, of=None):
     book = cheapest.house_prices(cfg, of)
     cfg, of = book.cfg, book.of
     loved = tastes.list_loved(cfg, of)  # O amado de cada item (o nome, o porquê e o preço dele)
+    days_away.remember_away(cfg)
     items, waits = [], item_wait.all_waiting(cfg)
     for it in cfg.get("lista") or []:
         prod = it.get("produto") if isinstance(it, dict) else str(it)

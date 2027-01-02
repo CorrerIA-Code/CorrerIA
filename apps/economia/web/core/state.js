@@ -166,6 +166,11 @@ function priceFields(i){
       .map(function(t){ return {rede:String(t.rede), n:t.n, preco:Number(t.preco), em:String(t.em || '')}; }))};
 }
 // {loja: o que a casa não compra nela}
+// os dias fora: {de, ate, origem?}, na ordem
+function awayOf(l){
+  var day = /^\d{4}-\d{2}-\d{2}$/;
+  return arr(l).filter(function(p){ return p && day.test(p.de) && day.test(p.ate) && p.de < p.ate; }).map(function(p){ return p.origem ? {de:p.de, ate:p.ate, origem:String(p.origem)} : {de:p.de, ate:p.ate}; }).sort(function(a, b){ return a.de.localeCompare(b.de); }).slice(-12);
+}
 function notHereOf(o){
   var out = {};
   Object.keys(o && typeof o === 'object' ? o : {}).forEach(function(id){ var l = arr(o[id]).map(function(t){ return cuts(String(t || '').trim(), NAME); }).filter(Boolean); if (l.length) out[id] = l; });
@@ -270,7 +275,7 @@ export function normalizes(c){
       if (x.origem === 'inventario' && /^[A-Za-z0-9_-]{1,64}$/.test(String(x.foto || ''))) r.foto = String(x.foto);  // O id do consumível
       return r;
     }),
-    repor: {entra:(c.repor || {}).entra === true, cronologia:(c.repor || {}).cronologia === true, inventario:(c.repor || {}).inventario === true, memoria:(c.repor || {}).memoria === true, sair:(c.repor || {}).sair === true,
+    repor: {fora:awayOf((c.repor || {}).fora), entra:(c.repor || {}).entra === true, cronologia:(c.repor || {}).cronologia === true, inventario:(c.repor || {}).inventario === true, memoria:(c.repor || {}).memoria === true, sair:(c.repor || {}).sair === true,
       limite:(c.repor || {}).limite === true, limite_cat:String((c.repor || {}).limite_cat || '').slice(0, NAME),
       casa:(c.repor || {}).casa === true, sem_casa:(c.repor || {}).sem_casa === true, sem_generico:(c.repor || {}).sem_generico === true, alergia:(c.repor || {}).alergia === true, sem_alergia:(c.repor || {}).sem_alergia === true, generico:(c.repor || {}).generico === true, fotos:(c.repor || {}).fotos === true,
       icms:/^\d{1,2}(\.\d)?$/.test(String((c.repor || {}).icms || '')) ? String(c.repor.icms) : undefined},  // o do remédio, no lugar do da tabela

@@ -135,7 +135,7 @@ class Tools(Scenario):
     def test_o_catalogo(self):
         S = self.S
         names = [f["nome"] for f in S.CORRERIA_TOOLS]
-        self.assertEqual(names, ["lista", "indicadores", "cotas", "agora", "preco", "qual_compensa", "trocas", "trocar", "na_epoca", "escolher_marca", "avaliar_produto", "historico_precos", "preco_bom", "cep", "combustivel", "abastecimentos", "abasteci", "apagar_abastecimento", "carrinho", "ofertas", "promocoes", "roteiro", "cupons", "por_na_lista", "por_acabando", "tirar_da_lista", "compras", "corrigir_compra", "apagar_compra", "repetir_compra", "comprei", "reposicao", "repor", "repor_dias", "reposto", "ler_arquivo",
+        self.assertEqual(names, ["lista", "indicadores", "cotas", "agora", "preco", "qual_compensa", "trocas", "trocar", "na_epoca", "escolher_marca", "avaliar_produto", "historico_precos", "preco_bom", "cep", "combustivel", "abastecimentos", "abasteci", "apagar_abastecimento", "carrinho", "ofertas", "promocoes", "roteiro", "cupons", "por_na_lista", "por_acabando", "tirar_da_lista", "compras", "corrigir_compra", "apagar_compra", "repetir_compra", "comprei", "reposicao", "repor", "repor_dias", "viagem", "reposto", "ler_arquivo",
                                  "mudar_item", "nova_lista", "guardar_cupom", "lojas", "mudar_loja", "buscar_agora", "como_usar",
                                  "opcoes", "mudar_opcoes", "esconder_oferta", "nunca_mostrar", "nao_pode_comer", "clube", "desconto_loja", "escolher_loja", "apagar_cupom",
                                  "tirar_da_reposicao", "editar_lista", "fazer_backup", "reclame_aqui", "site_da_loja"])
@@ -144,7 +144,7 @@ class Tools(Scenario):
             self.assertRegex(f["nome"], r"^[a-z0-9_]{1,40}$")
             self.assertEqual(f["entrada"]["type"], "object")
             self.assertEqual(set(f) - {"anexo"}, {"nome", "titulo", "descricao", "entrada", "grava", "apaga"})  # A que recebe a foto leva `anexo`
-        self.assertEqual([f["nome"] for f in S.CORRERIA_TOOLS if f["grava"]], ["trocar", "abasteci", "apagar_abastecimento", "por_na_lista", "por_acabando", "tirar_da_lista", "corrigir_compra", "apagar_compra", "repetir_compra", "comprei", "repor", "repor_dias", "reposto", "mudar_item", "nova_lista", "guardar_cupom", "mudar_loja", "buscar_agora",
+        self.assertEqual([f["nome"] for f in S.CORRERIA_TOOLS if f["grava"]], ["trocar", "abasteci", "apagar_abastecimento", "por_na_lista", "por_acabando", "tirar_da_lista", "corrigir_compra", "apagar_compra", "repetir_compra", "comprei", "repor", "repor_dias", "viagem", "reposto", "mudar_item", "nova_lista", "guardar_cupom", "mudar_loja", "buscar_agora",
                                                                                  "mudar_opcoes", "esconder_oferta", "nunca_mostrar", "nao_pode_comer", "clube", "desconto_loja", "escolher_loja", "apagar_cupom",
                                                                                  "tirar_da_reposicao", "editar_lista", "fazer_backup"])
         self.assertIn("economia_lista", S.CORRERIA_INSTRUCTIONS)
@@ -1301,7 +1301,7 @@ class ToolsViaAPI(Server):
         st, c = self.asks("GET", "/api/combustivel")
         self.assertEqual((st, c["cidade"], c["produtos"], c["buscando"]), (200, "Exemplópolis", [], False))
         # 40, com o economia_preco_bom (o Esse preço está bom? vai pela IA de pesquisar: com o Usar IA, sem depender do Gemini do CorrerIA)
-        self.assertEqual(len(d["ferramentas"]), 55)  # Com as quatro das compras feitas e a nova_lista; Com os abastecimentos; Com a nao_pode_comer; Sem a editar_lista, que precisa de uma lista pronta; Com a como_usar; Com a por_acabando; Com a promocoes; Com o carrinho; Com a repor_dias; Com a cep; Com a escolher_marca; Com a avaliar_produto; Com a indicadores; com a cotas
+        self.assertEqual(len(d["ferramentas"]), 56)  # Com a viagem; com as quatro das compras feitas e a nova_lista; Com os abastecimentos; Com a nao_pode_comer; Sem a editar_lista, que precisa de uma lista pronta; Com a como_usar; Com a por_acabando; Com a promocoes; Com o carrinho; Com a repor_dias; Com a cep; Com a escolher_marca; Com a avaliar_produto; Com a indicadores; com a cotas
         self.assertIn("economia_lista", d["instrucoes"])
         st, d = self.tool_def("POST", {"nome": "por_na_lista", "argumentos": {"produto": "Pão de forma"}, "pessoa": {"id": "p1", "nome": "Ana"}, "cliente": "Claude"})
         self.assertEqual((st, d), (200, {"texto": "Pus Pão de forma na lista. O preço vem na próxima busca do EconomIA."}))

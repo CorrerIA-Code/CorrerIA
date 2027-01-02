@@ -57,17 +57,17 @@ def _tool_stores(a, cfg, of):
 
 def _aisles_of(a, cfg, network, label):
     """A Ordem dos corredores de uma loja; vazia, ela volta à de sempre."""
-    ids = {text.norm(n): i for i, n in aisles.NAMES.items()}
+    ids = {text.norm(n): i for i, n in aisles.AISLE_NAMES.items()}
     said = [ids.get(text.norm(n)) for n in a["corredores"] if str(n or "").strip()] if isinstance(a["corredores"], list) else [None]
     if None in said:
-        raise schema.ToolError("corredores: uma lista com " + ", ".join(aisles.NAMES.values()) + ".")
+        raise schema.ToolError("corredores: uma lista com " + ", ".join(aisles.AISLE_NAMES.values()) + ".")
     stores = cfg.setdefault("lojas", {})
     kept = stores["corredores"] = {k: v for k, v in (stores.get("corredores") or {}).items() if k != network}
     if said:
         kept[network] = list(dict.fromkeys(said))
-    order = [aisles.NAMES[i] for i in aisles.order(cfg, network) if i != aisles.OTHERS]
+    order = [aisles.AISLE_NAMES[i] for i in aisles.order(cfg, network) if i != aisles.OTHERS]
     return f"{label}, os corredores nesta ordem: {', '.join(order)}." if said else f"{label}: a ordem dos corredores de sempre.", \
-        common._redoes("mudar_loja", {"loja": a["loja"], **({"categoria": a["categoria"]} if a.get("categoria") else {}), "corredores": [aisles.NAMES[i] for i in said]}, label)
+        common._redoes("mudar_loja", {"loja": a["loja"], **({"categoria": a["categoria"]} if a.get("categoria") else {}), "corredores": [aisles.AISLE_NAMES[i] for i in said]}, label)
 
 
 def _tool_change_store(a, cfg, of):

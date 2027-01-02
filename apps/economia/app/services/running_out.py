@@ -5,7 +5,7 @@ from datetime import datetime, timedelta
 from data import config
 from helpers import dates, text_economia as text
 from integrations import inventory, purchases
-from services import dog_food, item_record, next_trip, restock
+from services import days_away, dog_food, item_record, next_trip, restock
 
 
 def consumables_read(cfg):
@@ -43,6 +43,7 @@ def _of_consumable(consumable):
 
 def item_end(cfg, item, entries=None, consumables=None):
     """Quando acaba um item da lista: {"quando", "desde", "de"}, ou None sem saber. desde: de quando conta."""
+    days_away.remember_away(cfg)
     name = config.name_of_item(item)
     entry = purchases._restock_from_name(cfg, restock.restock_items(cfg) if entries is None else entries, name)
     if entry and restock.postponed(entry):
@@ -70,8 +71,10 @@ def is_ending(end, today, window=None):
 
 def running_out(cfg, consumables=None, today=None):
     """Tudo o que está acabando, o mais atrasado primeiro e cada coisa uma vez: [{"nome", "quando", "de", "rep"?}]. Vem a Reposição, o InventarIA e, do
-    ritmo, os itens da lista."""
+    ritmo, os itens da lista. Com a casa fora, nada: espera a volta."""
     today = today or dates.today_br()
+    if days_away.away_now(cfg, today):
+        return []
     consumables = consumables_read(cfg) if consumables is None else consumables
     entries, window = restock.restock_items(cfg), next_trip.window(cfg, today)
     turn = [(r["nome"], end) for r in entries if is_ending(end := of_restock(r), today, window)]

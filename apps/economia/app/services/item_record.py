@@ -3,6 +3,7 @@ from datetime import datetime, timedelta
 
 from data import config
 from helpers import dates, text_economia as text
+from services import days_away
 
 # O que o item leva para o histórico e traz de volta, além do nome e das compras. O `levou` diz quantos vieram em cada compra
 KEPT_FIELDS = ("prateleira", "ean", "foto", "similares", "setor", "qtd", "escolha", "levou", "quanto", "recado", "recusados", "desconto", "faixas", "trocas_nao", "congela", "estragou")
@@ -53,11 +54,10 @@ def half_up(value):
 
 
 def average_gap(days):
-    """De quantos em quantos dias, em média, são as compras destes dias (AAAA-MM-DD, em ordem e sem repetir); None com menos de dois."""
+    """De quantos em quantos dias, em média, são as compras destes dias, sem contar os dias fora (AAAA-MM-DD, em ordem e sem repetir); None com menos de dois."""
     if len(days) < 2:
         return None
-    first, last = (datetime.strptime(d, "%Y-%m-%d") for d in (days[0], days[-1]))
-    return (last - first).days / (len(days) - 1)
+    return max(len(days) - 1, days_away.lived(days[0], days[-1])) / (len(days) - 1)
 
 
 def pace(item):
@@ -69,7 +69,8 @@ def pace(item):
         return None
     each = gap * (len(days) - 1) / sum(taken(item, d) for d in days[:-1])
     lasts = max(1, half_up(each * taken(item, days[-1])))
-    return {"media": max(1, half_up(gap)), "volta": (datetime.strptime(days[-1], "%Y-%m-%d") + timedelta(days=lasts)).strftime("%Y-%m-%d")}
+    end = (datetime.strptime(days[-1], "%Y-%m-%d") + timedelta(days=lasts)).strftime("%Y-%m-%d")
+    return {"media": max(1, half_up(gap)), "volta": days_away.pushed(days[-1], end)}
 
 
 def merge_taken(target, *others):

@@ -1,4 +1,6 @@
 /* O cartão Para repor do Agora: o que está acabando, pela Reposição e pelo InventarIA, e ainda falta pôr na lista. O que já está nela vira uma linha. */
+import { awayTxt } from "./away.js";
+import { awayNow } from "../helpers/away.js";
 import { lookAheadDay } from "../helpers/next-trip.js";
 import { consOf, restockUpcoming, RESTOCK_KEPT } from "../helpers/restock-days.js";
 import { drawIcon, IC_HOME } from "../components/icons.js";
@@ -31,6 +33,7 @@ function inventoryCard(c){
 }
 /* Os itens do cartão, o mais atrasado primeiro: {nome, quando, txt, foto, ficha, rep: o id da Reposição, ou vazio no que só o InventarIA conhece} */
 export function toRestock(){
+  if (awayNow()) return [];
   var turn = restockInNowList(), photos = restockPhotos();
   return turn.map(function(r){ return {nome:r.nome, quando:restockUpcoming(r), txt:restockNowTxt(r), foto:restockPhotoOf(r, photos), ficha:'', rep:r.id}; })
     .concat(invRunningOut(turn).map(function(c){ return {nome:c.nome, quando:c.dura_ate, txt:runsOutTxt(c.dura_ate), foto:c.foto && !RESTOCK_PHOTO_FAILED[c.foto] ? String(c.foto) : '', ficha:inventoryCard(c), rep:''}; }))
@@ -48,14 +51,14 @@ function row(x, onList){
 export function renderToRestock(){
   if (!$('repAgora')) return;
   var all = toRestock(), missing = all.filter(function(x){ return !inSelList(x.nome); }), onList = all.filter(function(x){ return inSelList(x.nome); });
-  $('repAgora').hidden = !all.length;
+  $('repAgora').hidden = !all.length && !awayNow();
   $('restock-now-n').hidden = !missing.length;
   $('restock-now-n').textContent = missing.length + (missing.length > 1 ? ' itens' : ' item');
   draw(chunks(missing.map(function(x){ return row(x, false); })), $('restock-now-list'));
   draw(onList.length ? html`<details class="on-list" ?open=${live(ON_LIST_OPEN)}><summary>${bIc('check')}<span><b>${(missing.length ? '' : onList.length > 1 ? 'Os ' : 'O ') + onList.length + (onList.length > 1 ? ' já estão na lista' : ' já está na lista')}</b><small>${
     joinWithAnd(onList.map(function(x){ return x.nome; }))}.</small></span>${IC_MORE}</summary><ul class="rep-items">${onList.map(function(x){ return row(x, true); })}</ul></details>` : '', $('restock-on-list'));
   $('restock-now-all').hidden = missing.length < 2;
-  $('restock-now-until').hidden = !lookAheadDay(); $('restock-now-until').textContent = lookAheadDay() ? 'Com o que acaba antes da compra de ' + brDate(lookAheadDay()) + '.' : '';
+  $('restock-now-until').hidden = !lookAheadDay() && !awayNow(); $('restock-now-until').textContent = awayNow() ? awayTxt() : lookAheadDay() ? 'Com o que acaba antes da compra de ' + brDate(lookAheadDay()) + '.' : '';
 }
 var HAVE = [['semana', 7, 'Mais uma semana', 'calendar'], ['mes', 30, 'Mais um mês', 'calendar'], ['cheio', 0, 'Está cheio', 'check']];
 /* O Já tenho: por mais quanto tempo? O tempo conta a partir de hoje; Está cheio recomeça o intervalo inteiro */
