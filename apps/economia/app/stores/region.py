@@ -148,7 +148,7 @@ def apply_region(categories, cfg):
         on = {"id": "online", "nome": settings.CATEGORIES["online"]["nome"], "singular": settings.CATEGORIES["online"]["singular"],
               "redes": [], "lojas": [], "cupons": [], "ofertas": [], "contas": []}
         categories.append(on)
-    name_list = {r["id"]: r["nome"] for r in on.get("redes") or [] if isinstance(r, dict) and r.get("id")}
+    name_list = names.names_by_id(on)
     house = known_stores.KnownStores(cfg, "online", on.get("redes") or [])
     for m in region:
         rid = next((k for k, n in name_list.items() if names.same_store(n, m["nome"])), None)

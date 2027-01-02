@@ -9,7 +9,7 @@ from search import flyer_prices, focused, results, silent_stores
 from services import shopping_list
 import settings
 import state
-from stores import find, home_mark, region, sites
+from stores import find, home_mark, names as store_names, region, sites
 
 _blend_lock = threading.Lock()
 _BLENDS_IN_SEARCH = []  # o que foi juntado de fora (o encarte por foto) enquanto a busca rodava: ela junta no fim
@@ -39,7 +39,7 @@ def _what_stays(previous, old, cats, without_ai, names):
     """Do resultado de antes, o que a busca com a IA (que faz a lista toda de novo) não pôde conferir: o preço da loja
     que não respondeu pelo item e os da categoria em que a IA falhou (sem_ia). Devolve (os preços por item, [as categorias só
     com essas lojas, e as ofertas da que não respondeu nada])."""
-    name_of = {r.get("id"): r.get("nome") or "" for c in old.values() for r in c.get("redes") or [] if isinstance(r, dict)}
+    name_of = store_names.names_by_id(*old.values())
     pre_failures, base = {c[:4] + "-" for c in without_ai}, {}
     for prod, ent in _prices_of(previous).items():
         if prod not in names:

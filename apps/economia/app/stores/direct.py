@@ -144,7 +144,7 @@ def site_candidates(cfg):
     for c in (data_files.read_json(settings.OFFERS, {}) or {}).get("categorias") or []:
         if not isinstance(c, dict) or c.get("id") not in ("mercados", "farmacias", "petshops"):
             continue
-        name_list = {r.get("id"): r.get("nome") for r in c.get("redes") or [] if isinstance(r, dict)}
+        name_list = names.names_by_id(c)
         for l in c.get("lojas") or []:
             if not isinstance(l, dict) or not name_list.get(l.get("rede")) or "folheto" in l:
                 continue
@@ -167,7 +167,7 @@ def site_candidates(cfg):
         for o in c.get("ofertas") or []:
             if isinstance(o, dict) and o.get("fonte"):
                 links.setdefault(o.get("rede"), o["fonte"])
-        name_list = {r.get("id"): r.get("nome") for r in c.get("redes") or [] if isinstance(r, dict)}
+        name_list = names.names_by_id(c)
         for l in c.get("lojas") or []:
             rid = l.get("rede") if isinstance(l, dict) else None
             if l.get("regional") and name_list.get(rid) and text.url_ok(links.get(rid)):

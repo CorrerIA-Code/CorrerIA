@@ -10,7 +10,7 @@ from search import answers, focused, queue, results, silent_stores, without_ai
 from services import food_rules, offers, options
 import settings
 import state
-from stores import site_age
+from stores import names, site_age
 import contextlib
 
 
@@ -40,8 +40,7 @@ def find_offer(oid):
             continue
         for o in c.get("ofertas") or []:
             if isinstance(o, dict) and o.get("id") == oid and o.get("produto") and money.number(o.get("preco_oferta")):
-                names = {r.get("id"): r.get("nome") for r in c.get("redes") or [] if isinstance(r, dict)}
-                return c.get("id"), o, names.get(o.get("rede")) or ""
+                return c.get("id"), o, names.names_by_id(c).get(o.get("rede")) or ""
     return None, None, ""
 
 
@@ -221,9 +220,8 @@ def compare_offer(oid):
         result, failed = _ask_sites(cfg_c, cats, search_term)
 
         def prices_for(res):
-            names = {r["id"]: r["nome"] for c, _ in res for r in c.get("redes") or [] if isinstance(r, dict) and r.get("id")}
             ent = results.merge_categories([p for _, p in res]).get(search_term)
-            return compare_prices(ent, names, o, store) if ent else []
+            return compare_prices(ent, names.names_by_id(*(c for c, _ in res)), o, store) if ent else []
 
         price_values, ai_error = prices_for(result), None
         if len(price_values) < 2 and options.is_ai_enabled(cfg):

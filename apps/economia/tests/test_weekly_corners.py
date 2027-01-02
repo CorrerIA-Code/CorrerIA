@@ -157,8 +157,8 @@ class Rules(Base):
     def test_the_two_halves(self):
         """As primeiras páginas com as outras: nada se perde, e a validade é a que se leu primeiro."""
         half = lambda end, n: {"validade": end, "ofertas": [n], "lista": [n]}
-        self.assertEqual(self.W._joined(half("2026-06-25", 1), half("2026-06-30", 2)), {"validade": "2026-06-25", "ofertas": [1, 2], "lista": [1, 2]})
-        self.assertEqual(self.W._joined(half(None, 1), half("2026-06-30", 2))["validade"], "2026-06-30")
+        self.assertEqual(self.W.store_site.joined([half("2026-06-25", 1), half("2026-06-30", 2)]), {"validade": "2026-06-25", "ofertas": [1, 2], "lista": [1, 2]})
+        self.assertEqual(self.W.store_site.joined([half(None, 1), None, half("2026-06-30", 2)])["validade"], "2026-06-30")
 
     def test_is_there_more_to_read(self):
         for kept, want in (({"paginas": 5, "total": 5}, False), ({"paginas": 4, "total": 5}, True), ({"paginas": 12, "total": 20}, False), ({"paginas": 5, "total": 5, "perdidas": [1]}, True)):

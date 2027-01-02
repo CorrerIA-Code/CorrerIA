@@ -286,13 +286,6 @@ def flyer_stores(cfg, cats=None, categories=None, already=None):
     return out
 
 
-def _joined(before, now):
-    """O que se leu das primeiras páginas com o que se leu das outras."""
-    if not before:
-        return now
-    return {"validade": before.get("validade") or now["validade"], "ofertas": [*(before.get("ofertas") or []), *now["ofertas"]], "lista": [*(before.get("lista") or []), *now["lista"]]}
-
-
 def _pages_left(kept, most):
     """Se um folheto guardado ainda tem páginas para ler: a casa subiu o limite, a leitura parou no meio, ou uma página não baixou."""
     read, total = kept.get("paginas") or 0, kept.get("total") or 0
@@ -464,7 +457,7 @@ class FlyerSearch:
                 st["erro"] = str(e)  # as páginas já lidas valem; as outras vão na próxima busca
                 break
             lost = [n for n in lost if n not in part] + [part[i] for i in now_read.pop("perdidas", [])]
-            r, read, got = _joined(r, now_read), max(read, part[-1] + 1), True
+            r, read, got = store_site.joined([r, now_read]), max(read, part[-1] + 1), True
             kept = self.items[f["id"]] = {"loja": store["nome"], "url": f["url"], "de": f.get("de"), "ate": f.get("ate") or r.get("validade"), "capa": _cover_of(imgs),
                                           "paginas": read, "total": len(imgs), "lido_em": dates.now(), "r": r, **({"perdidas": lost} if lost else {})}
             if (kept["ate"] or "9999") < self.today:  # a data só estava na página: o preço dele não vale nem nesta busca

@@ -46,6 +46,11 @@ def is_marketplace(name):
     return any(text.norm(m) in n for m in [*store_list.MARKETPLACES.values(), "magazine luiza"])
 
 
+def names_by_id(*categories):
+    """{o id da loja: o nome dela} das lojas destas categorias, as da última busca ou as de uma que ainda corre."""
+    return {r["id"]: r.get("nome") or "" for c in categories if isinstance(c, dict) for r in c.get("redes") or [] if isinstance(r, dict) and r.get("id")}
+
+
 def mkt_id(name):
     """"Mercado Livre" → "mercadolivre"; "Magazine Luiza" → "magalu"; None se não for um dos marketplaces do app."""
     n = text.norm(name)

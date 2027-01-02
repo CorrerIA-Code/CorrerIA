@@ -1,5 +1,6 @@
 """Ler uma lista, um cupom ou um encarte pela foto."""
 import base64
+import contextlib
 import re
 import threading
 
@@ -13,7 +14,7 @@ from search import merge, results
 from services import allergy, at_home
 import settings
 import state
-from stores import direct as stores_direct
+from stores import direct as stores_direct, names as store_names
 from shared.text_sizes import NAME
 
 # ---------- ler a lista de fotos ou texto ----------
@@ -54,8 +55,7 @@ Se não achar nenhum cupom, responda {{"cupons": []}}."""
 
 def read_coupons(answers):
     of = data_files.read_json(settings.OFFERS, {}) or {}
-    networks = {text.norm(r.get("nome") or ""): r.get("id") for c in of.get("categorias") or [] if isinstance(c, dict)
-             for r in c.get("redes") or [] if isinstance(r, dict) and r.get("id")}
+    networks = {text.norm(name): rid for rid, name in store_names.names_by_id(*(of.get("categorias") or [])).items()}
     coupons, seen_items = [], set()
     for c in (x for raw in answers for x in ((raw.get("cupons") if isinstance(raw, dict) else None) or [])):
         if not isinstance(c, dict) or not text.clipped_text(c.get("beneficio"), NAME):
@@ -141,8 +141,7 @@ def read_list(job, photos, msg_text, kind="lista", origin="mensagem"):
         cfg = config.load_config()
         if kind == "cupons":
             of = data_files.read_json(settings.OFFERS, {}) or {}
-            names = [r.get("nome") for c in of.get("categorias") or [] if isinstance(c, dict)
-                     for r in c.get("redes") or [] if isinstance(r, dict) and r.get("nome")]
+            names = [name for name in store_names.names_by_id(*(of.get("categorias") or [])).values() if name]
             in_parts(job, photos, "", lambda some, _: requests.call_ai_task(usage.task_ai("cupons"), coupon_instructions(len(some), names), usage_info="fotos", files=some, prefix=f"lista-{job}"),
                      lambda answers: {"cupons": read_coupons(answers)})
             settings.log(f"leitura {job}: {len(state.READINGS[job].get('cupons') or [])} cupom(ns)")
@@ -158,18 +157,20 @@ def read_list(job, photos, msg_text, kind="lista", origin="mensagem"):
         state.READINGS[job].update({"status": "erro", "erro": settings.with_reason("A leitura falhou. Tente de novo.", e)})
 
 
-def reading_starts(datum):
+def sent_photos(datum):
+    """[(os bytes, o tipo)] das fotos que a tela mandou (`imagens`); a que não abre ou é grande demais fica de fora."""
     photos = []
     for img in datum.get("imagens") or []:
         m = re.match(r"^data:(image/(?:jpeg|png|webp));base64,(.+)$", str(img), re.S)
-        if not m:
-            continue
-        try:
-            raw = base64.b64decode(m.group(2), validate=False)
-        except ValueError:
-            continue
-        if 0 < len(raw) <= 6 * 1024 * 1024:
-            photos.append((raw, m.group(1)))
+        with contextlib.suppress(ValueError):
+            raw = base64.b64decode(m.group(2), validate=False) if m else b""
+            if 0 < len(raw) <= 6 * 1024 * 1024:
+                photos.append((raw, m.group(1)))
+    return photos
+
+
+def reading_starts(datum):
+    photos = sent_photos(datum)
     kind = "cupons" if datum.get("tipo") == "cupons" else "lista"
     msg_text = "" if kind == "cupons" else str(datum.get("texto") or "").strip()
     if not photos and not msg_text:
@@ -188,7 +189,7 @@ def kind_of_store(name, asked):
     for c in (data_files.read_json(settings.OFFERS, {}) or {}).get("categorias") or []:
         if not isinstance(c, dict) or c.get("id") not in settings.CATEGORIES or c["id"] == "online":
             continue
-        ids = {r.get("id") for r in c.get("redes") or [] if isinstance(r, dict) and text.norm(r.get("nome") or "") == wanted}
+        ids = {rid for rid, known in store_names.names_by_id(c).items() if text.norm(known) == wanted}
         found += [(bool(l.get("endereco") or l.get("distancia_km") is not None), c["id"] == asked, c["id"]) for l in c.get("lojas") or [] if isinstance(l, dict) and l.get("rede") in ids]
     found += [(False, a["categoria"] == asked, a["categoria"]) for a in (config.raw_config().get("lojas") or {}).get("adicionar") or []
               if isinstance(a, dict) and a.get("categoria") in settings.CATEGORIES and a["categoria"] != "online" and text.norm(str(a.get("nome") or "").split(",")[0]) == text.norm(name)]
@@ -209,8 +210,7 @@ def read_flyer_photos(job, photos, store):
                 missing = {"falhou": str(e), "lidas": [i, len(photos)]}
                 break
             state.READINGS[job]["partes"] = [min(i + PHOTOS_A_REQUEST, len(photos)), len(photos)]
-        answers = [r for r in answers if isinstance(r, dict)]
-        r = {"validade": next((r["validade"] for r in answers if r.get("validade")), None), **{k: [x for r in answers for x in r.get(k) or []] for k in ("ofertas", "lista")}}
+        r = store_site.joined(answers)
         until = dates.data_ok(r.get("validade"))
         if until and until < dates.today_br():
             raise settings.SearchError(f"Esse encarte venceu em {dates.br_date(until)}: nenhum preço dele entrou.")
@@ -228,16 +228,7 @@ def read_flyer_photos(job, photos, store):
 
 
 def flyer_starts(datum):
-    photos = []
-    for img in datum.get("imagens") or []:
-        m = re.match(r"^data:(image/(?:jpeg|png|webp));base64,(.+)$", str(img), re.S)
-        if m:
-            try:
-                raw = base64.b64decode(m.group(2), validate=False)
-            except ValueError:
-                continue
-            if 0 < len(raw) <= 6 * 1024 * 1024:
-                photos.append((raw, m.group(1)))
+    photos = sent_photos(datum)
     name = text.clipped_text(datum.get("loja"), NAME)
     cat = datum.get("categoria") if datum.get("categoria") in settings.CATEGORIES and datum.get("categoria") != "online" else "mercados"
     if not photos or not name:

@@ -403,7 +403,7 @@ def probe_store(cfg, cat_id, rid):
     try:
         of = data_files.read_json(settings.OFFERS, {}) or {}
         cat = next((c for c in of.get("categorias") or [] if isinstance(c, dict) and c.get("id") == cat_id), None)
-        name_list = {r.get("id"): r.get("nome") for r in (cat or {}).get("redes") or [] if isinstance(r, dict)}
+        name_list = names.names_by_id(cat)
         l = next((x for x in (cat or {}).get("lojas") or [] if isinstance(x, dict) and x.get("rede") == rid), None)
         mid = rid[4:] if rid.startswith("mkt:") else (names.mkt_id(name_list.get(rid) or "") if cat_id == "online" else None)
         if mid and mid not in store_list.MARKETPLACES:

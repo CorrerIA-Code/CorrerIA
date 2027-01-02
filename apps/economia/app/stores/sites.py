@@ -166,7 +166,7 @@ def mark_sources(categories):
     for c in categories:
         if not isinstance(c, dict):
             continue
-        name_list = {r.get("id"): r.get("nome") for r in c.get("redes") or [] if isinstance(r, dict)}
+        name_list = names.names_by_id(c)
         by_cat = sources.get(c.get("id")) or {}
         if c.get("id") == "online":
             c["fontes_mkt"] = {k[4:]: v for k, v in by_cat.items() if k.startswith("mkt:") and isinstance(v, dict)}

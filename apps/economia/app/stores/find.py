@@ -38,7 +38,7 @@ def apply_map(categories, map_data, cfg, mark_new=False):
             if r.get("nome") and r["nome"] == r["nome"].upper():
                 r["nome"] = names.pretty_name(r["nome"])
                 r["curto"] = r["nome"][:16]
-        name_list = {r["id"]: r["nome"] for r in cat.get("redes") or []}
+        name_list = names.names_by_id(cat)
         if cat.get("lojas"):  # registradas antes pelo mapa, mas de outra categoria (pet shop nas farmácias): saem
             cat["lojas"] = [l for l in cat["lojas"] if not (set(l.get("fontes") or []) <= {"Mapa"}
                                                             and not names.of_category(cat.get("id"), name_list.get(l.get("rede"), "")))]
@@ -200,7 +200,7 @@ def locate_unlocated(cfg, maximum=10):
         for c in of.get("categorias") or []:
             if not isinstance(c, dict) or c.get("id") not in ("mercados", "farmacias", "petshops"):
                 continue
-            name_list = {r.get("id"): r.get("nome") for r in c.get("redes") or [] if isinstance(r, dict)}
+            name_list = names.names_by_id(c)
             for l in c.get("lojas") or []:
                 if not isinstance(l, dict) or l.get("distancia_km") is not None or l.get("lat") is not None or l.get("place_id") or not name_list.get(l.get("rede")):
                     continue
