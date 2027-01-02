@@ -68,7 +68,7 @@ def is_last_quarter(updated, today):
 
 # As tabelas sem página que um robô leia: {tabela: (quando uma pessoa confere de novo, como o título diz, por quê)}. O passo a passo de cada uma fica no by_hand.py
 YEARLY = (is_year_old, "mais de um ano sem conferência", "Nenhum robô lê a fonte dela.")
-BY_HAND = {**dict.fromkeys(("home-limits", "bank-notices", "peak-hours", "service-addresses", "robot-walls", "ai-errors", "parcel-phrases", "suggested-names", "streamings", "video-sites", "calendar-services", "stores", "subscriptions"), YEARLY),
+BY_HAND = {**dict.fromkeys(("home-limits", "bank-notices", "peak-hours", "service-addresses", "robot-walls", "ai-errors", "parcel-phrases", "suggested-names", "streamings", "video-sites", "calendar-services", "stores", "subscriptions", "produce-season", "food-storage", "dog-food"), YEARLY),
            "starting-models": (is_last_quarter, "começou um trimestre", "Os modelos mudam a cada poucos meses, e a nota e o preço de cada um dizem qual indicar."),
            "service-limits": (is_last_quarter, "começou um trimestre", "O robô vigia as páginas do Google e do Telegram. As outras não deixam um robô ler, ou não existem."),
            "service-errors": (is_last_quarter, "começou um trimestre", "O robô vigia as páginas da Microsoft e do Google. A da Meta não deixa um robô ler, e a da Shopee e a do AliExpress só abrem com a conta de afiliado."),

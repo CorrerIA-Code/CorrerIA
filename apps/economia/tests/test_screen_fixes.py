@@ -17,7 +17,7 @@ class Screen(unittest.TestCase):
         names = ["Sabão", "Filtro", "Ração"]
         cfg = {"lista": [{"produto": n} for n in names + ["Sal"]], "repor": {"inventario": True}}
         got = self.says(cfg, """
-            setMODE('addon'); RESTOCK_F = {cronologia:{itens:[]}, inventario:{tem:true, itens:%s.map(function(n){ return {nome:n}; })}};
+            setMODE('addon'); RESTOCK_KEPT.all = {cronologia:{itens:[]}, inventario:{tem:true, itens:%s.map(function(n){ return {nome:n}; })}};
             var seen = []; purchaseToday(state.lista.slice());
             seen.push([RESTOCK_COMP.produto, RESTOCK_NEXT.map(function(x){ return x.produto; })]);
             restockChooseDur(20, 'dia'); seen.push(RESTOCK_COMP.produto);

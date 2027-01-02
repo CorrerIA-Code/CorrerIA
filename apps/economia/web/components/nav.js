@@ -1,4 +1,5 @@
 /* A barra lateral e a de baixo. */
+import { pace } from "../helpers/pace.js";
 import { toBuy } from "../screens/lists.js";
 import { priceTimes } from "../helpers/how-much.js";
 import { sendJson } from "../api/server.js";
@@ -11,7 +12,7 @@ import { D, MORE_SCREENS, MODE, TITLES, state, writeLocal, readLocal, ui } from 
 import { saveUI } from "../core/theme.js";
 import { norm, foldTxt, hasAll } from "../helpers/format.js";
 import { validityError } from "../helpers/offers.js";
-import { pricesOf, pace } from "../helpers/price-math.js";
+import { pricesOf } from "../helpers/price-math.js";
 import { marksClick, htmlBrands, followsBrands } from "../screens/brands.js";
 import { RES_OPEN, groupList, listGroups, renderList, summaryPrice } from "../screens/list.js";
 import { willBuy } from "../screens/restock.js";

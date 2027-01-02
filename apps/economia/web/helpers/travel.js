@@ -1,6 +1,7 @@
 /* Como se vai às compras: até onde dá para ir e quanto pesa. A mesma conta do app/services/travel.py: mudou uma, mude a outra (o tests/test_travel.py
    compara as duas). */
-import { itemOf, chosenTimes } from "./price-math.js";
+import { chosenTimes } from "./pace.js";
+import { itemOf } from "./price-math.js";
 
 // [a chave, o nome, até quantos km, a partir de quantos quilos a entrega ajuda, o travelmode do Maps]
 export var WAYS = [['pe', 'A pé', 1.5, 8, 'walking'], ['bici', 'De bicicleta', 4, 8, 'bicycling'], ['onibus', 'De ônibus', 6, 10, 'transit'], ['carro', 'De carro', 0, 0, 'driving']];
@@ -12,6 +13,7 @@ export function within(distances, way){
   var near = ids.filter(function(id){ return distances[id] <= reach; });
   return near.length ? near : [ids.toSorted(function(a, b){ return distances[a] - distances[b]; })[0]];
 }
+export function reaches(km, way){ var reach = wayOf(way)[2]; return !reach || km <= reach; }
 // os quilos do que se leva deste item (o litro conta como um quilo); 0 no que não diz o tamanho
 export function kilosOf(x){
   var b = (itemOf(x.it.produto) || {}).base || {}, each = TO_KILOS[String(b.unidade || '').toLowerCase()] * Number(b.quantidade);

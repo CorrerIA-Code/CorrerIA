@@ -1,4 +1,5 @@
 /* A tela Agora. */
+import { pace } from "../helpers/pace.js";
 import { priceTimes } from "../helpers/how-much.js";
 import { drawIcon } from "../components/icons.js";
 import { SEARCHED_ONES } from "../core/server-data.js";
@@ -12,7 +13,7 @@ import { D, G, state, example, setFilter, ui } from "../core/state.js";
 import { saveUI } from "../core/theme.js";
 import { brDate, daysUntil, todayISO, norm } from "../helpers/format.js";
 import { hidden } from "../helpers/offers.js";
-import { itemOf, pricesOf, pace, oneDraw } from "../helpers/price-math.js";
+import { itemOf, pricesOf, oneDraw } from "../helpers/price-math.js";
 import { isTracking } from "../helpers/stores.js";
 import * as icons from "../shared/icon-set.js";
 import { draw, desenhoSvg, html, nothing } from "../shared/lit.js";

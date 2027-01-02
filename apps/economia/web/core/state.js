@@ -26,6 +26,16 @@ function petsOf(v){
   else if (v && typeof v === 'object') Object.keys(o).forEach(function(k){ o[k] = n0(v[k], 0); });
   return o;
 }
+// o porte de cada cachorro, ou os gramas por dia que a pessoa disse
+function dogsIn(l){
+  var rows = arr(l).slice(0, 20).map(function(d){ var g = Number(d && d.gramas); return g >= 10 && g <= 3000 ? {gramas:Math.round(g)} : d && /^[a-z]{2,20}$/.test(String(d.porte || '')) ? {porte:String(d.porte)} : {}; });
+  return rows.some(function(d){ return d.porte || d.gramas; }) ? rows : undefined;
+}
+// {tipo: quantos dias dura em casa}, só o que a casa mudou
+function keepsIn(o){
+  var out = {}; Object.keys(o && typeof o === 'object' ? o : {}).forEach(function(k){ if (/^[a-z]{2,20}$/.test(k) && Number.isInteger(o[k]) && o[k] >= 1 && o[k] <= 365) out[k] = o[k]; });
+  return Object.keys(out).length ? out : undefined;
+}
 export function petsTotal(){ var p = state.perfil.pets; return p.cachorro + p.gato + p.outros; }
 export function describePets(p){
   return PETS.filter(function(x){ return p[x.id] > 0; }).map(function(x){ return p[x.id] + ' ' + (p[x.id] > 1 ? x.varios : x.um); }).join(' e ');
@@ -147,7 +157,8 @@ export function inSomeList(s){
 function priceFields(i){
   var d = i.desconto && typeof i.desconto === 'object' ? i.desconto : {}, pct = Number(d.pct), off = Number(d.valor), some = function(l){ return l.length ? l : undefined; };
   var how = {rede:d.rede ? String(d.rede) : undefined, como:cuts(d.como, NAME) || undefined};
-  return {recusados:some(arr(i.recusados).filter(function(r){ return r && r.rede; }).map(function(r){ return {rede:String(r.rede), nome:cuts(r.nome, NAME), link:String(r.link || ''), em:String(r.em || '')}; })),
+  var gone = i.estragou && /^\d{4}-\d{2}-\d{2}$/.test(String(i.estragou.em || '')) ? i.estragou : null, size = gone && Number(gone.q) > 0 && /^(?:kg|L|un|m)$/.test(String(gone.un || ''));
+  return {congela:i.congela === true || undefined, estragou:gone ? {em:String(gone.em), q:size ? Number(gone.q) : undefined, un:size ? gone.un : undefined} : undefined, trocas_nao:some(arr(i.trocas_nao).map(function(n){ return cuts(String(n || '').trim(), NAME); }).filter(Boolean).slice(-30)), recusados:some(arr(i.recusados).filter(function(r){ return r && r.rede; }).map(function(r){ return {rede:String(r.rede), nome:cuts(r.nome, NAME), link:String(r.link || ''), em:String(r.em || '')}; })),
     desconto:pct > 0 && pct <= 95 ? {pct:pct, ...how} : off > 0 && off <= 9999 ? {valor:off, ...how} : undefined,
     faixas:some(arr(i.faixas).filter(function(t){ return t && t.rede && Number.isInteger(t.n) && t.n > 1 && t.n <= 99 && Number(t.preco) > 0; })
       .map(function(t){ return {rede:String(t.rede), n:t.n, preco:Number(t.preco), em:String(t.em || '')}; }))};
@@ -197,10 +208,10 @@ export function normalizes(c){
     so_pedem: arr(c.so_pedem).map(function(n){ return cuts(n, NAME); }).filter(Boolean),
     historico: arr(c.historico).filter(function(i){ return i && i.produto; }).map(function(i){ return {produto:cuts(i.produto, NAME), compras:arr(i.compras).filter(function(d){ return /^\d{4}-\d{2}-\d{2}$/.test(d); }), saiu:String(i.saiu || ''), ean:/^\d{8,14}$/.test(String(i.ean || '')) ? String(i.ean) : undefined, foto:/^[0-9a-f]{16}$/.test(String(i.foto || '')) ? String(i.foto) : undefined, similares:i.similares === true ? true : undefined, setor:DEPARTMENTS[i.setor] ? i.setor : undefined,
       qtd:qtyOf(i) > 1 ? qtyOf(i) : undefined, levou:takenOf(i.levou), escolha:choiceIn(i.escolha), ...priceFields(i)}; }),
-    perfil: {adultos:n0(p.adultos, 1), criancas:n0(p.criancas, 0), bebes:n0(p.bebes, 0), pets:petsOf(p.pets), restricoes:arr(p.restricoes), interesses:arr(p.interesses), nunca:arr(p.nunca),
+    perfil: {adultos:n0(p.adultos, 1), criancas:n0(p.criancas, 0), bebes:n0(p.bebes, 0), pets:petsOf(p.pets), caes:dogsIn(p.caes), restricoes:arr(p.restricoes), interesses:arr(p.interesses), nunca:arr(p.nunca),
       nunca_produtos:arr(p.nunca_produtos).map(function(t){ return cuts(String(t).trim(), NAME); }).filter(function(t){ return norm(t); })},
     comida: readPeople(c),  // o que cada pessoa não pode comer e o que evita; o nome vazio é a casa toda
-    cotidiano: {mercado:arr(r.mercado), feira:arr(r.feira), avisar:r.avisar || 'vespera', estoque:STOCK_ID.some(function(p){ return p.id === r.estoque; }) || otherStock(r.estoque) ? r.estoque : 'normal'},
+    cotidiano: {mercado:arr(r.mercado), feira:arr(r.feira), avisar:r.avisar || 'vespera', estoque:STOCK_ID.some(function(p){ return p.id === r.estoque; }) || otherStock(r.estoque) ? r.estoque : 'normal', dura:keepsIn(r.dura)},
     ia: {conversa:String((c.ia || {}).conversa || ''), busca:String((c.ia || {}).busca || ''), fotos:String((c.ia || {}).fotos || ''), voz:String((c.ia || {}).voz || '')},
     clubes: arr(c.clubes),
     // Os combustíveis que aparecem (vazio: todos), as chaves do anp.PRODUTOS

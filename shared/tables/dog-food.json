@@ -1,0 +1,42 @@
+{
+ "name": "dog-food",
+ "updated": "2027-01-02",
+ "source": "https://europeanpetfood.org/self-regulation/nutritional-guidelines/",
+ "about": "Quanta ração seca um cachorro adulto come por dia. kcal: por quilo do peso elevado a 0,75, no cachorro que passeia de 1 a 3 horas por dia, e densidade, as kcal em cada grama de ração, das diretrizes da FEDIAF. portes: o peso de cada um, para quem não sabe o do seu. Uma pessoa confere uma vez por ano.",
+ "data": {
+  "kcal": 110,
+  "densidade": 4.0,
+  "portes": [
+   {
+    "id": "mini",
+    "nome": "Mini",
+    "de": 2,
+    "ate": 5
+   },
+   {
+    "id": "pequeno",
+    "nome": "Pequeno",
+    "de": 5,
+    "ate": 10
+   },
+   {
+    "id": "medio",
+    "nome": "Médio",
+    "de": 10,
+    "ate": 25
+   },
+   {
+    "id": "grande",
+    "nome": "Grande",
+    "de": 25,
+    "ate": 40
+   },
+   {
+    "id": "gigante",
+    "nome": "Gigante",
+    "de": 40,
+    "ate": 60
+   }
+  ]
+ }
+}

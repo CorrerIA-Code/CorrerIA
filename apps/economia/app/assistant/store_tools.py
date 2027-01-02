@@ -127,8 +127,11 @@ def plan_rows(plan, info):
     for at, r in enumerate(stops, 1):
         here = [x for x in plan["linhas"] if x["loja"]["rede"] == r]
         rows.append(f'{at}. {info[r]["nome"]}{" (online)" if here[0]["loja"]["online"] else ""}, {money.br_price(sum(x["valor"] for x in here) - ((plan.get("cupons") or {}).get(r) or {}).get("vale", 0))}: ' + "; ".join(
-            f'{item(x["item"])} {money.br_price(x["valor"])}' + (" (a escolha da casa" + (f', {x["loja"]["obs"]}' if x["loja"].get("obs") else "") + ")" if x["item"]["escolha"] else "") + (f" ({own_price_tools.own_txt(x['loja'])})" if x["loja"].get("meu") else "") for x in here) + "." + own_price_tools.coupon_txt((plan.get("cupons") or {}).get(r), (plan.get("lembrar") or {}).get(r)))
-    left = [item(t) for t in plan["fora"] + plan["sem_preco"]]
+            f'{item(x["item"])} {money.br_price(x["valor"])}' + (f' ({dates.watched_txt(x["loja"], "")})' if x["loja"].get("pago") else "") + (" (a escolha da casa" + (f', {x["loja"]["obs"]}' if x["loja"].get("obs") else "") + ")" if x["item"]["escolha"] else "") + (f" ({own_price_tools.own_txt(x['loja'])})" if x["loja"].get("meu") else "") for x in here) + "." + own_price_tools.coupon_txt((plan.get("cupons") or {}).get(r), (plan.get("lembrar") or {}).get(r)))
+    usual = plan.get("costuma") or {}
+    rows += [f'{info[r]["nome"]}, sem preço agora: ' + "; ".join(f'{item(t)} (costuma sair mais barato ali, em {u["vezes"]} de {u["de"]} vezes)' for t, u in found) + "." for r, found in usual.items()]
+    placed = [t["produto"] for found in usual.values() for t, _ in found]
+    left = [item(t) for t in plan["fora"] + [t for t in plan["sem_preco"] if t["produto"] not in placed]]
     return rows + ([f'Sem preço neste Roteiro: {"; ".join(left)}.'] if left else [])
 
 

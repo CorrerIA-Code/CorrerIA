@@ -5,6 +5,7 @@ import { listsOn, asList, currentList, listObj, listName } from "../helpers/list
 import { asksForgotten } from "./forgotten.js";
 import { onCellphone } from "./chat.js";
 import { watchedAt } from "../helpers/price-math.js";
+import { usualOf } from "../helpers/usual-store.js";
 import { amountBefore } from "../helpers/how-much.js";
 import { forNow } from "../helpers/item-wait.js";
 import { toast } from "../api/server.js";
@@ -20,6 +21,7 @@ export function hasToSend(id){ return state.lista.some(function(it){ return (!li
 // O frete que só se vê no carrinho, como no Roteiro
 function moreShipping(its){ return its.some(function(z){ return z.y.carrinho; }) ? ' + frete' : ''; }
 function itemLine(x){ return '- ' + amountBefore(x.it, x.n) + x.it.produto + (x.it.recado ? ' (' + x.it.recado + ')' : ''); }
+function unpricedLine(x){ var u = usualOf(x.it.produto); return itemLine(x) + (u ? ' (costuma sair mais barato no ' + u.loja + ')' : ''); }
 function pricedLine(z){
   var e = z.x.it.escolha, obs = [z.y.clube ? 'clube' : '', z.y.carrinho ? '' : z.noFrete ? 'no mesmo frete' : z.y.frete ? 'com frete' : '', watchedAt(z.x.it.produto, z.y.id), !z.x.es ? '' : e.sim ? 'similar: ' + e.obs : e.q ? z.x.es.emb : ''].filter(Boolean).join(', ');
   return itemLine(z.x) + ': ' + brl.format(z.v) + moreShipping([z]) + (obs ? ' (' + obs + ')' : '');
@@ -30,12 +32,12 @@ function planText(name, c){
   var pl = c.rec && c.rec.pl, byNet = {};
   if (!pl || !pl.cobre) return name + '\n\n' + inAisles(c.itens, function(x){ return x.it.produto; }, '').map(itemLine).join('\n');
   pl.online.forEach(function(z){ (byNet[z.y.id] = byNet[z.y.id] || []).push(z); });
-  var groups = pl.ids.map(function(id){ return {id:id, nome:G[id].nome, its:pl.lojas[id]}; })
+  var groups = pl.ids.filter(function(id){ return pl.lojas[id].length; }).map(function(id){ return {id:id, nome:G[id].nome, its:pl.lojas[id]}; })
     .concat(Object.keys(byNet).map(function(id){ return {id:id, nome:G[id].nome + ' (online)', its:byNet[id]}; }));
   var without = pl.fora.concat(c.semPreco);
   return [name].concat(groups.map(function(g){
     return g.nome + (groups.length > 1 ? ': ' + brl.format(stopSum(pl, g.id, g.its)) + moreShipping(g.its) : '') + '\n' + inAisles(g.its, nameOfTake, g.id).map(pricedLine).concat(couponLine(pl.cupons[g.id])).join('\n');
-  }), without.length ? [(pl.fora.length ? 'Sem preço nestas lojas' : 'Sem preço') + '\n' + inAisles(without, function(x){ return x.it.produto; }, '').map(itemLine).join('\n')] : [], ['Total: ' + brl.format(pl.total) + moreShipping(pl.online)]).join('\n\n').replace(/\u00a0/g, ' ');
+  }), without.length ? [(pl.fora.length ? 'Sem preço nestas lojas' : 'Sem preço') + '\n' + inAisles(without, function(x){ return x.it.produto; }, '').map(unpricedLine).join('\n')] : [], ['Total: ' + brl.format(pl.total) + moreShipping(pl.online)]).join('\n\n').replace(/\u00a0/g, ' ');
 }
 function listText(){
   var opened = currentList();
@@ -44,7 +46,7 @@ function listText(){
 // só os itens de uma parada do Roteiro, com o endereço e o total dela
 export function stopText(id){
   var pl = ITINERARY.pl, its = pl.lojas[id] || pl.online.filter(function(z){ return z.y.id === id; }), at = (STORE[id] || {}).endereco;
-  return [[G[id].nome + (pl.lojas[id] ? '' : ' (online)'), at].filter(Boolean).join('\n'), inAisles(its, nameOfTake, id).map(pricedLine).concat(couponLine(pl.cupons[id])).join('\n'), 'Total: ' + brl.format(stopSum(pl, id, its)) + moreShipping(its)].join('\n\n').replace(/\u00a0/g, ' ');
+  return [[G[id].nome + (pl.lojas[id] ? '' : ' (online)'), at].filter(Boolean).join('\n'), inAisles(its, nameOfTake, id).map(pricedLine).concat(couponLine(pl.cupons[id]), pl.costuma[id] ? pl.costuma[id].map(function(z){ return itemLine(z.x) + ': sem preço'; }) : []).join('\n'), 'Total: ' + brl.format(stopSum(pl, id, its)) + moreShipping(its)].join('\n\n').replace(/\u00a0/g, ' ');
 }
 function routeText(){
   var c = computeRoute(), names = routeLists().map(listObj).filter(Boolean).map(function(l){ return l.nome; });

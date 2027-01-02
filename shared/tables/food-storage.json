@@ -1,0 +1,106 @@
+{
+ "name": "food-storage",
+ "updated": "2027-01-02",
+ "source": "https://www.foodsafety.gov/keep-food-safe/foodkeeper-app",
+ "about": "Quantos dias dura em casa o que estraga, no lugar certo (a geladeira ou o armário): o maior prazo que o FoodKeeper, do governo dos Estados Unidos, dá para cada um, depois de aberto quando ele diz. tipos: o nome, os dias e as palavras do começo do nome do item, sem acento; o primeiro que serve vale. O tipo sem dias não tem fonte, e só a casa diz. outro: as palavras que dizem que não é o fresco. nunca: as do que não é de comer, em que o Estragou não aparece. Uma pessoa confere uma vez por ano.",
+ "data": {
+  "tipos": [
+   {
+    "id": "folhas",
+    "nome": "Folhas e verduras",
+    "dias": 7,
+    "palavras": "alfaces?|rucula|agriao|espinafres?|couves?(?! flor)|almeirao|acelgas?|chicoria|escarola|salsa|salsinha|cebolinha|coentro|cheiro verde|hortela|manjericao"
+   },
+   {
+    "id": "morango",
+    "nome": "Morango e frutas vermelhas",
+    "dias": 6,
+    "palavras": "morangos?|framboesas?|amoras?|mirtilos?|blueberr(?:y|ies)"
+   },
+   {
+    "id": "tomate",
+    "nome": "Tomate",
+    "dias": 7,
+    "palavras": "tomates?"
+   },
+   {
+    "id": "cenoura",
+    "nome": "Cenoura",
+    "dias": 21,
+    "palavras": "cenouras?"
+   },
+   {
+    "id": "maca",
+    "nome": "Maçã",
+    "dias": 28,
+    "palavras": "macas?"
+   },
+   {
+    "id": "cebola",
+    "nome": "Cebola",
+    "dias": 30,
+    "palavras": "cebolas?"
+   },
+   {
+    "id": "batata",
+    "nome": "Batata",
+    "dias": 60,
+    "palavras": "batatas?(?! doces?)"
+   },
+   {
+    "id": "paodeforma",
+    "nome": "Pão de forma",
+    "dias": 18,
+    "palavras": "pao de (?:forma|hamburguer|hot dog)|pao integral|bisnaguinhas?"
+   },
+   {
+    "id": "pao",
+    "nome": "Pão da padaria",
+    "palavras": "pao|paes|bisnagas?"
+   },
+   {
+    "id": "iogurte",
+    "nome": "Iogurte",
+    "dias": 14,
+    "palavras": "iogurtes?|coalhadas?"
+   },
+   {
+    "id": "queijomole",
+    "nome": "Queijo fresco e ricota",
+    "dias": 14,
+    "palavras": "queijos? (?:minas|branco|fresco|cottage|coalho)|ricota|cottage|cream cheese"
+   },
+   {
+    "id": "queijo",
+    "nome": "Queijo",
+    "dias": 28,
+    "palavras": "queijos?|mussarela|mucarela|parmesao|provolone|gorgonzola"
+   },
+   {
+    "id": "frios",
+    "nome": "Presunto e frios fatiados",
+    "dias": 5,
+    "palavras": "presuntos?|peito de peru|mortadela|salame"
+   },
+   {
+    "id": "ovos",
+    "nome": "Ovos",
+    "dias": 35,
+    "palavras": "ovos?"
+   },
+   {
+    "id": "leitefresco",
+    "nome": "Leite fresco, de saquinho",
+    "dias": 7,
+    "palavras": "leites? (?:pasteurizado|fresco|tipo a|de saquinho)"
+   },
+   {
+    "id": "fralda",
+    "nome": "Fralda do bebê",
+    "palavras": "fraldas?(?! geriatrica)"
+   }
+  ],
+  "outro": "congelad[oa]s?|molho|extrato|pelad[oa]s?|desidratad[oa]s?|secas?|secos?|em po|conserva|lata|palha|frita|chips|torrad[oa]s?|farinha|ralado|polpa|suco|creme de|pure|liquidos?|chocolate|geriatricas?|piscina|praia|de queijo|sabor",
+  "nunca": "sabao|detergente|amaciante|alvejante|desinfetante|limpador|limpa|multiuso|esponjas?|papel|papeis|sacos?|guardanapos?|agua sanitaria|shampoo|xampu|condicionador|sabonetes?|desodorante|creme dental|pasta de dente|escovas?|absorventes?|lencos?|alcool|inseticida|repelente|lustra|cera|vassouras?|rodo|panos?|pilhas?|lampadas?|velas?|fosforos?|filme|aluminio|copos?|racao|racoes|areia|perfume|hidratante|protetor"
+ }
+}

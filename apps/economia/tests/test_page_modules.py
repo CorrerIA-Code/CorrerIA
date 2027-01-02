@@ -6,9 +6,9 @@ import re
 import unittest
 
 WEB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "web")
-IN_A_CIRCLE, SETTERS = 80, 50
+IN_A_CIRCLE, SETTERS = 78, 50
 # a base: quem está aqui não depende de tela nenhuma
-BASE = ("core/boot.js", "core/state.js", "core/server-data.js", "core/merge.js", "api/server.js", "api/ai-reading.js", "helpers/format.js", "helpers/find-item.js", "helpers/lists.js", "helpers/stores.js",
+BASE = ("core/boot.js", "core/state.js", "core/server-data.js", "core/merge.js", "api/server.js", "api/ai-reading.js", "helpers/format.js", "helpers/find-item.js", "helpers/lists.js", "helpers/pace.js", "helpers/restock-days.js", "helpers/running-out.js", "helpers/aisles.js", "helpers/stores.js",
         "helpers/offers.js", "helpers/price-math.js", "helpers/shopping-account.js", "components/icons.js", "components/choices.js", "components/custom-field.js")
 
 

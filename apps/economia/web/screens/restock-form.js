@@ -1,8 +1,9 @@
 /* A janela de uma reposição. */
+import { restockSources, restockUpcoming } from "../helpers/restock-days.js";
+import { pace } from "../helpers/pace.js";
 import { $ } from "../core/boot.js";
 import { choicesHtml } from "../components/choices.js";
 import { itemFromList } from "../helpers/find-item.js";
-import { pace } from "../helpers/price-math.js";
 import { measuredDays, houseRhythm, itemOfRestock } from "./restock-rhythm.js";
 import { leaveSel } from "../components/selection.js";
 import { toast } from "../api/server.js";
@@ -22,7 +23,7 @@ import { refuse } from "../shared/refuse-field.js";
 import { freeOf, htmlFree } from "./benefits.js";
 import { historyOrder } from "./history.js";
 import { closedTop, toastUndo, renderList, keepForUndo } from "./list.js";
-import { RESTOCK_EDIT, renderRestock, restockOf, restockOfDays, restockSources, restockWhenTxt, setREPEDIT, setREPQ, restartRestock, restockUpcoming } from "./restock.js";
+import { RESTOCK_EDIT, renderRestock, restockOf, restockOfDays, restockWhenTxt, setREPEDIT, setREPQ, restartRestock } from "./restock.js";
 import { NAME } from "../shared/text-sizes.js";
 var RESTOCK_SOURCE = '';
 

@@ -102,9 +102,9 @@ class Page(Server):
         self.assertEqual(st, 200)
         menu = re.search(r'<nav id="more-menu" aria-label="Mais">(.*?)</nav>', html, re.S).group(1)
         self.assertEqual(re.findall(r'data-mais="(\w+)"', menu), ["lojas", "reposicao", "combustivel", "graficos", "relatorio", "config", "sobre"])
-        self.assertEqual(re.findall(r'<span class="mb"><b>([^<]+)</b>', menu), ["Lojas", "Reposição", "Combustíveis", "Gráficos", "Relatório", "Configurações", "Sobre"])
-        self.assertEqual(menu.count('class="h-ic"'), 7, "cada linha com o ícone no quadradinho")
-        self.assertEqual(menu.count('class="chev"'), 7, "e a seta")
+        self.assertEqual(re.findall(r'<span class="mb"><b>([^<]+)</b>', menu), ["Lojas", "Reposição", "Combustíveis", "Qual sai mais em conta?", "Gráficos", "Relatório", "Configurações", "Sobre"], "o Qual sai mais em conta? abre uma janela, e não uma tela")
+        self.assertEqual(menu.count('class="h-ic"'), 8, "cada linha com o ícone no quadradinho")
+        self.assertEqual(menu.count('class="chev"'), 8, "e a seta")
         tabs = re.search(r'<div class="more-tab-row" id="more-tabs" role="tablist" aria-label="Seções de Configurações">(.*?)</div>', html, re.S).group(1)
         # A aba Casa
         self.assertEqual(re.findall(r'data-aba="(\w+)"', tabs), ["integracoes", "casa", "dados", "aparencia", "opcoes"])

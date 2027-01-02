@@ -1,4 +1,5 @@
 /* Dentro do item da lista: a linha Volta a cada (a Reposição dele) e o Mudar o nome. */
+import { consOf, repFromName } from "../helpers/restock-days.js";
 import { $ } from "../core/boot.js";
 import { paidFollows } from "./past-purchases.js";
 import { whereChoices } from "./compare.js";
@@ -18,7 +19,7 @@ import { refuse } from "../shared/refuse-field.js";
 import { NAME } from "../shared/text-sizes.js";
 import { openRepeat } from "./restock-form.js";
 import { everyOf } from "./restock-rhythm.js";
-import { consOf, repFromName, restockWhenTxt } from "./restock.js";
+import { restockWhenTxt } from "./restock.js";
 
 var IC_BACK = drawIcon(icons.REPEAT, 'detail-ic'), ARROW = drawIcon(icons.CHEVRON_RIGHT, 'i-back-arrow');
 export function backRow(x){

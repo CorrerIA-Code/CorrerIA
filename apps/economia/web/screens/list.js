@@ -1,4 +1,6 @@
 /* A Lista. */
+import { RESTOCK_KEPT } from "../helpers/restock-days.js";
+import { chosenTimes, noteTaken, takenOn, pace } from "../helpers/pace.js";
 import { aisleOf, aisleName, aisleOrder } from "../helpers/aisles.js";
 import { openRepeat } from "./restock-form.js";
 import { hasToSend, printButton } from "./send-list.js";
@@ -16,6 +18,7 @@ import { takeOf, takeTxt } from "../helpers/shopping-account.js";
 import { packOffer } from "../components/pack-offer.js";
 import { backRow } from "./item-back.js";
 import { ownDiscountButton, refusedRow, tierRow } from "./own-price.js";
+import { careButtons, seasonRow, spoiledRow } from "./care.js";
 import { nextTierTxt } from "../helpers/price-tiers.js";
 import { daysLeft, isRunningOut } from "../helpers/running-out.js";
 import { IC_PICK, drawIcon } from "../components/icons.js";
@@ -28,19 +31,19 @@ import { save } from "../core/save.js";
 import { D, G, MODE, DEPARTMENTS, state, ui, FAIR, iaOn } from "../core/state.js";
 import { saveUI } from "../core/theme.js";
 import { todayISO, norm, brDate } from "../helpers/format.js";
-import { chosenTimes, noteTaken, takenOn, openLink, separateBlock, searchedBlock, chooseButton, isChoice, choiceOf, purchaseLink, pctTxt, pricesOf, pace, linkArrow, departmentOf, watchedHtml, onlyHated, costOf, storeMeasure, unitLine, oneDraw, signHtml, pricesAge, expiredOf, hintTxt, DET_OPEN, notThisButton } from "../helpers/price-math.js";
+import { openLink, separateBlock, searchedBlock, chooseButton, isChoice, choiceOf, purchaseLink, pctTxt, pricesOf, linkArrow, departmentOf, watchedHtml, onlyHated, costOf, storeMeasure, unitLine, oneDraw, signHtml, pricesAge, expiredOf, hintTxt, DET_OPEN, notThisButton } from "../helpers/price-math.js";
 import * as icons from "../shared/icon-set.js";
 import { attrs, draw, desenhoSvg, asText, html, keyed, keyedRow, keyedRows, live, nothing, chunks } from "../shared/lit.js";
 import { ICO_LOVED, lovedBlock, freeChip, freeOf, freeRow } from "./benefits.js";
 import { onComputer } from "./chat.js";
 import { CMP, baseOf, similarBlock, cmpAttr, clubHint, bestSize, renderCmp, renderSectorAdd, plural, q0Of, leaveCompare, qtySelector, departmentSelector, setCMP_REG, enabledDepartments } from "./compare.js";
 import { renderHero } from "./home.js";
-import { historyBlock, choiceBox, writeOffChip, purchaseDetails, lowRow, whenPrices, putRow } from "./list-item.js";
+import { historyBlock, choiceBox, writeOffChip, purchaseDetails, lowRow, whenPrices, putRow, usualRow, yieldRow } from "./list-item.js";
 import { itemIcon, renderLists, didNotReply } from "./lists.js";
 import { renderSameAsks } from "./same-question.js";
 import { IC_ACTIONS } from "./offers.js";
 import { undoPaid } from "./paid-price.js";
-import { RESTOCK_F, RESTOCK_PHOTO_FAILED, RESTOCK_F_ASKING, loadsRepeatSources, renderRestockBought, renderRestock, restockBought, repDesfazInventaria, restockPhotos, setREPCOMP, COMES_BACK, restockOf, restockWhenTxt, setREPSAID } from "./restock.js";
+import { RESTOCK_PHOTO_FAILED, RESTOCK_F_ASKING, loadsRepeatSources, renderRestockBought, renderRestock, restockBought, repDesfazInventaria, restockPhotos, setREPCOMP, COMES_BACK, restockOf, restockWhenTxt, setREPSAID } from "./restock.js";
 import { ICO_STAR } from "./review.js";
 import { renderItinerary } from "./route.js";
 import { aboveCls, photoButton, homeOf, allergyChip, photoOf, allergyRow, homeRow, genericRow, viewPhoto, asksAboutList } from "./settings-extras.js";
@@ -75,7 +78,7 @@ function drawList(){
   var summarizedOne = ui.lista === 'resumida' && items.length >= 2;
   renderGroupBy(items);  // Antes da lista vazia também (o cartão do alto some; antes ficava o da última vez)
   renderViewAs(items, summarizedOne);
-  if (MODE === 'addon' && state.repor.inventario && !RESTOCK_F && !RESTOCK_F_ASKING) loadsRepeatSources();
+  if (MODE === 'addon' && state.repor.inventario && !RESTOCK_KEPT.all && !RESTOCK_F_ASKING) loadsRepeatSources();
   if (!items.length && allItems.length){ renderHero(); draw(html`<li class="empty">${allItems.every(function(x){ return x.espera === 'casa'; }) ? 'Tudo comprado.' : 'Nada para comprar agora.'}</li>`, $('wish')); return; }
   if (!items.length){ renderHero(); draw(html`<li class="empty">${opened ? 'Nada em ' + asText(listName(opened)) + '. Adicione o que falta comprar.'
     : listsOn() ? 'Nenhuma lista. Crie a primeira em Nova lista.' : 'Sua lista está vazia. Adicione o que você compra sempre.'}</li>`, $('wish')); return; }
@@ -111,7 +114,7 @@ function drawList(){
     var remove = html`<button type="button" class="ghost big ic-btn rm" data-rm="${x.i}">${drawIcon(icons.MINUS)}${opened ? 'Tirar desta lista' : 'Tirar da lista'}</button>`;
     // O Avaliar (a estrela), com a IA ligada; o Tirar da lista fica sozinho na linha de baixo quando sobra
     var rate = iaOn() ? html`<button type="button" class="ghost big ic-btn i-rate only-ai" data-avaliar="${x.it.produto}">${ICO_STAR}Avaliar</button>` : '';
-    var buttons = function(more){ return html`${departmentSelector(x)}<div class="i-buttons" data-choice-grid>${more}${rate}${photoButton(x)}${ownDiscountButton(x)}<button type="button" class="ghost big ic-btn" data-rename="${x.i}">${bIc('edit')}Mudar o nome</button><button type="button" class="ghost big ic-btn" data-more-of="${x.i}">${bIc('calendar')}Recado e quando</button><button type="button" class="ghost big ic-btn" data-other-day="${x.i}">${bIc('history')}Foi outro dia</button>${remove}</div>`; };
+    var buttons = function(more){ return html`${departmentSelector(x)}<div class="i-buttons" data-choice-grid>${more}${rate}${photoButton(x)}${ownDiscountButton(x)}${careButtons(x)}<button type="button" class="ghost big ic-btn" data-rename="${x.i}">${bIc('edit')}Mudar o nome</button><button type="button" class="ghost big ic-btn" data-more-of="${x.i}">${bIc('calendar')}Recado e quando</button><button type="button" class="ghost big ic-btn" data-other-day="${x.i}">${bIc('history')}Foi outro dia</button>${remove}</div>`; };
     var kIt = norm(x.it.produto);
     var actionsBlock = function(more){
       var kAc = kIt + '|acoes';
@@ -125,12 +128,12 @@ function drawList(){
       var searching = itSearching(x.it.produto), errorB = itError(x.it.produto), sug = ((D.relatorio || {}).sugestoes || {})[x.it.produto];
       return html`<li class="item wait" data-k="${norm(x.it.produto)}"><div class="i-head" ${attrs(closeRes(x, summarizedOne))}>${itemIcon(x.it.produto)}<p class="i-prod">${x.it.produto}${aloneChip(x.it)}</p>${photoItemHtml(x.it.produto)}</div>${
         x.r.txt ? html`<p class="rhythm${soon ? ' soon' : ''}">${x.r.txt}</p>` : ''}${
-        allergyRow(x)}${freeRow(x.it.produto)}${genericRow(x)}${homeRow(x, opened)}${lowRow(x)}${lastPaidRow(x)}${lovedBlock(x, [])}<div
+        allergyRow(x)}${freeRow(x.it.produto)}${genericRow(x)}${homeRow(x, opened)}${seasonRow(x.it.produto)}${lowRow(x)}${lastPaidRow(x)}${lovedBlock(x, [])}<div
         class="i-best"><span class="lbl">Sem preço</span>${
         // O quadro só com o aviso e a sugestão numa linha dela; embaixo, as ações retraídas
         errorB ? html`<span class="i-wait i-error" role="status">${errorB}</span>` : hated ? html`<span class="i-wait">Só achei ${hated}, que está nos odiados.</span>` : itNothing(x.it.produto) ? html`<span class="i-wait">${itNothing(x.it.produto)}</span>` : expiredOf(x.it.produto) ? html`<span class="i-wait">${expiredOf(x.it.produto)}: o encarte venceu.</span>` : searched ? html`<span class="i-wait">A última busca não achou.${silentTxt}</span>${sug ? html`<span class="i-tried">Quis dizer <button type="button" class="link fix-btn" data-de="${x.it.produto}" data-para="${sug}">${sug}</button>? Toque no nome para trocar.</span>` : ''}` : ''}</div
         >${
-        actions}${separateBlock(x)}${searchedBlock(x.it.produto, '')}${backRow(x)}${
+        usualRow(x.it.produto)}${actions}${separateBlock(x)}${searchedBlock(x.it.produto, '')}${backRow(x)}${
       purchasesRow(x)}${refusedRow(x)}${
         actionsBlock(html`<button type="button" class="ghost big ic-btn i-search" data-findprice="${x.i}" aria-busy=${searching ? 'true' : nothing}>${drawIcon(icons.TAG)}${searching ? itSearchTxt(x.it.produto) : 'Achar o preço'}</button>`)}</li>`;
     }
@@ -144,11 +147,11 @@ function drawList(){
     var clearBtn = html`<button type="button" class="i-clear-price" data-limpar-preco="${x.i}" aria-label="Limpar preços de ${x.it.produto}" title="Limpar preços">${drawIcon(icons.X)}</button>`;
     return html`<li class="item" data-k="${norm(x.it.produto)}"><div class="i-head" ${attrs(closeRes(x, summarizedOne))}>${itemIcon(x.it.produto, G[best.id].cat)}<p class="i-prod">${x.it.produto}${aloneChip(x.it)}</p>${photoItemHtml(x.it.produto)}</div>${
       x.r.txt ? html`<p class="rhythm${soon ? ' soon' : ''}">${x.r.txt}</p>` : ''}${
-      allergyRow(x)}${freeRow(x.it.produto)}${genericRow(x)}${homeRow(x, opened)}${lowRow(x)}${lastPaidRow(x)}${lovedBlock(x, p)}${
+      allergyRow(x)}${freeRow(x.it.produto)}${genericRow(x)}${homeRow(x, opened)}${seasonRow(x.it.produto)}${lowRow(x)}${lastPaidRow(x)}${lovedBlock(x, p)}${
       x.it.escolha && !es ? html`<p class="i-choice-note">Sua escolha (${G[x.it.escolha.rede] ? G[x.it.escolha.rede].nome : 'a loja'}) não veio na última busca. <button type="button" class="link" data-desescolher="${x.i}">Desfazer escolha</button></p>` : ''}${
       es ? choiceBox(x, es, p, dc, clearBtn)
-        : html`<div class="i-best-wrap">${openLink(purchaseLink(best.id, best.obs || x.it.produto, best.link), 'i-best i-link', html`<span class="lbl">${best.parecido ? 'Parecido' : 'Mais barato'}</span><span class="via num${aboveCls(x, best.id)}">${brl.format(costOf(best, N))}${unitLine(x.it.produto, best, N, true)}</span><span class="i-store">${G[best.id].nome} <span class="chip">${G[best.id].singular}</span>${signHtml(best, ' ')}${best.desc ? html` <span class="chip seal">−${pctTxt(best.desc)}%</span>` : ''}${watchedHtml(x.it.produto, best.id)}</span>${linkArrow(purchaseLink(best.id, '', best.link))}`, cmpAttr(x.it.produto, best.obs || x.it.produto, G[best.id].nome, best.v, q0Of(x.it.produto), baseOf(x.it.produto)))}${notThisButton(x.it, best.id, '', best.obs, 'i-clear-price')}${clearBtn}</div>`}${actions}${tierRow(takeOf(x.it, p))}${
-      dc ? packOffer(takeOf(x.it, p), dc) : ''}${dc && dc.comum && !es ? html`<p class="i-loose num">O comum é <b>${brl.format(dc.comum)}</b> por ${dc.un}, em ${dc.n} opções.</p>` : ''}${
+        : html`<div class="i-best-wrap">${openLink(purchaseLink(best.id, best.obs || x.it.produto, best.link), 'i-best i-link', html`<span class="lbl">${best.parecido ? 'Parecido' : 'Mais barato'}</span><span class="via num${aboveCls(x, best.id)}">${brl.format(costOf(best, N))}${unitLine(x.it.produto, best, N, true)}</span><span class="i-store">${G[best.id].nome} <span class="chip">${G[best.id].singular}</span>${signHtml(best, ' ')}${best.desc ? html` <span class="chip seal">−${pctTxt(best.desc)}%</span>` : ''}${watchedHtml(x.it.produto, best.id)}</span>${linkArrow(purchaseLink(best.id, '', best.link))}`, cmpAttr(x.it.produto, best.obs || x.it.produto, G[best.id].nome, best.v, q0Of(x.it.produto), baseOf(x.it.produto)))}${notThisButton(x.it, best.id, '', best.obs, 'i-clear-price')}${clearBtn}</div>`}${actions}${yieldRow(takeOf(x.it, p).y)}${tierRow(takeOf(x.it, p))}${
+      spoiledRow(x, mt)}${dc ? packOffer(takeOf(x.it, p), dc) : ''}${dc && dc.comum && !es ? html`<p class="i-loose num">O comum é <b>${brl.format(dc.comum)}</b> por ${dc.un}, em ${dc.n} opções.</p>` : ''}${
       otherChips || nextRow ? html`<details class="i-detail i-more" data-det="${kIt + '|outras'}" ?open=${live(!!(DET_OPEN[kIt + '|outras'] || CMP))}><summary>${drawIcon(icons.TAG, 'detail-ic')}<span class="d-name">Outras lojas</span>${hintTxt(otherPrices(p.slice(1), N))}</summary><div class="i-size">${nextRow}${!otherChips ? '' : html`<ul class="i-others num">${p.slice(1).map(function(y){ return html`<li class=${isChoice(x.it, y.id, null, y.obs) ? 'chosen' : nothing} ${attrs(cmpAttr(x.it.produto, y.obs || x.it.produto, G[y.id].nome, y.v, q0Of(x.it.produto), baseOf(x.it.produto)))}>${openLink(purchaseLink(y.id, y.obs || x.it.produto, y.link), 'i-chip', html`<span class="ic-n">${G[y.id].nome}</span><b class="num${aboveCls(x, y.id)}">${brl.format(costOf(y, N))}</b>${signHtml(y)}${measure ? html`<small>${measure}</small>` : ''}${y.online && y.carrinho ? html`<small>+ frete</small>` : y.online && y.frete ? html`<small>c/ frete</small>` : ''}${y.clube ? html`<small>clube</small>` : ''}${y.desc ? html`<small>−${pctTxt(y.desc)}%</small>` : ''}${watchedHtml(x.it.produto, y.id)}`)}${chooseButton(x.it, y.id, null, y.obs, G[y.id].nome + ' por ' + brl.format(costOf(y, N)))}</li>`; })}</ul>`}</div></details>` : ''}${
       separateBlock(x)}${
       clubHint(p, best)}${

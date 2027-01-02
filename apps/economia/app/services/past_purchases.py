@@ -4,7 +4,7 @@ import secrets
 from data import config, files as data_files
 from helpers import dates, text_economia as text
 from integrations import purchases
-from services import charts_economia, item_record, purchase_record, restock, restock_rhythm, spending
+from services import charts_economia, item_record, paid_here, purchase_record, restock, restock_rhythm, spending
 import settings
 from shared import safe_files
 from shared.text_sizes import NAME
@@ -42,7 +42,7 @@ def of_item(cfg, name):
 
 
 def last_prices(cfg):
-    """{nome do item da lista: {dia, preco, loja}}: quanto se pagou da última vez, e onde."""
+    """{nome do item da lista: {dia, preco, loja, lojas}}: quanto se pagou da última vez, e onde; lojas, a última de cada loja."""
     kept = data_files.read_json(spending.PAID_ALL, {}) or {}
     out = {}
     for item in (cfg or {}).get("lista") or []:
@@ -50,7 +50,7 @@ def last_prices(cfg):
         rows = [x for x in kept.get(text.norm(name)) or [] if isinstance(x, list) and len(x) >= 2 and dates.data_ok(x[0])] if isinstance(kept, dict) else []
         if rows:
             row = max(rows, key=lambda x: x[0])
-            out[name] = {"dia": row[0], "preco": row[1], "loja": _store(row)}
+            out[name] = {"dia": row[0], "preco": row[1], "loja": _store(row), "lojas": paid_here.last_by_store(rows)}
     return out
 
 

@@ -1,4 +1,5 @@
 /* O cartão Para repor do Agora: o que está acabando, pela Reposição e pelo InventarIA, e ainda falta pôr na lista. O que já está nela vira uma linha. */
+import { consOf, restockUpcoming, RESTOCK_KEPT } from "../helpers/restock-days.js";
 import { drawIcon, IC_HOME } from "../components/icons.js";
 import { bIc } from "../components/title-icons.js";
 import { renderSide } from "../components/nav.js";
@@ -14,7 +15,7 @@ import { freeRow } from "./benefits.js";
 import { renderHist } from "./history.js";
 import { renderList } from "./list.js";
 import { renderScreenOffers } from "./offers.js";
-import { RESTOCK_F, RESTOCK_PHOTO_FAILED, consOf, inSelList, invRunningOut, putAll, putOrRemove, renderRestock, restartRestock, restockInNowList, restockNowTxt, restockOf, restockOfDays, restockPhotoOf, restockPhotos, restockUpcoming, restockWhenTxt } from "./restock.js";
+import { RESTOCK_PHOTO_FAILED, inSelList, invRunningOut, putAll, putOrRemove, renderRestock, restartRestock, restockInNowList, restockNowTxt, restockOf, restockOfDays, restockPhotoOf, restockPhotos, restockWhenTxt } from "./restock.js";
 
 var ON_LIST_OPEN = false;
 var IC_MINUS = drawIcon(icons.MINUS, 'b-ic'), IC_MORE = drawIcon(icons.CHEVRON_RIGHT, 'on-list-arrow');
@@ -24,7 +25,7 @@ function runsOutTxt(until){
 }
 // A ficha do consumível no InventarIA, pelo painel do Home Assistant; fora dele, sem o toque
 function inventoryCard(c){
-  var panel = MODE === 'addon' && RESTOCK_F && RESTOCK_F.inventario && /^\/app\/[a-z0-9_]{3,80}$/.test(String(RESTOCK_F.inventario.painel || '')) ? RESTOCK_F.inventario.painel : '';
+  var panel = MODE === 'addon' && RESTOCK_KEPT.all && RESTOCK_KEPT.all.inventario && /^\/app\/[a-z0-9_]{3,80}$/.test(String(RESTOCK_KEPT.all.inventario.painel || '')) ? RESTOCK_KEPT.all.inventario.painel : '';
   return panel && c && c.id ? panel + '/i/' + encodeURIComponent(c.id) : '';
 }
 /* Os itens do cartão, o mais atrasado primeiro: {nome, quando, txt, foto, ficha, rep: o id da Reposição, ou vazio no que só o InventarIA conhece} */

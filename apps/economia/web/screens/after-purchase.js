@@ -1,4 +1,5 @@
 /* O fim da compra: o Também levei (o que não estava na lista) e a compra que ainda espera o Quanto pagou?, no alto do Roteiro. */
+import { noteTaken } from "../helpers/pace.js";
 import { toast } from "../api/server.js";
 import { screenOf, openInApp, IC_AGENDA } from "../components/other-app.js";
 import { bIc } from "../components/title-icons.js";
@@ -7,7 +8,6 @@ import { G, MODE, STORE, state, ui } from "../core/state.js";
 import { saveUI } from "../core/theme.js";
 import { cuts, norm, todayISO, joinWithAnd } from "../helpers/format.js";
 import { dayInWords } from "../helpers/last-paid.js";
-import { noteTaken } from "../helpers/price-math.js";
 import * as icons from "../shared/icon-set.js";
 import { desenhoSvg, draw, html, nothing } from "../shared/lit.js";
 import { refuse } from "../shared/refuse-field.js";

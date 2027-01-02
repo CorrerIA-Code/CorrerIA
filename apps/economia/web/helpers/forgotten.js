@@ -1,9 +1,9 @@
 /* O Esqueceu alguma coisa?: o que a casa costuma levar, não está na lista e já deve ter acabado. A mesma conta do app/services/forgotten.py (o
    tests/test_forgotten.py compara as duas). */
+import { pace } from "./pace.js";
 import { arr } from "../core/boot.js";
 import { state } from "../core/state.js";
 import { norm, todayISO, total } from "./format.js";
-import { pace } from "./price-math.js";
 
 var ENOUGH = 3, AHEAD = 3, STALE = 4;
 function isUsualDue(h){

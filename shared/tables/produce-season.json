@@ -1,0 +1,876 @@
+{
+ "name": "produce-season",
+ "updated": "2027-01-02",
+ "source": "https://prefeitura.sp.gov.br/web/saude/w/noticias/360460",
+ "about": "A fruta, o legume e a verdura de cada mês, em cada estado. estados: a fonte e os doze meses, com os mais comuns primeiro; o estado que não está aqui fica sem aviso. produtos: o nome de cada um e as palavras que o dizem, sem acento, no começo do nome do item; outro: as palavras que dizem que é outro produto (o suco, o molho, a polpa). São Paulo: as matérias «Safra do mês» da Secretaria Municipal da Saúde de São Paulo, de 2022 a 2026. Uma pessoa confere uma vez por ano.",
+ "data": {
+  "estados": {
+   "SP": {
+    "fonte": "https://prefeitura.sp.gov.br/web/saude/w/noticias/360460",
+    "meses": {
+     "01": [
+      "manga",
+      "abacaxi",
+      "goiaba",
+      "abacate",
+      "maracuja",
+      "limao",
+      "mamao",
+      "laranja",
+      "figo",
+      "pitaia",
+      "pessego",
+      "nectarina",
+      "carambola",
+      "graviola",
+      "jaca",
+      "pinha",
+      "sapoti",
+      "cupuacu",
+      "marmelo",
+      "quiabo",
+      "tomate",
+      "abobrinha",
+      "beterraba",
+      "berinjela",
+      "pimentao",
+      "jilo",
+      "alface",
+      "salsa"
+     ],
+     "02": [
+      "manga",
+      "uva",
+      "goiaba",
+      "figo",
+      "abacate",
+      "banana",
+      "pera",
+      "limao",
+      "mexerica",
+      "pitaia",
+      "carambola",
+      "acerola",
+      "jaca",
+      "seriguela",
+      "quiabo",
+      "abobora",
+      "abobrinha",
+      "tomate",
+      "beterraba",
+      "berinjela",
+      "batatadoce",
+      "vagem",
+      "alface",
+      "chicoria",
+      "espinafre",
+      "rucula"
+     ],
+     "03": [
+      "goiaba",
+      "caqui",
+      "uva",
+      "abacate",
+      "banana",
+      "maca",
+      "manga",
+      "pera",
+      "figo",
+      "laranja",
+      "mexerica",
+      "kiwi",
+      "ameixa",
+      "carambola",
+      "acerola",
+      "jaca",
+      "cupuacu",
+      "framboesa",
+      "quiabo",
+      "abobora",
+      "abobrinha",
+      "chuchu",
+      "pepino",
+      "beterraba",
+      "batatadoce",
+      "berinjela",
+      "jilo",
+      "alface",
+      "agriao",
+      "almeirao",
+      "repolho",
+      "rucula",
+      "acelga",
+      "chicoria",
+      "espinafre",
+      "hortela",
+      "salsa",
+      "salsao",
+      "catalonha",
+      "mostarda"
+     ],
+     "04": [
+      "caqui",
+      "uva",
+      "maca",
+      "abacate",
+      "banana",
+      "maracuja",
+      "figo",
+      "mamao",
+      "mexerica",
+      "pera",
+      "limao",
+      "kiwi",
+      "pitaia",
+      "graviola",
+      "atemoia",
+      "ameixa",
+      "lima",
+      "mangostao",
+      "abiu",
+      "tomate",
+      "mandioca",
+      "abobora",
+      "abobrinha",
+      "chuchu",
+      "pepino",
+      "berinjela",
+      "batatadoce",
+      "cara",
+      "jilo",
+      "repolho",
+      "rucula",
+      "acelga",
+      "chicoria",
+      "nabo",
+      "salsa"
+     ],
+     "05": [
+      "mexerica",
+      "caqui",
+      "maca",
+      "abacate",
+      "banana",
+      "uva",
+      "mamao",
+      "laranja",
+      "pera",
+      "kiwi",
+      "carambola",
+      "atemoia",
+      "graviola",
+      "lima",
+      "mangostao",
+      "mandioca",
+      "mandioquinha",
+      "abobora",
+      "abobrinha",
+      "chuchu",
+      "batatadoce",
+      "inhame",
+      "cara",
+      "ervilha",
+      "jilo",
+      "espinafre",
+      "agriao",
+      "repolho",
+      "chicoria",
+      "rabanete",
+      "nabo",
+      "mostarda",
+      "salsa"
+     ],
+     "06": [
+      "mexerica",
+      "abacate",
+      "laranja",
+      "caqui",
+      "maca",
+      "kiwi",
+      "carambola",
+      "atemoia",
+      "manga",
+      "cupuacu",
+      "mangostao",
+      "mandioca",
+      "mandioquinha",
+      "abobora",
+      "abobrinha",
+      "batatadoce",
+      "inhame",
+      "cara",
+      "ervilha",
+      "jilo",
+      "milho",
+      "brocolis",
+      "espinafre",
+      "agriao",
+      "almeirao",
+      "rabanete",
+      "salsa"
+     ],
+     "07": [
+      "morango",
+      "mexerica",
+      "laranja",
+      "abacate",
+      "maracuja",
+      "carambola",
+      "atemoia",
+      "cupuacu",
+      "mandioca",
+      "mandioquinha",
+      "abobora",
+      "batatadoce",
+      "inhame",
+      "cara",
+      "ervilha",
+      "brocolis",
+      "couve",
+      "couveflor",
+      "agriao",
+      "rabanete",
+      "nabo",
+      "hortela",
+      "mostarda"
+     ],
+     "08": [
+      "morango",
+      "mexerica",
+      "laranja",
+      "mamao",
+      "maca",
+      "maracuja",
+      "abacate",
+      "carambola",
+      "mandioca",
+      "mandioquinha",
+      "cenoura",
+      "abobrinha",
+      "berinjela",
+      "pimentao",
+      "inhame",
+      "cara",
+      "ervilha",
+      "fava",
+      "brocolis",
+      "couve",
+      "couveflor",
+      "espinafre",
+      "agriao",
+      "rucula",
+      "repolho",
+      "chicoria",
+      "rabanete",
+      "nabo",
+      "hortela"
+     ],
+     "09": [
+      "jabuticaba",
+      "laranja",
+      "banana",
+      "mamao",
+      "maca",
+      "maracuja",
+      "mexerica",
+      "abacate",
+      "caju",
+      "kiwi",
+      "acerola",
+      "nespera",
+      "graviola",
+      "tamarindo",
+      "abiu",
+      "sapoti",
+      "mandioca",
+      "abobora",
+      "abobrinha",
+      "chuchu",
+      "berinjela",
+      "inhame",
+      "cara",
+      "ervilha",
+      "fava",
+      "alcachofra",
+      "jilo",
+      "brocolis",
+      "couve",
+      "couveflor",
+      "couvebruxelas",
+      "espinafre",
+      "agriao",
+      "almeirao",
+      "cenoura",
+      "beterraba",
+      "aspargo",
+      "chicoria",
+      "ervadoce",
+      "rabanete",
+      "catalonha",
+      "hortela",
+      "mostarda"
+     ],
+     "10": [
+      "laranja",
+      "banana",
+      "manga",
+      "mamao",
+      "maca",
+      "maracuja",
+      "abacate",
+      "mexerica",
+      "uva",
+      "acerola",
+      "nespera",
+      "lima",
+      "beterraba",
+      "tomate",
+      "pepino",
+      "abobora",
+      "abobrinha",
+      "chuchu",
+      "inhame",
+      "cara",
+      "ervilha",
+      "alcachofra",
+      "maxixe",
+      "brocolis",
+      "couveflor",
+      "couvebruxelas",
+      "espinafre",
+      "agriao",
+      "almeirao",
+      "rucula",
+      "manjericao",
+      "rabanete",
+      "nabo",
+      "mostarda"
+     ],
+     "11": [
+      "manga",
+      "abacaxi",
+      "melao",
+      "banana",
+      "uva",
+      "abacate",
+      "mexerica",
+      "acerola",
+      "jaca",
+      "graviola",
+      "sapoti",
+      "tomate",
+      "pepino",
+      "abobrinha",
+      "berinjela",
+      "beterraba",
+      "maxixe",
+      "cenoura",
+      "brocolis",
+      "espinafre",
+      "almeirao",
+      "aspargo",
+      "couvebruxelas",
+      "manjericao",
+      "hortela",
+      "rabanete",
+      "nabo"
+     ],
+     "12": [
+      "manga",
+      "abacaxi",
+      "melancia",
+      "lichia",
+      "uva",
+      "pessego",
+      "ameixa",
+      "melao",
+      "cereja",
+      "nectarina",
+      "maracuja",
+      "figo",
+      "roma",
+      "coco",
+      "kiwi",
+      "maca",
+      "acerola",
+      "amora",
+      "graviola",
+      "mangostao",
+      "tomate",
+      "pepino",
+      "cenoura",
+      "pimentao",
+      "vagem",
+      "berinjela",
+      "maxixe",
+      "beterraba",
+      "brocolis",
+      "espinafre",
+      "almeirao",
+      "aspargo",
+      "couvebruxelas",
+      "ervadoce",
+      "manjericao",
+      "hortela",
+      "rabanete",
+      "nabo",
+      "mostarda"
+     ]
+    }
+   }
+  },
+  "produtos": [
+   {
+    "id": "abacate",
+    "nome": "abacate",
+    "palavras": "abacates?|avocado"
+   },
+   {
+    "id": "abacaxi",
+    "nome": "abacaxi",
+    "palavras": "abacaxis?|ananas"
+   },
+   {
+    "id": "abiu",
+    "nome": "abiu",
+    "palavras": "abiu"
+   },
+   {
+    "id": "acerola",
+    "nome": "acerola",
+    "palavras": "acerolas?"
+   },
+   {
+    "id": "ameixa",
+    "nome": "ameixa",
+    "palavras": "ameixas?"
+   },
+   {
+    "id": "amora",
+    "nome": "amora",
+    "palavras": "amoras?"
+   },
+   {
+    "id": "atemoia",
+    "nome": "atemoia",
+    "palavras": "atemoias?"
+   },
+   {
+    "id": "banana",
+    "nome": "banana",
+    "palavras": "bananas?"
+   },
+   {
+    "id": "caju",
+    "nome": "caju",
+    "palavras": "cajus?"
+   },
+   {
+    "id": "caqui",
+    "nome": "caqui",
+    "palavras": "caquis?"
+   },
+   {
+    "id": "carambola",
+    "nome": "carambola",
+    "palavras": "carambolas?"
+   },
+   {
+    "id": "cereja",
+    "nome": "cereja",
+    "palavras": "cerejas?"
+   },
+   {
+    "id": "coco",
+    "nome": "coco verde",
+    "palavras": "cocos? verdes?"
+   },
+   {
+    "id": "cupuacu",
+    "nome": "cupuaçu",
+    "palavras": "cupuacu"
+   },
+   {
+    "id": "figo",
+    "nome": "figo",
+    "palavras": "figos?"
+   },
+   {
+    "id": "framboesa",
+    "nome": "framboesa",
+    "palavras": "framboesas?"
+   },
+   {
+    "id": "goiaba",
+    "nome": "goiaba",
+    "palavras": "goiabas?"
+   },
+   {
+    "id": "graviola",
+    "nome": "graviola",
+    "palavras": "graviolas?"
+   },
+   {
+    "id": "jabuticaba",
+    "nome": "jabuticaba",
+    "palavras": "jabuticabas?"
+   },
+   {
+    "id": "jaca",
+    "nome": "jaca",
+    "palavras": "jacas?"
+   },
+   {
+    "id": "kiwi",
+    "nome": "kiwi",
+    "palavras": "kiwis?"
+   },
+   {
+    "id": "laranja",
+    "nome": "laranja",
+    "palavras": "laranjas?"
+   },
+   {
+    "id": "lichia",
+    "nome": "lichia",
+    "palavras": "lichias?"
+   },
+   {
+    "id": "lima",
+    "nome": "lima-da-pérsia",
+    "palavras": "limas? da persia"
+   },
+   {
+    "id": "limao",
+    "nome": "limão",
+    "palavras": "limao|limoes"
+   },
+   {
+    "id": "maca",
+    "nome": "maçã",
+    "palavras": "macas?"
+   },
+   {
+    "id": "mamao",
+    "nome": "mamão",
+    "palavras": "mamao|mamoes|papaia"
+   },
+   {
+    "id": "manga",
+    "nome": "manga",
+    "palavras": "mangas?"
+   },
+   {
+    "id": "mangostao",
+    "nome": "mangostão",
+    "palavras": "mangostao"
+   },
+   {
+    "id": "maracuja",
+    "nome": "maracujá",
+    "palavras": "maracujas?"
+   },
+   {
+    "id": "marmelo",
+    "nome": "marmelo",
+    "palavras": "marmelos?"
+   },
+   {
+    "id": "melancia",
+    "nome": "melancia",
+    "palavras": "melancias?"
+   },
+   {
+    "id": "melao",
+    "nome": "melão",
+    "palavras": "melao|meloes"
+   },
+   {
+    "id": "mexerica",
+    "nome": "mexerica",
+    "palavras": "mexericas?|tangerinas?|bergamotas?|ponkans?|murcott?e?"
+   },
+   {
+    "id": "morango",
+    "nome": "morango",
+    "palavras": "morangos?"
+   },
+   {
+    "id": "nectarina",
+    "nome": "nectarina",
+    "palavras": "nectarinas?"
+   },
+   {
+    "id": "nespera",
+    "nome": "nêspera",
+    "palavras": "nesperas?"
+   },
+   {
+    "id": "pera",
+    "nome": "pera",
+    "palavras": "peras?"
+   },
+   {
+    "id": "pessego",
+    "nome": "pêssego",
+    "palavras": "pessegos?"
+   },
+   {
+    "id": "pinha",
+    "nome": "pinha",
+    "palavras": "pinhas?|fruta do conde"
+   },
+   {
+    "id": "pitaia",
+    "nome": "pitaia",
+    "palavras": "pitaias?|pitayas?"
+   },
+   {
+    "id": "roma",
+    "nome": "romã",
+    "palavras": "romas?"
+   },
+   {
+    "id": "sapoti",
+    "nome": "sapoti",
+    "palavras": "sapotis?"
+   },
+   {
+    "id": "seriguela",
+    "nome": "seriguela",
+    "palavras": "seriguelas?"
+   },
+   {
+    "id": "tamarindo",
+    "nome": "tamarindo",
+    "palavras": "tamarindos?"
+   },
+   {
+    "id": "uva",
+    "nome": "uva",
+    "palavras": "uvas?"
+   },
+   {
+    "id": "abobora",
+    "nome": "abóbora",
+    "palavras": "aboboras?|jerimum"
+   },
+   {
+    "id": "abobrinha",
+    "nome": "abobrinha",
+    "palavras": "abobrinhas?"
+   },
+   {
+    "id": "alcachofra",
+    "nome": "alcachofra",
+    "palavras": "alcachofras?"
+   },
+   {
+    "id": "batatadoce",
+    "nome": "batata-doce",
+    "palavras": "batatas? doces?"
+   },
+   {
+    "id": "berinjela",
+    "nome": "berinjela",
+    "palavras": "berinjelas?"
+   },
+   {
+    "id": "beterraba",
+    "nome": "beterraba",
+    "palavras": "beterrabas?"
+   },
+   {
+    "id": "cara",
+    "nome": "cará",
+    "palavras": "cara"
+   },
+   {
+    "id": "cenoura",
+    "nome": "cenoura",
+    "palavras": "cenouras?"
+   },
+   {
+    "id": "chuchu",
+    "nome": "chuchu",
+    "palavras": "chuchus?"
+   },
+   {
+    "id": "ervilha",
+    "nome": "ervilha-torta",
+    "palavras": "ervilhas? tortas?"
+   },
+   {
+    "id": "fava",
+    "nome": "fava",
+    "palavras": "favas?"
+   },
+   {
+    "id": "inhame",
+    "nome": "inhame",
+    "palavras": "inhames?"
+   },
+   {
+    "id": "jilo",
+    "nome": "jiló",
+    "palavras": "jilos?"
+   },
+   {
+    "id": "mandioca",
+    "nome": "mandioca",
+    "palavras": "mandiocas?|aipim|macaxeira"
+   },
+   {
+    "id": "mandioquinha",
+    "nome": "mandioquinha",
+    "palavras": "mandioquinhas?|batatas? baroas?"
+   },
+   {
+    "id": "maxixe",
+    "nome": "maxixe",
+    "palavras": "maxixes?"
+   },
+   {
+    "id": "pepino",
+    "nome": "pepino",
+    "palavras": "pepinos?"
+   },
+   {
+    "id": "pimentao",
+    "nome": "pimentão",
+    "palavras": "pimentao|pimentoes"
+   },
+   {
+    "id": "quiabo",
+    "nome": "quiabo",
+    "palavras": "quiabos?"
+   },
+   {
+    "id": "tomate",
+    "nome": "tomate",
+    "palavras": "tomates?"
+   },
+   {
+    "id": "vagem",
+    "nome": "vagem",
+    "palavras": "vagem|vagens"
+   },
+   {
+    "id": "acelga",
+    "nome": "acelga",
+    "palavras": "acelgas?"
+   },
+   {
+    "id": "agriao",
+    "nome": "agrião",
+    "palavras": "agriao"
+   },
+   {
+    "id": "alface",
+    "nome": "alface",
+    "palavras": "alfaces?"
+   },
+   {
+    "id": "almeirao",
+    "nome": "almeirão",
+    "palavras": "almeirao"
+   },
+   {
+    "id": "aspargo",
+    "nome": "aspargo",
+    "palavras": "aspargos?"
+   },
+   {
+    "id": "brocolis",
+    "nome": "brócolis",
+    "palavras": "brocolis"
+   },
+   {
+    "id": "catalonha",
+    "nome": "catalonha",
+    "palavras": "catalonha"
+   },
+   {
+    "id": "chicoria",
+    "nome": "chicória",
+    "palavras": "chicoria|escarola"
+   },
+   {
+    "id": "couve",
+    "nome": "couve",
+    "palavras": "couves?(?! flor| de bruxelas)"
+   },
+   {
+    "id": "couveflor",
+    "nome": "couve-flor",
+    "palavras": "couves? flor"
+   },
+   {
+    "id": "couvebruxelas",
+    "nome": "couve-de-bruxelas",
+    "palavras": "couves? de bruxelas"
+   },
+   {
+    "id": "ervadoce",
+    "nome": "erva-doce",
+    "palavras": "erva doce|funcho"
+   },
+   {
+    "id": "espinafre",
+    "nome": "espinafre",
+    "palavras": "espinafres?"
+   },
+   {
+    "id": "hortela",
+    "nome": "hortelã",
+    "palavras": "hortela"
+   },
+   {
+    "id": "manjericao",
+    "nome": "manjericão",
+    "palavras": "manjericao"
+   },
+   {
+    "id": "milho",
+    "nome": "milho-verde",
+    "palavras": "milhos? verdes?"
+   },
+   {
+    "id": "mostarda",
+    "nome": "folha de mostarda",
+    "palavras": "folhas? de mostarda"
+   },
+   {
+    "id": "nabo",
+    "nome": "nabo",
+    "palavras": "nabos?"
+   },
+   {
+    "id": "rabanete",
+    "nome": "rabanete",
+    "palavras": "rabanetes?"
+   },
+   {
+    "id": "repolho",
+    "nome": "repolho",
+    "palavras": "repolhos?"
+   },
+   {
+    "id": "rucula",
+    "nome": "rúcula",
+    "palavras": "rucula"
+   },
+   {
+    "id": "salsa",
+    "nome": "salsa",
+    "palavras": "salsa|salsinha"
+   },
+   {
+    "id": "salsao",
+    "nome": "salsão",
+    "palavras": "salsao|aipo"
+   }
+  ],
+  "outro": "sucos?|nectar|molho|extrato|polpa|geleia|doce de|compota|calda|secas?|secos?|desidratad[oa]s?|cristalizad[oa]s?|congelad[oa]s?|conserva|lata|enlatad[oa]s?|pelad[oa]s?|palha|frita|chips|farinha|po|sabor|iogurte|sorvete|bala|cha|refrigerante|vinagre|oleo|leite|sabonete|shampoo|essencia|torta de|bolo de|papinha"
+ }
+}

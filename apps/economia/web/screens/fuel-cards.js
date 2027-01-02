@@ -1,4 +1,5 @@
 /* Os cartões dos Combustíveis: com o que abastecer, cada posto, o gás de cozinha e os abastecimentos. */
+import { restockUpcoming } from "../helpers/restock-days.js";
 import { comma } from "../components/custom-field.js";
 import { drawIcon } from "../components/icons.js";
 import { bIc } from "../components/title-icons.js";
@@ -8,7 +9,6 @@ import { brDate, daysUntil, key } from "../helpers/format.js";
 import { isKitchenGas, prettyName } from "../helpers/refuels.js";
 import * as icons from "../shared/icon-set.js";
 import { html, nothing } from "../shared/lit.js";
-import { restockUpcoming } from "./restock.js";
 
 var IC = {};
 Object.entries({check:icons.CHECK, pin:icons.MAP_PIN, fuel:icons.FUEL, flame:icons.FLAME, gauge:icons.GAUGE}).forEach(function(x){ IC[x[0]] = drawIcon(x[1]); });

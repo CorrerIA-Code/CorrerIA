@@ -37,8 +37,27 @@ CORRERIA_TOOLS = [
      "descricao": "O preço de um produto em cada loja (da lista, pela última busca: o dia, o tamanho e o preço por quilo, litro ou "
                   "unidade), da mais barata à mais cara para a quantidade que está na lista, com o preço de cada uma e o total, e as ofertas que são esse produto; as de outro tamanho vêm à parte, para comparar pelo preço por medida. "
                   "Com mais de um item parecido na lista (dois leites), traz cada um: diga os dois ou pergunte qual. Com três baixas de preço "
-                  "ou mais no histórico, diz de quanto em quanto tempo o item costuma baixar e se dá para esperar; o passado não garante.",
+                  "ou mais no histórico, diz de quanto em quanto tempo o item costuma baixar e se dá para esperar; o passado não garante. Diz também em que loja o item costuma sair mais barato. O preço com «a casa pagou» é o que a própria casa disse, com o dia.",
      "entrada": schema._obj({"produto": schema.PRODUCT}, ["produto"])},
+    {"nome": "qual_compensa", "titulo": "Qual sai mais em conta?", "grava": False, "apaga": False,
+     "descricao": "Compara dois ou três produtos da prateleira pelo preço e pelo tamanho que a pessoa disse, e diz qual sai mais barato por quilo, litro, metro ou unidade, e quanto. Faz a conta do «leve 3, pague 2» e da "
+                  "segunda unidade com desconto. Não busca preço nenhum. Para «o de 800 g a 17,90 ou o de 1,2 kg a 24,90?».",
+     "entrada": schema._obj({"opcoes": {"type": "array", "minItems": 2, "maxItems": 3, "description": "Os produtos, na ordem em que a pessoa disse.", "items": schema._obj({
+         "preco": {"type": "number", "exclusiveMinimum": 0, "description": "O preço de um, em reais."},
+         "tamanho": {"type": "string", "description": "O tamanho de um, com a medida: «800 g», «1,2 kg», «6 x 350 ml», «12 un»."},
+         "leve": {"type": "integer", "description": "No «leve 3, pague 2», o 3."},
+         "pague": {"type": "number", "description": "No «leve 3, pague 2», o 2."},
+         "segunda_com": {"type": "number", "description": "O desconto da segunda unidade, em %: pela metade é 50."}}, ("preco", "tamanho"))}}, ["opcoes"])},
+    {"nome": "trocas", "titulo": "Onde dá para economizar", "grava": False, "apaga": False,
+     "descricao": "As trocas por um similar (a mesma seção da loja, a mesma medida) que deixam a lista mais barata, com quanto cada uma economiza. Ficam de fora o que a casa ama, os remédios, o que já tem uma escolha e a "
+                  "troca que a casa recusou. Para «como deixo esta lista mais barata?».",
+     "entrada": schema._obj({})},
+    {"nome": "trocar", "titulo": "Trocar por um similar", "grava": True, "apaga": False,
+     "descricao": "Faz uma troca do economia_trocas, depois que a pessoa aceitou: o similar vira a escolha do item. Com recusar, ela não volta a ser oferecida. Uma por vez.",
+     "entrada": schema._obj({"produto": schema.DO_ITEM, "recusar": {"type": "boolean", "description": "true: a pessoa não quer esta troca."}}, ["produto"])},
+    {"nome": "na_epoca", "titulo": "Fruta e verdura da época", "grava": False, "apaga": False,
+     "descricao": "As frutas, os legumes e as verduras que estão na época no estado da casa, neste mês ou em outro. Para «que fruta está boa agora?» e para montar a lista da feira.",
+     "entrada": schema._obj({"mes": {"type": "integer", "minimum": 1, "maximum": 12, "description": "O mês, de 1 a 12. Vazio: o de agora."}})},
     {"nome": "escolher_marca", "titulo": "Escolher a marca", "grava": False, "apaga": False,
      "descricao": "As marcas de um produto sem marca (\"leite\", \"sabão em pó\") nas lojas com busca no site, como o Escolher a marca "
                   "da tela: cada produto com o menor preço, a loja e o preço por litro, quilo ou unidade; primeiro o que a casa ama "
@@ -61,8 +80,8 @@ CORRERIA_TOOLS = [
                       "de_novo": {"type": "boolean"}}, ["produto"])},
     {"nome": "historico_precos", "titulo": "Histórico de preços", "grava": False, "apaga": False,
      "descricao": "O preço de um item da lista ao longo dos dias (o menor de cada dia, guardado a cada busca): o de agora contra a "
-                  "média, o menor e o maior, para saber se a promoção é de verdade, e de quanto em quanto tempo ele costuma baixar. Sem produto, os itens da lista com o preço de "
-                  "hoje contra a média deles, o que mais caiu primeiro.",
+                  "média, o menor e o maior, para saber se a promoção é de verdade, de quanto em quanto tempo ele costuma baixar e em que loja costuma sair mais barato. Sem produto, os itens da lista com o preço de "
+                  "hoje contra a média deles, o que mais caiu primeiro, e a loja que mais vezes teve o menor preço da lista.",
      "entrada": schema._obj({"produto": {"type": "string", "description": "O item da lista (o nome ou parte dele). Vazio: todos os da lista."}})},
     # o endereço da casa nunca sai por uma ferramenta; sem cep, a ferramenta pede o CEP
     {"nome": "preco_bom", "titulo": "Esse preço está bom?", "grava": False, "apaga": False,
@@ -254,6 +273,8 @@ CORRERIA_TOOLS = [
                       "quanto": {"type": "string", "description": "Quanto comprar, com a medida: «1,5 kg», «600 g», «2 dúzias». Em unidades inteiras, a quantidade."},
                       "recado": {"type": "string", "maxLength": 200, "description": "Um recado para quem vai comprar: «o da tampa azul», «bem maduro»."},
                       "a_partir": {"type": "string", "description": "Só entra na lista neste dia (AAAA-MM-DD) ou, todo ano, neste mês («dezembro»); vazio, entra já."},
+                      "estragou": {"type": "boolean", "description": "true: da última vez estragou antes de acabar; na próxima, a sugestão é de um pacote menor. false tira a marca."},
+                      "congela": {"type": "boolean", "description": "true: vai para o congelador, e o prazo do que estraga não vale."},
                       "sem_pressa": {"type": "boolean", "description": "true: a casa quer comprar um dia, sem pressa; fica fora do total e do Roteiro."},
                       "acabou": {"type": "boolean", "description": "true: o item que estava em casa acabou (ou o que esperava é para já), e volta para comprar."},
                       "nao_e": {"type": "string", "description": "O nome da loja onde a busca trouxe o produto errado para o item: ele sai da conta para sempre, e vale o próximo (o Não é este da tela)."},
@@ -335,6 +356,8 @@ CORRERIA_TOOLS = [
                       "mercados_que_entregam": {"type": "boolean"}, "distancia_entrega_km": {"type": "number", "minimum": 1, "maximum": region.DELIVERY_MAX},
                       "dias_de_mercado": {"type": "array", "items": {"type": "string"}, "description": "Os dias da semana em que a casa vai ao mercado, como sábado."},
                       "dias_de_feira": {"type": "array", "items": {"type": "string"}, "description": "Os dias da feira: nela, o que se compra na feira sobe para o alto da lista."},
+                      "quanto_dura": {"type": "object", "description": "Quantos dias dura em casa o que estraga, por tipo (os tipos e os dias de agora estão em economia_opcoes): {\"Iogurte\": 10}; 0 volta ao de início. A embalagem maior só é sugerida se acabar antes."},
+                      "racao_dos_cachorros": {"type": "array", "items": {"type": "string"}, "description": "De cada cachorro, o porte (mini, pequeno, medio, grande ou gigante) ou os gramas de ração seca por dia, como \"300\". Serve para dizer quanto dura o saco."},
                       "quem_so_pede": {"type": "array", "items": {"type": "string"}, "description": "Os nomes de quem só pede: o que põem na lista espera o sim de outra pessoa."},
                       "avisar_item_que_baixou": {"type": "boolean"}, "avisar_quando_baixar_pct": {"type": "integer", "minimum": 1, "maximum": 90, "description": "Quanto abaixo da média o item precisa estar."}, "icms_do_remedio": {"type": "string", "description": "Como «20,5». Vazio: o da tabela."}})},
     {"nome": "esconder_oferta", "titulo": "Esconder uma oferta", "grava": True, "apaga": False,

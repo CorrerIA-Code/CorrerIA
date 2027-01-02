@@ -1,4 +1,5 @@
 /* Abrir o app: o endereço de entrada, a primeira carga e a ligação com os arquivos comuns. */
+import { loadsCare } from "../helpers/care-tables.js";
 import { setScreens } from "../components/other-app.js";
 import { setLastPaid } from "../helpers/last-paid.js";
 import { followSearch, reloads } from "../api/search.js";
@@ -97,6 +98,7 @@ function arrived(api){
     setMODE('addon'); setUser(api.usuario || null); setCORRERIAST(api.correria || null);
     storeAnswers(api); setLastPaid(api.pago_antes); setScreens(api.telas);
     renderShortcut(api.atalho);
+    loadsCare(everything);
     // Sem uma busca ainda, as ofertas do Exemplo são só para ver; a casa nova começa vazia (o Exemplo virava a lista dela no 1º Salvar)
     setD(api.ofertas && api.ofertas.categorias ? api.ofertas : EX); setSample(D === EX); indexes();
     setNOBANK(!!api.sem_banco); renderData(api.dados); renderTables(arr(api.tabelas));

@@ -29,6 +29,7 @@ async def main():
     with FakeTables() as site, App({"cep": CEP, "categorias": ["farmacias"], "lista": [{"produto": "Losartana 50 mg"}]}, fetch=False, env={"TABELAS_URL": site.url}) as app:
         expected = [[title, f"Conferida em {day(name)}. Ver a fonte", bundled(name)["source"]] for name, title in (("medicine-icms", "ICMS dos remédios por estado"), ("popular-pharmacy", "Lista da Farmácia Popular"), ("allergens", "Alimentos das alergias"), ("google-limits", "Limites do Google"), ("stores", "Lojas da internet"), ("flyer-sites", "Sites de folhetos"), ("suggested-names", "Clubes das lojas"))]
         expected.append(["Códigos de erro das lojas", f"Conferida em {day('service-errors')}. Ver a fonte", "https://github.com/CorrerIA-Code/.github/blob/main/tables/service-errors.json"])
+        expected += [[title, f"Conferida em {day(name)}. Ver a fonte", bundled(name)["source"]] for name, title in (("produce-season", "Fruta e verdura da época"), ("food-storage", "Quanto dura o que estraga"), ("dog-food", "Quanto come um cachorro"))]
         expected.append(["Limites do TomTom", expected[3][1], "https://docs.tomtom.com/pricing"])
         async with async_playwright() as p:
             for width, dark in ((320, True), (390, False), (1280, False)):
@@ -76,7 +77,7 @@ async def main():
             await pg.route("**/*", loose)
             await pg.goto("http://exemplo.test/")
             await open_more(pg, "dados")
-            check([r[0] for r in await pg.evaluate(ROWS)] == ["ICMS dos remédios por estado", "Lista da Farmácia Popular", "Alimentos das alergias", "Limites do Google", "Lojas da internet", "Sites de folhetos", "Clubes das lojas", "Códigos de erro das lojas", "Limites do TomTom"], "na página solta, as do exemplo")
+            check([r[0] for r in await pg.evaluate(ROWS)] == ["ICMS dos remédios por estado", "Lista da Farmácia Popular", "Alimentos das alergias", "Limites do Google", "Lojas da internet", "Sites de folhetos", "Clubes das lojas", "Códigos de erro das lojas", "Fruta e verdura da época", "Quanto dura o que estraga", "Quanto come um cachorro", "Limites do TomTom"], "na página solta, as do exemplo")
             await pg.click("#tablesRefresh")
             await pg.wait_for_function(TOAST, arg="No Home Assistant, este botão busca as tabelas na hora.")
             await open_more(pg, "opcoes")

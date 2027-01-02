@@ -1,4 +1,5 @@
 /* A reposição. */
+import { restockUpcoming, RESTOCK_KEPT, restockSources, consOf, postponedTo, repFromName } from "../helpers/restock-days.js";
 import { listsOfKey, purchaseList } from "./route-prep.js";
 import { forNow, wantsNow } from "../helpers/item-wait.js";
 import { offlineQueue } from "../core/offline-queue.js";
@@ -19,7 +20,6 @@ import { arr, brl, $ } from "../core/boot.js";
 import { save } from "../core/save.js";
 import { D, G, MODE, NONE_OF_THEM, state } from "../core/state.js";
 import { brDate, daysUntil, todayISO, norm, utc, joinWithAnd } from "../helpers/format.js";
-import { closestName } from "../helpers/same-item.js";
 import { isEnding, restockEnd } from "../helpers/running-out.js";
 import { draw, asText, html, doMerge, nothing } from "../shared/lit.js";
 import { CMP } from "./compare.js";
@@ -35,43 +35,9 @@ import { asksLimit, renderAllergyOp, renderHomeOp, renderPhotosOp, renderGeneric
 // hoje). Com a chave ligada em Opções, o item pode ser escolhido entre os remédios do CronologIA e os consumíveis do InventarIA
 // (api/reposicao/fontes): fica guardado só o nome e de qual app veio.
 export var RESTOCK_APP = {cronologia:'CronologIA', inventario:'InventarIA'}, RESTOCK_GROUP = {cronologia:'Remédios e limpeza do CronologIA', inventario:'Consumíveis do InventarIA'};
-var RESTOCK_EX = {cronologia:[{nome:'Vitamina C', detalhe:'1 comprimido'}, {nome:'Vitamina D', detalhe:'1 comprimido'}], inventario:[{nome:'Pilhas AA', detalhe:'Pilhas e eletrônicos', dias:180, dura_ate:'2020-01-01'}, {nome:'Filtro de café', detalhe:'Cozinha e despensa'}]};
-export var RESTOCK_F = null, RESTOCK_F_ASKING = false, RESTOCK_F_T = 0, RESTOCK_EDIT = null;
+export var RESTOCK_F_ASKING = false, RESTOCK_F_T = 0, RESTOCK_EDIT = null;
 export function setREPEDIT(v) { return (RESTOCK_EDIT = v); }
 export function restockEveryTxt(r){ return 'A cada ' + everyOf(r) + (r.ritmo && r.medido ? ', pelas últimas compras' : ''); }
-// O consumível do InventarIA que é o item deste nome: o de nome igual; o que já teve esse nome ou foi juntado com quem tinha (tambem); ou o
-// parecido. A mesma escolha do consumivel_de do servidor
-var CONS_OF = {de:null, m:{}};
-export function consOf(name){
-  var cs = restockSources().inventario.itens, k = norm(name), n;
-  if (CONS_OF.de !== cs) CONS_OF = {de:cs, m:{}};
-  if (k in CONS_OF.m) return CONS_OF.m[k];
-  var c = cs.filter(function(c){ return c && norm(c.nome) === k; })[0]
-    || cs.filter(function(c){ return c && arr(c.tambem).some(function(t){ return norm(t) === k; }); })[0];
-  if (!c && (n = closestName(name, cs.map(function(c){ return c.nome; })))) c = cs.filter(function(c){ return c.nome === n; })[0];
-  return CONS_OF.m[k] = c || null;
-}
-// De onde o item conta: o desde dele ou, no que veio do InventarIA, a compra anotada lá depois (o Dura até menos a duração), como o
-// repor_desde do servidor.
-export function restockSince(r){
-  var c = r.origem === 'inventario' ? consOf(r.nome) : null;
-  if (!c || !(c.dias > 0) || !/^\d{4}-\d{2}-\d{2}$/.test(String(c.dura_ate || ''))) return r.desde;
-  var account = new Date(utc(c.dura_ate) - c.dias * 86400000).toISOString().slice(0, 10);
-  return account > r.desde && account <= todayISO() ? account : r.desde;
-}
-// O Já tenho «por mais uma semana» deixa o item quieto até o dia dito (o postponed do servidor)
-export function postponedTo(r){ return /^\d{4}-\d{2}-\d{2}$/.test(String(r.adiado || '')) && r.adiado > r.desde ? r.adiado : ''; }
-// de: contando deste dia, no lugar do desde do item. Quem levou 3 no lugar de 1 espera 3 vezes o intervalo (o times_of do servidor)
-export function restockUpcoming(r, src){
-  if (!src && postponedTo(r)) return r.adiado;
-  var a = (src || restockSince(r)).split('-').map(Number), every = r.cada * (r.vezes || 1), d;
-  if (r.unidade === 'mes' && every === Math.floor(every)){  // o mesmo dia do mês (ou o último dele: 31 de janeiro + 1 mês = 28 de fevereiro)
-    d = new Date(Date.UTC(a[0], a[1] - 1 + every, 1));
-    d.setUTCDate(Math.min(a[2], new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate()));
-  } else d = new Date(Date.UTC(a[0], a[1] - 1, a[2] + Math.round(every * UNIT_DAYS[r.unidade])));
-  return d.toISOString().slice(0, 10);
-}
-var UNIT_DAYS = {dia:1, semana:7, mes:30};
 export function restartRestock(r, day, times){ r.desde = day; r.adiado = undefined; r.vezes = times > 0 && times !== 1 ? Math.round(times * 1000) / 1000 : undefined; }
 // No Para repor do Agora, o vencido (de qualquer data), o do dia e o que vence em até 7 dias, como o Acabando no InventarIA; nunca antes de um dia
 // da contagem (o de 1 semana entra 6 dias antes, o de 1 dia só no dia), para o Já tenho e o Pôr na lista, que recomeçam de hoje, tirarem o item do
@@ -90,21 +56,12 @@ export function restockWhenTxt(r){
   return n <= 0 ? 'Hora de repor' : n === 1 ? 'amanhã' : n <= 60 ? 'em ' + n + ' dias' : 'em ' + brDate(restockUpcoming(r));
 }
 export function restockWhen(r){ return daysUntil(restockUpcoming(r)) <= 0 ? html`<b>${restockWhenTxt(r)}</b>` : restockWhenTxt(r); }
-export function restockSources(){  // os itens de cada app com a chave ligada (no exemplo, uma casa inventada)
-  var f = MODE === 'addon' ? RESTOCK_F || {} : {cronologia:{tem:true, itens:RESTOCK_EX.cronologia, aviso:''}, inventario:{tem:true, itens:RESTOCK_EX.inventario, aviso:''}};
-  var out = {};
-  ['cronologia', 'inventario'].forEach(function(app){
-    var x = f[app] || {};
-    out[app] = {tem:!!x.tem, aviso:String(x.aviso || ''), itens:state.repor[app] ? arr(x.itens) : [], lido:MODE !== 'addon' || !!RESTOCK_F};
-  });
-  return out;
-}
 export function loadsRepeatSources(){
   if (MODE !== 'addon'){ renderRestock(); renderRestockOptions(); return; }
   RESTOCK_F_ASKING = true;
   getJson('api/reposicao/fontes', undefined, {priority:'low'})
-    .then(function(j){ RESTOCK_F_ASKING = false; RESTOCK_F_T = Date.now(); RESTOCK_F = j && typeof j === 'object' ? j : {}; renderList(); renderRestockOptions(); })
-    .catch(function(){ RESTOCK_F_ASKING = false; RESTOCK_F = RESTOCK_F || {}; renderRestock(); renderRestockOptions(); })
+    .then(function(j){ RESTOCK_F_ASKING = false; RESTOCK_F_T = Date.now(); RESTOCK_KEPT.all = j && typeof j === 'object' ? j : {}; renderList(); renderRestockOptions(); })
+    .catch(function(){ RESTOCK_F_ASKING = false; RESTOCK_KEPT.all = RESTOCK_KEPT.all || {}; renderRestock(); renderRestockOptions(); })
     .then(INV_QUEUE.go);  // O que esperava a conexão, só depois desta leitura: a resposta dela, de antes da compra, ficava por cima
 }
 // ao voltar para o app e a cada 10 minutos: o dia de hoje e o que mudou nos outros apps. O consumível comprado no InventarIA ficava no
@@ -114,12 +71,12 @@ export function repCameBack(){
   if (state && state.repor.limite) asksLimit();
   if (state) asksAboutList();
   renderRestock();
-  if (MODE !== 'addon' || !RESTOCK_F || RESTOCK_F_ASKING || !(state.repor.inventario || state.repor.cronologia) || Date.now() - RESTOCK_F_T < 60000 || INV_QUEUE.all().length) return;
+  if (MODE !== 'addon' || !RESTOCK_KEPT.all || RESTOCK_F_ASKING || !(state.repor.inventario || state.repor.cronologia) || Date.now() - RESTOCK_F_T < 60000 || INV_QUEUE.all().length) return;
   RESTOCK_F_ASKING = true;
   getJson('api/reposicao/fontes', undefined, {priority:'low'}).then(function(j){
     RESTOCK_F_ASKING = false; RESTOCK_F_T = Date.now();
-    if (!j || typeof j !== 'object' || JSON.stringify(j) === JSON.stringify(RESTOCK_F)) return;
-    RESTOCK_F = j; renderRestock(); renderRestockOptions();
+    if (!j || typeof j !== 'object' || JSON.stringify(j) === JSON.stringify(RESTOCK_KEPT.all)) return;
+    RESTOCK_KEPT.all = j; renderRestock(); renderRestockOptions();
   }).catch(function(){ RESTOCK_F_ASKING = false; });
 }
 export function renderRestockOptions(){
@@ -304,8 +261,8 @@ function notifiesInv(route, body){ INV_QUEUE.put({rota:route, corpo:body}); }
 function inventariaDisse(x, j){
   var back = x.rota === 'desfeito', until = back ? x.corpo.dura_ate : j.dura_ate;
   if (!back && j.aviso && RESTOCK_COMP && RESTOCK_COMP.con === x.corpo.nome){ RESTOCK_COMP.aviso = j.aviso; restockBoughtTxt(); }
-  if (!RESTOCK_F || !RESTOCK_F.inventario || !(back ? j.ok || j.aviso : until)) return;
-  arr(RESTOCK_F.inventario.itens).forEach(function(c){ if (c && norm(c.nome) === norm(x.corpo.nome)){ if (until) c.dura_ate = until; else delete c.dura_ate; } });
+  if (!RESTOCK_KEPT.all || !RESTOCK_KEPT.all.inventario || !(back ? j.ok || j.aviso : until)) return;
+  arr(RESTOCK_KEPT.all.inventario.itens).forEach(function(c){ if (c && norm(c.nome) === norm(x.corpo.nome)){ if (until) c.dura_ate = until; else delete c.dura_ate; } });
   renderRestock();
 }
 function repAvisaInventaria(name, days, at){
@@ -314,21 +271,6 @@ function repAvisaInventaria(name, days, at){
 }
 // O Desfazer da compra: lá, o consumível volta a contar de onde estava. Na fila, vai depois do aviso da compra
 export function repDesfazInventaria(x){ notifiesInv('desfeito', x); }
-// O item da Reposição do que foi comprado: o de nome igual ou o parecido, nunca o de outro consumível do InventarIA (a compra do Shampoo Kids
-// recomeçava a do Shampoo). A mesma escolha do _restockFromName do servidor. O que só se parece com o consumível não leva os parecidos dele (o
-// Sabonete Dove recomeçava o Sabonete líquido)
-export function repFromName(product, con){
-  var linked = state.reposicao.filter(function(r){ return r.item && norm(r.item) === norm(product); })[0];  // o sabão da lista é este, com outro nome aqui
-  if (linked) return linked;
-  var yours = con ? [product, con.nome].concat(arr(con.tambem)) : [product], equal = yours.map(norm), names = state.reposicao.map(function(r){ return r.nome; });
-  var n = names.filter(function(x){ return norm(x) === equal[0]; })[0] || names.filter(function(x){ return equal.indexOf(norm(x)) >= 0; })[0];
-  if (!n){
-    var thereOnes = restockSources().inventario.itens.map(function(c){ return norm(c.nome); });
-    names = names.filter(function(x){ return thereOnes.indexOf(norm(x)) < 0; });
-    (equal.indexOf(equal[0], 1) > 0 ? yours : [product]).some(function(s){ return (n = closestName(s, names)); });
-  }
-  return n ? state.reposicao.filter(function(r){ return r.nome === n; })[0] : null;
-}
 export function restockBought(product, times, day){
   var con = consOf(product), rep = repFromName(product, con);
   if (!rep && !con){ renderRestockBought(); return; }

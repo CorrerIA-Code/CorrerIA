@@ -1,11 +1,11 @@
 /* A Reposição no ritmo da casa: depois de três compras, o A cada vira o tempo que o item dura de verdade. A mesma conta do services/restock_rhythm.py. */
+import { consOf, repFromName } from "../helpers/restock-days.js";
+import { takenOn } from "../helpers/pace.js";
 import { RESTOCK_UNIT } from "../components/custom-field.js";
 import { arr } from "../core/boot.js";
 import { state } from "../core/state.js";
 import { byName } from "../helpers/find-item.js";
 import { norm, utc } from "../helpers/format.js";
-import { takenOn } from "../helpers/price-math.js";
-import { consOf, repFromName } from "./restock.js";
 
 var MIN_PURCHASES = 3, LAST_PURCHASES = 6;
 /* De quantos em quantos dias o item acaba de verdade: o valor do meio dos últimos intervalos, cada um dividido pelo que a compra levou. 0 com poucas compras */

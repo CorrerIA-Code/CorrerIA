@@ -22,6 +22,8 @@ O EconomIA testa as combinações e mostra:
 - a loja, o tamanho ou o similar que você escolheu para um item, se escolheu;
 - a loja que só vende um item da lista, como o pet shop da ração, mesmo com muitos mercados por perto;
 - só o produto certo: um **Parecido** entra apenas quando nenhuma loja tem o que você pediu;
+- o item sem preço em nenhuma loja, na loja em que ele **costuma sair mais barato**, com o porquê: numa das paradas ou, se couber no seu máximo, em mais uma. Ele não entra no total;
+- a loja que mais vezes teve o menor preço dos seus itens, nos últimos três meses;
 - quanto uma parada a mais economizaria. Se for pouco, ele recomenda menos.
 
 O total é o dos produtos, sem o combustível.
@@ -45,7 +47,7 @@ Em cada parada, abre a lista daquela loja numa tela só, para marcar com uma mã
 
 O que você marcou fica no aparelho por 12 horas, também se o EconomIA fechar ou a internet cair: o botão vira **Continuar a compra**.
 
-**Preço por quantidade**, embaixo dos itens, anota quanto sai cada um levando mais.
+**Preço por quantidade**, embaixo dos itens, anota quanto sai cada um levando mais. **Qual sai mais em conta?** compara dois ou três tamanhos da prateleira.
 
 ### Simular carrinho
 

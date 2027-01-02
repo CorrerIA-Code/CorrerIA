@@ -263,11 +263,44 @@ Pode escrever só o produto. O EconomIA compara as embalagens pelo **preço por 
 
 Quanto dura vem do seu ritmo ou, antes disso, de quem mora na casa. O que passa do estoque fica em **Desconsiderados (n)**: dá para escolher mesmo assim. Quando as lojas só têm embalagens pequenas, a busca procura também a de 5 L ou 5 kg.
 
+### O que estraga antes de acabar
+
+Três meses de estoque servem para o detergente, não para o balde de iogurte. Cada tipo que estraga tem o prazo dele, e a embalagem maior só é sugerida se acabar antes. Veja e mude em **Mais › Configurações › Casa › Rotina de compras › Quanto dura o que estraga**; no que não tem um número, como a fralda do bebê, que muda de tamanho, ponha o seu. O que o EconomIA não conhece segue o **Espaço para estoque**.
+
+Em **Mais ações** de cada item:
+
+- **Estragou**: na próxima, o item sugere o pacote menor que houver, com o **Levar**. Toque de novo para tirar a marca.
+- **Vai para o congelador**: volta a valer o seu estoque.
+
+### Quanto dura a ração
+
+Em **Mais › Configurações › Casa**, diga o **Porte do cachorro** ou quantos gramas de ração seca ele come por dia. O saco de 15 kg passa a durar o certo desde a primeira compra: um cachorro mini leva meses, e um grande, semanas. Com duas compras do mesmo item, vale o ritmo da casa.
+
+### Fruta e verdura da época
+
+A fruta e a verdura da lista dizem **Na época** ou **Fora da época: costuma custar mais**, e a lista da **Feira** traz uma linha com o que está bom agora: «Na época: manga, abacaxi e goiaba». Vale pelo estado do seu CEP, sem IA, e não diz quanto custa no mercado da esquina. Os estados que têm a lista aparecem na tabela **Fruta e verdura da época**; nos outros, nada aparece.
+
+### Quanto rende
+
+O amaciante concentrado de 500 ml, que rende 20 lavagens, parece mais caro que o comum de 2 litros, que rende as mesmas 20. Quando o nome do produto diz quanto rende, o item mostra «R$ 0,64 por lavagem, segundo a embalagem»: lavagens, doses, xícaras ou, no papel contado em rolos, metros.
+
+Se todas as opções dizem, a comparação dos tamanhos usa esse número. Se só algumas dizem, elas vêm numa lista à parte, e com uma só não há o que comparar. O número é o da marca, e cada uma mede do seu jeito.
+
+### Qual sai mais em conta?
+
+Na prateleira, com o pacote de 800 g a R$ 17,90 e o de 1,2 kg a R$ 24,90? Em **Mais › Qual sai mais em conta?** ou no **Comprar agora**, escreva o preço e o tamanho de dois ou três: o EconomIA diz qual sai mais barato por quilo, litro, metro ou unidade, e quanto. A promoção entra na conta: **Leve 3, pague 2**, **A 2ª pela metade** e as outras. Funciona sem internet e sem IA.
+
 ### Similares
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/similares.webp" width="260" alt="Outras opções"></p>
 
 Marque **Similares** num item: o EconomIA procura parecidos da mesma seção da loja, do mais barato para o mais caro, pelo quilo ou litro. O ✓ faz dele a sua escolha. **Pôr na lista** cria um item novo; **Trocar por este** troca o item. Precisa da **Busca direta nas lojas**. O que a busca acha vale por 7 dias.
+
+### Onde dá para economizar
+
+Ligar o **Similares** em 30 itens, um por um, ninguém faz. No **Roteiro**, ao lado do total, **Onde dá para economizar** mostra as trocas que mais valem na lista inteira: «Café Vale por Café Lume: menos R$ 7,40». Marque as que aceita e veja o total mudar embaixo; **Trocar as marcadas** faz de cada similar a sua escolha no item, e dá para desfazer.
+
+Valem as regras do **Similares**: a mesma seção da loja, a mesma medida e mais barato por quilo ou litro. Ficam de fora os remédios, o que a casa ama, o que alguém da casa não pode comer e o que já tem uma escolha. **Não quero** tira aquela troca para sempre. Se faltam similares de algum item, **Procurar similares** busca os de todos.
 
 ### Comparar com IA
 
@@ -297,6 +330,12 @@ Quando a loja publica o preço de atacado («a partir de 12 unidades»), ele fic
 
 Viu na prateleira? Anote em **Comprar agora › Preço por quantidade**. O anotado vale por 30 dias.
 
+### O que você pagou vale como preço da loja
+
+O mercadinho sem site não aparece em busca nenhuma. Quando você responde o **Quanto pagou?** com a loja, o último preço pago passa a valer para ela: na lista, no Roteiro e no **Mandar a lista**, com «você pagou, em 3 de janeiro». Onde a busca trouxe um preço, vale o da busca.
+
+Depois de um mês, o preço continua à vista, com a data, e sai da conta do mais barato. Precisa ser uma loja do seu **Onde**; em outra embalagem, o preço não vale.
+
 ### Histórico de preços
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/historico-precos.webp" width="260" alt="O Histórico de preços de um café"></p>
@@ -304,6 +343,8 @@ Viu na prateleira? Anote em **Comprar agora › Preço por quantidade**. O anota
 A cada busca, o EconomIA guarda o menor preço de cada item, um por dia. No Agora, o item com dois dias ou mais mostra o gráfico, o menor, o maior e a média. Com menos de uma semana, ainda é cedo para dizer se é promoção de verdade. Ele entra no Backup; no Exportar, não.
 
 O que você pagou entra pelo **Quanto pagou?** ou pelo CorrerIA. A foto da nota, mandada na conversa dele, é lida pela IA, sem o CPF e o nome, e nada é anotado antes do seu Sim.
+
+**Costuma sair mais barato**: no item sem preço e no Histórico, uma frase diz a loja que mais vezes teve o menor preço: «Nos últimos três meses, costuma sair mais barato no Atacado Estrela: em 8 de 11 vezes.» Aparece com quatro dias guardados ou mais, quando uma loja ganha mais da metade. É o que já aconteceu, não uma promessa.
 
 **Costuma baixar**: quando o preço cai e volta de tempos em tempos, o item diz «Costuma baixar a cada 6 semanas. A última foi há 5.» Uma baixa é um preço pelo menos 8% abaixo do normal, que depois volta. Aparece com três ou mais. A próxima pode não vir.
 
@@ -345,7 +386,7 @@ O preço máximo muda com o ICMS de cada estado, que o EconomIA tira de outra ta
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/tabelas.webp" width="260" alt="O cartão Tabelas"></p>
 
-Algumas listas mudam de vez em quando. O governo muda o ICMS dos remédios em cada estado, a Farmácia Popular e os alimentos das **Alergias**. O Google e o TomTom mudam os próprios limites. As **Lojas da internet** mudam quando uma loja refaz o site, e os **Clubes das lojas**, quando uma rede troca o nome do clube. O EconomIA busca a versão nova uma vez por dia, sem você atualizar o módulo. Em **Mais › Configurações › Dados › Tabelas**, cada linha diz quando a tabela foi conferida e abre a fonte. **Atualizar agora** busca na hora. Sem internet, continua valendo a que está no EconomIA.
+Algumas listas mudam de vez em quando. O governo muda o ICMS dos remédios em cada estado, a Farmácia Popular e os alimentos das **Alergias**. O Google e o TomTom mudam os próprios limites. As **Lojas da internet** mudam quando uma loja refaz o site, e os **Clubes das lojas**, quando uma rede troca o nome do clube. A época das frutas, quanto dura o que estraga e quanto come um cachorro também vêm de tabelas. O EconomIA busca a versão nova uma vez por dia, sem você atualizar o módulo. Em **Mais › Configurações › Dados › Tabelas**, cada linha diz quando a tabela foi conferida e abre a fonte. **Atualizar agora** busca na hora. Sem internet, continua valendo a que está no EconomIA.
 
 ### Como o EconomIA reconhece o produto
 
@@ -390,6 +431,8 @@ O EconomIA testa as combinações e mostra:
 - a loja, o tamanho ou o similar que você escolheu para um item, se escolheu;
 - a loja que só vende um item da lista, como o pet shop da ração, mesmo com muitos mercados por perto;
 - só o produto certo: um **Parecido** entra apenas quando nenhuma loja tem o que você pediu;
+- o item sem preço em nenhuma loja, na loja em que ele **costuma sair mais barato**, com o porquê: numa das paradas ou, se couber no seu máximo, em mais uma. Ele não entra no total;
+- a loja que mais vezes teve o menor preço dos seus itens, nos últimos três meses;
 - quanto uma parada a mais economizaria. Se for pouco, ele recomenda menos.
 
 O total é o dos produtos, sem o combustível.
@@ -413,7 +456,7 @@ Em cada parada, abre a lista daquela loja numa tela só, para marcar com uma mã
 
 O que você marcou fica no aparelho por 12 horas, também se o EconomIA fechar ou a internet cair: o botão vira **Continuar a compra**.
 
-**Preço por quantidade**, embaixo dos itens, anota quanto sai cada um levando mais.
+**Preço por quantidade**, embaixo dos itens, anota quanto sai cada um levando mais. **Qual sai mais em conta?** compara dois ou três tamanhos da prateleira.
 
 ### Simular carrinho
 

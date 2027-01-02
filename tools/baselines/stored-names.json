@@ -135,6 +135,7 @@
   "-antiga.json",
   "-auto.json",
   "-limpar.json",
+  "aisles.json",
   "alergenos.json",
   "avaliacoes.json",
   "avisos_pendentes.json",

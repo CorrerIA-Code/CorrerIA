@@ -22,12 +22,14 @@ def groups(cfg, of, ready=""):
         much = f'{item["quanto"]} de ' if item.get("quanto") else f"{count:g} × " if count > 1 else ""
         return much + name, str(item.get("recado") or ""), price
 
-    out = []
-    for network in dict.fromkeys([*(plan["lojas"] if plan else []), *(x["loja"]["rede"] for x in (plan["linhas"] if plan else []))]):
+    out, usual = [], plan["costuma"] if plan else {}
+    for network in dict.fromkeys([*(plan["lojas"] if plan else []), *usual, *(x["loja"]["rede"] for x in (plan["linhas"] if plan else []))]):
         here = aisles.in_order([x for x in plan["linhas"] if x["loja"]["rede"] == network], lambda x: x["item"]["produto"], cfg, network)
-        shown = book.info[network]["nome"] + (" (online)" if here[0]["loja"]["online"] else "")
-        out.append((shown, sum(x["valor"] for x in here) - (plan["cupons"].get(network) or {"vale": 0})["vale"], [line(x["item"]["produto"], x["item"]["n"], x["valor"]) for x in here]))
-    unpriced = plan["fora"] + plan["sem_preco"] if plan else shopping_account.takes(book, True, (ready,) if ready else ())
+        shown = book.info[network]["nome"] + (" (online)" if here and here[0]["loja"]["online"] else "")
+        out.append((shown, sum(x["valor"] for x in here) - (plan["cupons"].get(network) or {"vale": 0})["vale"], [line(x["item"]["produto"], x["item"]["n"], x["valor"]) for x in here]
+                    + [line(t["produto"], t["n"]) for t, _ in usual.get(network) or []]))
+    placed = [t["produto"] for rows in usual.values() for t, _ in rows]
+    unpriced = plan["fora"] + [t for t in plan["sem_preco"] if t["produto"] not in placed] if plan else shopping_account.takes(book, True, (ready,) if ready else ())
     if unpriced:
         out.append(("Sem preço", 0, [line(t["produto"], t["n"]) for t in aisles.in_order(unpriced, lambda t: t["produto"], cfg)]))
     waits = item_wait.all_waiting(cfg)

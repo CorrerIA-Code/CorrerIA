@@ -5,6 +5,7 @@ import { renderFoodPeople } from "./food-people.js";
 import { renderDueDate } from "../components/custom-field.js";
 import { IC_PICK, IC_TAG, drawIcon } from "../components/icons.js";
 import { writeColor } from "../core/navigation.js";
+import { renderCare } from "./care.js";
 import { D, DAYS, NEVER, PETS, LABEL_TAG, cap, describePets, state, petsTotal, ui } from "../core/state.js";
 import { applyColor, appliesTheme, currentColor, dayColorOn, saveUI, setColorDay } from "../core/theme.js";
 import * as icons from "../shared/icon-set.js";
@@ -43,7 +44,7 @@ export function renderProfile(){
   draw(chunks(p.nunca_produtos.map(function(t){ return html`<button type="button" class="never-t" data-termo="${t}" aria-label="Voltar a mostrar ${t}"><span>${t}</span>${drawIcon(icons.X)}</button>`; })), $('household-never-prod'));
   picks('d-market', DAYS.map(function(d){ return {id:d.id, nome:d.n}; }), r.mercado);
   picks('d-fair', DAYS.map(function(d){ return {id:d.id, nome:d.n}; }), r.feira);
-  renderDueDate('estoque');
+  renderDueDate('estoque'); renderCare();
   renderThemeChoice(); renderColors(); renderSyncUI(); renderAI(); renderSettings();
 }
 var TAG_SW = 'M8 0h20a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8L0 13V7z', SW_HOLE = 'M9.7 10a2.7 2.7 0 1 0-5.4 0a2.7 2.7 0 1 0 5.4 0z';

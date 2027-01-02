@@ -8,43 +8,18 @@ import * as icons from "../shared/icon-set.js";
 import { attrs, desenhoSvg, asText, html, live, chunks } from "../shared/lit.js";
 import { STOCK_ID, otherStock, restockDays } from "./due-dates.js";
 import { byName } from "./find-item.js";
-import { yearDate, brDate, fmtDayISO, longDay, daysUntil, todayISO, norm, total, utc, joinWithAnd } from "./format.js";
+import { yearDate, brDate, fmtDayISO, longDay, daysUntil, todayISO, norm, total, joinWithAnd } from "./format.js";
 import { mktOf, regional, activeCategory, isTracking } from "./stores.js";
 import { withoutRefused, productOf } from "./not-this.js";
 import { dealsFor, pctOff, unitWith } from "./own-discount.js";
+import { paidByStore, paidOnTxt } from "./last-paid.js";
 import { lowestFor, tiersOf } from "./price-tiers.js";
 import { notBoughtAt } from "./store-parts.js";
+import { streetStore } from "./usual-store.js";
 // online ou na loja e os tamanhos: recolhidos, como o Comparar tamanhos; o dia a dia é a Melhor compra, acima
 export var DET_OPEN = {};
 
 // ===== Minha lista =====
-// Quantas vezes o de sempre a compra deste dia levou (o `levou` do item: {n: quantos, x: quantas vezes o tamanho}); a de antes de isto ser guardado vale 1
-export function takenOn(it, day){
-  var p = it && it.levou && it.levou[day], ok = function(v){ return v > 0 && v <= 999 ? v : 1; };
-  return p ? Math.min(999, ok(Number(p.n)) * ok(Number(p.x))) : 1;
-}
-// Guarda o que a compra do dia levou; 1 do de sempre não ocupa lugar
-export function noteTaken(it, day, n, x){
-  var p = {}, all = Object.assign({}, it.levou), r3 = function(v){ return Math.round(v * 1000) / 1000; };
-  delete all[day];
-  if (n > 0 && n !== 1) p.n = r3(n);
-  if (x > 0 && x !== 1) p.x = r3(x);
-  if (Object.keys(p).length) all[day] = p;
-  it.levou = Object.keys(all).length ? all : undefined;
-}
-// quantas vezes o tamanho de sempre tem o que a pessoa escolheu para o item
-export function chosenTimes(it){ var e = it.escolha; return e && !e.sim && e.q > 0 && e.q_base > 0 ? e.q / e.q_base : 1; }
-// O ritmo de um item: cada compra dura pelo que levou, e a de 3 dura 3 vezes a de 1. A mesma conta do pace do servidor (item_record.py)
-export function pace(it){
-  var c = arr(it && it.compras).filter(function(d, i, a){ return a.indexOf(d) === i; }).toSorted();
-  if (!c.length) return {txt:'', dias:null};  // a explicação aparece uma vez só, acima da lista
-  if (c.length < 2) return {txt:'Última compra em ' + brDate(c[0]) + '.', dias:null};
-  var last = c[c.length - 1], spent = (utc(last) - utc(c[0])) / 86400000, media = Math.max(1, Math.round(spent / (c.length - 1)));
-  var each = spent / c.slice(0, -1).reduce(function(s, d){ return s + takenOn(it, d); }, 0);
-  var back = total(last, Math.max(1, Math.round(each * takenOn(it, last)))), days = daysUntil(back);
-  var end = days < 0 ? 'já deve ter acabado' : days === 0 ? 'deve acabar hoje' : days === 1 ? 'deve acabar amanhã' : 'deve acabar em ' + days + ' dias';
-  return {txt:'Você compra a cada ~' + media + (media === 1 ? ' dia · ' : ' dias · ') + end, dias:days, media:media, volta:back};
-}
 // Nada se compara entre setores (álcool de 30 ml da farmácia e galão de 5 L do atacado são compras diferentes). Cada item fica num setor: o
 // escolhido (mercado, farmácia ou pet shop) ou, sem escolha, o das lojas físicas em que ele mais aparece; as lojas online valem com qualquer um
 function chosenDepartment(product){
@@ -120,6 +95,8 @@ function buildsItem(product){
     var v = priceValues[id], t = {rede:id, quantidade:q0, preco:Number(v && typeof v === 'object' ? v.preco : v)};
     if (v && typeof v === 'object' && 'frete' in v){ t.frete = v.frete; if (v.prazo_dias != null) t.prazo_dias = v.prazo_dias; }
     if (v && v.obs) t.embalagem = v.obs;
+    if (v && v.nome) t.nome = v.nome;
+    if (v && v.rende) t.rende = v.rende;
     if (links[id]) t.fonte = links[id];
     if (sn[id]) t.site_novo = sn[id];
     newsT.push(t);
@@ -127,6 +104,8 @@ function buildsItem(product){
   sizeList.forEach(function(t){
     if (t.site_novo || !sameQ(Number(t.quantidade), q)){ newsT.push(t); return; }  // O de um site novo nunca é o de sempre
     newP[t.rede] = 'frete' in t ? {preco:t.preco, frete:t.frete, prazo_dias:t.prazo_dias} : {preco:t.preco, obs:t.embalagem || ''};
+    if (t.nome) newP[t.rede].nome = t.nome;
+    if (t.rende) newP[t.rede].rende = t.rende;
     if (t.fonte) links[t.rede] = t.fonte; else delete links[t.rede];
   });
   return Object.assign(out, {base:Object.assign({}, uncooked.base, {quantidade:q}), precos:newP, tamanhos:newsT, links:links});
@@ -157,7 +136,7 @@ export function linkArrow(l){ return html`<span class="i-open">${l.achado ? 'Abr
 // passa da meia-noite é uma só: 1 hora de folga. O servidor faz a mesma conta para o CorrerIA (vistos_antes)
 export function watchedAt(product, id){
   var vs = (itemOf(product) || {}).vistos || {}, t = vs[id] ? +new Date(vs[id].em) : 0;
-  if (!t) return '';
+  if (!t){ var paid = paidHere(product).filter(function(y){ return y.id === id; })[0]; return paid ? paidOnTxt(paid.pago) : ''; }
   var last = Math.max.apply(null, Object.keys(vs).map(function(r){ return +new Date(vs[r].em) || 0; }).concat(+new Date(D.gerado_em) || 0));
   var day = last - t > 36e5 ? fmtDayISO.format(new Date(t)) : '';
   return day && day < fmtDayISO.format(new Date(last)) ? 'visto em ' + brDate(day) : '';
@@ -198,9 +177,16 @@ function onceDrawn(what, product, fn){
   return DRAWN.get(k);
 }
 export function pricesOf(product, n){ return onceDrawn('p' + (n || 1), product, function(p){ return countsPrices(p, n); }).slice(); }
+// O que a casa pagou nas lojas da rua que a busca não trouxe (o _paid_rows do servidor): o preço já é o do caixa, sem outro desconto
+function paidHere(product){ return onceDrawn('pago', product, readsPaid); }
+function readsPaid(product){
+  var it = listedItem(product), item = itemOf(product), s = departmentOf(product); if (!it || it.setor === FAIR) return [];
+  return paidByStore(it).map(function(p){ var v = Math.round(p.preco * 100) / 100; return {id:streetStore(p.loja), v:v, preco:v, frete:0, pago:p.dia, velho:p.velho, link:''}; })
+    .filter(function(y){ return y.id && !(item && item.precos && y.id in item.precos) && (!s || catOf(y.id) === s); });
+}
 function countsPrices(product, n){
-  var item = itemOf(product);
-  if (!item || !item.precos) return [];
+  var item = itemOf(product), mine = paidHere(product).filter(function(y){ return !y.velho && !notBoughtAt(y.id, product); });
+  if (!item || !item.precos) return byCost(mine, n);
   // O preço à parte (sem tamanho, ou fora do comum: um kit) não entra; o parecido (a busca solta) vem depois dos achados pelo nome e nunca é o mais
   // barato deles. Tudo o que o cartão diz (o mais barato, a economia, o por litro do item nos Similares e no Comparar tamanhos) sai desta lista
   var links = item.links || {}, seenItems = item.vistos || {}, ap = item.a_parte || {}, pair = arr(SIMILAR_ONES[norm(product)]);
@@ -208,15 +194,16 @@ function countsPrices(product, n){
     .map(function(id){
       var x = ownPrice(priceOf(id, item.precos[id]), product, item.precos[id], n);
       x.link = links[id] || '';
+      if (item.precos[id] && item.precos[id].rende) x.rende = item.precos[id].rende;
       if (seenItems[id]){ x.via = seenItems[id].via; x.em = seenItems[id].em; x.ate = seenItems[id].ate || ''; }
       if (x.link && x.via === 'web' && !marketLink(id, x.link)) x.link = '';  // Preço da IA num marketplace: Procurar nele
       if (G[id] && pair.indexOf(G[id].nome) >= 0) x.parecido = true;
       return x;
-    }).filter(function(x){ return x.v > 0; }), n);
+    }).filter(function(x){ return x.v > 0; }).concat(mine), n);
 }
 // O preço que veio sem tamanho, ou com o preço por litro mais de 3 vezes o dos outros (um kit), aparece numa linha à parte, com o porquê, fora das
 // contas 1.144.0: e o preço baixo demais (o erro da loja) e o muito diferente do único outro, que pede para conferir
-var PQ_SEPARATE = {kit:'preço fora do comum: pode ser um kit', baixo:'preço baixo demais: confira na loja', confira:'os preços estão muito diferentes: confira'};
+var PQ_SEPARATE = {kit:'preço fora do comum: pode ser um kit', baixo:'preço baixo demais: confira na loja', confira:'os preços estão muito diferentes: confira', pago:'faz mais de um mês: fora da conta'};
 // E o de um site com menos de 6 meses (o servidor diz: a_parte «novo» e o dia em sites_novos), com os outros tamanhos dele
 function partOf(product){
   var item = itemOf(product), ap = (item && item.a_parte) || {}, links = (item && item.links) || {}, sn = (item && item.sites_novos) || {};
@@ -225,6 +212,7 @@ function partOf(product){
     .map(function(id){ var x = ownPrice(priceOf(id, item.precos[id]), product, item.precos[id]), part = notBoughtAt(id, product); x.link = links[id] || ''; x.parte = part; x.motivo = part ? 'nao_compro' : ap[id]; x.novo = part ? '' : sn[id]; return x; })
     .concat(arr(item && item.tamanhos).filter(function(t){ return t.site_novo && serve(t.rede); }).map(function(t){
       var x = priceOf(t.rede, t); x.link = t.fonte || ''; x.obs = t.embalagem || ''; x.novo = t.site_novo; x.tam = item.base ? measurementTxt(Number(t.quantidade), item.base) : ''; return x; }))
+    .concat(paidHere(product).map(function(y){ var part = notBoughtAt(y.id, product); return Object.assign({}, y, {parte:part, motivo:part ? 'nao_compro' : 'pago'}); }).filter(function(y){ return y.parte || y.velho; }))
     .filter(function(x){ return x.v > 0; });
 }
 export function separateBlock(x){
@@ -378,7 +366,7 @@ function fmtQ(q){ return String(Math.round(q * 1000) / 1000).replace('.', ','); 
 export function measurementTxt(q, b){
   if (b.unidade === 'L' && q < 1) return fmtQ(q * 1000) + ' ml';
   if (b.unidade === 'kg' && q < 1) return fmtQ(q * 1000) + ' g';
-  if (b.unidade === 'un') return fmtQ(q) + ' ' + (b.rotulo ? b.rotulo + (q > 1 ? 's' : '') : (q > 1 ? 'unidades' : 'unidade'));
+  if (b.unidade === 'un') return fmtQ(q) + ' ' + (b.rotulo ? (q > 1 && b.varios) || b.rotulo + (q > 1 ? 's' : '') : (q > 1 ? 'unidades' : 'unidade'));
   return fmtQ(q) + ' ' + b.unidade;
 }
 export function perUnit(total, q, b){ return brl.format(total / q) + (b.unidade === 'un' ? ' por ' + (b.rotulo || 'unidade') : '/' + b.unidade); }
@@ -457,7 +445,7 @@ export function itemName(name){
 }
 // O item leva as compras que o histórico tem com o nome dele, e elas saem de lá. Antes, no nome trocado, elas se perdiam. No servidor: do_historico
 /* O que o item leva para o Histórico e traz de volta (o KEPT_FIELDS do item_record.py) */
-export var KEPT_FIELDS = ['ean', 'foto', 'similares', 'setor', 'qtd', 'escolha', 'recusados', 'desconto', 'faixas'];
+export var KEPT_FIELDS = ['ean', 'foto', 'similares', 'setor', 'qtd', 'escolha', 'recusados', 'desconto', 'faixas', 'trocas_nao', 'congela', 'estragou'];
 /* Um item novo da lista, venha de onde vier (o new_item do servidor): com as compras e as escolhas que o Histórico tem dele, que sai de lá, e com o desde,
    que deixa de fora o preço visto antes. more: o que quem chama já sabe dele, e vale primeiro */
 export function newItem(name, more){
@@ -483,11 +471,11 @@ export function isYes(it, s){ var e = it.escolha; return !!(e && e.sim && e.rede
 export function newChip(since){ return html`<span class="chip deal" title="O site existe desde ${yearDate(since)}">Site novo</span>`; }
 export function sizeOptions(info, p, withNew){  // comNovos: os de um site novo, só para a escolha que a pessoa já fez
   var q0 = Number(info.base.quantidade), ops = [];
-  p.forEach(function(y){ ops.push({y:y, id:y.id, q:q0, total:y.v, preco:y.online ? y.preco : y.v, frete:y.online ? y.frete : 0, carrinho:!!y.carrinho, online:!!y.online, prazo:y.prazo, emb:'', link:y.link || '', obs:y.obs || '', parecido:y.parecido}); });
+  p.forEach(function(y){ ops.push({y:y, id:y.id, q:q0, total:y.v, preco:y.online ? y.preco : y.v, frete:y.online ? y.frete : 0, carrinho:!!y.carrinho, online:!!y.online, prazo:y.prazo, emb:'', link:y.link || '', obs:y.obs || '', parecido:y.parecido, pago:y.pago, rende:y.rende}); });
   arr(info.tamanhos).forEach(function(t){
     var q = Number(t.quantidade), y = ownPrice({id:t.rede, v:Math.round((withDiscount(t.rede, Number(t.preco)) + (Number(t.frete) || 0)) * 100) / 100, frete:Number(t.frete) || 0, online:'frete' in t}, info.produto, {obs:t.embalagem}, 1, false), fr = y.frete, pr = Math.round((y.v - fr) * 100) / 100;
     if (!(q > 0 && pr > 0) || !G[t.rede] || !activeCategory(t.rede) || !isTracking(t.rede) || ((t.site_novo || notBoughtAt(t.rede, info.produto)) && !withNew)) return;
-    ops.push({y:y, id:t.rede, q:q, total:y.v, preco:pr, frete:fr, carrinho:t.frete === null || !!t.carrinho, online:'frete' in t, prazo:t.prazo_dias == null ? null : Number(t.prazo_dias), emb:t.embalagem || '', link:t.fonte || '', novo:t.site_novo});
+    ops.push({y:y, id:t.rede, q:q, total:y.v, preco:pr, frete:fr, carrinho:t.frete === null || !!t.carrinho, online:'frete' in t, prazo:t.prazo_dias == null ? null : Number(t.prazo_dias), emb:t.embalagem || '', link:t.fonte || '', novo:t.site_novo, rende:t.rende});
   });
   var seenItems = {};  // a mesma loja, o mesmo tamanho e o mesmo preço contam uma vez só
   return ops.filter(function(o){ var k = o.id + '|' + o.q + '|' + o.total; if (seenItems[k]) return false; seenItems[k] = 1; return true; });

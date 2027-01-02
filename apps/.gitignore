@@ -415,10 +415,13 @@
 /economia/app/tables/allergens.json
 /economia/app/tables/api-versions.json
 /economia/app/tables/browser.json
+/economia/app/tables/dog-food.json
 /economia/app/tables/flyer-sites.json
+/economia/app/tables/food-storage.json
 /economia/app/tables/google-limits.json
 /economia/app/tables/medicine-icms.json
 /economia/app/tables/popular-pharmacy.json
+/economia/app/tables/produce-season.json
 /economia/app/tables/robot-walls.json
 /economia/app/tables/service-addresses.json
 /economia/app/tables/service-errors.json

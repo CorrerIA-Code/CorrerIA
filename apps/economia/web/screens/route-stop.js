@@ -20,13 +20,15 @@ function stopItem(z, id){
   return html`<li><span>${amountBefore(z.x.it, z.x.n)}${z.x.it.produto}${hint ? html`<small class="r-tip">${hint}</small>` : ''}${signHtml(z.y)}${watchedHtml(z.x.it.produto, id)}</span><span
     class="num">${brl.format(z.v)}${z.y.online ? shipping(z.y, z.noFrete) : ''}${z.y.desc ? html` <small>−${pctTxt(z.y.desc)}%</small>` : ''}</span></li>${packRow(z)}`;
 }
+// o item sem preço agora, posto aqui pelo costume
+function usualItem(z){ return html`<li><span>${amountBefore(z.x.it, z.x.n)}${z.x.it.produto}<small class="r-tip num">costuma sair mais barato aqui: em ${z.u.vezes} de ${z.u.de} vezes</small></span><span>sem preço</span></li>`; }
 // at: o número da parada (0 no pedido online); said: o que se diz ao lado de quantos itens (a distância, quando chega)
 export function stopCard(pl, id, at, its, said){
-  var open = isOpen(id);
+  var open = isOpen(id), usual = arr(pl.costuma && pl.costuma[id]), count = its.length + usual.length;
   return html`<li class="stop${open ? '' : ' is-shut'}"><div class="stop-h">${at ? html`<span class="stop-n">${at}</span>` : nothing}<b>${G[id].nome}</b><span class="chip">${at ? G[id].singular : 'Online'}</span><b
-    class="stop-sum num">${brl.format(stopSum(pl, id, its))}</b></div><button type="button" class="stop-fold num" data-stop="${id}" aria-expanded="${open}"><span>${
-    [its.length === 1 ? '1 item' : its.length + ' itens'].concat(arr(said)).filter(Boolean).join(' · ')}</span><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.CHEVRON_RIGHT)}</svg></button>${
-    at ? html`<div class="row-form stop-buy">${purchaseButton(id)}</div>` : nothing}<div class="stop-in"><ul>${its.map(function(z){ return stopItem(z, id); })}</ul>${couponRows(id, its, pl.cupons[id])}<div class="row-form cart-row">${cartButton(id, its)}${sendButton(id)}</div></div></li>`;
+    class="stop-sum num">${its.length ? brl.format(stopSum(pl, id, its)) : 'Sem preço'}</b></div><button type="button" class="stop-fold num" data-stop="${id}" aria-expanded="${open}"><span>${
+    [count === 1 ? '1 item' : count + ' itens'].concat(arr(said)).filter(Boolean).join(' · ')}</span><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.CHEVRON_RIGHT)}</svg></button>${
+    at ? html`<div class="row-form stop-buy">${purchaseButton(id)}</div>` : nothing}<div class="stop-in"><ul>${its.map(function(z){ return stopItem(z, id); })}${usual.map(usualItem)}</ul>${couponRows(id, its, pl.cupons[id])}<div class="row-form cart-row">${its.length ? cartButton(id, its) : ''}${sendButton(id)}</div></div></li>`;
 }
 /* «Só no Mercado Sol, R$ 212,00. Com mais 1 parada, R$ 189,00.»: quem já vai passar numa loja vê se outra compensa */
 export function viaHtml(c, view){

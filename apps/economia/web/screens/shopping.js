@@ -30,6 +30,7 @@ import { paidStores, morePaid, itemPaid } from "./paid-price.js";
 import { PURCHASE, IC_BASKET, ITINERARY, purchaseButton, startedPurchases, stoppedHint, storePurchase, renderItinerary, setPURCHASE } from "./route.js";
 import { photoOf, viewPhoto } from "./settings-extras.js";
 import { openTierNote, tierNoteButton } from "./own-price.js";
+import { openWhich, whichButton } from "./which-cheaper.js";
 var purchaseT = null;
 
 // a compra começada numa loja que saiu das paradas (os preços mudaram, outra busca)
@@ -49,7 +50,7 @@ function priceHere(x, id){
 export function purchaseItems(id, key){
   var fromHere = arr(ITINERARY && ITINERARY.pl.lojas[id]).map(function(z){ return {k:norm(z.x.it.produto), n:z.x.it.produto, q:z.x.n, a:z.x.it.quanto || '', o:z.x.it.recado || '', v:priceEach(z.y, z.x.n), g:priceSign(z.y), d:stoppedHint(z, id), s:watchedAt(z.x.it.produto, id)}; });
   // e os sem preço aqui, que a loja pode ter: os do tipo dela (um remédio não aparece no mercado)
-  if (fromHere.length) fromHere = fromHere.concat(ITINERARY.pl.fora.concat(ITINERARY.sem).filter(function(x){ return inSector(departmentOf(x.it.produto))(id); }).map(function(x){ return priceHere(x, id); }));
+  if (fromHere.length || (ITINERARY && ITINERARY.pl.costuma[id])) fromHere = fromHere.concat(ITINERARY.pl.fora.concat(ITINERARY.sem).filter(function(x){ return inSector(departmentOf(x.it.produto))(id); }).map(function(x){ return priceHere(x, id); }));
   // a loja que o Roteiro não pôs, ou nenhuma: a lista toda, com o preço que houver ali
   else fromHere = state.lista.filter(function(it){ return inLists(it, listsOfKey(key)) && forNow(it); }).map(function(it){ return priceHere(takeOf(it), id); }).filter(function(x){ return !id || x.v || inSector(departmentOf(x.n))(id); });
   return inAisles(fromHere, function(x){ return x.n; }, id);
@@ -65,7 +66,7 @@ export function openPurchase(id, list){
   c.fotos = {};
   items.forEach(function(x){ var f = photoOf(stillMissing[x.k]); if (f) c.fotos[x.k] = f; });
   c.hasPhotos = Object.keys(c.fotos).length > 0;
-  openDialog(c.nome ? 'Compra em ' + c.nome : 'Compra', '', html`<div class="purchase-list${c.hasPhotos ? ' with-photo' : ''}" id="purchase-list" role="group" aria-label="Itens da compra"></div><div class="row-form purchase-tools">${id ? tierNoteButton() : ''}<button type="button" class="ghost big ic-btn" id="purchase-aisles">${drawIcon(icons.ARROW_UP_DOWN, 'b-ic')}Ordem dos corredores</button></div><div id="purchase-extra"></div><div id="purchase-forgot"></div><div
+  openDialog(c.nome ? 'Compra em ' + c.nome : 'Compra', '', html`<div class="purchase-list${c.hasPhotos ? ' with-photo' : ''}" id="purchase-list" role="group" aria-label="Itens da compra"></div><div class="row-form purchase-tools">${id ? tierNoteButton() : ''}<button type="button" class="ghost big ic-btn" id="purchase-aisles">${drawIcon(icons.ARROW_UP_DOWN, 'b-ic')}Ordem dos corredores</button>${whichButton()}</div><div id="purchase-extra"></div><div id="purchase-forgot"></div><div
     class="row-form window-actions purchase-footer"><p class="purchase-tot num" id="purchase-tot" aria-live="polite"></p><button type="button" class="ghost big" id="purchase-other-day">${bIc('history')}Foi outro dia</button><button type="button" class="btn" id="purchase-end">${bIc('check')}Terminar</button></div>`, purchaseClick);
   document.querySelector('#window .window').classList.add('purchase');
   draw(drawIcon(IC_BASKET), $('window-ic'));
@@ -93,6 +94,7 @@ function purchaseClick(e){
   var vf = e.target.closest('[data-ver-foto]'); if (vf){ openPhotoLb(vf.dataset.verFoto, vf.dataset.verTit, vf.dataset.verSub); return; }
   if (e.target.closest('#purchase-tier')){ var store = PURCHASE.loja, same = PURCHASE.lista; openTierNote(PURCHASE.itens.map(function(x){ return x.k; }), store, function(){ openPurchase(store, same); }); return; }
   if (e.target.closest('#purchase-aisles')){ var at = PURCHASE.loja, of = PURCHASE.lista; openAisles(at, function(){ openPurchase(at, of); }); return; }
+  if (e.target.closest('#purchase-which')){ var here = PURCHASE.loja, whose = PURCHASE.lista; openWhich(function(){ openPurchase(here, whose); }); return; }
   var b = e.target.closest('[data-cp]'); if (!b) return;
   var k = b.dataset.cp, i = PURCHASE.ok.indexOf(k);
   if (i < 0) PURCHASE.ok.push(k); else PURCHASE.ok.splice(i, 1);

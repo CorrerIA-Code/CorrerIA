@@ -154,7 +154,7 @@ class OneAnswer(House):
         house = self.house({"produto": "Café"}, {"produto": "Arroz", "escolha": {"rede": "lua", "q": None, "obs": ""}}, clubes=["sol"], roteiro={"paradas": 1},
                            categories=[category("mercados", markets)], offers=[{"produto": "Café", "precos": {"sol": {"preco": 20, "clube": 17}}}, {"produto": "Arroz", "precos": {"sol": 9, "lua": 30}}])
         rows = self.screen(house, "(renderItinerary(), purchaseItems('sol').map(function(x){ return [x.n, x.v, x.g && x.g.t, x.d]; }))")
-        self.assertEqual(rows, [["Café", 17, "Clube", ""], ["Arroz", 9, None, "Sua escolha é no Mercado Lua"]])
+        self.assertEqual(rows, [["Arroz", 9, None, "Sua escolha é no Mercado Lua"], ["Café", 17, "Clube", ""]], "na ordem dos corredores")
 
     def test_uma_economia_so(self):
         house = self.house({"produto": "Café"}, {"produto": "Arroz"}, categories=[category("mercados", [("sol", "Mercado Sol", 0.5), ("lua", "Mercado Lua", 0.7)])],

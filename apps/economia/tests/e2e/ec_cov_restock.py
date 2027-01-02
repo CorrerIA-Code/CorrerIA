@@ -46,7 +46,7 @@ async def main():
             pg.on("pageerror", lambda e: errors.append(str(e)))
             await on_the_inside(pg, app.url)
             await pg.evaluate(NOTICE)
-            await pg.evaluate("(f) => { ECO_T.RESTOCK_F = f; window.fetch0 = window.fetch; window.fetch = (u, o) => String(u).indexOf('api/reposicao') >= 0 ? Promise.resolve({json: () => Promise.resolve(f)}) : window.fetch0(u, o); }", SOURCES)
+            await pg.evaluate("(f) => { ECO_T.RESTOCK_KEPT.all = f; window.fetch0 = window.fetch; window.fetch = (u, o) => String(u).indexOf('api/reposicao') >= 0 ? Promise.resolve({json: () => Promise.resolve(f)}) : window.fetch0(u, o); }", SOURCES)
 
             # -- o Comprei hoje: da Reposição (a cada semanas), de um consumível (com e sem a duração) e de nada
             r = await pg.evaluate("""() => { const T = ECO_T, c = (p) => { T.restockBought(p); return T.RESTOCK_COMP && [T.RESTOCK_COMP.rep, T.RESTOCK_COMP.con, T.RESTOCK_COMP.n, T.RESTOCK_COMP.un]; };

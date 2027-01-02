@@ -105,6 +105,6 @@ export function swapForSimilar(it, nt){
   goesToHistory([Object.assign({}, it, {produto:stale})]);
   ofHistory(it, nt);
   state.listas.forEach(function(l){ l.comprados = arr(l.comprados).map(function(k){ return k === norm(stale) ? norm(nt) : k; }); });
-  it.produto = nt; it.desde = markSince(); delete it.escolha; delete it.similares; delete it.ean; delete it.foto; delete it.recusados; delete it.desconto; delete it.faixas;
+  it.produto = nt; it.desde = markSince(); delete it.escolha; delete it.similares; delete it.ean; delete it.foto; delete it.recusados; delete it.desconto; delete it.faixas; delete it.trocas_nao; delete it.congela; delete it.estragou;
   save('"' + stale + '" trocado por "' + nt + '"'); everything(); renderHist();
 }

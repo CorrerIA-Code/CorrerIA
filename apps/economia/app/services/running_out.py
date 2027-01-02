@@ -5,7 +5,7 @@ from datetime import datetime, timedelta
 from data import config
 from helpers import dates, text_economia as text
 from integrations import inventory, purchases
-from services import item_record, restock
+from services import dog_food, item_record, restock
 
 
 def consumables_read(cfg):
@@ -21,6 +21,13 @@ def _of_pace(item):
     rhythm = item_record.pace(item)
     last = max(c for c in item["compras"] if dates.data_ok(c)) if rhythm else None
     return {"quando": rhythm["volta"], "desde": last, "de": "ritmo"} if rhythm else None
+
+
+def _of_first_bag(cfg, item):
+    """O primeiro saco de ração, antes de haver um ritmo: dura pelo que comem os cachorros da casa."""
+    bought = [c for c in item.get("compras") or [] if dates.data_ok(c)]
+    until = dog_food.first_bag_end(cfg, item, bought[0], item_record.taken(item, bought[0])) if len(set(bought)) == 1 else None
+    return {"quando": until, "desde": bought[0], "de": "ritmo"} if until else None
 
 
 def of_restock(entry):
@@ -42,7 +49,7 @@ def item_end(cfg, item, entries=None, consumables=None):
         return of_restock(entry)
     consumable = purchases.consumable_of(name, consumables_read(cfg) if consumables is None else consumables)
     written = [end for end in (entry and of_restock(entry), consumable and _of_consumable(consumable)) if end]
-    return min(written, key=lambda end: end["quando"]) if written else _of_pace(item) if isinstance(item, dict) else None
+    return min(written, key=lambda end: end["quando"]) if written else (_of_pace(item) or _of_first_bag(cfg, item)) if isinstance(item, dict) else None
 
 
 def days_left(cfg, item, entries=None, consumables=None):

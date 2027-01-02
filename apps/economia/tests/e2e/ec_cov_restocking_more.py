@@ -21,7 +21,7 @@ HOME = [rep(1, "Vela", since=-40), rep(2, "Leite UHT", 10, since=-5), rep(3, "Fi
 SOURCES = {"cronologia": {"tem": True, "itens": [{"nome": "Vitamina do Beto"}]}, "inventario": {"tem": True, "painel": "/app/abc_inventario", "itens": [
     {"nome": "Sabão Coral 2 L", "id": "c1", "foto": "c1", "dias": 45, "dura_ate": day(30)}, {"nome": "Esponja", "id": "c2", "foto": "c2", "dura_ate": day(2)}, {"nome": "Amaciante", "dura_ate": day(2)}, {"nome": "Álcool", "dura_ate": day(0)}, {"nome": "", "dura_ate": day(1)}, {"nome": "Esponja", "dura_ate": day(5)}]}}
 CFG = {"lista": [], "historico": [], "sync": {"ativo": False}, "reposicao": HOME, "repor": {"inventario": True, "cronologia": True}}
-OPENS = "async () => { T.goTo('mais', 'reposicao'); T.renderRestock(); await ate(() => T.RESTOCK_F); await dorme(60); T.renderRestock(); }"
+OPENS = "async () => { T.goTo('mais', 'reposicao'); T.renderRestock(); await ate(() => T.RESTOCK_KEPT.all); await dorme(60); T.renderRestock(); }"
 GROUPS = "() => [...document.querySelectorAll('#restock-items .restock-grp')].map((g) => [[...g.querySelector('h2 > .fold-btn').childNodes].find((x) => x.nodeType === 3).data, g.querySelector('.sec-n').textContent, [...g.querySelectorAll('.hist-add > b')].map((b) => [...b.childNodes].find((x) => x.nodeType === 3).data)])"
 
 
@@ -104,7 +104,7 @@ async def the_now():
     all_lists = {"opcoes": {"listas": True}, "listas": [{"id": "feira", "nome": "Feira", "padrao": True, "comprados": []}, {"id": "casa", "nome": "Casa", "comprados": []}]}
     async with screen(config=dict(CFG, reposicao=[], **all_lists), responses={"GET api/reposicao/fontes": (200, SOURCES)}) as (pg, _api):
         await with_photos(pg)
-        await pg.evaluate("async () => { T.goTo('lista'); await ate(() => T.RESTOCK_F); T.renderRestock(); await ate(() => !el('invAgora').hidden); }")
+        await pg.evaluate("async () => { T.goTo('lista'); await ate(() => T.RESTOCK_KEPT.all); T.renderRestock(); await ate(() => !el('invAgora').hidden); }")
         r = await pg.evaluate("() => [txt('#inventory-now-n'), [...document.querySelectorAll('#inventory-now-list .restock-txt')].map((x) => x.textContent), document.querySelectorAll('#inventory-now-list a.restock-ln').length]")
         check(r[0] == "3 itens" and [x.split("Acaba")[0] for x in r[1]] == ["Álcool", "Amaciante", "Esponja"] and r[1][0] == "ÁlcoolAcaba hoje" and r[2] == 1, f"o que acaba, do mais perto; no mesmo dia, pelo nome ({r})")
         r = await pg.evaluate("async () => { const m = await aviso(() => document.querySelector('[data-inv-por=\"Esponja\"]').click()), a = el('inventory-now-all').hidden; T.state.listas.push({id: 'x', nome: 'X', comprados: []}); T.ui.listaAtual = 'casa'; T.everything(); const m2 = await aviso(() => T.putAll(['Esponja'])); const it = T.state.lista[0]; return [m, a, m2, it.listas, T.state.lista.length]; }")
@@ -120,7 +120,7 @@ async def the_now():
 async def the_notice():
     """O InventarIA avisado da compra: sem conexão, espera e vai de novo; com o motivo de lá, a frase diz."""
     async with screen(config=dict(CFG, reposicao=[]), responses={"GET api/reposicao/fontes": (200, SOURCES), "POST api/reposicao/comprado": in_order((502, {}), (200, {"aviso": "O InventarIA está desligado."}))}) as (pg, _api):
-        await pg.evaluate("async () => { await ate(() => T.RESTOCK_F); T.renderRestock(); }")
+        await pg.evaluate("async () => { await ate(() => T.RESTOCK_KEPT.all); T.renderRestock(); }")
         r = await pg.evaluate("async () => { T.restockBought('Esponja'); await quieto(); await ate(() => !T.INV_SENDING); const a = [T.invInQueue().length, txt('#restock-bought-txt')]; clearTimeout(T.invT); T.sendInv(); await ate(() => !T.invInQueue().length); return a.concat([T.invInQueue().length, txt('#restock-bought-txt')]); }")
         check(r[0] == 1 and "o InventarIA mostra até quando dura" in r[1] and r[2] == 0 and "O InventarIA está desligado." in r[3], f"o aviso que esperou ({r})")
         # o Desfazer: o consumível volta à data de antes; o que não tinha data fica sem ela

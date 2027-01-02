@@ -1,4 +1,5 @@
 /* A tela Reposição: tudo o que volta, do que acaba antes para o que acaba depois. O que está na hora vem primeiro, com Pôr na lista e Já tenho. */
+import { restockSince, restockUpcoming } from "../helpers/restock-days.js";
 import { appliesFolds } from "../components/folds.js";
 import { IC_PICK, cloneIcon, ARROW, IC_HOME } from "../components/icons.js";
 import { renderSel } from "../components/selection.js";
@@ -16,7 +17,7 @@ import { freeChip, freeOf } from "./benefits.js";
 import { CHECK, SELL, closedTop, icAg } from "./list.js";
 import { openRepeat } from "./restock-form.js";
 import { everyOf, houseRhythm, suggestions } from "./restock-rhythm.js";
-import { RESTOCK_APP, RESTOCK_PHOTO_FAILED, RESTOCK_Q, inSelList, putOrRemove, renderRestock, restockEveryTxt, restockNowTxt, restockOf, restockPhotoOf, restockPhotos, restockSince, restockUpcoming, restockWhen } from "./restock.js";
+import { RESTOCK_APP, RESTOCK_PHOTO_FAILED, RESTOCK_Q, inSelList, putOrRemove, renderRestock, restockEveryTxt, restockNowTxt, restockOf, restockPhotoOf, restockPhotos, restockWhen } from "./restock.js";
 import { askHowLong } from "./to-restock.js";
 
 // Sem escolha: no celular, o que está na hora e o depois; no computador, uma tabela só

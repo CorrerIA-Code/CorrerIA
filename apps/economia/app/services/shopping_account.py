@@ -186,7 +186,7 @@ def _by_stops(book, priced, stops, online, distance, via):
 
 def itinerary(book, only_missing=True, stops=None, via=(), way="", lists=(), out=(), common=()):
     """O Roteiro que a tela recomenda: {"linhas": [{"item", "loja", "valor"}], "lojas", "fora", "total", "sem_preco", "cupons",
-    "lembrar"}: cupons, os da compra toda, já no total; lembrar, os que não dá para calcular. None sem nada com preço. Com menos
+    "lembrar", "costuma"}: cupons, os da compra toda, já no total; lembrar, os que não dá para calcular; costuma, {loja: [(o item sem preço, por que ali)]}. None sem nada com preço. Com menos
     paradas quando a parada a mais economiza pouco. way: como se vai (o travel.py); lists: só destas listas prontas; out: os que
     ficam para depois; common: os que vão na embalagem comum."""
     items = [t for t in takes(_without_choice(book, common), only_missing, lists) if text.norm(t["produto"]) not in out]
@@ -209,8 +209,23 @@ def itinerary(book, only_missing=True, stops=None, via=(), way="", lists=(), out
     there = {}
     for x in plan["linhas"]:
         there.setdefault(x["loja"]["rede"], []).append((x["item"]["produto"], x["loja"].get("la") or x["loja"].get("obs") or ""))
-    return dict(plan, lembrar={network: found for network, lines in there.items() if (found := book.own.to_remember(network, lines))}, sem_preco=[t for t in items if not t["rows"]],
-                so_la=by_stops[0], todas=by_stops[-1])
+    unpriced = [t for t in items if not t["rows"]]
+    usual = _usual_stops(book, unpriced, plan["lojas"], stops, lambda r: travel.reaches(distance(r), way))
+    return dict(plan, costuma=usual,
+                lembrar={network: found for network, lines in there.items() if (found := book.own.to_remember(network, lines))}, sem_preco=unpriced, so_la=by_stops[0], todas=by_stops[-1])
+
+
+def _usual_stops(book, unpriced, stores, stops, can_go):
+    """{loja: [(o item, {loja, vezes, de})]}: o item sem preço nenhum vai para a loja em que costuma sair mais barato, se ela já é uma parada ou se cabe
+    mais uma (que não vai para o `lojas`). A mesma do usualStops da tela."""
+    there, at = {}, set(stores)
+    for taken in unpriced:
+        network, usual = book.usual_store(taken["produto"]) or ("", None)
+        if network and network not in at and len(at) < stops and can_go(network):
+            at.add(network)
+        if network in at:
+            there.setdefault(network, []).append((taken, usual))
+    return there
 
 
 def by_store(book, only_missing=False):
