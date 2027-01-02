@@ -108,7 +108,7 @@ def simulate_cart(cfg, rid, items):
     if not request:
         raise settings.SearchError(f"Nenhum item desta parada tem o produto achado no site do {name}. Faça uma busca de preços antes.")
     body = {"items": [{"id": s, "quantity": n, "seller": vend} for _, s, n in request], "postalCode": cep, "country": "BRA"}
-    d = web.http_post_json(stores_direct.direct_site(k) + "/api/checkout/pub/orderForms/simulation?RnbBehavior=1", body)
+    d = web.http_json(stores_direct.direct_site(k) + "/api/checkout/pub/orderForms/simulation?RnbBehavior=1", timeout=20, body=body)
     if not isinstance(d, dict):
         raise settings.SearchError(f"O site do {name} não respondeu ao carrinho. Tente de novo.")
     by_sku = {}

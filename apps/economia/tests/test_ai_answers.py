@@ -90,7 +90,7 @@ class Cart(Scenario):
         S.all_direct = lambda: {"sol": {"nome": "Sol", "site": "https://sol.example"}}
         S.vtex_seller = lambda k, cep: "1"
         S.vtex_sku = lambda key, link: ids[link.split("/")[-2]]
-        S.http_post_json = lambda *a, **k: body
+        S.http_json = lambda *a, **k: body
         return cart.simulate_cart({"cep": CEP}, "onli-sol", [{"produto": n} for n in products])
 
     def test_o_frete_e_de_todos_os_itens(self):
