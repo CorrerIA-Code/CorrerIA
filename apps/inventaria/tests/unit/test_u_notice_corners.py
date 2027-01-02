@@ -1,12 +1,16 @@
 """Os avisos no celular e os sensores, no limite de quantos cabem e de quando saem. Casa de teste, hoje 04/11/2026."""
+import io
 import unittest
 import unittest.mock as mock
+import urllib.error
 from datetime import date, datetime
 
-from _boot import UnitBase, server as S
+from _boot import UnitBase
 
 from data import files
-from services import warranty as W
+from integrations import home_assistant as H
+from services import pending_notices as N, warranty as W
+import settings
 
 TODAY = date(2026, 11, 4)
 TV, SOUND = "sal-007", "sal-009"
@@ -39,6 +43,50 @@ class Warranties(UnitBase):
             self.assertEqual(W.warranties_tick(datetime(2026, 11, 4, 23, 59)), 0)
         self.assertFalse(sent.called)
         self.assertEqual(files.read_json(W.WARRANTIES_FILE), {"dia": "2026-11-04", "avisadas": {TV: "2026-11-04"}})
+
+
+class Waiting(UnitBase):
+    def tick(self, now, kind="novidades", args=(2, 0, [])):
+        files.write_json_atomic(N.WAITING_FILE, [{"desde": "2026-11-01T10:00:00", "kind": kind, "args": list(args)}])
+        with mock.patch.object(N.notify, "send_news_notice"), mock.patch.object(N.recall_alerts, "send_recall_notice"):
+            return N.waiting_tick(now)
+
+    def test_three_days(self):
+        """O aviso que ninguém recebeu espera até três dias."""
+        with mock.patch.object(N.news_settings, "news_notice_text", lambda: True), mock.patch.object(N.news_settings, "news_for", lambda: ["person.ana"]):
+            self.assertEqual([self.tick(datetime(2026, 11, 4, *at)) for at in ((9, 59, 59), (10, 0, 0))], [1, 0])
+
+    def test_only_what_is_on(self):
+        """Com o aviso desligado, ou sem ninguém para receber, o que esperava não vai."""
+        now = datetime(2026, 11, 1, 11)
+        for module, text, people, kind, args in ((N.news_settings, "news_notice_text", "news_for", "novidades", (2, 0, [])), (N.manual_recall, "recall_notice_text", "recall_for", "recall", ("TV", "Recall", [TV]))):
+            for on, who, sent in ((True, ["person.ana"], 1), (False, ["person.ana"], 0), (True, [], 0)):
+                with mock.patch.object(module, text, lambda on=on: on), mock.patch.object(module, people, lambda who=who: who):
+                    self.assertEqual(self.tick(now, kind, args), sent, (kind, on, who))
+
+
+class HomeAssistant(UnitBase):
+    def test_the_address_of_the_commands(self):
+        self.assertEqual(H.HA_WS, "ws://supervisor/core/websocket")
+
+    def refused(self, method, error):
+        with mock.patch.object(settings, "SUPERVISOR_TOKEN", "t"), mock.patch.object(H.urllib.request, "urlopen", side_effect=error), mock.patch.object(settings.log, "info") as log:
+            with self.assertRaises(settings.ApiError) as e:
+                H.ha_request(method, "/states/sensor.x?a=1")
+        return e.exception, log.call_args
+
+    def test_what_goes_to_the_log(self):
+        """O sensor que ainda não existe é perguntado à toa e não enche o Registro; o resto fica lá."""
+        http = lambda code: urllib.error.HTTPError("x", code, "x", {}, io.BytesIO(b'{"message": "nada"}'))  # noqa: E731
+        for method, code, logged in (("GET", 404, False), ("GET", 500, True), ("POST", 404, True), ("POST", 500, True)):
+            e, log = self.refused(method, http(code))
+            self.assertEqual((bool(log), e.status, e.said), (logged, 502, "nada"), (method, code))
+
+    def test_when_it_took_long(self):
+        """O tempo que acabou, dito de um jeito ou de outro, é diferente de não abrir."""
+        for error, long in ((TimeoutError(), True), (urllib.error.URLError("timed out"), True), (urllib.error.URLError("refused"), False)):
+            e, _log = self.refused("GET", error)
+            self.assertEqual((e.status, e.took_long), (504, long), error)
 
 
 if __name__ == "__main__":
