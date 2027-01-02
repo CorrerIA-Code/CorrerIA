@@ -234,7 +234,7 @@ class Server(Base):
                                   "- R$ 6,19: Posto Do Beto Ltda (Rua Do Sol 10, Estação)"])
         t = S.use_tool("combustivel", {"produto": "álcool"}, "Claude").split("\n")
         self.assertEqual(t[1:], ["Etanol: média R$ 4,19 em 1 posto (coleta de 23/11). Os mais baratos:", "- R$ 4,19: Posto Da Ana Ltda (Rua Das Flores 10, Centro)",
-                                 "Na média, o etanol custa 69% da gasolina. No carro desta casa, compensa até 70%: abasteça com etanol."])
+                                 "Na média, o etanol custa 68,8% da gasolina. No carro desta casa, compensa até 70%: abasteça com etanol."])
         S.write_config(dict(S.load_config(), etanol_ate=65))
         self.assertTrue(S.use_tool("combustivel", {}, "Claude").endswith("No carro desta casa, compensa até 65%: abasteça com gasolina."))
         self.assertNotIn("compensa", S.use_tool("combustivel", {"produto": "diesel s10"}, "Claude"), "só para quem pergunta de gasolina ou etanol")

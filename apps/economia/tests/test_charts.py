@@ -173,25 +173,25 @@ class Accounts(Scenario):
         self.assertEqual(G.restock_text(r), "Item 0, Item 1 e Item 2 e mais 2 acabam antes do previsto: diminua o intervalo na Reposição")
 
     def test_combustivel_do_mes(self):
-        c = G.fuel(comb(), TODAY)
-        self.assertEqual((c["n"], c["pct"], c["ref"], c["sinal"], c["razao"]), (2, 4.0, "2026-09", "ruim", 0.68))
-        self.assertEqual(G.fuel_text(c), "A gasolina está R$\u00a06,29, 4% mais cara que em setembro. O etanol custa 68% dela: abasteça com etanol")
+        c = G.fuel_chart.by_month(comb(), TODAY)
+        self.assertEqual((c["n"], c["pct"], c["ref"], c["sinal"], c["etanol_pct"]), (2, 4.0, "2026-09", "ruim", 68.4))
+        self.assertEqual(G.fuel_chart.phrase(c), "A gasolina está R$\u00a06,29, 4% mais cara que em setembro. O etanol custa 68,4% da gasolina: abasteça com etanol")
         s = comb()
         s["meses"]["2026-12"] = {"gasolina": [6.0, 3], "etanol": [4.6, 2]}
-        c = G.fuel(s, TODAY)
-        self.assertEqual((c["sinal"], G.fuel_text(c)), ("neutro", "A gasolina está R$\u00a06,00, quase o mesmo de setembro. O etanol custa 77% dela: abasteça com gasolina"))
+        c = G.fuel_chart.by_month(s, TODAY)
+        self.assertEqual((c["sinal"], G.fuel_chart.phrase(c)), ("neutro", "A gasolina está R$\u00a06,00, quase o mesmo de setembro. O etanol custa 76,7% da gasolina: abasteça com gasolina"))
         s["meses"]["2026-12"] = {"gasolina": [5.5, 3]}
-        c = G.fuel(s, TODAY)
-        self.assertEqual((c["sinal"], G.fuel_text(c)), ("bom", "A gasolina está R$\u00a05,50, 9,1% mais barata que em setembro"))
-        c = G.fuel({"meses": {"2026-12": {"gasolina": [6.1, 3]}}}, TODAY)
-        self.assertEqual((c["pct"], G.fuel_text(c)), (None, "A gasolina está R$\u00a06,10"))
-        self.assertEqual(G.fuel_text(G.fuel({}, TODAY)), "")
+        c = G.fuel_chart.by_month(s, TODAY)
+        self.assertEqual((c["sinal"], G.fuel_chart.phrase(c)), ("bom", "A gasolina está R$\u00a05,50, 9,1% mais barata que em setembro"))
+        c = G.fuel_chart.by_month({"meses": {"2026-12": {"gasolina": [6.1, 3]}}}, TODAY)
+        self.assertEqual((c["pct"], G.fuel_chart.phrase(c)), (None, "A gasolina está R$\u00a06,10"))
+        self.assertEqual(G.fuel_chart.phrase(G.fuel_chart.by_month({}, TODAY)), "")
 
     def test_ethanol_follows_the_car_of_the_house(self):
         s = comb()
         s["meses"]["2026-12"] = {"gasolina": [6.0, 3], "etanol": [4.32, 2]}
-        self.assertEqual([G.fuel(s, TODAY, x)["abasteca"] for x in (70, 71, 72, 75)], ["gasolina", "gasolina", "etanol", "etanol"])
-        self.assertTrue(G.fuel_text(G.fuel(s, TODAY, 75)).endswith("O etanol custa 72% dela: abasteça com etanol"))
+        self.assertEqual([G.fuel_chart.by_month(s, TODAY, x)["abasteca"] for x in (70, 71, 72, 75)], ["gasolina", "gasolina", "etanol", "etanol"])
+        self.assertTrue(G.fuel_chart.phrase(G.fuel_chart.by_month(s, TODAY, 75)).endswith("O etanol custa 72% da gasolina: abasteça com etanol"))
         d = G.data({}, {}, [], [], {}, TODAY, comb=s, ethanol_limit=75)
         self.assertEqual(d["combustivel"]["abasteca"], "etanol")
         self.assertIn("abasteça com etanol", next(b for b in d["blocos"] if b["id"] == "combustivel")["texto"], "o gráfico e o Relatório")
