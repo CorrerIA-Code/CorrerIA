@@ -1,15 +1,15 @@
 /* A linha «Vocês costumam levar e não está aqui», no Comprar agora e antes de Mandar a lista, com um + em cada. */
+import { $ } from "../core/boot.js";
+import { byBlocked } from "../helpers/lists.js";
 import { toast } from "../api/server.js";
 import { bIc } from "../components/title-icons.js";
 import { closeDialog, dialogBody, openDialog } from "../components/window.js";
-import { $ } from "../core/boot.js";
 import { save } from "../core/save.js";
 import { usualAndMissing } from "../helpers/forgotten.js";
 import * as icons from "../shared/icon-set.js";
 import { desenhoSvg, draw, html, nothing } from "../shared/lit.js";
 import { goesOnList } from "./history.js";
 import { renderList } from "./list.js";
-import { byBlocked } from "./lists.js";
 
 var FIRST = 4, ALL = false;
 export function forgottenHtml(){

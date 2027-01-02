@@ -1,24 +1,24 @@
 /* Os backups, as versões anteriores e o Importar. */
 import { reloads } from "../api/search.js";
-import { errorMsg, noHA, toast } from "../api/server.js";
+import { errorMsg, noHA, toast, sendJson, openJson, noResponseTxt } from "../api/server.js";
+import { drawIcon } from "../components/icons.js";
 import { bIc } from "../components/title-icons.js";
 import { DLG, openDialog, dialogBody, closeDialog } from "../components/window.js";
-import { $, EX, arr } from "../core/boot.js";
+import { EX, arr, $ } from "../core/boot.js";
 import { everything } from "../core/navigation.js";
 import { DATA, adopts, renderData, didRestore, save } from "../core/save.js";
+import { COMP } from "../core/server-data.js";
 import { MODE, state, indexes, setD, setSample } from "../core/state.js";
+import { dataAs } from "../helpers/format.js";
 import { ofHome } from "../shared/house.js";
 import * as icons from "../shared/icon-set.js";
-import { attrs, desenhoSvg, asText, draw, html, nothing, travar, valorVivo } from "../shared/lit.js";
+import { attrs, asText, draw, html, nothing, travar, valorVivo } from "../shared/lit.js";
 import { backupEvery, HISTORY_NUMBERS, numberFields, USAGE_NUMBERS, VOICE_NUMBERS } from "../shared/number-field.js";
-import { jsonResponse, noResponseTxt, tryHere } from "./fuel.js";
-import { setCOMP } from "./offers.js";
+import { tryHere } from "./fuel.js";
 import { renderSync } from "./settings-house.js";
 
-var fmtDataAs = new Intl.DateTimeFormat('pt-BR', {day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'});
-export function dataAs(iso){ var p = {}; fmtDataAs.formatToParts(new Date(iso)).forEach(function(x){ p[x.type] = x.value; }); return p.day + '/' + p.month + '/' + p.year + ' às ' + p.hour + ':' + p.minute; }
-var ICO_REST = html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.ARCHIVE_RESTORE)}</svg>`;
-var ICO_X = html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.X)}</svg>`;
+var ICO_REST = drawIcon(icons.ARCHIVE_RESTORE);
+var ICO_X = drawIcon(icons.X);
 // chave e i: o botão da linha i leva data-<chave>="i", e na pergunta data-<chave>-sim e data-<chave>-nao
 function restoreRow(name, sub, conf, key, question, i){
   var buildButtonAttrs = function(suffix){ return attrs({['data-' + key + suffix]:i}); };
@@ -44,8 +44,7 @@ function restoreList(l, msg, blank, id, m, conf, question, row){
   })}</ul>`;
 }
 function restores(route, v){
-  return fetch(route, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({nome:v.nome})})
-    .then(function(r){ return r.json().then(function(j){ if (!r.ok) throw new Error(j.erro || 'Não consegui restaurar. Tente de novo.'); return j; }); });
+  return sendJson(route, {nome:v.nome}, 'Não consegui restaurar. Tente de novo.');
 }
 function htmlVersions(msg){
   return restoreList(arr(VERSIONS), msg, 'Nenhuma versão anterior. A primeira aparece depois que você mudar alguma coisa.', 'verLista', 'ver', viewConf, 'Restaurar esta versão?', function(v){
@@ -65,7 +64,7 @@ function versionsClick(e){
 }
 export function loadsVersions(){
   dialogBody(IS_LOADING);
-  fetch('api/versoes', {cache:'no-store'}).then(jsonResponse).then(function(j){ VERSIONS = arr(j.versoes); if (DLG && DLG.ver) dialogBody(htmlVersions()); })
+  openJson('api/versoes').then(function(j){ VERSIONS = arr(j.versoes); if (DLG && DLG.ver) dialogBody(htmlVersions()); })
     .catch(function(e){ if (DLG && DLG.ver) dialogBody(dialogError(e, 'versoes')); });
 }
 $('see-btn').addEventListener('click', function(){
@@ -97,11 +96,11 @@ export function renderTalkTime(){
 }
 // quantas cópias guardar, de quanto em quanto tempo e quanto deixar livre
 var COPY_ICON = {calendar:icons.CALENDAR, archive:icons.ARCHIVE, database:icons.DATABASE, 'archive-restore':icons.ARCHIVE_RESTORE, gauge:icons.GAUGE, mic:icons.MIC, pencil:icons.PENCIL, activity:icons.ACTIVITY};
-var titleIcon = function(d){ return html`<svg class="t-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(d)}</svg>`; };
+var titleIcon = function(d){ return drawIcon(d, 't-ic'); };
 // os números das Configurações, com a cara do EconomIA
 export function numberLook(redraw){
   return {field:'group deadline', group:'picks', choice:'pick', other:'restock-every single', input:'field num', error:'hint err', redraw:redraw,
-    label:function(name, title){ return html`<h3>${titleIcon(COPY_ICON[name])}${title}</h3>`; }, ic:function(name){ return html`<svg class="b-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(COPY_ICON[name])}</svg>`; },
+    label:function(name, title){ return html`<h3>${titleIcon(COPY_ICON[name])}${title}</h3>`; }, ic:function(name){ return drawIcon(COPY_ICON[name], 'b-ic'); },
     rowIc:function(){ return titleIcon(icons.SLIDERS_HORIZONTAL); }, box:function(fields){ return html`<div class="notice-op"><div class="sub-box">${fields}</div></div>`; }};
 }
 var COPIES = numberFields({html:html, live:valorVivo, save:function(key, n){ state.opcoes[key] = n; renderBackups(); save('Salvo'); },
@@ -116,7 +115,7 @@ export function loadsBackups(){
   if (MODE !== 'addon'){ $('backup-msg').className = 'hint'; $('backup-msg').textContent = 'No Home Assistant, o backup vai para a pasta share/economia.'; return; }
   var na = DLG && DLG.bk ? DLG : null;
   if (na && na.semLista) dialogBody(IS_LOADING);  // o Tentar de novo da janela
-  fetch('api/backups', {cache:'no-store'}).then(jsonResponse).then(function(j){
+  openJson('api/backups').then(function(j){
     var change = JSON.stringify(j) !== JSON.stringify(BACKUPS) || !!(DLG && DLG.semLista);
     BACKUPS = j; renderBackups();
     if (!change) return;  // A mesma lista (a resposta que chega depois do toque tirava o «Restaurar este backup?» da tela)
@@ -152,8 +151,7 @@ $('backup-see').addEventListener('click', function(){
 $('backup-create').addEventListener('click', function(){
   if (MODE !== 'addon'){ toast('No Home Assistant, este botão grava o backup na pasta share/economia.'); return; }
   var b = this; travar(b);
-  fetch('api/backup', {method:'POST'})
-    .then(function(r){ return r.json().then(function(j){ if (!r.ok) throw new Error(j.erro || 'Não consegui criar o backup. Tente de novo.'); return j; }); })
+  sendJson('api/backup', {}, 'Não consegui criar o backup. Tente de novo.')
     .then(function(j){ BACKUPS = j; bkConf = null; renderBackups(); toast('Backup criado'); })
     .catch(function(err){ $('backup-msg').className = 'hint err'; $('backup-msg').textContent = errorMsg(err); })
     .then(function(){ b.disabled = !!(BACKUPS && BACKUPS.disponivel === false); });
@@ -163,7 +161,7 @@ $('data-see').addEventListener('click', function(){ $('see-btn').click(); });
 $('data-backups').addEventListener('click', function(){ $('backup-see').click(); });
 $('data-got-it').addEventListener('click', function(){
   var b = this; travar(b);
-  fetch('api/dados/entendi', {method:'POST'}).then(function(r){ if (!r.ok) throw new Error(); renderData({}); })
+  sendJson('api/dados/entendi', {}, '').then(function(){ renderData({}); })
     .catch(function(){ toast(noHA()); }).then(function(){ b.disabled = false; });
 });
 
@@ -178,12 +176,11 @@ $('zero-yes').addEventListener('click', function(){
   var b = this, end = function(){ $('zero-confirm').hidden = true; $('zeroBtn').hidden = false; b.disabled = false; };
   if (MODE !== 'addon'){ end(); toast('No Home Assistant, este botão apaga tudo (com uma cópia em Versões anteriores).'); return; }
   travar(b);
-  fetch('api/zerar', {method:'POST'})
-    .then(function(r){ return r.json().then(function(j){ if (!r.ok) throw new Error(j.erro || 'Não consegui apagar. Tente de novo.'); return j; }); })
+  sendJson('api/zerar', {}, 'Não consegui apagar. Tente de novo.')
     .then(function(j){
       // sem a última busca, as ofertas voltam a ser as do exemplo, como numa instalação nova
       var no = !!DATA.nao_abriu;
-      adopts(j.config); renderData({}); setD(EX); setSample(true); setCOMP({}); indexes(); end(); renderSync(); everything();
+      adopts(j.config); renderData({}); setD(EX); setSample(true); Object.keys(COMP).forEach(function(id){ delete COMP[id]; }); indexes(); end(); renderSync(); everything();
       toast('Tudo apagado' + (no ? '' : '. Uma cópia ficou em Versões anteriores.'));
     })
     .catch(function(err){ end(); $('zeroMsg').className = 'hint err'; $('zeroMsg').textContent = errorMsg(err); });

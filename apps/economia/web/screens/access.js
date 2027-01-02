@@ -1,11 +1,12 @@
 /* Quem pode mexer nas Configurações. */
-import { errorMsg, read, noHA, toast } from "../api/server.js";
-import { bIc } from "../components/title-icons.js";
 import { $ } from "../core/boot.js";
+import { errorMsg, noHA, toast, getJson, sendJson } from "../api/server.js";
+import { drawIcon } from "../components/icons.js";
+import { bIc } from "../components/title-icons.js";
 import { MODE } from "../core/state.js";
 import { manages } from "../shared/home-assistant.js";
 import * as icons from "../shared/icon-set.js";
-import { attrs, draw, desenhoSvg, html } from "../shared/lit.js";
+import { attrs, draw, html } from "../shared/lit.js";
 import { IC_PERSON, ICON_USERS_BUTTON } from "./fuel.js";
 import { toastDoes } from "./list.js";
 
@@ -26,7 +27,7 @@ function renderAccess(error){
   if (!A){ draw(error ? html`<p class="sec-meta">${error}</p><div class="row-form"><button type="button" class="ghost big" data-acesso-de-novo>${bIc('refresh')}Tentar de novo</button></div>`
     : html`<p class="sec-meta">Procurando os logins da casa…</p>`, $('option-access-c')); return; }
   var bt = function(a, v, on, ic, name, stuck){ return html`<button type="button" class="pick" ${attrs({['data-' + a]:v})} aria-pressed="${on}" ?disabled=${stuck}>${ic}<span>${name}</span></button>`; };
-  var cad = html`<svg class="b-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.LOCK)}</svg>`;
+  var cad = drawIcon(icons.LOCK, 'b-ic');
   draw(html`<div class="picks c2" role="group" aria-label="Quem abre este módulo">${bt('acesso-todos', '1', A.todos, ICON_USERS_BUTTON, 'Todos da casa')}${bt('acesso-todos', '', !A.todos, IC_PERSON, 'Só alguns')}</div>${
     A.todos ? '' : html`<div class="sub-op"><div class="sub-box"><div class="group"><h3 id="lbl-op-access">Quem pode abrir</h3><div class="picks" role="group" aria-labelledby="lbl-op-access">${
       A.logins.map(function(u){ return bt('acesso-quem', u.id, u.pode, u.admin ? cad : IC_PERSON, u.nome, u.admin); })}</div
@@ -36,7 +37,7 @@ export function loadsAccess(){
   renderAccess();
   if (ACCESS || ACCESS_GOING || $('opAcesso').hidden) return;
   ACCESS_GOING = true;
-  fetch('api/acesso', {cache:'no-store'}).then(function(r){ return read(r, noHA()); }).then(function(j){ ACCESS = j; renderAccess(); }, function(e){ renderAccess(errorMsg(e)); })
+  getJson('api/acesso', noHA()).then(function(j){ ACCESS = j; renderAccess(); }, function(e){ renderAccess(errorMsg(e)); })
     .then(function(){ ACCESS_GOING = false; });
 }
 var QUEUE = Promise.resolve(), TURN = 0, WAITING = 0, SAVED = null; // SAVED: o que o servidor confirmou por último
@@ -48,7 +49,7 @@ function changeAccess(body, msg, noUndo){
   ACCESS = Object.assign({}, A, {todos:d.todos, logins:A.logins.map(function(u){ return Object.assign({}, u, {pode:u.admin || d.quem.includes(u.id)}); })});
   renderAccess();
   var arrived = function(j){ if (j) SAVED = j; WAITING--; if (mine === TURN){ ACCESS = SAVED; renderAccess(); } };
-  QUEUE = QUEUE.then(function(){ return fetch('api/acesso', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)}); }).then(function(r){ return read(r, noHA()); })
+  QUEUE = QUEUE.then(function(){ return sendJson('api/acesso', body, noHA()); })
     .then(function(j){ arrived(j); if (noUndo) toast(msg); else toastDoes(msg, 'Desfazer', function(){ changeAccess(before, 'Desfeito', true); }); }, function(e){ arrived(null); toast(errorMsg(e)); });
 }
 document.addEventListener('click', function(e){

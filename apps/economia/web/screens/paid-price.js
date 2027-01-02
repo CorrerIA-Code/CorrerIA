@@ -4,22 +4,22 @@ import { priceTimes } from "../helpers/how-much.js";
 import { offlineQueue, stamp, asksOnce } from "../core/offline-queue.js";
 import { takeOf } from "../helpers/shopping-account.js";
 import { errorMsg, toast } from "../api/server.js";
-import { icPick } from "../components/icons.js";
+import { icPick, drawIcon } from "../components/icons.js";
 import { sugClosing } from "../components/suggestions.js";
 import { T_IC, bIc } from "../components/title-icons.js";
 import { DLG, openDialog, closeDialog, photoJn } from "../components/window.js";
-import { $, brl } from "../core/boot.js";
-import { isTracking } from "../core/save.js";
+import { brl, $ } from "../core/boot.js";
 import { G, STORE, MODE } from "../core/state.js";
 import { brDate, cuts, todayISO, norm } from "../helpers/format.js";
 import { noteLastPaid } from "../helpers/last-paid.js";
-import { activeCategory } from "../helpers/offers.js";
 import { eachOf, inSector, pricesOf, departmentOf } from "../helpers/price-math.js";
+import { activeCategory, isTracking } from "../helpers/stores.js";
 import { draw, html, travar, valorVivo } from "../shared/lit.js";
 import { refuse } from "../shared/refuse-field.js";
-import { IC_PAID, KEY_PAID, PAID, PAID_DONE, readBrl, showUndo, setPAID, setPAIDDONE } from "./list.js";
+import { IC_PAID, KEY_PAID, PAID_DONE, readBrl, showUndo, setPAIDDONE } from "./list.js";
 import { storeDist } from "./route.js";
 import { NAME } from "../shared/text-sizes.js";
+var PAID = null;
 
 function brlTxt(v){ return v ? Number(v).toFixed(2).replace('.', ',') : ''; }
 // as lojas da janela: as do começo (as que têm o preço) e as mais perto, sem repetir o nome; até 7, mais o Outra
@@ -41,12 +41,12 @@ export function itemPaid(it, day){
     lojas:paidStores((store ? [store] : []).concat(ps.map(function(y){ return y.id; })), inSector(departmentOf(it.produto)))};
 }
 export function morePaid(c){
-  return MODE === 'addon' ? {rot:'Quanto pagou?', ic:html`<svg class="toast-ic" viewBox="0 0 24 24" aria-hidden="true">${IC_PAID}</svg>`, faz:function(){ openPaid(c); }} : null;
+  return MODE === 'addon' ? {rot:'Quanto pagou?', ic:drawIcon(IC_PAID, 'toast-ic'), faz:function(){ openPaid(c); }} : null;
 }
 // c: {nome, itens:[{produto, qtd, preco?}], data, lojas, loja, msg} e, de um item, n e precos; de uma compra de vários, total
 export function openPaid(c){
-  setPAID(c); c.mexeu = false;
-  var purchase = c.total != null, v = purchase ? c.total : c.precos[c.loja], noStore = !c.lojas.length, ic = function(d){ return html`<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`; };
+  PAID = c; c.mexeu = false;
+  var purchase = c.total != null, v = purchase ? c.total : c.precos[c.loja], noStore = !c.lojas.length, ic = function(d){ return drawIcon(d); };
   openDialog('Quanto pagou?', '', html`<form class="window-form" id="paid-form" novalidate><p class="hint">${c.nome}</p><div
     class="window-field"><label class="window-heading" for="paid-price">${ic(T_IC.tag)}${purchase ? 'Total' : c.n > 1 ? 'Preço de cada um' : 'Preço'}</label><div
     class="brl"><input class="field num" id="paid-price" type="text" inputmode="decimal" maxlength="12" autocomplete="off" enterkeyhint="done" aria-required="true" placeholder="0,00" .value=${valorVivo(brlTxt(v))}></div><p
@@ -63,7 +63,7 @@ export function openPaid(c){
   renderPaidTimes();
   DLG.foto = photoJn(); DLG.salvar = savePaid;
   // fechada sem salvar, o aviso da compra volta, com o Desfazer
-  DLG.aoFechar = function(){ sugClosing(); if (PAID === c){ setPAID(null); showUndo(c.msg, morePaid(c)); } };
+  DLG.aoFechar = function(){ sugClosing(); if (PAID === c){ PAID = null; showUndo(c.msg, morePaid(c)); } };
 }
 function renderPaidTimes(){
   var c = PAID, el = $('paid-times'), v = c && c.n > 1 ? readBrl($('paid-price').value) : 0;
@@ -96,7 +96,7 @@ function savePaid(){
   travar(bt);
   storePaid(body).then(function(f){
     if (PAID !== c){ undoPaid(f); return; }  // fechou enquanto gravava
-    setPAID(null); DLG.foto = null; closeDialog();
+    PAID = null; DLG.foto = null; closeDialog();
     setPAIDDONE(f); paidAnswered(c);
     body.itens.forEach(function(x){ noteLastPaid(x.produto, c.data, x.preco, store); });
     showUndo(f.k ? 'Sem conexão. O preço vai quando a conexão voltar.' : c.nome + ': ' + brl.format(v * (c.n || 1)) + (store ? ' em ' + store : ''));

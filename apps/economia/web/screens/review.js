@@ -1,23 +1,23 @@
 /* A avaliação do produto e a dica do amado. */
-import { errorMsg, toast } from "../api/server.js";
+import { errorMsg, toast, getJson, sendJson } from "../api/server.js";
 import { shortWhen } from "../components/ai-usage.js";
+import { drawIcon } from "../components/icons.js";
 import { ICO_NOTICE } from "../components/nav.js";
 import { DLG, openDialog, dialogBody } from "../components/window.js";
-import { $, arr } from "../core/boot.js";
-import { MODE } from "../core/state.js";
+import { arr, $ } from "../core/boot.js";
+import { MODE, iaOn } from "../core/state.js";
 import { norm } from "../helpers/format.js";
 import * as icons from "../shared/icon-set.js";
-import { draw, desenhoSvg, asText, html, intercalar, doMerge, nothing } from "../shared/lit.js";
+import { draw, asText, html, intercalar, doMerge, nothing } from "../shared/lit.js";
 import { ICO_LOVED } from "./benefits.js";
 import { tasteButton, brandTaste } from "./brands.js";
-import { iaOn } from "./settings-options.js";
 
 /* A janela Avaliação. A IA (com a busca na web, no servidor) procura as avaliações do produto exato; a janela acompanha sozinha (o girando da
    família), mostra a média e quantas avaliações em cada fonte, 3 prós, 3 contras, os problemas que se repetem e uma linha contra o item de agora,
    tudo com o link de onde veio. Guardada 30 dias (Avaliar de novo pergunta outra vez); o Amar e o Odiar marcam no InventarIA, como no Escolher a
    marca. */
 var AV_DIALOG = null;
-export var ICO_STAR = html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.STAR)}</svg>`;
+export var ICO_STAR = drawIcon(icons.STAR);
 var AV_COMP = {melhor:'Melhor que o de agora', igual:'Igual ao de agora', pior:'Pior que o de agora'};
 export function rateButton(name, current){
   if (!iaOn() || !name) return '';
@@ -39,8 +39,7 @@ function asksRating(again){
   var a = AV_DIALOG;
   if (!a) return;
   a.dado = {estado:'buscando'}; renderRating();
-  fetch('api/avaliar', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({produto:a.produto, atual:a.atual, de_novo:!!again})})
-    .then(function(r){ return r.json().then(function(j){ if (!r.ok) throw new Error(j.erro || ''); return j; }); })
+  sendJson('api/avaliar', {produto:a.produto, atual:a.atual, de_novo:!!again}, '')
     .then(function(j){ if (AV_DIALOG !== a) return; a.dado = j; renderRating(); followsRating(); })
     .catch(function(e){ if (AV_DIALOG !== a) return; a.dado = {estado:'erro', msg:errorMsg(e)}; renderRating(); });
 }
@@ -53,7 +52,7 @@ function followsRating(){
 function readReview(){
   var a = AV_DIALOG;
   if (!a) return;
-  fetch('api/avaliar?produto=' + encodeURIComponent(a.produto) + (a.atual ? '&atual=' + encodeURIComponent(a.atual) : ''), {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(j){
+  getJson('api/avaliar?produto=' + encodeURIComponent(a.produto) + (a.atual ? '&atual=' + encodeURIComponent(a.atual) : '')).then(function(j){
     if (AV_DIALOG !== a || !j || !j.estado) return;
     a.dado = whileWaiting(j); renderRating(); followsRating();
   }).catch(function(){ followsRating(); });
@@ -82,7 +81,7 @@ function tasteRating(name){
 function htmlReview(a){
   var j = a.dado || {}, advances = j.estado === 'buscando' || j.estado === 'novo', v = j.veredito, h = doMerge(html`<p class="notice-prod"><b>${a.produto}</b>${
     a.atual ? html`<small>Comparado com «${a.atual}», o item de agora</small>` : ''}</p>`);
-  if (advances) h = doMerge(h, html`<p class="hint brand-moving" role="status"><svg class="brand-rotate" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.ROTATE_CW)}</svg><span>Procurando as avaliações de ${a.produto} na internet. Leva cerca de 1 minuto.</span></p>`);
+  if (advances) h = doMerge(h, html`<p class="hint brand-moving" role="status">${drawIcon(icons.ROTATE_CW, 'brand-rotate')}<span>Procurando as avaliações de ${a.produto} na internet. Leva cerca de 1 minuto.</span></p>`);
   else if (j.estado === 'erro') h = doMerge(h, html`<p class="hint err" role="alert">${j.msg || 'A avaliação falhou. Tente de novo.'}</p>`);
   else {
     h = doMerge(h, j.erro ? html`<p class="hint err" role="status">${j.erro}</p>` : '');  // a última tentativa falhou: fica a guardada
@@ -113,7 +112,7 @@ export function setTASTESPG(v) { return (TASTES_PG = v); }
 export function readTastesPg(){
   if (MODE !== 'addon' || Date.now() - TASTES_AT < 60000) return;
   TASTES_AT = Date.now();
-  fetch('api/gostos', {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(g){ TASTES_PG = g; tasteHint(); renderRating(); }).catch(function(){ TASTES_AT = 0; });
+  getJson('api/gostos').then(function(g){ TASTES_PG = g; tasteHint(); renderRating(); }).catch(function(){ TASTES_AT = 0; });
 }
 function tasteWords(t){ return norm(t).split(' ').filter(function(w){ return w.length > 1 && !/^\d/.test(w); }).map(function(w){ return w.length > 3 ? w.replace(/s$/, '') : w; }); }
 function tasteMatches(typed, name){  // o que se escreve está no nome (a última palavra pode estar pela metade), ou o nome inteiro está no que se escreve

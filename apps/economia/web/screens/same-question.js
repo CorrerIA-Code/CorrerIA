@@ -1,16 +1,16 @@
 /* «Já há Leite integral 1 L. É o mesmo?»: o nome novo que se parece com um da lista. Nunca junta sozinho. O mesmo do services/same_question.py. */
-import { $, arr } from "../core/boot.js";
+import { arr, $ } from "../core/boot.js";
 import { save } from "../core/save.js";
 import { state } from "../core/state.js";
+import { itemFromList } from "../helpers/find-item.js";
 import { cuts, norm } from "../helpers/format.js";
+import { listObj } from "../helpers/lists.js";
 import { resemblingName } from "../helpers/same-item.js";
 import { draw, html, nothing } from "../shared/lit.js";
 import { NAME } from "../shared/text-sizes.js";
-import { itemFromList } from "./chat.js";
 import { joinsList, renderHist } from "./history.js";
 import { addList } from "./item-window.js";
-import { renderList, setSELLUNDO, toastUndo } from "./list.js";
-import { listObj } from "./lists.js";
+import { renderList, toastUndo, keepForUndo } from "./list.js";
 import { renderScreenOffers } from "./offers.js";
 import { setADDOTHER } from "./restock-form.js";
 import { renderRestock } from "./restock.js";
@@ -84,7 +84,7 @@ $('list-same').addEventListener('click', function(e){
   if (!item || !item.parecido_com) return;
   if (b.dataset.same === 'two'){ delete item.parecido_com; save('"' + item.produto + '" continua na lista'); renderList(); return; }
   var kept = state.lista[itemFromList(item.parecido_com)]; if (!kept) return;
-  setSELLUNDO(JSON.stringify({lista:state.lista, historico:state.historico, listas:state.listas, reposicao:state.reposicao}));
+  keepForUndo();
   joinItems(item, kept);
   save(false); toastUndo('Ficou só "' + kept.produto + '"'); renderList(); renderScreenOffers(); renderHist(); renderRestock();
 });

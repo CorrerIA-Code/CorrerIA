@@ -1,17 +1,19 @@
 /* Os Gráficos. */
-import { backup, errorMsg, toast } from "../api/server.js";
+import { errorMsg, toast, openJson, sendJson, noResponseTxt } from "../api/server.js";
 import { appliesFolds } from "../components/folds.js";
+import { drawIcon } from "../components/icons.js";
 import { DLG, openDialog, dialogBody } from "../components/window.js";
-import { $, arr } from "../core/boot.js";
+import { arr, $ } from "../core/boot.js";
+import { backup } from "../core/merge.js";
 import { writtenElsewhere } from "../core/save.js";
-import { CARDS, KEY, MODE, PAGE, state, writeLocal, ui } from "../core/state.js";
+import { CARDS, KEY, MODE, PAGE, state, writeLocal, ui, cardsOnly } from "../core/state.js";
 import { todayISO } from "../helpers/format.js";
-import { cardsChart, moveChart, chartsSortOrder } from "../shared/card-order.js";
+import { moveChart, chartsSortOrder } from "../shared/card-order.js";
 import { onGrabHandle, moveRow, siblingRows } from "../shared/drag-rows.js";
 import * as icons from "../shared/icon-set.js";
 import { draw, desenhoSvg, asText, html, live, chunks, isReady } from "../shared/lit.js";
 import { loadsBackups, loadsVersions } from "./backups.js";
-import { loadsFuel, jsonResponse, noResponse, noResponseTxt, setCOMBERROR } from "./fuel.js";
+import { loadsFuel, noResponse, setCOMBERROR } from "./fuel.js";
 import { INTEG, loadsShopee, quotasChartHtml, hasQuotas } from "./integrations.js";
 import { renderReport } from "./report.js";
 import { loadsDirect, loadsMemory } from "./settings-options.js";
@@ -27,14 +29,14 @@ var IC_GR = {cesta:desenhoSvg(icons.SHOPPING_BAG), seta:desenhoSvg(icons.TRENDIN
   bomba:desenhoSvg(icons.FUEL),
   lista:desenhoSvg(icons.LIST),
   resumo:desenhoSvg(icons.CHART_PIE)};
-export function icGr(k){ return html`<svg viewBox="0 0 24 24" aria-hidden="true">${IC_GR[k] || IC_GR.lista}</svg>`; }
+export function icGr(k){ return drawIcon(IC_GR[k] || IC_GR.lista); }
 export function loadsCharts(){
   if (MODE !== 'addon'){ GR = GR || {em:todayISO(), resumo:[], blocos:[], itens:[]}; renderCharts(); return; }
   clearTimeout(GR_T);
   GR_READING = true; renderReading();
   if (!INTEG && MODE === 'addon') loadsShopee(false);
   var l = chartWidth();
-  fetch('api/graficos' + (l[0] ? '?larg=' + l[0] + (l[1] ? '&cheia=' + l[1] : '') : ''), {cache:'no-store'}).then(jsonResponse)
+  openJson('api/graficos' + (l[0] ? '?larg=' + l[0] + (l[1] ? '&cheia=' + l[1] : '') : ''))
     .then(function(j){ GR = j; }).catch(function(e){ GR = GR && !GR.erro ? GR : {erro:noResponseTxt(e), resumo:[], blocos:[], itens:[]}; })
     .then(function(){ GR_READING = false; renderCharts(); if (GR.erro) GR_T = setTimeout(tryCharts, 5000); });
 }
@@ -104,9 +106,7 @@ var IC_ORD = {
   sliders:desenhoSvg(icons.SLIDERS_HORIZONTAL),
   volta:desenhoSvg(icons.ROTATE_CCW)};
 export var ALL_HIDDEN = html`<p class="hint order-empty">Todos os cartões estão escondidos. Mostre algum em Ordem dos cartões.</p>`;
-export function orderButton(id, screen){ return html`<button type="button" class="order-end" id="${id}" data-ordem="${screen}"><svg class="b-ic" viewBox="0 0 24 24" aria-hidden="true">${IC_ORD.sliders}</svg>Ordem dos cartões</button>`; }
-// os ids guardados que existem, sem repetir (um desconhecido sai)
-export function cardsOnly(screen, itemList){ return cardsChart(itemList, CARDS[screen]); }
+export function orderButton(id, screen){ return html`<button type="button" class="order-end" id="${id}" data-ordem="${screen}">${drawIcon(IC_ORD.sliders, 'b-ic')}Ordem dos cartões</button>`; }
 // a ordem guardada primeiro; um cartão que ela não tem (um novo) vai para o fim
 function cardsOrder(screen, saves){ return chartsSortOrder(saves, CARDS[screen]); }
 // na ordem da casa, sem os escondidos (um novo entra ligado)
@@ -142,11 +142,11 @@ function bodyOrder(){
   var rows = chunks(ids.map(function(id){
     var b = seenItems[id], off = oc.indexOf(id) >= 0, name = b.titulo;
     return html`<li class="ord-line${off ? ' ord-off' : ''}" data-cartao="${id}"><span class="h-ic" aria-hidden="true">${icGr(b.ic)}</span><b class="ord-name">${name}</b>${
-      ids.length > 1 ? html`<button type="button" class="grip" data-arrasta tabindex="-1" aria-label="Arrastar ${name}" title="Arrastar para mudar a ordem"><svg viewBox="0 0 24 24" aria-hidden="true">${IC_ORD.grip}</svg></button>` : ''}<input
+      ids.length > 1 ? html`<button type="button" class="grip" data-arrasta tabindex="-1" aria-label="Arrastar ${name}" title="Arrastar para mudar a ordem">${drawIcon(IC_ORD.grip)}</button>` : ''}<input
       type="checkbox" class="switch" role="switch" data-mostrar="${id}" aria-label="Mostrar ${name}" .checked=${live(!off)}></li>`;
   }));
   return html`<p class="hint ord-note">${screen === 'relatorio' ? 'A ordem do Relatório e do PDF e quais cartões aparecem, para todos da casa.' : 'A ordem dos Gráficos e quais cartões aparecem, para todos da casa.'}</p><ol class="ord-list">${rows}</ol><div
-    class="row-form window-actions"><button type="button" class="ghost big ord-back" id="ord-back" ?disabled=${order.join() === CARDS[screen].join()}><svg viewBox="0 0 24 24" aria-hidden="true">${IC_ORD.volta}</svg>Voltar à ordem de sempre</button></div>`;
+    class="row-form window-actions"><button type="button" class="ghost big ord-back" id="ord-back" ?disabled=${order.join() === CARDS[screen].join()}>${drawIcon(IC_ORD.volta)}Voltar à ordem de sempre</button></div>`;
 }
 var ORD_SCREEN = 'graficos';  // a tela da janela aberta
 function openOrder(screen){
@@ -158,7 +158,7 @@ function openOrder(screen){
   });
   DLG.ordem = true;
   dialogBody(bodyOrder());
-  draw(html`<svg viewBox="0 0 24 24" aria-hidden="true">${IC_ORD.sliders}</svg>`, $('window-ic'));
+  draw(drawIcon(IC_ORD.sliders), $('window-ic'));
 }
 function storeOrder(k, v){ var change = {}; change[ORD_SCREEN + k] = v; changeOrder(change); }
 function showCard(id, on){
@@ -174,8 +174,7 @@ function changeOrder(change){
   renderCharts();
   if (MODE !== 'addon'){ writeLocal(KEY, state); return; }
   ORD_QUEUE = ORD_QUEUE.then(function(){
-    return fetch('api/graficos/ordem', {method:'POST', headers:{'Content-Type':'application/json', 'X-Pagina':PAGE}, body:JSON.stringify(change)})
-      .then(function(r){ if (!r.ok) throw new Error('Não consegui salvar. Tente de novo.'); return r.json(); })
+    return sendJson('api/graficos/ordem', change, 'Não consegui salvar. Tente de novo.', {headers:{'X-Pagina':PAGE}})
       .then(function(j){ if (j && j.rev) writtenElsewhere(backup(change), j.rev); })
       .catch(function(e){
         Object.keys(change).forEach(function(k){ if (state[k] === change[k]) state[k] = before[k]; });

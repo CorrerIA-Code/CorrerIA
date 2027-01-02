@@ -117,12 +117,12 @@ class Texts(Base):
 class DueDates(Base):
     def test_a_cada(self):
         S = self.S
-        self.assertEqual((S.each_store({}), S.ben_each({})), (30, 30), "de início, uma vez por mês")
+        self.assertEqual((S.each_store({"cep": "01001-000"}), S.ben_each({"cep": "01001-000"}), S.each_store({})), (30, 30, 0), "de início, uma vez por mês; antes de a casa dizer onde fica, nada")
         self.assertEqual((S.each_store({"lojas_cada": 15}), S.ben_each({"ben_cada": 60})), (15, 60))
         # Qualquer número de 1 a 365
         self.assertEqual((S.each_store({"lojas_cada": 10}), S.each_store({"lojas_cada": 1}), S.ben_each({"ben_cada": 365})), (10, 1, 365), "o do Outro")
-        self.assertEqual((S.each_store({"lojas_cada": 366}), S.each_store({"lojas_cada": -7}), S.each_store({"lojas_cada": True}), S.ben_each({"ben_cada": "x"}), S.each_store(None)),
-                         (30, 30, 30, 30, 30), "fora da faixa, o de início")
+        self.assertEqual((S.each_store({"lojas_cada": 366}), S.each_store({"lojas_cada": -7}), S.each_store({"lojas_cada": True}), S.ben_each({"ben_cada": "x"})),
+                         (30, 30, 30, 30), "fora da faixa, o de início")
 
     def test_as_lojas_dos_beneficios(self):
         S = self.S

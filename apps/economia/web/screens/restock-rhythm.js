@@ -2,6 +2,7 @@
 import { RESTOCK_UNIT } from "../components/custom-field.js";
 import { arr } from "../core/boot.js";
 import { state } from "../core/state.js";
+import { byName } from "../helpers/find-item.js";
 import { norm, utc } from "../helpers/format.js";
 import { takenOn } from "../helpers/price-math.js";
 import { consOf, repFromName } from "./restock.js";
@@ -17,8 +18,8 @@ export function measuredDays(it){
 }
 // o item da lista ou do Histórico que é esta reposição: o ligado a ela, o de nome igual ou o parecido com mais compras
 export function itemOfRestock(r){
-  var known = state.lista.concat(state.historico), by = function(k){ return k && known.filter(function(x){ return norm(x.produto) === k; })[0]; };
-  return by(norm(r.item || '')) || by(norm(r.nome))
+  var known = state.lista.concat(state.historico), by = function(name){ return norm(name) && (byName(state.lista, name) || byName(state.historico, name)); };
+  return by(r.item || '') || by(r.nome)
     || known.filter(function(x){ return repFromName(x.produto, consOf(x.produto)) === r; }).sort(function(a, b){ return arr(b.compras).length - arr(a.compras).length; })[0] || null;
 }
 export function houseRhythm(r){

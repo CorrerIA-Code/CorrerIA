@@ -1,7 +1,7 @@
 /* O tema (claro, escuro, automático) e a cor do app. */
+import { $ } from "./boot.js";
 import { renderColors } from "../screens/settings-look.js";
 import { PALETTE, dayColor, numberOfDay } from "../shared/palette.js";
-import { $ } from "./boot.js";
 import { KEY_UI, writeLocal, ui } from "./state.js";
 
 export function saveUI(){ writeLocal(KEY_UI, ui); }

@@ -1,9 +1,11 @@
 /* Os ícones dos títulos e dos botões da página. */
 import { $ } from "../core/boot.js";
-import { nothingFound } from "../screens/offers.js";
 import * as icons from "../shared/icon-set.js";
 import { draw, desenhoSvg, html } from "../shared/lit.js";
-import { IC_PICK } from "./icons.js";
+import { IC_PICK, drawIcon } from "./icons.js";
+// A busca que não acha nada: a mesma frase em toda tela e o Limpar, que é o X do campo (o nosso ou o do navegador). Onde o campo está logo em cima
+// (a barra lateral), só a frase
+export var NOTHING_FOUND = 'Nada com esse nome. Tente outra palavra.';
 
 // O padrão da família: o ícone antes do título de cada opção e campo de Mais (pelas palavras dele), a seta nas abas que não cabem e toda seção fecha
 // e abre pelo cabeçalho (o aparelho lembra, economia.fechadas)
@@ -20,7 +22,7 @@ export var T_IC = {
   user: desenhoSvg(icons.USER), toggle: desenhoSvg(icons.TOGGLE_RIGHT),
   edit: desenhoSvg(icons.PENCIL), phone: desenhoSvg(icons.SMARTPHONE)
 };
-export function svgT(n){ return html`<svg class="t-ic" viewBox="0 0 24 24" aria-hidden="true">${T_IC[n] || T_IC.toggle}</svg>`; }
+export function svgT(n){ return drawIcon(T_IC[n] || T_IC.toggle, 't-ic'); }
 T_IC.camera = desenhoSvg(icons.CAMERA);
 T_IC.percent = desenhoSvg(icons.PERCENT);
 T_IC.pill = desenhoSvg(icons.PILL); T_IC.box = desenhoSvg(icons.BOX);
@@ -82,7 +84,7 @@ var B_PAL = [[/^Salvar|^Guardar/, 'check'], [/^Testar/, 'refresh'], [/^Apagar|^L
   [/^Mostrar/, 'search'], [/^Digitalizar/, 'spark'],
   // O Pronto da câmera do código de barras e o Avaliar de novo
   [/^Pronto$/, 'check'], [/^Avaliar de novo/, 'refresh']];
-export function bIc(k){ return html`<svg class="b-ic" viewBox="0 0 24 24" aria-hidden="true">${T_IC[k]}</svg>`; }
+export function bIc(k){ return drawIcon(T_IC[k], 'b-ic'); }
 [['cfg-search-nothing', 'cfg-search-in'], ['mem-search-nothing', 'mem-search-in'], ['restock-nothing', 'restock-search'], ['fuel-nothing', 'fuel-search']].forEach(function(p){ draw(nothingFound(p[1]), $(p[0])); });
 export function buttonIcons(root){
   Array.prototype.forEach.call((root || document).querySelectorAll('button'), function(b){
@@ -104,3 +106,4 @@ export function onOpen(root, fn){
 }
 export var CLOSED_KEY = 'economia.fechadas';
 export function closedList(){ try { return JSON.parse(localStorage.getItem(CLOSED_KEY) || '[]'); } catch { return []; } }
+export function nothingFound(field){ return html`<p>${NOTHING_FOUND}</p><button type="button" class="ghost big" data-limpa-busca="${field}">${bIc('x')}Limpar</button>`; }

@@ -1,27 +1,27 @@
 /* As marcas. */
-import { bIc } from "../components/title-icons.js";
+import { bIc, nothingFound } from "../components/title-icons.js";
 import { reloads, searchPrice } from "../api/search.js";
-import { errorMsg, toast } from "../api/server.js";
+import { errorMsg, toast, getJson, sendJson, setToastT, toastT } from "../api/server.js";
 import { shortWhen } from "../components/ai-usage.js";
-import { TASTE_UNDO, ICO_LOVE, ICO_HATE, BRANDS_DLG, setTASTEUNDO } from "../components/nav.js";
+import { drawIcon } from "../components/icons.js";
+import { ICO_LOVE, ICO_HATE, BRANDS_DLG } from "../components/nav.js";
 import { DLG, openPhotoLb, dialogBody, closeDialog } from "../components/window.js";
-import { $, arr, brl, paintLater } from "../core/boot.js";
+import { arr, brl, paintLater, $ } from "../core/boot.js";
 import { everything } from "../core/navigation.js";
 import { save } from "../core/save.js";
-import { state, setToastT, toastT } from "../core/state.js";
-import { norm } from "../helpers/format.js";
+import { state } from "../core/state.js";
+import { itemFromList } from "../helpers/find-item.js";
+import { norm, foldTxt, hasAll } from "../helpers/format.js";
 import { ofHistory, markSince, measurementTxt, unitName } from "../helpers/price-math.js";
 import * as icons from "../shared/icon-set.js";
-import { draw, desenhoSvg, asText, html, doMerge, keyed, keyedRow, keyedRows, travar, valorVivo } from "../shared/lit.js";
-import { foldTxt, hasAll } from "./ai-memory.js";
+import { draw, asText, html, doMerge, keyed, keyedRow, keyedRows, travar, valorVivo } from "../shared/lit.js";
 import { ICO_LOVED } from "./benefits.js";
-import { itemFromList } from "./chat.js";
 import { renderHist, goesToHistory } from "./history.js";
-import { setSELLUNDO, toastUndo } from "./list.js";
-import { nothingFound } from "./offers.js";
+import { toastUndo, keepForUndo } from "./list.js";
 import { renderRating, setTASTESAT, setTASTESPG } from "./review.js";
 import { GEN_RECIPE } from "./settings-extras.js";
 import { didNotReply } from "./lists.js";
+var TASTE_UNDO = null;
 
 export function followsBrands(){
   var m = BRANDS_DLG;
@@ -32,7 +32,7 @@ export function followsBrands(){
 function readBrands(){
   var m = BRANDS_DLG;
   if (!m) return;
-  fetch('api/marcas?item=' + encodeURIComponent(m.item) + (m.troca ? '&genericos_de=' + encodeURIComponent(m.troca.produto) : ''), {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(j){
+  getJson('api/marcas?item=' + encodeURIComponent(m.item) + (m.troca ? '&genericos_de=' + encodeURIComponent(m.troca.produto) : '')).then(function(j){
     if (BRANDS_DLG !== m || !j || j.erro) return;
     m.dado = whileWaitingBrands(j); renderBrands(); followsBrands();
   }).catch(function(){ followsBrands(); });
@@ -87,11 +87,11 @@ export function filterBrands(){
 export function htmlBrands(m){
   var j = m.dado || {}, name = m.item, ls = arr(j.linhas), advances = j.estado === 'fila' || j.estado === 'buscando', q = m.q || '', h = '';
   if (ls.length){
-    h = doMerge(h, html`<div class="search-quick"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.SEARCH)}</svg><input
+    h = doMerge(h, html`<div class="search-quick">${drawIcon(icons.SEARCH)}<input
       type="search" id="brand-search-in" class="field" placeholder="Procurar" aria-label="Procurar nas opções" autocomplete="off" enterkeyhint="search" .value=${valorVivo(q)}><button
-      type="button" class="search-x" id="brand-search-x" data-marca-bx aria-label="Limpar a busca" ?hidden=${!q}><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.X)}</svg></button></div>`);
+      type="button" class="search-x" id="brand-search-x" data-marca-bx aria-label="Limpar a busca" ?hidden=${!q}>${drawIcon(icons.X)}</button></div>`);
   }
-  if (advances) h = doMerge(h, html`<p class="hint brand-moving" role="status"><svg class="brand-rotate" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.ROTATE_CW)}</svg><span>${
+  if (advances) h = doMerge(h, html`<p class="hint brand-moving" role="status">${drawIcon(icons.ROTATE_CW, 'brand-rotate')}<span>${
     j.estado === 'fila' ? 'Na fila: a busca das marcas de ' + asText(name) + ' começa quando a de agora terminar.' : 'Buscando ' + asText(name.toLowerCase()) + ' nas lojas com busca no site. Leva cerca de 1 minuto.'}</span></p>`);
   else h = doMerge(h, (j.estado === 'erro') ? html`<p class="hint err" role="alert">${j.msg || 'A busca falhou. Tente de novo.'}</p>` : '');
   h = doMerge(h, j.aviso_gostos ? html`<p class="hint">${j.aviso_gostos}</p>` : '');  // Os amados e os odiados não vêm: diz por quê
@@ -102,7 +102,7 @@ export function htmlBrands(m){
   } else if (j.em && !advances && j.estado !== 'erro'){
     h = doMerge(h, html`<p class="hint">Não achei ${m.troca ? 'um genérico igual' : name} nas lojas com busca no site${arr(j.lojas).length ? ' (' + asText(j.lojas.join(', ')) + ')' : ''}.${m.troca ? '' : ' Tente com outro nome.'} ${didNotReply(j.sem_resposta)}</p>`);
   }
-  h = doMerge(h, (j.em && (ls.length || !advances)) ? html`<p class="hint brand-info"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.INFO)}</svg><span>${arr(j.lojas).length ? 'Em ' + asText(j.lojas.join(', ')) + ' · ' : ''}busca de ${shortWhen(j.em)}.${ls.length ? ' ' + didNotReply(j.sem_resposta) : ''}</span></p>` : '');
+  h = doMerge(h, (j.em && (ls.length || !advances)) ? html`<p class="hint brand-info">${drawIcon(icons.INFO)}<span>${arr(j.lojas).length ? 'Em ' + asText(j.lojas.join(', ')) + ' · ' : ''}busca de ${shortWhen(j.em)}.${ls.length ? ' ' + didNotReply(j.sem_resposta) : ''}</span></p>` : '');
   return html`<div class="brand-body">${h}<div class="row-form window-actions"><button type="button" class="ghost big" data-marcas="de-novo" ?disabled=${advances}>${bIc('refresh')}Buscar de novo</button>${
     m.troca ? '' : html`<button type="button" class="btn" data-marcas="qualquer">${bIc('check')}Qualquer marca serve</button>`}</div></div>`;
 }
@@ -118,8 +118,7 @@ export function marksClick(e){
   if (!(b = e.target.closest('[data-marcas]')) || b.disabled) return;
   if (b.dataset.marcas === 'qualquer'){ closeDialog(); searchPrice(m.item); return; }
   travar(b);
-  fetch('api/marcas', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({item:m.item, de_novo:true, genericos_de:m.troca ? m.troca.produto : ''})})
-    .then(function(r){ return r.json().then(function(j){ if (!r.ok) throw new Error(j.erro || 'Não consegui começar a busca. Tente de novo.'); return j; }); })
+  sendJson('api/marcas', {item:m.item, de_novo:true, genericos_de:m.troca ? m.troca.produto : ''}, 'Não consegui começar a busca. Tente de novo.')
     .then(function(j){ if (BRANDS_DLG === m){ m.dado = j; renderBrands(); followsBrands(); } })
     .catch(function(err){ b.disabled = false; toast(errorMsg(err)); });
 }
@@ -130,13 +129,12 @@ function chooseBrand(m, l, b){
   if (itemFromList(leaves) < 0){ toast('"' + leaves + '" não está mais na lista.'); return; }
   if (norm(l.nome) !== norm(leaves) && itemFromList(l.nome) >= 0){ toast('"' + l.nome + '" já está na lista'); return; }
   travar(b);
-  fetch('api/marcas/escolher', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({item:m.item, chave:l.chave})})
-    .then(function(r){ return r.json().then(function(j){ if (!r.ok) throw new Error(j.erro || 'Não consegui guardar a escolha. Tente de novo.'); return j; }); })
+  sendJson('api/marcas/escolher', {item:m.item, chave:l.chave}, 'Não consegui guardar a escolha. Tente de novo.')
     .then(function(j){
       var i = itemFromList(leaves);
       if (i < 0) return;
       var it = state.lista[i], stale = it.produto;
-      setSELLUNDO(JSON.stringify({lista:state.lista, historico:state.historico, listas:state.listas, reposicao:state.reposicao}));
+      keepForUndo();
       goesToHistory([Object.assign({}, it, {produto:stale})]);
       ofHistory(it, j.produto);
       state.listas.forEach(function(x){ x.comprados = arr(x.comprados).map(function(k){ return k === norm(stale) ? norm(j.produto) : k; }); });
@@ -150,8 +148,7 @@ function chooseBrand(m, l, b){
 }
 // o Amar e o Odiar: gravam no InventarIA (pelo servidor); a lista se reordena na hora; o Desfazer manda o de antes
 function postTaste(body){
-  return fetch('api/gostos', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)})
-    .then(function(r){ return r.json().then(function(j){ if (!r.ok) throw new Error(j.erro || 'O InventarIA não respondeu. Tente de novo.'); return j; }); })
+  return sendJson('api/gostos', body, 'O InventarIA não respondeu. Tente de novo.')
     .then(function(j){ setTASTESPG(Object.assign({}, j.gostos, {ligados:true})); setTASTESAT(Date.now()); readBrands(); renderRating(); reloads(true); return j; });
 }
 export function brandTaste(l, g, b){
@@ -167,13 +164,13 @@ export function brandTaste(l, g, b){
 }
 function toastTaste(msg, undo){
   var t = $('toast');
-  draw(keyed({}, html`${msg} <button type="button" class="link toast-a" id="taste-undo"><svg class="toast-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.UNDO_2)}</svg>Desfazer</button>`), t);
-  t.hidden = false; t.classList.add('with-action'); setTASTEUNDO(undo);
+  draw(keyed({}, html`${msg} <button type="button" class="link toast-a" id="taste-undo">${drawIcon(icons.UNDO_2, 'toast-ic')}Desfazer</button>`), t);
+  t.hidden = false; t.classList.add('with-action'); TASTE_UNDO = undo;
   clearTimeout(toastT); setToastT(setTimeout(function(){ t.hidden = true; t.classList.remove('with-action'); }, 7000));
 }
 $('toast').addEventListener('click', function(e){
   if (!e.target.closest('#taste-undo') || !TASTE_UNDO) return;
-  var f = TASTE_UNDO; setTASTEUNDO(null);
+  var f = TASTE_UNDO; TASTE_UNDO = null;
   this.hidden = true; this.classList.remove('with-action');
   f();
 });

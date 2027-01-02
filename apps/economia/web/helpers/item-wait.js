@@ -1,8 +1,8 @@
 /* O item que está na lista e não é para comprar agora: o pedido que espera um sim, o que só entra num certo dia, o sem pressa e o que já está em casa. A mesma
    regra do app/services/item_wait.py, que responde ao Roteiro da IA e aos sensores: mudou uma, mude a outra (o tests/test_item_wait.py compara as duas). */
+import { listsOn } from "./lists.js";
 import { arr } from "../core/boot.js";
 import { state } from "../core/state.js";
-import { listsOn } from "../screens/lists.js";
 import { pace } from "./price-math.js";
 import { brDate, fmtDayISO, norm, todayISO } from "./format.js";
 import { isEnding, itemEnd } from "./running-out.js";

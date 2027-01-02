@@ -26,8 +26,8 @@ EVERY = 30
 
 
 def up_to_date(cfg, key):
-    """Os dias de uma busca das lojas, com a chave Manter as lojas em dia, ligada de início; 0 com ela desligada."""
-    return 0 if (cfg or {}).get("lojas_em_dia") is False else _each(cfg, key) or EVERY
+    """Os dias de uma busca das lojas, com a chave Manter as lojas em dia, ligada de início; 0 com ela desligada ou antes de a casa dizer onde fica."""
+    return 0 if not cfg or cfg.get("lojas_em_dia") is False else _each(cfg, key) or EVERY
 
 
 def each_store(cfg):

@@ -1,10 +1,9 @@
 /* A conta da compra, uma só: para cada item, o que levar, quantos, em qual loja e quanto dá; para a lista, as lojas e o total. A mesma do
    app/services/shopping_account.py, que responde à Conversa, ao CorrerIA e ao sensor: mudou uma, mude a outra (o tests/test_same_bill.py compara as duas). */
 import { arr } from "../core/boot.js";
-import { priceTimes, amountTxt } from "./how-much.js";
+import { priceTimes, amountTxt, timesOf } from "./how-much.js";
 import { G, state } from "../core/state.js";
 import { orderCoupon } from "./own-discount.js";
-import { timesOf } from "../screens/compare.js";
 import { choiceOf, costOf, orderLines, pricesOf, rightOnes, storeMeasure, sumOf } from "./price-math.js";
 
 var FIRST_ONES = 16;  // as lojas que mais aparecem com bom preço; a mais barata de cada item entra sempre, também fora delas

@@ -1,7 +1,8 @@
 /* O que abre e fecha, e as abas que rolam. */
 import { foldButton } from "../shared/fold-title.js";
 import * as icons from "../shared/icon-set.js";
-import { append, desenhoSvg, html } from "../shared/lit.js";
+import { append, html } from "../shared/lit.js";
+import { drawIcon } from "./icons.js";
 import { CLOSED_KEY, closedList } from "./title-icons.js";
 
 function sectionKey(p){ var h = p.querySelector('h2'); return (h && h.id) || p.getAttribute('aria-labelledby') || ''; }
@@ -45,7 +46,7 @@ function tabEnds(t){
   var w = t.parentElement;
   if (!w.classList.contains('tab-row-wrap')){
     w = document.createElement('div'); w.className = 'tab-row-wrap'; t.parentElement.insertBefore(w, t); w.appendChild(t);
-    append(html`<span class="tab-row-end at-left" aria-hidden="true"><svg viewBox="0 0 24 24">${desenhoSvg(icons.CHEVRON_LEFT)}</svg></span><span class="tab-row-end at-right" aria-hidden="true"><svg viewBox="0 0 24 24">${desenhoSvg(icons.CHEVRON_RIGHT)}</svg></span>`, w);
+    append(html`<span class="tab-row-end at-left" aria-hidden="true">${drawIcon(icons.CHEVRON_LEFT)}</span><span class="tab-row-end at-right" aria-hidden="true">${drawIcon(icons.CHEVRON_RIGHT)}</span>`, w);
     t.addEventListener('scroll', function(){ tabEnds(t); });
     if (window.ResizeObserver){ var ro = new ResizeObserver(function(){ tabEnds(t); }); ro.observe(t); Array.prototype.forEach.call(t.querySelectorAll('button'), function(b){ ro.observe(b); }); }
   }

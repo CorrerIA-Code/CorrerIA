@@ -1,8 +1,6 @@
 /* Escrever dinheiro, datas, nomes e plurais. */
-import { G } from "../core/state.js";
-import { SITE_SEARCHES } from "../screens/benefits.js";
-import { storeKey } from "../screens/stores.js";
-import { purchaseLink, marketLink } from "./price-math.js";
+export var STORE_GENERICS = /^(farmacias?|drogarias?|droga|supermercados?|mercados?|mercearia|minimercado|hipermercado|atacadista|atacado|pet|shop|petshop|lojas?|super|hiper|de|do|da|dos|das|e|ltda|me|filial|unidade)$/;
+export var fmtDataAs = new Intl.DateTimeFormat('pt-BR', {day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'});
 
 // o nome para comparar: sem acento, sem maiúsculas e só com letras e números. O que é só emoji ou noutro alfabeto (japonês, russo) ficava vazio,
 // igual a qualquer outro assim: é ele mesmo, em minúsculas (a mesma conta do servidor)
@@ -51,25 +49,14 @@ export function validity(c){
 }
 export function pct(o){ return o.preco_normal ? Math.round((1 - o.preco_oferta / o.preco_normal) * 100) : 0; }
 export function km(v){ return v == null || !isFinite(v) ? '—' : v.toFixed(1).replace('.', ',') + ' km'; }
-// O Abrir na loja da oferta: o link dela; do Mercado Livre, só o de um anúncio (MLB...), senão a busca do produto lá
-export function offerLink(o){
-  var u = /^https?:\/\//.test(o.fonte || '') ? o.fonte : '';
-  if (u && !marketLink(o.rede, u)) u = '';  // O link da IA para um marketplace: a busca dele
-  if (u && generalPage(u)){
-    // A página onde a oferta foi vista (o início, o encarte), não a do produto: procura o produto no site da loja. Na busca do próprio
-    // site, quando ela funcionou no teste da loja; só sem ela, no Google
-    var q = String(o.produto || '').split(' · ')[0].trim(), tpl = SITE_SEARCHES[storeKey((G[o.rede] || {}).nome || '')];
-    if (tpl) return {url:tpl.split('{}').join(encodeURIComponent(q)), achado:false};
-    var l = purchaseLink(o.rede, o.produto, '');
-    var host = ''; try { host = new URL(u).hostname.replace(/^www\./, ''); } catch {}
-    if (host && /^https:\/\/www\.google\.com\//.test(l.url)) l.url = 'https://www.google.com/search?q=' + encodeURIComponent('site:' + host + ' ' + String(o.produto || '').split(' · ')[0].trim());
-    return l;
-  }
-  return purchaseLink(o.rede, o.produto, u);
-}
-function generalPage(u){
-  var p;
-  try { p = new URL(u).pathname.replace(/\/+$/, ''); } catch { return true; }
-  var parts = p.split('/').filter(Boolean);
-  return (parts.length <= 1 && !/\d/.test(p)) || /(^|\/)(ofertas?|encartes?|promocao|promocoes|folhetos?|tabloides?)$/i.test(p);
+// «A, B e C»
+export function joinWithAnd(ns){ return ns.length > 1 ? ns.slice(0, -1).join(', ') + ' e ' + ns[ns.length - 1] : ns.join(''); }
+export function foldTxt(t){ return String(t == null ? '' : t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim(); }
+// As palavras em qualquer ordem («chave casa» acha «Chave da casa»), como nos outros apps; txt e q já sem acento nem maiúscula
+export function hasAll(txt, q){ return q.split(' ').every(function(p){ return txt.indexOf(p) >= 0; }); }
+export function dataAs(iso){ var p = {}; fmtDataAs.formatToParts(new Date(iso)).forEach(function(x){ p[x.type] = x.value; }); return p.day + '/' + p.month + '/' + p.year + ' às ' + p.hour + ':' + p.minute; }
+export function storeKey(name){
+  var base = String(name || '').split(/\s+[-–|]\s+/)[0];
+  var w = norm(base).split(' ').filter(function(x){ return x && !STORE_GENERICS.test(x); });
+  return w.join(' ') || norm(base);
 }

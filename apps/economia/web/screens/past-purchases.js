@@ -1,10 +1,12 @@
 /* As compras já feitas: as de um item (ver, corrigir, apagar) e as de cada dia e loja (pôr tudo na lista de novo). */
+import { byBlocked } from "../helpers/lists.js";
+import { choicesHtml } from "../components/choices.js";
 import { asksOnce, offlineQueue } from "../core/offline-queue.js";
 import { errorMsg, toast } from "../api/server.js";
 import { bIc } from "../components/title-icons.js";
 import { changeList } from "../components/selection.js";
 import { DLG, afterWindow, closeDialog, dialogBody, openDialog, photoJn } from "../components/window.js";
-import { $, arr, brl } from "../core/boot.js";
+import { arr, brl, $ } from "../core/boot.js";
 import { everything } from "../core/navigation.js";
 import { mergeWith } from "../core/save.js";
 import { MODE, state } from "../core/state.js";
@@ -15,11 +17,10 @@ import * as icons from "../shared/icon-set.js";
 import { desenhoSvg, draw, html, live, nothing } from "../shared/lit.js";
 import { refuse } from "../shared/refuse-field.js";
 import { NAME } from "../shared/text-sizes.js";
-import { choicesHtml } from "./compare.js";
 import { IC_PICK } from "../components/icons.js";
 import { goesOnList, joinsList } from "./history.js";
 import { CHECK, readBrl, toastDoes } from "./list.js";
-import { byBlocked, canPut } from "./lists.js";
+import { canPut } from "./lists.js";
 import { readDate } from "./restock-form.js";
 
 var pastIcon = function(k, c){ return html`<svg class="${c || ''}" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(k)}</svg>`; };
@@ -56,7 +57,7 @@ function opens(title, w, body, click){
   draw(pastIcon(icons.SHOPPING_BAG_CHECK), $('window-ic'));
   DLG.aoFechar = function(){ if (W === w) W = null; };
 }
-function says(t){ $('past-error').textContent = t; $('past-error').hidden = !t; }
+function pastError(t){ $('past-error').textContent = t; $('past-error').hidden = !t; }
 
 /* O Foi outro dia: o que o Comprei hoje faz, no dia escolhido */
 export function openOtherDay(what, does){
@@ -111,8 +112,8 @@ function openFix(name, old){
 function sendFix(name, old){
   var day = dayWritten(), price = $('past-price').value.trim(), count = Number($('past-count').value.replace(',', '.')), store = cuts($('past-store').value.replace(/\s+/g, ' ').trim(), NAME), to = {};
   if (!day) return;
-  if (price && !readBrl(price)){ says('Escreva quanto pagou, em reais.'); refuse($('past-price')); return; }
-  if (!(count > 0 && count <= 999)){ says('Escreva quantos vieram, até 999.'); refuse($('past-count')); return; }
+  if (price && !readBrl(price)){ pastError('Escreva quanto pagou, em reais.'); refuse($('past-price')); return; }
+  if (!(count > 0 && count <= 999)){ pastError('Escreva quantos vieram, até 999.'); refuse($('past-count')); return; }
   if (day !== old.dia) to.dia = day;
   if (store !== (old.loja || '')) to.loja = store;
   if (price && readBrl(price) !== old.preco) to.preco = readBrl(price);
@@ -132,7 +133,7 @@ function sendsPurchase(name, body, said){
     toastDoes(said, 'Desfazer', function(){
       asksOnce('api/compras', {desfazer:r.j.id}).then(function(x){ if (!x.ok) throw new Error(x.j.erro); tookHold(x.j); toast('Desfeito'); }).catch(function(e){ toast(errorMsg(e)); });
     });
-  }).catch(function(e){ if (W === w){ b.disabled = false; says(errorMsg(e)); } else toast(errorMsg(e)); });
+  }).catch(function(e){ if (W === w){ b.disabled = false; pastError(errorMsg(e)); } else toast(errorMsg(e)); });
 }
 
 // ---------- as compras da casa, por dia e loja

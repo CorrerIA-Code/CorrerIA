@@ -1,11 +1,13 @@
 /* O Sobre e as Novidades da versão. */
+import { getJson } from "../api/server.js";
 import { appliesFolds } from "../components/folds.js";
-import { $, arr } from "../core/boot.js";
+import { drawIcon } from "../components/icons.js";
+import { arr, $ } from "../core/boot.js";
 import { VERSION } from "../core/navigation.js";
 import { MODE } from "../core/state.js";
 import { GITHUB, ABOUT_WHY, problemUrl, aboutApps, versionsHtml } from "../shared/about.js";
 import * as icons from "../shared/icon-set.js";
-import { draw, desenhoSvg, html, nothing } from "../shared/lit.js";
+import { draw, desenhoSvg, html } from "../shared/lit.js";
 import { priceTogether } from "./stores.js";
 
 $('version-txt').textContent = VERSION ? 'v' + VERSION : 'exemplo';
@@ -27,7 +29,7 @@ var IC_ABOUT = {
 };
 export var ABOUT = {este:'economia', versao:function(){ return VERSION; }, icones:{'calendar-days':'calendario', 'list-checks':'tarefas', wallet:'carteira', package:'pacote', receipt:'recibo', 'book-open':'livro', clapperboard:'filme', chat:'conversa'},
   ic:function(k){ return html`<span class="h-ic" aria-hidden="true">${svgOver(k)}</span>`; }, fora:svgOver('fora', 'sb-ext')};
-export function svgOver(k, cls){ return html`<svg class=${cls || nothing} viewBox="0 0 24 24" aria-hidden="true">${IC_ABOUT[k]}</svg>`; }
+export function svgOver(k, cls){ return drawIcon(IC_ABOUT[k], cls); }
 function externalLink(href, body, cls){ return html`<a class="${cls}" href="${href}" target="_blank" rel="noopener">${body}</a>`; }
 function aboutHdr(id, ic, t){ return html`<div class="sec-head"><h2 id="${id}"><span class="h-ic" aria-hidden="true">${svgOver(ic)}</span>${t}</h2></div>`; }
 var NEWS_ITEMS = null;
@@ -50,7 +52,7 @@ renderAbout();
 export function loadsNews(){
   if (NEWS_ITEMS || MODE !== 'addon') return;
   NEWS_ITEMS = [];
-  fetch('api/novidades', {cache:'no-store'}).then(function(r){ if (!r.ok) throw new Error(); return r.json(); }).then(function(j){
+  getJson('api/novidades', '').then(function(j){
     NEWS_ITEMS = arr(j.versoes).map(function(v){ return {versao:v.versao, itens:arr(v.itens).map(priceTogether)}; });
     if (!NEWS_ITEMS.length) return;
     renderAbout(); appliesFolds();

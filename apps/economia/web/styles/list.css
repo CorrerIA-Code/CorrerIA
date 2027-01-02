@@ -6,27 +6,26 @@
 .panel.opps{padding:0;gap:0}
 .panel.opps.folded > .opps-h{padding-bottom:18px}
 .opp-ic{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent-text)}
-.opp-ic svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.opp-ic svg{width:20px;height:20px}
 .opp.warn .opp-ic{background:var(--warn-soft);color:var(--warn)}
 .opp.deal .opp-ic{background:var(--deal-soft);color:var(--deal-ink)}
 .opp.neutro .opp-ic{background:var(--bg);color:var(--ink)}
 .opp-txt{display:flex;flex-direction:column;gap:2px;min-width:0}
-.opp-txt b{font-weight:650;font-size:15px;line-height:1.25}
-.opp-txt small{font-size:13px;line-height:1.3;color:var(--muted)}  /* O nome inteiro, na linha de baixo */
+.opp-txt b{line-height:1.25}
+.opp-txt small{line-height:1.3;color:var(--muted)}  /* O nome inteiro, na linha de baixo */
 .opp-val{display:flex;flex-direction:column;align-items:flex-end;gap:1px;text-align:right}
-.opp-val strong{font-family:var(--font-display);font-stretch:75%;font-weight:780;line-height:1.1;color:var(--accent-text);white-space:nowrap}
+.opp-val strong{line-height:1.1;color:var(--accent-text);white-space:nowrap}
 .opp.warn .opp-val strong{color:var(--warn)}
 .opp.deal .opp-val strong{color:var(--deal)}
 .opp.neutro .opp-val strong{color:var(--ink)}
-.opp-val small{font-size:12px;color:var(--muted);white-space:nowrap}
-.opp-arrow{width:14px;height:14px;stroke:var(--muted);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-@media (max-width:640px){.tag{padding-left:80px;min-height:140px}.tag::before{left:66px}}
+.opp-val small{color:var(--muted);white-space:nowrap}
+.opp-arrow{width:14px;height:14px;stroke:var(--muted);stroke-width:2.2}
 
 /* minha lista */
 .wish-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
 .item{border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;min-width:0}
 .i-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.i-prod{font-weight:600;line-height:1.3;min-width:0;flex:1 1 auto}
+.i-prod{line-height:1.3;min-width:0;flex:1 1 auto}
 .i-ic{flex:none;width:36px;height:36px;border-radius:10px;background:var(--accent-soft);display:grid;place-items:center;font-size:20px;line-height:1}
 .i-photo-btn{flex:none;padding:0;border:0;background:none;border-radius:8px;overflow:hidden;cursor:zoom-in;line-height:0}
 .i-photo{display:block;width:48px;height:48px;border-radius:8px;object-fit:cover;background:var(--line)}
@@ -38,8 +37,8 @@
 .photo-lb-t b{font-size:15px;font-weight:600;overflow-wrap:anywhere}
 .photo-lb-t small{font-size:14px;color:var(--muted)}
 .photo-lb-img{display:block;max-width:100%;max-height:calc(90vh - 68px);object-fit:contain;background:#fff}
-.i-save{font-size:12px;font-weight:600;color:var(--accent-text);white-space:nowrap}
-.rhythm{font-size:13px;color:var(--muted)}
+.i-save{color:var(--accent-text);white-space:nowrap}
+.rhythm{color:var(--muted)}
 .rhythm.soon{color:var(--deal);font-weight:600}
 /* O coração do que vocês amam, com o porquê, e a conta do preço */
 .i-loved{display:flex;gap:6px;align-items:flex-start;font-size:13px;color:var(--muted);margin:0}
@@ -58,11 +57,11 @@
 .copy::before{inset:-8px -6px}
 .i-best-wrap > .not-this{right:40px}
 .i-best-wrap > .i-clear-price::before{inset:-10px -6px}
-.i-best-wrap:has(> .not-this) .via{margin-right:34px}
+.i-best-wrap:has(> .not-this) > .i-best{padding-right:66px}
 .i-refused-one{white-space:normal}
-.i-clear-price svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round}
+.i-clear-price svg{width:13px;height:13px;stroke-width:2.3}
 .i-best{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;background:var(--accent-soft);border-radius:9px;padding:8px 10px}
-.i-best .lbl{font-size:13px;font-weight:600;color:var(--accent-text)}
+.i-best .lbl{color:var(--accent-text)}
 .i-best .via{color:var(--ink);flex-wrap:wrap}
 .i-best .unit{white-space:normal}  /* «3 × R$ 6,00 + frete R$ 9,00» desce no celular estreito */
 .i-store{font-weight:600;display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px}
@@ -80,7 +79,7 @@
    o Amar e o Odiar (o InventarIA). Os amados no alto com o coração; os odiados no fim, em cinza */
 .brand-body{display:flex;flex-direction:column;gap:18px}
 .brand-info{display:flex;align-items:flex-start;gap:7px;line-height:1.4}
-.brand-info svg{width:16px;height:16px;flex:none;margin-top:2px;fill:none;stroke:var(--accent-text);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.brand-info svg{width:16px;height:16px;flex:none;margin-top:2px;stroke:var(--accent-text)}
 .brand-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
 .brand-l{display:flex;align-items:center;gap:4px;min-width:0;border:1px solid var(--line);border-radius:12px;padding:0 6px 0 0}
 .brand-l.loved{border-color:color-mix(in srgb,var(--deal) 45%,var(--line))}
@@ -100,13 +99,13 @@
 .brand-price small{font-size:12px;color:var(--muted)}
 .brand-tastes{flex:none;display:flex;flex-direction:column;gap:6px;padding:6px 0}
 .taste-btn{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:none;display:grid;place-items:center;cursor:pointer;padding:0;color:var(--muted)}
-.taste-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.taste-btn svg{width:18px;height:18px}
 .taste-btn.love[aria-pressed="true"]{color:var(--deal);border-color:var(--deal)}
 .taste-btn.love[aria-pressed="true"] svg{fill:var(--deal)}
 .taste-btn.hate[aria-pressed="true"]{color:var(--surface);background:var(--muted);border-color:var(--muted)}
 .taste-btn:disabled{opacity:.5;cursor:default}
 .brand-moving{display:flex;align-items:center;gap:8px}
-.brand-rotate{width:18px;height:18px;flex:none;fill:none;stroke:var(--accent-text);stroke-width:2;stroke-linecap:round}
+.brand-rotate{width:18px;height:18px;flex:none;stroke:var(--accent-text)}
 @media (prefers-reduced-motion:no-preference){.brand-rotate{animation:rotate 1s linear infinite}}
 /* O Avaliar: a estrela no cartão, nos Similares e no Comparar tamanhos; a janela Avaliação */
 .i-buttons > .i-rate svg{fill:none}
@@ -134,14 +133,14 @@
 #add-taste .gd-loved{display:flex;gap:6px;align-items:flex-start}
 #add-taste .gd-loved svg{width:15px;height:15px;flex:none;margin-top:2px;fill:var(--deal);stroke:none}
 #add-taste .gd-hated{display:flex;gap:6px;align-items:flex-start;color:var(--warn);font-weight:600}
-#add-taste .gd-hated svg{width:15px;height:15px;flex:none;margin-top:2px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.i-loose{font-size:13px;color:var(--muted)}
+#add-taste .gd-hated svg{width:15px;height:15px;flex:none;margin-top:2px}
+.i-loose{color:var(--muted)}
 .i-loose b{color:var(--ink);font-weight:600}
 .item.wait .i-best{background:var(--bg);align-items:center}
 a.i-link{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
 a.i-link:active{filter:brightness(.96)}
 .i-open{margin-left:auto;align-self:center;display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:600;color:var(--accent-text);white-space:nowrap}
-.i-open svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.i-open svg{width:15px;height:15px}
 .i-others li{padding:0}
 .i-others :is(a,button).i-chip{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:0 5px;padding:6px 9px;color:inherit;text-decoration:none;min-width:0}  /* Sem lugar, o «c/ frete» desce, e o nome da loja fica inteiro */
 .i-chip .ic-n{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -156,7 +155,7 @@ a.i-txtlink{color:var(--accent-text);font-weight:600;text-decoration:none}
 .i-tried{flex-basis:100%;font-size:13px;line-height:1.45;color:var(--muted)}
 .i-others{display:flex;flex-wrap:wrap;gap:6px}
 .i-size > .i-others{align-self:stretch}  /* A loja de nome comprido saía do cartão no celular estreito */
-.i-others li{flex:1 1 auto;font-size:13px;padding:0;border:1px solid var(--line);border-radius:8px;color:var(--muted);min-width:0;max-width:100%;white-space:nowrap;text-align:center}
+.i-others li{flex:1 1 auto;padding:0;border:1px solid var(--line);border-radius:8px;color:var(--muted);min-width:0;max-width:100%;white-space:nowrap;text-align:center}
 .i-others li > .i-chip{overflow:hidden}  /* O corte no texto, não na linha: o toque do ✓ passa dela */
 .i-others b{color:var(--ink);font-weight:600}
 /* os botões do item em duas colunas iguais: o − e o + do mesmo tamanho do Comprei hoje */
@@ -166,7 +165,7 @@ a.i-txtlink{color:var(--accent-text);font-weight:600;text-decoration:none}
 .i-actions > :is(.ic-btn, .i-bought){padding:0 8px}
 .i-actions > .chip,.i-actions > .i-foot{grid-column:1/-1;justify-self:end;margin-left:0}
 .i-actions > .chip{justify-self:start}
-.i-foot{font-size:12px;color:var(--muted);margin-left:auto}
+.i-foot{color:var(--muted);margin-left:auto}
 /* o − e o + do tamanho dos outros botões da linha (Comprei hoje) */
 .quantity{display:flex;align-items:stretch;border:1.5px solid color-mix(in srgb,var(--surface) 81%,var(--ink));border-radius:12px}
 .quantity .quantity-b{border:0;background:none;flex:1 1 0;min-width:36px;min-height:0;font-size:20px;line-height:1;padding:0;color:var(--accent-text)}
@@ -181,10 +180,10 @@ a.i-txtlink{color:var(--accent-text);font-weight:600;text-decoration:none}
 .list-n{flex:1 1 auto;min-width:0;font-size:15px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .list-n:empty{visibility:hidden}
 .list-bar > .ghost.big{flex:none;min-height:40px;padding:0 6px;border:0;background:none;color:var(--accent-text);font-size:15px;font-weight:600;gap:6px}
-.list-bar > .ghost.big svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.list-bar > .ghost.big svg{width:18px;height:18px}
 .list-bar .seg.vis-list{display:inline-flex;flex:none;width:auto;height:40px;min-height:0;gap:6px}
 .list-bar .seg.vis-list button{display:grid;place-items:center;width:40px;height:40px;min-height:0;padding:0;border-radius:var(--r-ctl)}
-.list-bar .seg.vis-list button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.list-bar .seg.vis-list button svg{width:18px;height:18px}
 /* a auditoria UX de 9/12: no celular, o Comparar e o Selecionar perdem o ícone e ficam com o nome; sem lugar, a linha quebra */
 /* O ícone fica; o no-clipping.js quebra o nome e diminui a letra antes de tirar */
 @media (max-width:430px){.list-bar > .ghost.big.cmp-btn{padding:0 8px}}
@@ -208,13 +207,13 @@ a.i-txtlink{color:var(--accent-text);font-weight:600;text-decoration:none}
    baixo ficam, e o Filtros fechado continua com 50 px */
 @media (max-width:640px){.upper-list{padding:4px 16px}}
 .grouping-l{display:flex;align-items:center;gap:8px;width:100%;min-height:40px;padding:0 2px;background:none;border:0;color:var(--ink);font:inherit;font-size:15px;font-weight:500;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.grouping-l svg{width:18px;height:18px;flex:none;fill:none;stroke:var(--accent-text);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.grouping-l svg{width:18px;height:18px;flex:none;stroke:var(--accent-text)}
 .grouping-l::after,:is(.i-detail,.source-detail,.inactive) > summary::after,.opener-actions::after{content:"";flex:none;width:18px;height:18px;margin-left:auto;background:var(--muted);transition:transform .2s;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center/18px no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center/18px no-repeat}
 .grouping.is-closed > .grouping-l::after,:is(.i-detail,.source-detail,.inactive):not([open]) > summary::after,.opener-actions[aria-expanded="false"]::after{transform:rotate(-90deg)}
 .seg.grouping-seg button{display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;padding:0 6px}
 .seg.grouping-seg button{min-height:var(--height)}
 .seg.grouping-seg button span{min-width:0;white-space:normal;text-align:center;line-height:1.15}
-.seg.grouping-seg button svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.seg.grouping-seg button svg{width:17px;height:17px;flex:none}
 /* No celular, quatro escolhas ou mais vão em duas linhas (duas ou três por linha), com a letra de sempre e o ícone; nada de «…» nem a letra
    diminuída para caber numa linha só */
 @media (max-width:600px){
@@ -233,7 +232,7 @@ a.i-txtlink{color:var(--accent-text);font-weight:600;text-decoration:none}
 .wish-grp .grp-items > .empty{grid-column:1/-1}
 .wish-grp .grp-h{display:flex;align-items:center;gap:12px;width:100%;margin:0;padding:12px 14px;background:none;border:0;color:var(--ink);font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .wish-grp .grp-ic{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:11px;background:var(--accent-soft);color:var(--accent-text)}
-.wish-grp .grp-ic svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.wish-grp .grp-ic svg{width:19px;height:19px}
 .wish-grp .grp-h b{flex:1;min-width:0;font-family:var(--font-display);font-size:20px;font-weight:600;overflow-wrap:break-word}  /* O nome inteiro; o comprido passa para a linha de baixo (também no item, na Reposição e na barra do lado) */
 .wish-grp .grp-n{flex:none;color:var(--muted);font-size:14px}
 .wish-grp .grp-h::after{content:"";flex:none;width:20px;height:20px;background:var(--muted);transition:transform .2s;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center/20px no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center/20px no-repeat}
@@ -244,7 +243,7 @@ a.i-txtlink{color:var(--accent-text);font-weight:600;text-decoration:none}
 .cmp-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:none;white-space:nowrap}
 .cmp-btn[hidden]{display:none}
 .seg.vis-list:not([hidden]) + .cmp-btn{flex:0 0 auto}
-.cmp-btn svg{width:18px;height:18px;fill:none;stroke:var(--accent-text);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cmp-btn svg{width:18px;height:18px;stroke:var(--accent-text)}
 .cmp-btn[aria-pressed="true"]{border-color:var(--accent-text);background:var(--accent-soft)}
 .cmp-bar{position:fixed;left:12px;right:12px;bottom:calc(78px + env(safe-area-inset-bottom,0px));z-index:16;display:flex;flex-direction:column;gap:8px;background:var(--surface);border:1px solid var(--accent-text);border-radius:14px;padding:10px 12px;box-shadow:0 8px 24px rgba(0,0,0,.22)}
 .cmp-bar[hidden]{display:none}
@@ -258,7 +257,7 @@ a.i-txtlink{color:var(--accent-text);font-weight:600;text-decoration:none}
 .restock-sel .restock-selb > .hist-add{pointer-events:none}
 /* A marca é o círculo de 26 px das fotos e do Mover itens (era um quadrado de 24 px); a linha marcada ganha o fundo suave, com os cantos redondos */
 .sel-brand{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;border:2px solid color-mix(in srgb,var(--surface) 70%,var(--ink));background:var(--surface);flex:none;color:transparent}
-.sel-brand svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.sel-brand svg{width:15px;height:15px;stroke-width:3}
 .on > button > .sel-brand{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 .item.mini.sel.on{background:var(--accent-soft);border-color:transparent;border-radius:12px;box-shadow:none}
 .item.mini.sel .i-prod{white-space:normal;overflow-wrap:break-word}  /* para escolher, o nome inteiro */
@@ -270,9 +269,9 @@ a.i-txtlink{color:var(--accent-text);font-weight:600;text-decoration:none}
 .sel-top{display:flex;align-items:center;gap:8px}
 .sel-top .cmp-n{flex:1;min-width:0;margin:0;font-weight:700}
 .sel-x{display:grid;place-items:center;width:40px;height:40px;padding:0;margin-left:-6px;border:0;background:none;color:var(--ink);flex:none}
-.sel-x svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.sel-x svg{width:20px;height:20px;stroke-width:2.2}
 .sel-all{flex:none}
-.sel-bar button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.sel-bar button svg{width:18px;height:18px;flex:none}
 .sel-bar .cmp-actions button,.sel-all{display:inline-flex;align-items:center;justify-content:center;gap:8px}
 .sel-bar .cmp-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .sel-bar .cmp-actions > *{min-width:0}
@@ -305,7 +304,7 @@ html.selection-on #list-bar{display:none}
 .i-sign.gone{color:var(--deal)}
 .i-store .i-sign,.i-chip .i-sign,.purchase-t .i-sign{font-size:13px}
 .old-prices{display:flex;align-items:center;gap:10px;width:100%;margin-bottom:12px;padding:11px 13px;border:1px solid color-mix(in srgb,var(--warn) 32%,transparent);border-radius:12px;background:var(--warn-soft);color:var(--warn);font-size:15px;font-weight:600;text-align:left}
-.old-prices svg{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.old-prices svg{flex:none;width:20px;height:20px}
 .old-prices span{flex:1;min-width:0}
 .old-prices b{flex:none;padding:4px 11px;border-radius:999px;background:color-mix(in srgb,var(--warn) 18%,transparent);font-size:14px;font-weight:600}
 .item .i-head[data-close]{cursor:pointer}
@@ -327,7 +326,7 @@ html.selection-on #list-bar{display:none}
 .lists-wrap > .lists-bar:where(:has(> :nth-child(6):last-child)){grid-template-columns:repeat(auto-fit,minmax(max(min(100%,140px),(100% - 17px)/3),1fr))}
 .lists-wrap > .lists-bar .pick{width:100%;min-height:var(--height);padding:6px 12px;white-space:normal}
 .lists-wrap > .lists-bar .list-new{gap:6px}
-.lists-bar .list-new svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.lists-bar .list-new svg{width:17px;height:17px;flex:none}
 .move-list-items .set-line{min-height:36px}
 .move-list-end{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 .move-list-end .btn:disabled,#mp-dados .btn:disabled,#mp-dados a[aria-disabled],#report-pdf:disabled{opacity:.45;cursor:default}
@@ -338,12 +337,12 @@ html.selection-on #list-bar{display:none}
 @media (min-width:1000px){.list-icons{grid-template-columns:repeat(12,minmax(0,1fr))}}
 .lists-wrap .confirm-box{margin-top:10px}
 .route-lists{flex-basis:100%}
-.i-online{display:flex;flex-direction:column;align-items:flex-start;gap:4px;border-top:1px dashed var(--line);padding-top:8px;font-size:13px;color:var(--muted)}
+.i-online{display:flex;flex-direction:column;align-items:flex-start;gap:4px;border-top:1px dashed var(--line);padding-top:8px;color:var(--muted)}
 .i-note{color:var(--ink);font-weight:600}
-.dchip{font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--bg);color:var(--ink)}
+.dchip{padding:3px 9px;border-radius:999px;background:var(--bg);color:var(--ink)}
 .dchip.on{background:var(--accent);color:var(--on-accent)}
 .dchip.warn{background:var(--warn-soft);color:var(--warn)}
-.i-size{display:flex;flex-direction:column;align-items:flex-start;gap:4px;border-top:1px dashed var(--line);padding-top:8px;font-size:13px;color:var(--muted)}
+.i-size{display:flex;flex-direction:column;align-items:flex-start;gap:4px;border-top:1px dashed var(--line);padding-top:8px;color:var(--muted)}
 .size-list{display:flex;flex-direction:column;gap:4px;margin-top:6px}
 /* O que abre e fecha dentro dos cartões (as Outras opções, os tamanhos, os Similares, as Ações, as Escondidas, os Vencidos, as Inativas, os
    Benefícios) é a linha que dobra da família, como a do Agrupar por: 40 px, o ícone, o nome e a seta cinza no fim */
@@ -352,13 +351,13 @@ html.selection-on #list-bar{display:none}
 .i-detail[open]:has(+ .i-detail){padding-bottom:8px}  /* Aberta, o que está nela não encosta na linha de baixo */
 :is(.i-detail,.source-detail,.inactive) > summary{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 2px;color:var(--ink);font-size:15px;font-weight:500;line-height:1.2;cursor:pointer;list-style:none;-webkit-tap-highlight-color:transparent}
 :is(.i-detail,.source-detail,.inactive) > summary::-webkit-details-marker{display:none}
-.i-detail > summary > .detail-ic{width:18px;height:18px;flex:none;fill:none;stroke:var(--accent-text);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.i-detail > summary > .detail-ic{width:18px;height:18px;flex:none;stroke:var(--accent-text)}
 /* As linhas das Ações na largura do cartão (o .i-size encolhia cada grade ao tamanho dela), as mesmas colunas e 8 px entre tudo */
 .i-actions-detail > .i-size{display:flex;flex-direction:column;align-items:stretch;gap:8px;padding-top:8px}
 .i-others li,.size-list li{display:flex;align-items:center}
 .i-others a.i-chip,.size-list a.size-a{flex:1 1 auto;min-width:0;width:auto}
 .choice-btn,.notice-btn{flex:none;width:30px;height:30px;margin:0 4px;border-radius:50%;border:1px solid var(--line);background:none;display:grid;place-items:center;cursor:pointer;padding:0}
-.choice-btn svg,.notice-btn svg{width:15px;height:15px;fill:none;stroke:var(--muted);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.choice-btn svg,.notice-btn svg{width:15px;height:15px;stroke:var(--muted);stroke-width:2.4}
 .choice-btn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent)}
 .choice-btn[aria-pressed="true"] svg{stroke:var(--on-accent)}
 .yes-list li.account .pu{color:var(--accent-text);font-weight:600}
@@ -382,7 +381,7 @@ li.chosen{border-color:var(--accent-text) !important}
 .i-choice-note{font-size:13px;color:var(--muted)}
 /* O que alguém da casa não pode comer; em vermelho só o que o produto tem com certeza */
 .i-allergy{display:flex;align-items:flex-start;gap:6px;line-height:1.45}
-.i-allergy svg{flex:none;width:17px;height:17px;margin-top:1px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.i-allergy svg{flex:none;width:17px;height:17px;margin-top:1px}
 .i-allergy.has{color:var(--deal);font-weight:600}
 /* O preço acima do máximo por lei */
 .i-above{color:var(--deal);font-weight:600}

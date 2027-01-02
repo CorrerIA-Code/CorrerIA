@@ -1,24 +1,23 @@
 /* O cartão Para repor do Agora: o que está acabando, pela Reposição e pelo InventarIA, e ainda falta pôr na lista. O que já está nela vira uma linha. */
+import { drawIcon, IC_HOME } from "../components/icons.js";
 import { bIc } from "../components/title-icons.js";
 import { renderSide } from "../components/nav.js";
 import { closeDialog, openDialog } from "../components/window.js";
-import { $, paintLater } from "../core/boot.js";
+import { paintLater, $ } from "../core/boot.js";
 import { save } from "../core/save.js";
 import { MODE, state } from "../core/state.js";
-import { brDate, daysUntil, todayISO, total } from "../helpers/format.js";
+import { brDate, daysUntil, todayISO, total, joinWithAnd } from "../helpers/format.js";
 import { goInHA } from "../shared/go-to-panel.js";
 import * as icons from "../shared/icon-set.js";
-import { chunks, desenhoSvg, draw, html, live } from "../shared/lit.js";
+import { chunks, draw, html, live } from "../shared/lit.js";
 import { freeRow } from "./benefits.js";
 import { renderHist } from "./history.js";
 import { renderList } from "./list.js";
-import { joinWithAnd } from "./lists.js";
 import { renderScreenOffers } from "./offers.js";
 import { RESTOCK_F, RESTOCK_PHOTO_FAILED, consOf, inSelList, invRunningOut, putAll, putOrRemove, renderRestock, restartRestock, restockInNowList, restockNowTxt, restockOf, restockOfDays, restockPhotoOf, restockPhotos, restockUpcoming, restockWhenTxt } from "./restock.js";
 
 var ON_LIST_OPEN = false;
-var HOME_MARK = html`<svg class="b-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.HOUSE)}</svg>`;
-var IC_MINUS = html`<svg class="b-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.MINUS)}</svg>`, IC_MORE = html`<svg class="on-list-arrow" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.CHEVRON_RIGHT)}</svg>`;
+var IC_MINUS = drawIcon(icons.MINUS, 'b-ic'), IC_MORE = drawIcon(icons.CHEVRON_RIGHT, 'on-list-arrow');
 function runsOutTxt(until){
   var n = daysUntil(until);
   return n < 0 ? 'Acabou em ' + brDate(until) : n === 0 ? 'Acaba hoje' : n === 1 ? 'Acaba amanhã' : 'Acaba em ' + brDate(until);
@@ -42,7 +41,7 @@ function rowHead(x){
 }
 function row(x, onList){
   return html`<li class="restock-turn">${rowHead(x)}${onList ? '' : freeRow(x.nome)}<div class="row-form"><button type="button" class="ghost big" data-turn-put="${x.nome}" aria-pressed="${onList}">${
-    onList ? IC_MINUS : bIc('plus')}${onList ? 'Tirar da lista' : 'Pôr na lista'}</button><button type="button" class="ghost big" data-turn-have="${x.nome}">${HOME_MARK}Já tenho</button></div></li>`;
+    onList ? IC_MINUS : bIc('plus')}${onList ? 'Tirar da lista' : 'Pôr na lista'}</button><button type="button" class="ghost big" data-turn-have="${x.nome}">${IC_HOME}Já tenho</button></div></li>`;
 }
 export function renderToRestock(){
   if (!$('repAgora')) return;

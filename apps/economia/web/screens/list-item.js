@@ -1,17 +1,19 @@
 /* Lista: os detalhes de um item. */
-import { priceTimes } from "../helpers/how-much.js";
+import { priceTimes, timesOf } from "../helpers/how-much.js";
+import { drawIcon } from "../components/icons.js";
+import { DAY_PRICES, WRITE_OFFS } from "../core/server-data.js";
+import { qtyOf } from "../helpers/quantity.js";
 import { isRunningOut } from "../helpers/running-out.js";
 import { shortWhen } from "../components/ai-usage.js";
 import { onOpen } from "../components/title-icons.js";
-import { $, arr, brl } from "../core/boot.js";
-import { newChip } from "../core/navigation.js";
+import { arr, brl, $ } from "../core/boot.js";
 import { G } from "../core/state.js";
 import { todayISO, norm } from "../helpers/format.js";
-import { openLink, byCost, costOf, onlineDecision, isYes, shippingTxt, purchaseLink, linkArrow, similarTo, unitLine, signHtml, watchedHtml, hintTxt, rightOnes } from "../helpers/price-math.js";
+import { openLink, byCost, costOf, onlineDecision, isYes, shippingTxt, purchaseLink, linkArrow, similarTo, unitLine, signHtml, watchedHtml, hintTxt, rightOnes, DET_OPEN, newChip } from "../helpers/price-math.js";
 import * as icons from "../shared/icon-set.js";
-import { desenhoSvg, asText, html, live } from "../shared/lit.js";
+import { asText, html, live } from "../shared/lit.js";
 import { opensChat, sendsChat } from "./chat.js";
-import { CMP, CMP_REG, baseOf, cmpAttr, enterCompare, cmpRow, renderCmp, q0Of, qtyOf, leaveCompare, timesOf } from "./compare.js";
+import { CMP, CMP_REG, baseOf, cmpAttr, enterCompare, cmpRow, renderCmp, q0Of, leaveCompare } from "./compare.js";
 import { consOf, repFromName, restockUpcoming } from "./restock.js";
 import { aboveCls } from "./settings-extras.js";
 import { CHAT } from "./speak.js";
@@ -30,16 +32,8 @@ export function whenPrices(p){
   var at = p.map(function(y){ return y.em || ''; }).filter(Boolean).sort();
   return at.length ? ' · preços de ' + shortWhen(at[at.length - 1]) : '';
 }
-// online ou na loja e os tamanhos: recolhidos, como o Comparar tamanhos; o dia a dia é a Melhor compra, acima
-export var DET_OPEN = {};
-// O menor preço de cada dia (o servidor guarda a cada busca,), num gráfico pequeno dentro do item, que fecha e abre como os outros
-// blocos dele; fechado, o título diz o de hoje contra a média.
-export var DAY_PRICES = {};
-export function setDAYPRICES(v) { return (DAY_PRICES = v); }
 /* A conta das baixas vem pronta do servidor (price_rhythm.py), só do item com três ou mais no histórico. O Dá para esperar é daqui (a compra e a Reposição
    mudam na tela): o que há em casa dura até a próxima baixa. */
-export var WRITE_OFFS = {};
-export function setLOWS(v) { return (WRITE_OFFS = v); }
 // até quando dura o que há em casa: o Dura até do InventarIA ou a última compra mais o A cada (o _hasUntil do servidor)
 function hasUntil(it){
   var r = repFromName(it.produto, consOf(it.produto)), c = r && r.origem === 'inventario' ? consOf(r.nome) : null, day = /^\d{4}-\d{2}-\d{2}$/;
@@ -82,8 +76,7 @@ export function historyBlock(x){
     class="hist-average" x1="${P}" x2="${W - P}" y1="${Y(media).toFixed(1)}" y2="${Y(media).toFixed(1)}"/><polyline
     class="hist-line" points="${pts}"/><circle
     class="hist-dot" cx="${X(last).toFixed(1)}" cy="${Y(last[1]).toFixed(1)}" r="3.5"/></svg>`;
-  return html`<details class="i-detail i-hist" data-det="${k + '|hist'}" ?open=${live(!!(DET_OPEN[k + '|hist']))}><summary><svg
-    class="detail-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.TRENDING_UP)}</svg>Histórico${hintTxt(contraMedia(last[1], media))}</summary><div
+  return html`<details class="i-detail i-hist" data-det="${k + '|hist'}" ?open=${live(!!(DET_OPEN[k + '|hist']))}><summary>${drawIcon(icons.TRENDING_UP, 'detail-ic')}Histórico${hintTxt(contraMedia(last[1], media))}</summary><div
     class="i-size">${graph}<p
     class="hist-dates num"><span>${dm(d[0][0])}</span><span>${dm(last[0])}</span></p><p
     class="i-sub num">${last[0] === todayISO() ? 'Hoje' : 'Em ' + dm(last[0])} <b>${brl.format(last[1])}</b>${last[2] ? ' (' + asText(last[2]) + ')' : ''} · média <b>${brl.format(media)}</b> em ${d.length} dias</p><p
@@ -106,12 +99,12 @@ export function purchaseDetails(x, p, dc, mt){
   if (!on && !mt) return '';
   var k = norm(x.it.produto);
   var labelText = html`${on && mt ? 'Online e tamanhos' : on ? 'Online' : 'Tamanhos'}${hintTxt(on ? onlineHint(p, priceTimes(x.it)) : mt.n + (mt.n > 1 ? ' tamanhos' : ' tamanho'))}`;
-  var ic = on && !mt ? html`<svg class="detail-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.TRUCK)}</svg>`
-    : html`<svg class="detail-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.COMPARE_SIZES)}</svg>`;
+  var ic = on && !mt ? drawIcon(icons.TRUCK, 'detail-ic')
+    : drawIcon(icons.COMPARE_SIZES, 'detail-ic');
   return html`<details class="i-detail" data-det="${k}" ?open=${live(!!(DET_OPEN[k]))}><summary>${ic}${labelText}</summary>${on}${
     mt ? html`${mt.html}<div class="i-size"><p class="i-sub">${on ? 'Tamanhos (' + mt.n + '), ' : ''}do mais barato por ${mt.un} para o mais caro</p><ul class="size-list num">${mt.lista}</ul>${mt.mais}</div>` : ''}</details
     >${
-    mt && mt.nFora ? html`<details class="i-detail i-outside" data-det="${k + '|fora'}" ?open=${live(!!(DET_OPEN[k + '|fora']))}><summary><svg class="detail-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.BAN)}</svg>Desconsiderados (${mt.nFora})</summary><div
+    mt && mt.nFora ? html`<details class="i-detail i-outside" data-det="${k + '|fora'}" ?open=${live(!!(DET_OPEN[k + '|fora']))}><summary>${drawIcon(icons.BAN, 'detail-ic')}Desconsiderados (${mt.nFora})</summary><div
       class="i-size"><p class="i-sub">${mt.foraTxt}</p><ul class="size-list num">${mt.fora}</ul>${mt.foraMais}</div></details>` : ''}`;
 }
 onOpen($('wish'), function(d, didOpen){ if (d.classList.contains('i-detail')) DET_OPEN[d.dataset.det] = didOpen; });

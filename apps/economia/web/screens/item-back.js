@@ -1,25 +1,26 @@
 /* Dentro do item da lista: a linha Volta a cada (a Reposição dele) e o Mudar o nome. */
+import { $ } from "../core/boot.js";
 import { paidFollows } from "./past-purchases.js";
 import { whereChoices } from "./compare.js";
 import { fieldsOf, amountField, moreFields, bindFields, applyFields } from "../components/item-fields.js";
 import { toast } from "../api/server.js";
+import { drawIcon } from "../components/icons.js";
 import { bIc } from "../components/title-icons.js";
 import { changeList } from "../components/selection.js";
 import { afterWindow, closeDialog, openDialog, DLG, photoJn } from "../components/window.js";
-import { $ } from "../core/boot.js";
 import { everything } from "../core/navigation.js";
 import { state } from "../core/state.js";
+import { itemFromList } from "../helpers/find-item.js";
 import { cuts, norm } from "../helpers/format.js";
 import * as icons from "../shared/icon-set.js";
-import { desenhoSvg, html, draw } from "../shared/lit.js";
+import { html, draw } from "../shared/lit.js";
 import { refuse } from "../shared/refuse-field.js";
 import { NAME } from "../shared/text-sizes.js";
-import { itemFromList } from "./chat.js";
 import { openRepeat } from "./restock-form.js";
 import { everyOf } from "./restock-rhythm.js";
 import { consOf, repFromName, restockWhenTxt } from "./restock.js";
 
-var IC_BACK = html`<svg class="detail-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.REPEAT)}</svg>`, ARROW = html`<svg class="i-back-arrow" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.CHEVRON_RIGHT)}</svg>`;
+var IC_BACK = drawIcon(icons.REPEAT, 'detail-ic'), ARROW = drawIcon(icons.CHEVRON_RIGHT, 'i-back-arrow');
 export function backRow(x){
   var r = repFromName(x.it.produto, consOf(x.it.produto));
   return html`<button type="button" class="i-back" data-back-every="${x.i}">${IC_BACK}<span>Volta a cada <span class="i-back-val">· ${r ? everyOf(r) + ', ' + restockWhenTxt(r).toLowerCase() : x.r.media ? 'só pelo ritmo das compras' : 'Nenhum'}</span></span>${ARROW}</button>`;

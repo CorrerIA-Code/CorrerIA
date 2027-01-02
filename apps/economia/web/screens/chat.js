@@ -1,14 +1,17 @@
 /* A Conversa. */
 import { searchPrice } from "../api/search.js";
-import { errorMsg, read, noHA, toast } from "../api/server.js";
+import { errorMsg, toast, sendJson, sendVoice } from "../api/server.js";
 import { openCam, camCan, haAndroid } from "../components/barcode.js";
+import { drawIcon } from "../components/icons.js";
 import { renderSide } from "../components/nav.js";
 import { REC, readyVoice } from "../components/voice.js";
-import { $, arr, brl } from "../core/boot.js";
+import { arr, brl, $ } from "../core/boot.js";
 import { openMore, histScreen, goTo, everything } from "../core/navigation.js";
 import { save, mergeWith } from "../core/save.js";
-import { CONFIG_TABS, G, MORE_SCREENS, MODE, TITLES, state, writeLocal, readLocal, ui } from "../core/state.js";
-import { cuts, yearDate, norm } from "../helpers/format.js";
+import { CONFIG_TABS, G, MORE_SCREENS, MODE, TITLES, state, writeLocal, readLocal, ui, iaOn } from "../core/state.js";
+import { itemFromList } from "../helpers/find-item.js";
+import { cuts, yearDate } from "../helpers/format.js";
+import { byBlocked, listName } from "../helpers/lists.js";
 import * as icons from "../shared/icon-set.js";
 import { draw, desenhoSvg, html, doMerge, nothing, chunks, excerpts, valorVivo } from "../shared/lit.js";
 import { SimulatedRecorder } from "../shared/voice-demo.js";
@@ -17,20 +20,19 @@ import { goesOnList, joinsList, renderHist, goesToHistory } from "./history.js";
 import { addList } from "./item-window.js";
 import { shrinks } from "./list-photo.js";
 import { purchaseToday, renderList } from "./list.js";
-import { canPut, byBlocked, listName } from "./lists.js";
+import { canPut } from "./lists.js";
 import { renderScreenOffers } from "./offers.js";
 import { renderRestock } from "./restock.js";
-import { iaOn } from "./settings-options.js";
 import { CHAT, CHAT_SHOWN, KEY_CHAT } from "./speak.js";
 import { NAME, TEXT } from "../shared/text-sizes.js";
 import { pastedFiles } from "../shared/pasted-files.js";
 
 // Perguntas prontas: as da tela até a pessoa editar (Editar perguntas, guardadas no aparelho); o ✨ abre a qualquer momento
 export var KEY_ASK = 'ofertas-bairro:perguntas';
-var SVG_GLOW = html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.SPARKLES)}</svg>`;
-var SVG_PENCIL = html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.PENCIL)}</svg>`;
-var SVG_CLIP = html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.PAPERCLIP)}</svg>`;
-var SVG_PDF = html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.FILE_TEXT)}</svg>`;
+var SVG_GLOW = drawIcon(icons.SPARKLES);
+var SVG_PENCIL = drawIcon(icons.PENCIL);
+var SVG_CLIP = drawIcon(icons.PAPERCLIP);
+var SVG_PDF = drawIcon(icons.FILE_TEXT);
 // as primeiras de cada tela; as outras vêm de QUESTIONS_APP (6 à vista e mais 20 modelos em Editar perguntas)
 var SUG_CHAT = {
   roteiro:['Vale a pena ir em duas lojas?', 'Onde compro tudo de uma vez?'],
@@ -57,10 +59,10 @@ var CHAT_ACTION = {
   ferramenta:{ic:desenhoSvg(icons.PENCIL), faz:'', feito:''}  // uma mudança do CorrerIA: o servidor faz, no toque
 };
 var SVG_DONE = desenhoSvg(icons.CHECK);
-var SVG_X = html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.X)}</svg>`;
-var SVG_MORE = html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.PLUS)}</svg>`;
-var SVG_UNDO = html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.ROTATE_CCW)}</svg>`;
-export var SVG_DONE_BTN = html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.CHECK)}</svg>`;
+var SVG_X = drawIcon(icons.X);
+var SVG_MORE = drawIcon(icons.PLUS);
+var SVG_UNDO = drawIcon(icons.ROTATE_CCW);
+export var SVG_DONE_BTN = drawIcon(icons.CHECK);
 function actionOk(a){ return !!(a && CHAT_ACTION[a.tipo] && (a.tipo === 'ferramenta' ? typeof a.ferramenta === 'string' && !!a.entrada && !!a.texto : a.tipo === 'abrir' ? TITLES[a.tela] : typeof a.produto === 'string' && a.produto.trim().length > 1)); }
 (function(){
   var c = readLocal(KEY_CHAT);
@@ -93,9 +95,9 @@ window.abreCaminho.mapa = screenMap;  // o teste abre cada caminho do manual
 var screenOk = function(c){ return Array.isArray(c) && c.every(function(x){ return typeof x === 'string'; }) && !!window.abreCaminho.sabe(c, screenMap()); };
 function chatScreens(m){
   return chunks(arr(m.caminhos).filter(screenOk).map(function(c){
-    return html`<div class="chat-msg-screen"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24">${desenhoSvg(icons.MAP_PIN)}</svg></span><span
+    return html`<div class="chat-msg-screen"><span class="h-ic" aria-hidden="true">${drawIcon(icons.MAP_PIN)}</span><span
       class="chat-msg-screen-t"><b>${c[c.length - 1]}</b><small>${c.slice(0, -1).join(' › ')}</small></span><button
-      type="button" class="ghost big" data-chat-tela="${c.map(encodeURIComponent).join('/')}"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.CHEVRON_RIGHT)}</svg>Abrir</button></div>`;
+      type="button" class="ghost big" data-chat-tela="${c.map(encodeURIComponent).join('/')}">${drawIcon(icons.CHEVRON_RIGHT)}Abrir</button></div>`;
   }));
 }
 export var pathOf = function(t){ try { return t.split('/').map(decodeURIComponent).filter(Boolean).slice(0, 8); } catch { return []; } };  // um endereço quebrado
@@ -111,10 +113,9 @@ function renderChat(){
     var actions = arr(m.acoes), shown = m.todas ? actions.length : ACTIONS_SHOWN, more = actions.length - shown, pending = actions.filter(isPending).length;
     h = doMerge(h, html`<div class="chat-msg-body ai-mark">${m.texto ? html`<p>${fmtChat(m.texto)}</p>` : ''}${actions.length ? html`<div class="chat-msg-actions">${actions.slice(0, shown).map(function(a, j){
       var done = !!a.feito && a.tipo !== 'abrir';
-      return html`<button type="button" class="chat-msg-action" data-chat-m="${i}" data-chat-a="${j}" ?disabled=${done || !!a.vai}><svg viewBox="0 0 24 24" aria-hidden="true">${
-        done ? SVG_DONE : CHAT_ACTION[a.tipo].ic}</svg><span>${actionText(a, done)}${a.tipo === 'ferramenta' ? html`<small>${a.vai ? 'Fazendo…' : a.disse || a.detalhe}</small>` : ''}</span></button>`;
-    })}${more > 0 ? html`<button type="button" class="ghost big" data-chat-more="${i}"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.CHEVRON_DOWN)}</svg>Ver mais (${more})</button>` : ''}${
-      pending > 1 ? html`<button type="button" class="ghost big" data-chat-all="${i}"><svg viewBox="0 0 24 24" aria-hidden="true">${SVG_DONE}</svg>Fazer todas (${pending})</button>` : ''}</div>` : ''}${chatScreens(m)}</div>`);
+      return html`<button type="button" class="chat-msg-action" data-chat-m="${i}" data-chat-a="${j}" ?disabled=${done || !!a.vai}>${drawIcon(done ? SVG_DONE : CHAT_ACTION[a.tipo].ic)}<span>${actionText(a, done)}${a.tipo === 'ferramenta' ? html`<small>${a.vai ? 'Fazendo…' : a.disse || a.detalhe}</small>` : ''}</span></button>`;
+    })}${more > 0 ? html`<button type="button" class="ghost big" data-chat-more="${i}">${drawIcon(icons.CHEVRON_DOWN)}Ver mais (${more})</button>` : ''}${
+      pending > 1 ? html`<button type="button" class="ghost big" data-chat-all="${i}">${drawIcon(SVG_DONE)}Fazer todas (${pending})</button>` : ''}</div>` : ''}${chatScreens(m)}</div>`);
   });
   h = doMerge(h, CHAT.esperando ? html`<div class="chat-msg-body ai-mark thinking" role="status" aria-label="A IA está respondendo"><i></i><i></i><i></i></div>` : '');
   var box = $('chatMsgs'); draw(h, box); box.scrollTop = box.scrollHeight;
@@ -134,7 +135,7 @@ function storeQuestions(l){ if (l === null){ try { localStorage.removeItem(KEY_A
 // Em Editar perguntas, Perguntas prontas e Mais perguntas fecham num toque no título, com a seta no canto (o aparelho lembra); de início, as duas
 // abertas. Um toque numa pergunta muda o texto dela.
 var KEY_ASK_CLOSED = 'ofertas-bairro:perguntas-fechadas';
-var SVG_ARROW = html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.CHEVRON_RIGHT)}</svg>`;
+var SVG_ARROW = drawIcon(icons.CHEVRON_RIGHT);
 function editClosed(){ var v = readLocal(KEY_ASK_CLOSED); return Array.isArray(v) ? v : []; }
 function editFold(k){ var f = editClosed(), i = f.indexOf(k); if (i < 0) f.push(k); else f.splice(i, 1); writeLocal(KEY_ASK_CLOSED, f); }
 function editHeader(k, ic, title, closed, cls){
@@ -311,9 +312,7 @@ function asksChat(){
   var body = {mensagens:hist, tela:ui.view, web:!!myLast().web};
   if (CHAT.envArqs.length) body.anexos = CHAT.envArqs.map(function(a){ return {nome:a.nome, b64:a.b64}; });
   var resp = MODE !== 'addon' ? new Promise(function(ok){ setTimeout(function(){ ok(chatSample()); }, 700); })
-    : fetch('api/chat', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)})
-      .then(function(r){ return read(r, 'A IA não respondeu. Tente de novo.'); },
-        function(){ throw new Error(noHA()); });
+    : sendJson('api/chat', body, 'A IA não respondeu. Tente de novo.');
   resp.then(function(j){
     CHAT.esperando = false; CHAT.envArqs = [];
     CHAT.msgs.push({de:'ia', texto:String(j.resposta || ''), acoes:arr(j.acoes).filter(actionOk), caminhos:arr(j.caminhos).length ? arr(j.caminhos) : undefined});
@@ -405,14 +404,12 @@ $('chatSug').addEventListener('click', function(e){
   }
   renderSug();
 });
-export function itemFromList(name){ var k = norm(name); for (var i = 0; i < state.lista.length; i++) if (norm(state.lista[i].produto) === k) return i; return -1; }
 // together: no Fazer todas, quem grava, desenha e avisa uma vez só é o doAllChat
 /* A mudança que o servidor faz, pela mesma função do CorrerIA; a tela junta a configuração nova com o que ainda não foi salvo daqui */
 function doesTool(a){
   if (MODE !== 'addon'){ toast('No Home Assistant, este botão faz a mudança.'); return false; }
   a.vai = true;
-  fetch('api/chat', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({fazer:{ferramenta:a.ferramenta, entrada:a.entrada}})})
-    .then(function(r){ return read(r, 'Não consegui fazer. Tente de novo.'); })
+  sendJson('api/chat', {fazer:{ferramenta:a.ferramenta, entrada:a.entrada}}, 'Não consegui fazer. Tente de novo.')
     .then(function(j){ a.feito = true; a.disse = j.texto; mergeWith(j.config); everything(); }, function(e){ a.disse = errorMsg(e); })
     .then(function(){ delete a.vai; storeChat(); redrawInPlace(); });
   return true;
@@ -532,8 +529,7 @@ function finishVoiceChat(){
   if (pcm.length < VOICE_RATE * 0.4){ CHAT.voz = 'off'; renderChatMic(); voiceChatMsg('Não ouvi nada. Toque no microfone e fale.', true); return; }
   CHAT.voz = 'enviando'; renderChatMic(); voiceChatMsg('Transcrevendo…');
   var tr = MODE !== 'addon' ? new Promise(function(ok){ setTimeout(function(){ ok({texto:'Onde a compra fica mais barata?'}); }, 700); })
-    : fetch('api/voz', {method:'POST', headers:{'Content-Type':'application/octet-stream'}, body:pcm.buffer})
-      .then(function(r){ return read(r, 'Não consegui transcrever. Tente de novo.'); });
+    : sendVoice(pcm);
   tr.then(function(r){
     CHAT.voz = 'off'; renderChatMic(); voiceChatMsg('');
     var t = $('chatTxt'), spoken = String(r.texto || '').trim();

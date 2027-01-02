@@ -2,30 +2,33 @@
 import { listsOfKey, purchaseList } from "./route-prep.js";
 import { forNow, wantsNow } from "../helpers/item-wait.js";
 import { offlineQueue } from "../core/offline-queue.js";
+import { restockDays } from "../helpers/due-dates.js";
+import { itemFromList } from "../helpers/find-item.js";
+import { asList, byBlocked, currentList, listName, listObj, listsOn } from "../helpers/lists.js";
+import { isTracking } from "../helpers/stores.js";
 import { houseRhythm, everyOf } from "./restock-rhythm.js";
 import { renderRestockList } from "./restock-list.js";
-import { toast } from "../api/server.js";
+import { toast, getJson } from "../api/server.js";
 import { DUE_DATES, enableDueDate, renderDueDate } from "../components/custom-field.js";
-import { IC_PICK } from "../components/icons.js";
+import { IC_PICK, drawIcon } from "../components/icons.js";
 import { renderAccount } from "../components/nav.js";
 import { enterSel, changeList, removeFromList } from "../components/selection.js";
 import { bIc } from "../components/title-icons.js";
 import { openDialog, afterWindow, closeDialog } from "../components/window.js";
-import { $, arr, brl } from "../core/boot.js";
-import { isTracking, save } from "../core/save.js";
+import { arr, brl, $ } from "../core/boot.js";
+import { save } from "../core/save.js";
 import { D, G, MODE, NONE_OF_THEM, state } from "../core/state.js";
-import { brDate, daysUntil, todayISO, norm, utc } from "../helpers/format.js";
+import { brDate, daysUntil, todayISO, norm, utc, joinWithAnd } from "../helpers/format.js";
 import { closestName } from "../helpers/same-item.js";
 import { isEnding, restockEnd } from "../helpers/running-out.js";
 import { draw, asText, html, doMerge, nothing } from "../shared/lit.js";
-import { itemFromList } from "./chat.js";
 import { CMP } from "./compare.js";
 import { goesOnList, goesToHistory } from "./history.js";
 import { CHECK, INV_BEFORE, SELL, renderList } from "./list.js";
-import { asList, currentList, listObj, listsOn, listName, canPut, byBlocked, joinWithAnd } from "./lists.js";
+import { canPut } from "./lists.js";
 import { renderToRestock } from "./to-restock.js";
 import { ITINERARY, limitWithout, renderItinerary } from "./route.js";
-import { asksAllergy, asksHome, asksPhotos, asksGenerics, asksLimit, renderAllergyOp, renderHomeOp, renderPhotosOp, renderGenericOp, renderLimitOp } from "./settings-extras.js";
+import { asksLimit, renderAllergyOp, renderHomeOp, renderPhotosOp, renderGenericOp, renderLimitOp, asksAboutList } from "./settings-extras.js";
 
 // ===== Reposição ===== O que se compra de tempos em tempos (Mais › Reposição): cada item com o seu "A cada" (dias, semanas ou meses). O tempo conta
 // de `desde`; na hora, o item aparece no cartão Hora de repor, no alto da Minha lista, com Pôr na lista e Já tenho (os dois recomeçam a contagem de
@@ -33,8 +36,7 @@ import { asksAllergy, asksHome, asksPhotos, asksGenerics, asksLimit, renderAller
 // (api/reposicao/fontes): fica guardado só o nome e de qual app veio.
 export var RESTOCK_APP = {cronologia:'CronologIA', inventario:'InventarIA'}, RESTOCK_GROUP = {cronologia:'Remédios e limpeza do CronologIA', inventario:'Consumíveis do InventarIA'};
 var RESTOCK_EX = {cronologia:[{nome:'Vitamina C', detalhe:'1 comprimido'}, {nome:'Vitamina D', detalhe:'1 comprimido'}], inventario:[{nome:'Pilhas AA', detalhe:'Pilhas e eletrônicos', dias:180, dura_ate:'2020-01-01'}, {nome:'Filtro de café', detalhe:'Cozinha e despensa'}]};
-export var RESTOCK_F = null, RESTOCK_F_ASKING = false, RESTOCK_F_T = 0, RESTOCK_EDIT = null, RESTOCK_SOURCE = '';
-export function setREPSOURCE(v) { return (RESTOCK_SOURCE = v); }
+export var RESTOCK_F = null, RESTOCK_F_ASKING = false, RESTOCK_F_T = 0, RESTOCK_EDIT = null;
 export function setREPEDIT(v) { return (RESTOCK_EDIT = v); }
 export function restockEveryTxt(r){ return 'A cada ' + everyOf(r) + (r.ritmo && r.medido ? ', pelas últimas compras' : ''); }
 // O consumível do InventarIA que é o item deste nome: o de nome igual; o que já teve esse nome ou foi juntado com quem tinha (tambem); ou o
@@ -100,7 +102,7 @@ export function restockSources(){  // os itens de cada app com a chave ligada (n
 export function loadsRepeatSources(){
   if (MODE !== 'addon'){ renderRestock(); renderRestockOptions(); return; }
   RESTOCK_F_ASKING = true;
-  fetch('api/reposicao/fontes', {cache:'no-store', priority:'low'}).then(function(r){ return r.json(); })
+  getJson('api/reposicao/fontes', undefined, {priority:'low'})
     .then(function(j){ RESTOCK_F_ASKING = false; RESTOCK_F_T = Date.now(); RESTOCK_F = j && typeof j === 'object' ? j : {}; renderList(); renderRestockOptions(); })
     .catch(function(){ RESTOCK_F_ASKING = false; RESTOCK_F = RESTOCK_F || {}; renderRestock(); renderRestockOptions(); })
     .then(INV_QUEUE.go);  // O que esperava a conexão, só depois desta leitura: a resposta dela, de antes da compra, ficava por cima
@@ -110,11 +112,11 @@ export function loadsRepeatSources(){
 export function repCameBack(){
   if (document.hidden) return;
   if (state && state.repor.limite) asksLimit();
-  if (state){ asksHome(); asksAllergy(); asksGenerics(); asksPhotos(); }
+  if (state) asksAboutList();
   renderRestock();
   if (MODE !== 'addon' || !RESTOCK_F || RESTOCK_F_ASKING || !(state.repor.inventario || state.repor.cronologia) || Date.now() - RESTOCK_F_T < 60000 || INV_QUEUE.all().length) return;
   RESTOCK_F_ASKING = true;
-  fetch('api/reposicao/fontes', {cache:'no-store', priority:'low'}).then(function(r){ return r.json(); }).then(function(j){
+  getJson('api/reposicao/fontes', undefined, {priority:'low'}).then(function(j){
     RESTOCK_F_ASKING = false; RESTOCK_F_T = Date.now();
     if (!j || typeof j !== 'object' || JSON.stringify(j) === JSON.stringify(RESTOCK_F)) return;
     RESTOCK_F = j; renderRestock(); renderRestockOptions();
@@ -171,7 +173,7 @@ export function openLater(){
     closeDialog(); afterWindow(function(){ changeList(function(){ (listsOfKey(itemList).length ? listsOfKey(itemList) : ['']).forEach(function(l){ removeFromList(theyLeave.filter(function(x){ return state.lista.indexOf(x) >= 0; }), l === NONE_OF_THEM ? '' : l); }); return (theyLeave.length === 1 ? '1 item saiu' : theyLeave.length + ' itens saíram') + ' da lista'; }); renderItinerary(); });
   });
   document.querySelector('#window .window').classList.add('purchase');
-  draw(html`<svg viewBox="0 0 24 24" aria-hidden="true">${IC_PICK.relogio}</svg>`, $('window-ic'));
+  draw(drawIcon(IC_PICK.relogio), $('window-ic'));
   foot();
 }
 [['option-rep-cron', 'cronologia'], ['option-rep-inv', 'inventario']].forEach(function(x){
@@ -289,7 +291,6 @@ export var RESTOCK_COMP = null, RESTOCK_NEXT = [];  // o que se pergunta agora e
 export var COMES_BACK = null; export function setREPSAID(){ COMES_BACK = null; }  // o item da Reposição que a compra de agora recomeçou, para o aviso
 export function setREPCOMP(v) { RESTOCK_NEXT = []; COMES_BACK = null; return (RESTOCK_COMP = v); }
 function nextBought(){ RESTOCK_COMP = RESTOCK_NEXT.shift() || null; if (DUE_DATES['restock-bought-op']) DUE_DATES['restock-bought-op'].aberto = false; }
-export function restockDays(r){ return r.cada * (r.unidade === 'mes' ? 30 : r.unidade === 'semana' ? 7 : 1); }
 // e o contrário, com a conta do servidor (_daysInEach): a duração de um consumível do InventarIA, em dias, no número e na
 // unidade daqui; mais de um ano, numa conta quebrada (730), os meses mais próximos
 export function restockOfDays(d){

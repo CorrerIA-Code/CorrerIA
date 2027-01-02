@@ -1,16 +1,17 @@
 /* Os cartões dos Combustíveis: com o que abastecer, cada posto, o gás de cozinha e os abastecimentos. */
 import { comma } from "../components/custom-field.js";
+import { drawIcon } from "../components/icons.js";
 import { bIc } from "../components/title-icons.js";
 import { arr, brl } from "../core/boot.js";
 import { COMB_KINDS, state } from "../core/state.js";
 import { brDate, daysUntil, key } from "../helpers/format.js";
 import { isKitchenGas, prettyName } from "../helpers/refuels.js";
 import * as icons from "../shared/icon-set.js";
-import { desenhoSvg, html, nothing } from "../shared/lit.js";
+import { html, nothing } from "../shared/lit.js";
 import { restockUpcoming } from "./restock.js";
 
 var IC = {};
-Object.entries({check:icons.CHECK, pin:icons.MAP_PIN, fuel:icons.FUEL, flame:icons.FLAME, gauge:icons.GAUGE}).forEach(function(x){ IC[x[0]] = html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(x[1])}</svg>`; });
+Object.entries({check:icons.CHECK, pin:icons.MAP_PIN, fuel:icons.FUEL, flame:icons.FLAME, gauge:icons.GAUGE}).forEach(function(x){ IC[x[0]] = drawIcon(x[1]); });
 export function fuelCard(id, ic, title, body, cls){
   return html`<section class="panel ${cls || ''}" id="${id}" aria-labelledby="h-${id}"><div class="sec-head"><h2 id="h-${id}"><span class="h-ic" aria-hidden="true">${IC[ic]}</span>${title}</h2></div>${body}</section>`;
 }

@@ -1,17 +1,16 @@
 /* Lista: o que está nela e não é para comprar agora, em grupos que abrem: Pedidos (no alto), Em casa, Para mais tarde e Sem pressa. */
+import { qtyOf } from "../helpers/quantity.js";
 import { openItemDetails } from "./item-back.js";
-import { qtyOf } from "./compare.js";
 import { amountBefore } from "../helpers/how-much.js";
 import { changeList } from "../components/selection.js";
-import { onOpen } from "../components/title-icons.js";
-import { $, brl, arr } from "../core/boot.js";
+import { onOpen, bIc } from "../components/title-icons.js";
+import { brl, arr, $ } from "../core/boot.js";
 import { state, DAYS } from "../core/state.js";
 import { yearDate } from "../helpers/format.js";
 import { startsTxt, WAITS, wantsNow } from "../helpers/item-wait.js";
 import { itemEnd } from "../helpers/running-out.js";
 import { pricesOf } from "../helpers/price-math.js";
 import { draw, html, live, nothing } from "../shared/lit.js";
-import { bIc } from "../components/title-icons.js";
 import { goesToHistory } from "./history.js";
 import { summaryPrice, purchaseToday } from "./list.js";
 import { writeOffText } from "./list-item.js";

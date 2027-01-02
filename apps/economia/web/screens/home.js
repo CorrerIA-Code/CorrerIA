@@ -1,17 +1,19 @@
 /* A tela Agora. */
 import { priceTimes } from "../helpers/how-much.js";
+import { drawIcon } from "../components/icons.js";
+import { SEARCHED_ONES } from "../core/server-data.js";
 import { isRunningOut } from "../helpers/running-out.js";
 import { appliesFolds } from "../components/folds.js";
-import { SEARCHED_ONES } from "../components/nav.js";
 import { openAdd } from "../components/window.js";
-import { $, arr, brl } from "../core/boot.js";
+import { arr, brl, $ } from "../core/boot.js";
 import { openMore, goTo, whyIs } from "../core/navigation.js";
-import { DATA, isTracking } from "../core/save.js";
+import { DATA } from "../core/save.js";
 import { D, G, state, example, setFilter, ui } from "../core/state.js";
 import { saveUI } from "../core/theme.js";
 import { brDate, daysUntil, todayISO, norm } from "../helpers/format.js";
 import { hidden } from "../helpers/offers.js";
 import { itemOf, pricesOf, pace, oneDraw } from "../helpers/price-math.js";
+import { isTracking } from "../helpers/stores.js";
 import * as icons from "../shared/icon-set.js";
 import { draw, desenhoSvg, html, nothing } from "../shared/lit.js";
 import { bestSize, shortName } from "./compare.js";
@@ -43,7 +45,7 @@ export function opportunities(){
   });
   return o;
 }
-var SVG = function(d){ return html`<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`; };
+var SVG = function(d){ return drawIcon(d); };
 var ICON_DEFAULT = {
   rota:SVG(desenhoSvg(icons.ROUTE)),
   caixa:SVG(desenhoSvg(icons.BOX)),
@@ -55,8 +57,7 @@ function oppRow(kind, goTo, cat, iconName, title, sub, value, label){
   return html`<button type="button" class="opp${kind ? ' ' + kind : ''}" data-ir="${goTo}" data-cat=${cat || nothing}><span
     class="opp-ic">${iconName}</span><span
     class="opp-txt"><b>${title}</b>${sub ? html`<small>${sub}</small>` : ''}</span><span
-    class="opp-val num"><strong>${value}</strong><small>${label}</small></span><svg
-    class="opp-arrow" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.CHEVRON_RIGHT)}</svg></button>`;
+    class="opp-val num"><strong>${value}</strong><small>${label}</small></span>${drawIcon(icons.CHEVRON_RIGHT, 'opp-arrow')}</button>`;
 }
 // nada em nenhuma lista, no Histórico nem na Reposição, nada marcado nas listas e o perfil como veio (1 adulto, nada mais)
 function reallyNew(){
@@ -91,8 +92,6 @@ function drawHero(){
   $('get-started-cep-txt').textContent = hasCep ? 'Preencher o perfil' : 'Salvar o CEP';
   cepB.className = hasCep ? 'ghost big' : 'btn'; itemB.className = hasCep ? 'btn new-button' : 'ghost big';
   cepB.parentNode.insertBefore(hasCep ? itemB : cepB, cepB.parentNode.firstChild);
-  $('hero-items').hidden = true;
-  draw(nothing, $('hero-items'));
   if (o.total > 0){
     $('heroK').textContent = 'Economia possível';
     $('hero-value').textContent = brl.format(o.total);
@@ -113,7 +112,7 @@ function drawHero(){
   if (o.paraVoce) chips.push(oppRow('neutro', 'ofertas', '', ICON_DEFAULT.etiqueta, 'Ofertas para você', 'Do que vocês compram', String(o.paraVoce), o.paraVoce > 1 ? 'ofertas' : 'oferta'));
   if (o.cupom) chips.push(oppRow('deal', 'ofertas', o.cupom.cat, ICON_DEFAULT.cupom, o.cupom.c.codigo ? 'Cupom ' + o.cupom.c.codigo : 'Seu cupom', G[o.cupom.c.rede].nome + ' · ' + o.cupom.c.beneficio, o.cupom.n === 0 ? 'Hoje' : o.cupom.n + (o.cupom.n > 1 ? ' dias' : ' dia'), o.cupom.n === 0 ? 'vence' : 'para vencer'));
   // O cabeçalho das Oportunidades
-  draw(chips.length ? html`<div class="sec-head opps-h"><h2 id="h-opps"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.TARGET)}</svg></span>Oportunidades</h2></div>${chips}` : '', $('heroChips'));
+  draw(chips.length ? html`<div class="sec-head opps-h"><h2 id="h-opps"><span class="h-ic" aria-hidden="true">${drawIcon(icons.TARGET)}</span>Oportunidades</h2></div>${chips}` : '', $('heroChips'));
   $('heroChips').hidden = !chips.length;
   appliesFolds();  // As Oportunidades fecham pelo título, como os outros cartões
 }

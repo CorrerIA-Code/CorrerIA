@@ -1,12 +1,13 @@
 /* O que só esta casa sabe do preço de um item: o «Não é este», o Tenho desconto neste e o preço por quantidade, anotado na loja. */
+import { isTracking } from "../helpers/stores.js";
 import { toast } from "../api/server.js";
 import { fieldIcon } from "../components/item-fields.js";
 import { changeList } from "../components/selection.js";
 import { bIc } from "../components/title-icons.js";
 import { afterWindow, closeDialog, DLG, openDialog, photoJn } from "../components/window.js";
-import { $, arr, brl } from "../core/boot.js";
+import { arr, brl, $ } from "../core/boot.js";
 import { everything } from "../core/navigation.js";
-import { isTracking, save } from "../core/save.js";
+import { save } from "../core/save.js";
 import { G, nameOfStoreId, state } from "../core/state.js";
 import { cuts, norm, todayISO } from "../helpers/format.js";
 import { productOf } from "../helpers/not-this.js";
@@ -21,10 +22,6 @@ import { NAME } from "../shared/text-sizes.js";
 
 // ----- Não é este -----
 // o botão em cada preço; q: o tamanho, quando não é o de sempre
-export function notThisButton(it, id, q, obs, cls){
-  var label = 'Não é este produto: ' + (obs || it.produto) + ' no ' + nameOfStoreId(id);
-  return html`<button type="button" class="${cls || 'choice-btn'} not-this" data-not-this="${state.lista.indexOf(it)}" data-not-store="${id}" data-not-size="${q || ''}" data-not-obs="${obs || ''}" aria-label="${label}" title="Não é este produto">${fieldIcon(icons.BAN)}</button>`;
-}
 function productAt(it, id, q, obs){
   var info = itemOf(it.produto) || {}, size = q && arr(info.tamanhos).filter(function(t){ return t.rede === id && Number(t.quantidade) === Number(q) && (!obs || t.embalagem === obs); })[0];
   return size ? productOf(size) : productOf((info.precos || {})[id], (info.links || {})[id]);

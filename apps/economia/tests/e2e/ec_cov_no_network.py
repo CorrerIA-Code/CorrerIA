@@ -12,12 +12,12 @@ CFG = {"cep": CEP, "raio_km": 5, "categorias": ["mercados"], "lista": [{"produto
 WITHOUT = "Sem conexão com o Home Assistant."
 # cada integração: o campo do status, a função do Testar, o botão Salvar com os campos que ele pede e o Apagar
 INTEG = [
-    ("shSt", "testaShopee", "sh-save", {"sh-app": "123456", "sh-password": "segredo-exemplo"}, "sh-delete"),
-    ("alSt", "testaAli", "al-save", {"al-app": "654321", "al-password": "segredo-exemplo"}, "al-delete"),
-    ("bSt", "testaBrave", "b-save", {"b-key": "chave-exemplo"}, "b-delete"),
-    ("mlSt", "testaMl", "ml-save", {"mlApp": "1234", "ml-password": "segredo-exemplo", "mlUrl": "https://exemplo.com/volta"}, "ml-delete"),
-    ("iSt", "testaInsta", "i-save", {"i-key": "chave-exemplo"}, "i-delete"),
-    ("gSt", "testaGoogle", "g-save", {"g-key": "chave-exemplo"}, "g-delete"),
+    ("shSt", "testaInteg('shopee')", "sh-save", {"sh-app": "123456", "sh-password": "segredo-exemplo"}, "sh-delete"),
+    ("alSt", "testaInteg('ali')", "al-save", {"al-app": "654321", "al-password": "segredo-exemplo"}, "al-delete"),
+    ("bSt", "testaBrave()", "b-save", {"b-key": "chave-exemplo"}, "b-delete"),
+    ("mlSt", "testaInteg('ml')", "ml-save", {"mlApp": "1234", "ml-password": "segredo-exemplo", "mlUrl": "https://exemplo.com/volta"}, "ml-delete"),
+    ("iSt", "testaInteg('insta')", "i-save", {"i-key": "chave-exemplo"}, "i-delete"),
+    ("gSt", "testaGoogle()", "g-save", {"g-key": "chave-exemplo"}, "g-delete"),
 ]
 
 
@@ -31,7 +31,7 @@ async def main():
             await pg.route("**/api/integracoes**", lambda r: r.abort())
             await pg.route("**/api/versoes/guardar", lambda r: r.abort())
             for st, testa, save, fields, delete in INTEG:
-                await pg.evaluate(f"ECO_T.{testa}()")
+                await pg.evaluate(f"ECO_T.{testa}")
                 await pg.wait_for_function(f"document.getElementById('{st}').textContent.includes('Sem conexão') || document.getElementById('{st}').textContent.includes('Não consegui')", timeout=8000)
                 t1 = await pg.text_content(f"#{st}")
                 await pg.evaluate(f"document.getElementById('{st}').textContent = ''")

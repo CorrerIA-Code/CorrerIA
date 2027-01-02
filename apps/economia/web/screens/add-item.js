@@ -1,14 +1,16 @@
 /* Adicionar um item e corrigir o nome. */
 import { applyFields } from "../components/item-fields.js";
-import { toast } from "../api/server.js";
+import { toast, getJson, setToastT, toastT } from "../api/server.js";
 import { sugClosing } from "../components/suggestions.js";
 import { REC } from "../components/voice.js";
 import { DLG, closeDialog, photoJn } from "../components/window.js";
-import { $, arr } from "../core/boot.js";
+import { arr, $ } from "../core/boot.js";
 import { onWrite, renderAddFields } from "../core/new-from-correria.js";
 import { save } from "../core/save.js";
-import { MODE, state, setToastT, toastT } from "../core/state.js";
+import { MODE, state } from "../core/state.js";
+import { byName } from "../helpers/find-item.js";
 import { cuts, norm } from "../helpers/format.js";
+import { byBlocked, listName, listsOn } from "../helpers/lists.js";
 import { markSince } from "../helpers/price-math.js";
 import { draw, html, keyed } from "../shared/lit.js";
 import { refuse } from "../shared/refuse-field.js";
@@ -18,7 +20,7 @@ import { goesOnList, joinsList, renderHist } from "./history.js";
 import { addList, NEW_FIELDS, clearNewFields } from "./item-window.js";
 import { opensPhoto, readAsks } from "./list-photo.js";
 import { renderList } from "./list.js";
-import { listsOn, listName, canPut, byBlocked } from "./lists.js";
+import { canPut } from "./lists.js";
 import { renderScreenOffers } from "./offers.js";
 import { ADD_OTHER, setADDOTHER, setOTHERNOTICE } from "./restock-form.js";
 import { PHOTO_GOES, NEW_PHOTO, renderNewPhoto, setNEWPHOTO } from "./settings-extras.js";
@@ -42,7 +44,7 @@ $('photo-add').addEventListener('click', function(){
     if (!c.checked || c.disabled || name.length < 2) return;
     var qtyCount = Number(li.querySelector('.quantity b').textContent);
     if (joinsList(name, qtyCount)){ newOnes++; return; }
-    if (state.lista.some(function(x){ return norm(x.produto) === norm(name); })) return;
+    if (byName(state.lista, name)) return;
     goesOnList(name, '', qtyCount, true); newOnes++;
   });
   if (!newOnes){ $('photo-msg').className = 'hint err'; $('photo-msg').textContent = 'Marque pelo menos um item.'; return; }
@@ -63,7 +65,7 @@ $('addForm').addEventListener('submit', function(e){
   var name = $('new-item').value.trim(), msg = $('addMsg'), target = addList();
   if (name.length < 3){ msg.className = 'hint err'; msg.textContent = 'Escreva o nome do produto, com tamanho ou dosagem se tiver.'; refuse($('new-item')); return; }
   if (!canPut()){ msg.className = 'hint err'; msg.textContent = byBlocked(); return; }
-  var alreadyHas = state.lista.filter(function(i){ return norm(i.produto) === norm(name); })[0];
+  var alreadyHas = byName(state.lista, name);
   if (joinsList(name)){
     applyFields(alreadyHas, NEW_FIELDS);
     if (NEW_PHOTO) alreadyHas.foto = NEW_PHOTO;
@@ -103,8 +105,8 @@ export function addReady(other, notice, clean){
 // ===== "Quis dizer…?": palavra que nenhum produto das lojas usa, trocada pela mais parecida do vocabulário aprendido =====
 function askCorrection(name){
   if (MODE !== 'addon') return;
-  fetch('api/corrigir?texto=' + encodeURIComponent(name), {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(j){
-    if (!j || !j.texto || norm(j.texto) === norm(name) || !state.lista.some(function(i){ return i.produto === name; })) return;
+  getJson('api/corrigir?texto=' + encodeURIComponent(name)).then(function(j){
+    if (!j || !j.texto || norm(j.texto) === norm(name) || !byName(state.lista, name)) return;
     var bt = html`<button type="button" class="link toast-a fix-btn" data-de="${name}" data-para="${j.texto}">${j.texto}</button>`;
     if (!(DLG && DLG.add)){
       var tt = $('toast'); draw(keyed({}, html`<span>"${name}" entrou na lista. Quis dizer ${bt}?</span>`), tt);  // Numa linha só, com o aviso em flex
@@ -117,9 +119,9 @@ function askCorrection(name){
   }).catch(function(){});
 }
 export function swapName(src, to){
-  var it = state.lista.filter(function(i){ return i.produto === src; })[0];
+  var it = byName(state.lista, src);
   if (!it) return false;
-  if (state.lista.some(function(i){ return i !== it && norm(i.produto) === norm(to); })){ toast('"' + to + '" já está na lista'); return false; }
+  if ((byName(state.lista, to) || it) !== it){ toast('"' + to + '" já está na lista'); return false; }
   it.produto = to; it.desde = markSince(); delete it.parecido_com;
   save('Trocado para "' + to + '"'); renderList(); renderScreenOffers();
   return true;

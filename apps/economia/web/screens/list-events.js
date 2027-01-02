@@ -1,28 +1,29 @@
 /* Lista: os cliques. */
 import { sendList } from "./send-list.js";
 import { openOtherDay } from "./past-purchases.js";
+import { SAVED_YES } from "../core/server-data.js";
+import { itemFromList } from "../helpers/find-item.js";
+import { byBlocked, currentList, inCurrentList, listName, listObj } from "../helpers/lists.js";
+import { qtyOf } from "../helpers/quantity.js";
 import { clearsPrices } from "./clear-prices.js";
 import { searchPrice } from "../api/search.js";
 import { toast } from "../api/server.js";
 import { searchItem } from "../components/nav.js";
 import { changeList } from "../components/selection.js";
 import { openPhotoLb } from "../components/window.js";
-import { $, arr } from "../core/boot.js";
+import { arr, $ } from "../core/boot.js";
 import { everything } from "../core/navigation.js";
 import { save } from "../core/save.js";
 import { G, DEPARTMENTS, state, FAIR } from "../core/state.js";
 import { brDate, daysUntil, norm } from "../helpers/format.js";
-import { isChoice, isYes, sameQ, itemOf, inSector, itemName, departmentOf, swapForSimilar } from "../helpers/price-math.js";
+import { isChoice, isYes, sameQ, itemOf, inSector, itemName, departmentOf, DET_OPEN } from "../helpers/price-math.js";
 import { travar } from "../shared/lit.js";
 import { swapName } from "./add-item.js";
-import { YES_NAME, SAVED_YES } from "./benefits.js";
-import { itemFromList } from "./chat.js";
-import { CMP, CMP_RETURN, histCmp, renderCmp, qtyOf, setCMP, setCMPBACK } from "./compare.js";
-import { goesOnList, renderHist, goesToHistory } from "./history.js";
+import { YES_NAME } from "./benefits.js";
+import { CMP, CMP_RETURN, histCmp, renderCmp, setCMP, setCMPBACK } from "./compare.js";
+import { goesOnList, renderHist, goesToHistory, swapForSimilar } from "./history.js";
 import { storeVersion } from "./integrations.js";
-import { DET_OPEN } from "./list-item.js";
-import { SELL, purchaseToday, renderList, setSELLUNDO, toastUndo } from "./list.js";
-import { currentList, listObj, inCurrentList, listName, byBlocked } from "./lists.js";
+import { SELL, purchaseToday, renderList, toastUndo, keepForUndo } from "./list.js";
 import { renderScreenOffers } from "./offers.js";
 import { morePaid, itemPaid } from "./paid-price.js";
 import { openRating } from "./review.js";
@@ -64,7 +65,7 @@ $('wish').addEventListener('click', function(e){
       // O similar que entrou como outro item sai pelo mesmo botão, com o Desfazer; o que é o próprio item (o nome sem a marca é o dele) continua com
       // o aviso
       if (already >= 0 && state.lista[already] !== orig){
-        setSELLUNDO(JSON.stringify({lista:state.lista, historico:state.historico, listas:state.listas, reposicao:state.reposicao}));
+        keepForUndo();
         var a = currentList(), it = state.lista[already];
         if (a && arr(it.listas).length > 1) it.listas = arr(it.listas).filter(function(id){ return id !== a; });
         else goesToHistory(state.lista.splice(already, 1));

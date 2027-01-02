@@ -1,12 +1,12 @@
 /* O Falar. */
-import { errorMsg, read, noHA } from "../api/server.js";
-import { togglesFold } from "../components/folds.js";
-import { REC, recLevel, recT, renderVoice, setREC, setRecLevel, setRecT, setVOICEST, setVoiceRec, readyVoice, voiceRec } from "../components/voice.js";
-import { DLG, openAdd, openDialog, addNow, dialogBody, afterWindow, closeDialog, setJNBACK } from "../components/window.js";
 import { $ } from "../core/boot.js";
+import { errorMsg, noHA, getJson, sendJson, sendVoice } from "../api/server.js";
+import { togglesFold } from "../components/folds.js";
+import { REC, renderVoice, setREC, setVOICEST, setVoiceRec, readyVoice, voiceRec } from "../components/voice.js";
+import { DLG, openAdd, openDialog, addNow, dialogBody, afterWindow, closeDialog, setJNBACK } from "../components/window.js";
 import { goTo } from "../core/navigation.js";
 import { openAddField } from "../core/new-from-correria.js";
-import { MODE, state } from "../core/state.js";
+import { MODE, state, iaOn } from "../core/state.js";
 import { draw, html } from "../shared/lit.js";
 import { SimulatedRecorder } from "../shared/voice-demo.js";
 import { Recorder, talkFor, VOICE_MAX_S, VOICE_RATE, micError } from "../shared/voice-recorder.js";
@@ -15,7 +15,7 @@ import { putSectorAdd } from "./compare.js";
 import { ADD_LIST, renderListAdd, setADDSPEECH, setADDLIST } from "./item-window.js";
 import { opensPhoto, readingTurn, waitReading, sampleReading, showRead, setReadingT } from "./list-photo.js";
 import { tasteHint } from "./review.js";
-import { iaOn } from "./settings-options.js";
+var recT = null, recLevel = 0;
 
 export function loadsVoice(newItem){  // novo: o Verificar de novo (o servidor lê os motores outra vez)
   if (!iaOn()){ setVOICEST(null); renderVoice(); return; }
@@ -24,7 +24,7 @@ export function loadsVoice(newItem){  // novo: o Verificar de novo (o servidor l
     var u = ops.filter(function(o){ return o.id === state.ia.voz; })[0] || ops[0];
     setVOICEST({pronta:true, nome:u.nome, opcoes:ops, escolha:state.ia.voz, selecionada:u.id === state.ia.voz ? u.id : ''}); renderVoice(); return;
   }
-  fetch('api/voz/status' + (newItem === true ? '?novo=1' : ''), {cache:'no-store', priority:'low'}).then(function(r){ return r.json(); }).then(function(j){ setVOICEST(j); renderVoice(); })
+  getJson('api/voz/status' + (newItem === true ? '?novo=1' : ''), undefined, {priority:'low'}).then(function(j){ setVOICEST(j); renderVoice(); })
     .catch(function(){ setVOICEST({pronta:false, fora:true, motivo:noHA()}); renderVoice(); });
 }
 export function renderRecording(){
@@ -80,24 +80,24 @@ function startsSpeech(){
   if (REC) return;
   setVoiceRec('starting'); $('photo-msg').textContent = ''; $('speech-transcript').hidden = true; renderRecording();
   var simulate = MODE !== 'addon' && !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
-  var g = simulate ? new SimulatedRecorder(function(l){ setRecLevel(l); }) : new Recorder(function(l){ setRecLevel(l); });
+  var g = simulate ? new SimulatedRecorder(function(l){ recLevel = l; }) : new Recorder(function(l){ recLevel = l; });
   setREC(g); recInHistory();
   g.start().catch(function(err){
     g.cancel(); if (REC === g) setREC(null);
-    if (MODE !== 'addon'){ var yes = new SimulatedRecorder(function(l){ setRecLevel(l); }); setREC(yes); return yes.start(); }
+    if (MODE !== 'addon'){ var yes = new SimulatedRecorder(function(l){ recLevel = l; }); setREC(yes); return yes.start(); }
     throw err;
   }).then(function(){
     if (!REC || $('speech-box').hidden){ if (REC) REC.cancel(); setREC(null); return; }
     setVoiceRec('on'); renderRecording();
     talkFor(state.opcoes.falar_minutos);
     clearInterval(recT);
-    setRecT(setInterval(function(){
+    recT = setInterval(function(){
       if (!REC) return clearInterval(recT);
       var secs = REC.seconds(), t = $('speech-time-left');
       $('speech-mic-button').style.setProperty('--lvl', recLevel.toFixed(2));
       if (t) t.textContent = Math.floor(secs / 60) + ':' + String(Math.floor(secs % 60)).padStart(2, '0');
       if (secs >= VOICE_MAX_S) finishSpeech();
-    }, 120));
+    }, 120);
   }, function(err){
     setVoiceRec('off'); renderRecording(); recOutHistory();
     $('photo-msg').className = 'hint err'; $('photo-msg').textContent = micError(err);
@@ -115,8 +115,7 @@ function finishSpeech(noHist){
   var turn = readingTurn();
   var transcribes = MODE !== 'addon'
     ? new Promise(function(ok){ setTimeout(function(){ ok({texto:'Leite integral, 2 pacotes de café 500 g e detergente'}); }, 800); })
-    : fetch('api/voz', {method:'POST', headers:{'Content-Type':'application/octet-stream'}, body:pcm.buffer})
-      .then(function(r){ return read(r, 'Não consegui transcrever. Tente de novo.'); });
+    : sendVoice(pcm);
   transcribes.then(function(r){
     if (turn !== readingTurn()) return;  // a caixa já é de outra leitura, ou fechou
     var o = $('speech-transcript'); o.querySelector('span').textContent = '“' + r.texto + '”'; o.hidden = false;
@@ -125,9 +124,8 @@ function finishSpeech(noHist){
       setReadingT(setTimeout(function(){ setVoiceRec('off'); $('speech-box').hidden = true; renderRecording(); showRead(sampleReading(r.texto)); if ($('photo-items').children.length) msg.textContent += ' No Home Assistant, o seu assistente de voz transcreve e a IA separa os itens.'; }, 700));
       return;
     }
-    return fetch('api/ler-lista', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({texto:r.texto, origem:'fala'})})
-      .then(function(x){ return read(x, 'Não consegui enviar. Tente de novo.'); })
-      .then(function(j){ if (turn === readingTurn()) waitReading(j.id, 0, turn); });
+    return sendJson('api/ler-lista', {texto:r.texto, origem:'fala'}, 'Não consegui enviar. Tente de novo.')
+      .then(function(j){ if (turn === readingTurn()) waitReading(j.id, turn); });
   }).catch(function(err){ if (turn !== readingTurn()) return; setVoiceRec('off'); renderRecording(); msg.className = 'hint err'; msg.textContent = errorMsg(err); });
 }
 $('speech-mic-button').addEventListener('click', function(){ if (voiceRec === 'on'){ if (HOME_VOICE) readySpeech(); else finishSpeech(); } else if (voiceRec === 'off') startsSpeech(); });

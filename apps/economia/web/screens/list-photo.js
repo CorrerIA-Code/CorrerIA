@@ -1,13 +1,16 @@
 /* Ler a lista de uma foto ou de um texto. */
-import { errorMsg, noHA, read } from "../api/server.js";
+import { awaitReading } from "../api/ai-reading.js";
+import { errorMsg, sendJson } from "../api/server.js";
 import { CODE_ID, openCod } from "../components/barcode.js";
+import { drawIcon } from "../components/icons.js";
 import { setVoiceRec, voiceRec } from "../components/voice.js";
-import { $, arr } from "../core/boot.js";
+import { arr, $ } from "../core/boot.js";
 import { MODE, state } from "../core/state.js";
+import { byName } from "../helpers/find-item.js";
 import { norm } from "../helpers/format.js";
 import { splitMessage } from "../helpers/split-message.js";
 import * as icons from "../shared/icon-set.js";
-import { draw, desenhoSvg, html, live, nothing, chunks, travar, valorVivo } from "../shared/lit.js";
+import { draw, html, live, nothing, chunks, travar, valorVivo } from "../shared/lit.js";
 import { HIST_OPEN, isElsewhere, renderHist, setHISTOPEN } from "./history.js";
 import { likeOnList, sameAsk } from "./same-question.js";
 import { homeOf } from "./settings-extras.js";
@@ -19,7 +22,7 @@ import { HOME_VOICE, stopSpeech, renderRecording } from "./speak.js";
 export var photosSel = [], readingT = null;
 function noAi(){ return document.documentElement.classList.contains('no-ai'); }
 export function setReadingT(v) { return (readingT = v); }
-export var ICO_MORE = html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.PLUS)}</svg>`;
+export var ICO_MORE = drawIcon(icons.PLUS);
 /* O Colar mensagem, o Histórico e o Código de barras abrem e fecham no mesmo toque, com o quadrinho marcado enquanto aberto (aria-expanded); abrir
    um fecha os outros (e a caixa das fotos). O Voltar do celular fecha só a caixa aberta (o popstate da janela). O Escolher fotos e o Falar saem da
    janela (a câmera, os arquivos, a janela Falar) e ficam como eram. E a caixa não tem mais o Fechar: o Novo item abre sempre com tudo fechado
@@ -136,7 +139,7 @@ $('photo-items').addEventListener('click', function(e){
 });
 /* O que já foi lido, com o que a pessoa ajustou na tela: o Ler o resto junta o que falta sem desfazer nada. */
 var READ = [];
-function onChosenList(name){ var k = norm(name), it = state.lista.filter(function(x){ return norm(x.produto) === k; })[0]; return !!it && !isElsewhere(it); }
+function onChosenList(name){ var it = byName(state.lista, name); return !!it && !isElsewhere(it); }
 function takeEdits(){
   [].forEach.call($('photo-items').children, function(li, k){
     var i = READ[k], n = li.querySelector('.quantity b'); if (!i) return;
@@ -195,25 +198,15 @@ export function readForList(){
   READ.forEach(function(i){ var before = i.ja; i.ja = onChosenList(i.produto); if (i.ja !== before) i.marcado = !i.ja && !i.casa; });
   renderRead();
 }
-// Uma mensagem comprida ou muitas fotos vão em partes: a cada parte lida, a espera recomeça
-export function waitReading(id, n, turn, done, more, photos){
+export function waitReading(id, turn, more, photos){
   var over = function(failure){  // failure: por que não deu, ou '' com a leitura pronta
     $('photo-read').disabled = false;
     if (voiceRec === 'lendo'){ setVoiceRec('off'); $('speech-box').hidden = !failure; renderRecording(); }
     if (failure){ $('photo-rest').hidden = !more; $('photo-msg').className = 'hint err'; $('photo-msg').textContent = failure; }
   };
-  readingT = setTimeout(function(){
-    fetch('api/ler-lista?id=' + encodeURIComponent(id), {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(j){
-      if (turn !== TURN) return;
-      var parts = arr(j.partes), now = Number(parts[0]) || 0;
-      if (j.status === 'lendo' && (n < 120 || now > (done || 0))){
-        if (parts[1] > 1) $('photo-msg').textContent = 'A IA está lendo: parte ' + (now + 1) + ' de ' + parts[1] + '…';
-        return waitReading(id, now > (done || 0) ? 0 : n + 1, turn, now, more, photos);
-      }
-      over(j.status === 'pronto' ? '' : j.erro || 'A leitura demorou demais. Tente de novo.');
-      if (j.status === 'pronto'){ showRead(j.itens, more); readRest(j, arr(photos)); }
-    }).catch(function(){ if (turn !== TURN) return; if (n < 120) waitReading(id, n + 1, turn, done, more, photos); else over(noHA()); });
-  }, 1500);
+  awaitReading(id, {isCurrent:function(){ return turn === TURN; }, failure:over,
+    part:function(n, of){ $('photo-msg').textContent = 'A IA está lendo: parte ' + n + ' de ' + of + '…'; },
+    ready:function(j){ over(''); showRead(j.itens, more); readRest(j, arr(photos)); }});
 }
 // A IA parou no meio: o que veio fica na tela, e o Ler o resto manda só o que faltou. SENT: as fotos do último pedido, de onde o resto conta
 var REST = null, SENT = [];
@@ -243,8 +236,7 @@ function readNow(){
 }
 function sendReading(body, more){
   var turn = TURN;
-  fetch('api/ler-lista', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)})
-    .then(function(r){ return read(r, 'Não consegui enviar. As fotos podem estar grandes demais.'); })
-    .then(function(j){ if (turn === TURN) waitReading(j.id, 0, turn, 0, more, body.imagens); })
+  sendJson('api/ler-lista', body, 'Não consegui enviar. As fotos podem estar grandes demais.')
+    .then(function(j){ if (turn === TURN) waitReading(j.id, turn, more, body.imagens); })
     .catch(function(e){ if (turn !== TURN) return; $('photo-read').disabled = false; $('photo-rest').hidden = !more; $('photo-msg').className = 'hint err'; $('photo-msg').textContent = errorMsg(e); });
 }

@@ -5,49 +5,50 @@ import { lastPaidRow, purchasesRow } from "./past-purchases.js";
 import { priceTimes } from "../helpers/how-much.js";
 import { renderWaiting } from "./waiting-list.js";
 import { clearsWait, whyWaits } from "../helpers/item-wait.js";
+import { setToastT, toastT } from "../api/server.js";
+import { backup, mergeThree } from "../core/merge.js";
+import { LOVED } from "../core/server-data.js";
+import { byName } from "../helpers/find-item.js";
+import { currentList, inCurrentList, listName, listObj, listsOn, asList } from "../helpers/lists.js";
+import { qtyOf } from "../helpers/quantity.js";
 import { takeOf, takeTxt } from "../helpers/shopping-account.js";
 import { packOffer } from "../components/pack-offer.js";
 import { backRow } from "./item-back.js";
-import { notThisButton, ownDiscountButton, refusedRow, tierRow } from "./own-price.js";
+import { ownDiscountButton, refusedRow, tierRow } from "./own-price.js";
 import { nextTierTxt } from "../helpers/price-tiers.js";
 import { daysLeft, isRunningOut } from "../helpers/running-out.js";
-import { backup, mergeThree } from "../api/server.js";
-import { IC_PICK } from "../components/icons.js";
+import { IC_PICK, drawIcon } from "../components/icons.js";
 import { clearHighlight, itSearchTxt, itSearching, itError, itNothing } from "../components/nav.js";
 import { renderSel, leaveSel } from "../components/selection.js";
 import { bIc } from "../components/title-icons.js";
-import { $, arr, brl, paintLater } from "../core/boot.js";
+import { arr, brl, paintLater, $ } from "../core/boot.js";
 import { everything } from "../core/navigation.js";
 import { save } from "../core/save.js";
-import { D, G, MODE, DEPARTMENTS, state, setToastT, toastT, ui, FAIR } from "../core/state.js";
+import { D, G, MODE, DEPARTMENTS, state, ui, FAIR, iaOn } from "../core/state.js";
 import { saveUI } from "../core/theme.js";
 import { todayISO, norm, brDate } from "../helpers/format.js";
-import { chosenTimes, noteTaken, takenOn, openLink, separateBlock, searchedBlock, chooseButton, isChoice, choiceOf, purchaseLink, pctTxt, pricesOf, pace, linkArrow, departmentOf, watchedHtml, onlyHated, costOf, storeMeasure, unitLine, oneDraw, signHtml, pricesAge, expiredOf, hintTxt } from "../helpers/price-math.js";
+import { chosenTimes, noteTaken, takenOn, openLink, separateBlock, searchedBlock, chooseButton, isChoice, choiceOf, purchaseLink, pctTxt, pricesOf, pace, linkArrow, departmentOf, watchedHtml, onlyHated, costOf, storeMeasure, unitLine, oneDraw, signHtml, pricesAge, expiredOf, hintTxt, DET_OPEN, notThisButton } from "../helpers/price-math.js";
 import * as icons from "../shared/icon-set.js";
 import { attrs, draw, desenhoSvg, asText, html, keyed, keyedRow, keyedRows, live, nothing, chunks } from "../shared/lit.js";
-import { LOVED, ICO_LOVED, lovedBlock, freeChip, freeOf, freeRow } from "./benefits.js";
+import { ICO_LOVED, lovedBlock, freeChip, freeOf, freeRow } from "./benefits.js";
 import { onComputer } from "./chat.js";
-import { CMP, baseOf, similarBlock, cmpAttr, clubHint, bestSize, renderCmp, renderSectorAdd, plural, q0Of, qtyOf, leaveCompare, qtySelector, departmentSelector, setCMP_REG, enabledDepartments } from "./compare.js";
+import { CMP, baseOf, similarBlock, cmpAttr, clubHint, bestSize, renderCmp, renderSectorAdd, plural, q0Of, leaveCompare, qtySelector, departmentSelector, setCMP_REG, enabledDepartments } from "./compare.js";
 import { renderHero } from "./home.js";
-import { DET_OPEN, historyBlock, choiceBox, writeOffChip, purchaseDetails, lowRow, whenPrices, putRow } from "./list-item.js";
-import { itemIcon, currentList, listObj, listsOn, inCurrentList, listName, renderLists, didNotReply, asList } from "./lists.js";
+import { historyBlock, choiceBox, writeOffChip, purchaseDetails, lowRow, whenPrices, putRow } from "./list-item.js";
+import { itemIcon, renderLists, didNotReply } from "./lists.js";
 import { renderSameAsks } from "./same-question.js";
 import { IC_ACTIONS } from "./offers.js";
 import { undoPaid } from "./paid-price.js";
 import { RESTOCK_F, RESTOCK_PHOTO_FAILED, RESTOCK_F_ASKING, loadsRepeatSources, renderRestockBought, renderRestock, restockBought, repDesfazInventaria, restockPhotos, setREPCOMP, COMES_BACK, restockOf, restockWhenTxt, setREPSAID } from "./restock.js";
 import { ICO_STAR } from "./review.js";
 import { renderItinerary } from "./route.js";
-import { ALLERG_WAIT, HOME_WAIT, PHOTOS_WAIT, GEN_WAIT, aboveCls, photoButton, homeOf, allergyChip, photoOf, allergyRow, homeRow, genericRow, asksAllergy, asksHome, asksPhotos, asksGenerics, viewPhoto } from "./settings-extras.js";
+import { aboveCls, photoButton, homeOf, allergyChip, photoOf, allergyRow, homeRow, genericRow, viewPhoto, asksAboutList } from "./settings-extras.js";
 import { renderSync } from "./settings-house.js";
-import { iaOn } from "./settings-options.js";
 
 export function renderList(){ oneDraw(drawList); }
 function drawList(){
   clearHighlight();
-  if (!HOME_WAIT) asksHome();
-  if (!PHOTOS_WAIT) asksPhotos();
-  if (!ALLERG_WAIT) asksAllergy();
-  if (!GEN_WAIT) asksGenerics();
+  asksAboutList();
   renderLists(); renderRestock();  // O Hora de repor diz o que já está na lista
   var opened = currentList();
   var allItems = state.lista.map(function(it, i){ var r = pace(it); return {it:it, i:i, r:r, fim:daysLeft(it, r)}; }).filter(function(x){ return inCurrentList(x.it); });
@@ -90,7 +91,7 @@ function drawList(){
   var photosList = restockPhotos();
   var photoItemHtml = function(prod){
     if (state.repor.fotos){
-      var f = photoOf(state.lista.filter(function(i){ return i.produto === prod; })[0]);
+      var f = photoOf(byName(state.lista, prod));
       return f ? html`<button type="button" class="i-photo-btn" ${attrs(viewPhoto(f))}><img class="i-photo" src="${f.src}" alt="" width="48" height="48" loading="lazy" decoding="async" data-foto="${f.id}"></button>` : '';
     }
     var ft = photosList[norm(prod)] || '';
@@ -101,12 +102,12 @@ function drawList(){
   var card = function(x){
     var N = priceTimes(x.it), p = pricesOf(x.it.produto, N), soon = isRunningOut(x.it, x.r);
     if (summarizedOne && !RES_OPEN[norm(x.it.produto)]) return briefRow(x, p, soon);
-    var iBought = html`<button type="button" class="btn i-bought" data-comprei="${x.i}"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.SHOPPING_BAG_CHECK)}</svg>Comprei hoje</button>`;
+    var iBought = html`<button type="button" class="btn i-bought" data-comprei="${x.i}">${drawIcon(icons.SHOPPING_BAG_CHECK)}Comprei hoje</button>`;
     // Só a quantidade e o Comprei hoje
     var actions = html`<div class="i-actions">${qtySelector(x)}${iBought}</div>`;
     // Buscar de novo, os similares, o setor e o tirar desta lista (ou remover) são botões como os outros do app, dois por linha na largura
     // do cartão; o item sem preço tem só o setor e o tirar
-    var remove = html`<button type="button" class="ghost big ic-btn rm" data-rm="${x.i}"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.MINUS)}</svg>${opened ? 'Tirar desta lista' : 'Tirar da lista'}</button>`;
+    var remove = html`<button type="button" class="ghost big ic-btn rm" data-rm="${x.i}">${drawIcon(icons.MINUS)}${opened ? 'Tirar desta lista' : 'Tirar da lista'}</button>`;
     // O Avaliar (a estrela), com a IA ligada; o Tirar da lista fica sozinho na linha de baixo quando sobra
     var rate = iaOn() ? html`<button type="button" class="ghost big ic-btn i-rate only-ai" data-avaliar="${x.it.produto}">${ICO_STAR}Avaliar</button>` : '';
     var buttons = function(more){ return html`${departmentSelector(x)}<div class="i-buttons" data-choice-grid>${more}${rate}${photoButton(x)}${ownDiscountButton(x)}<button type="button" class="ghost big ic-btn" data-rename="${x.i}">${bIc('edit')}Mudar o nome</button><button type="button" class="ghost big ic-btn" data-more-of="${x.i}">${bIc('calendar')}Recado e quando</button><button type="button" class="ghost big ic-btn" data-other-day="${x.i}">${bIc('history')}Foi outro dia</button>${remove}</div>`; };
@@ -130,7 +131,7 @@ function drawList(){
         >${
         actions}${separateBlock(x)}${searchedBlock(x.it.produto, '')}${backRow(x)}${
       purchasesRow(x)}${refusedRow(x)}${
-        actionsBlock(html`<button type="button" class="ghost big ic-btn i-search" data-findprice="${x.i}" aria-busy=${searching ? 'true' : nothing}><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.TAG)}</svg>${searching ? itSearchTxt(x.it.produto) : 'Achar o preço'}</button>`)}</li>`;
+        actionsBlock(html`<button type="button" class="ghost big ic-btn i-search" data-findprice="${x.i}" aria-busy=${searching ? 'true' : nothing}>${drawIcon(icons.TAG)}${searching ? itSearchTxt(x.it.produto) : 'Achar o preço'}</button>`)}</li>`;
     }
     var best = p[0], account = {}, mt = bestSize(x.it, x.r, p), dc = mt && mt.principal ? mt.dica : null;
     var es = choiceOf(x.it, p), measure = storeMeasure(x.it.produto);
@@ -139,7 +140,7 @@ function drawList(){
     // O próximo mais barato da Melhor compra vai para dentro das Outras opções (que aparecem também só com ele)
     var nextRow = !es && dc && dc.prox ? html`<p class="i-loose num">O próximo mais barato: <b>${brl.format(dc.prox.porUn)}</b> por ${dc.un} · ${dc.prox.rot} por ${brl.format(dc.prox.total)} (${openLink(purchaseLink(dc.prox.id, dc.prox.obs || x.it.produto, dc.prox.link), 'i-txtlink', G[dc.prox.id].nome)}${watchedHtml(x.it.produto, dc.prox.id, ', ')})</p>` : '';
     var otherChips = p.length > 1 && !(dc && dc.comum && !es);
-    var clearBtn = html`<button type="button" class="i-clear-price" data-limpar-preco="${x.i}" aria-label="Limpar preços de ${x.it.produto}" title="Limpar preços"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.X)}</svg></button>`;
+    var clearBtn = html`<button type="button" class="i-clear-price" data-limpar-preco="${x.i}" aria-label="Limpar preços de ${x.it.produto}" title="Limpar preços">${drawIcon(icons.X)}</button>`;
     return html`<li class="item" data-k="${norm(x.it.produto)}"><div class="i-head" ${attrs(closeRes(x, summarizedOne))}>${itemIcon(x.it.produto, G[best.id].cat)}<p class="i-prod">${x.it.produto}${aloneChip(x.it)}</p>${photoItemHtml(x.it.produto)}</div>${
       x.r.txt ? html`<p class="rhythm${soon ? ' soon' : ''}">${x.r.txt}</p>` : ''}${
       allergyRow(x)}${freeRow(x.it.produto)}${genericRow(x)}${homeRow(x, opened)}${lowRow(x)}${lastPaidRow(x)}${lovedBlock(x, p)}${
@@ -147,7 +148,7 @@ function drawList(){
       es ? choiceBox(x, es, p, dc, clearBtn)
         : html`<div class="i-best-wrap">${openLink(purchaseLink(best.id, best.obs || x.it.produto, best.link), 'i-best i-link', html`<span class="lbl">${best.parecido ? 'Parecido' : 'Mais barato'}</span><span class="via num${aboveCls(x, best.id)}">${brl.format(costOf(best, N))}${unitLine(x.it.produto, best, N, true)}</span><span class="i-store">${G[best.id].nome} <span class="chip">${G[best.id].singular}</span>${signHtml(best, ' ')}${best.desc ? html` <span class="chip seal">−${pctTxt(best.desc)}%</span>` : ''}${watchedHtml(x.it.produto, best.id)}</span>${linkArrow(purchaseLink(best.id, '', best.link))}`, cmpAttr(x.it.produto, best.obs || x.it.produto, G[best.id].nome, best.v, q0Of(x.it.produto), baseOf(x.it.produto)))}${notThisButton(x.it, best.id, '', best.obs, 'i-clear-price')}${clearBtn}</div>`}${actions}${tierRow(takeOf(x.it, p))}${
       dc ? packOffer(takeOf(x.it, p), dc) : ''}${dc && dc.comum && !es ? html`<p class="i-loose num">O comum é <b>${brl.format(dc.comum)}</b> por ${dc.un}, em ${dc.n} opções.</p>` : ''}${
-      otherChips || nextRow ? html`<details class="i-detail i-more" data-det="${kIt + '|outras'}" ?open=${live(!!(DET_OPEN[kIt + '|outras'] || CMP))}><summary><svg class="detail-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.TAG)}</svg><span class="d-name">Outras lojas</span>${hintTxt(otherPrices(p.slice(1), N))}</summary><div class="i-size">${nextRow}${!otherChips ? '' : html`<ul class="i-others num">${p.slice(1).map(function(y){ return html`<li class=${isChoice(x.it, y.id, null, y.obs) ? 'chosen' : nothing} ${attrs(cmpAttr(x.it.produto, y.obs || x.it.produto, G[y.id].nome, y.v, q0Of(x.it.produto), baseOf(x.it.produto)))}>${openLink(purchaseLink(y.id, y.obs || x.it.produto, y.link), 'i-chip', html`<span class="ic-n">${G[y.id].nome}</span><b class="num${aboveCls(x, y.id)}">${brl.format(costOf(y, N))}</b>${signHtml(y)}${measure ? html`<small>${measure}</small>` : ''}${y.online && y.carrinho ? html`<small>+ frete</small>` : y.online && y.frete ? html`<small>c/ frete</small>` : ''}${y.clube ? html`<small>clube</small>` : ''}${y.desc ? html`<small>−${pctTxt(y.desc)}%</small>` : ''}${watchedHtml(x.it.produto, y.id)}`)}${chooseButton(x.it, y.id, null, y.obs, G[y.id].nome + ' por ' + brl.format(costOf(y, N)))}</li>`; })}</ul>`}</div></details>` : ''}${
+      otherChips || nextRow ? html`<details class="i-detail i-more" data-det="${kIt + '|outras'}" ?open=${live(!!(DET_OPEN[kIt + '|outras'] || CMP))}><summary>${drawIcon(icons.TAG, 'detail-ic')}<span class="d-name">Outras lojas</span>${hintTxt(otherPrices(p.slice(1), N))}</summary><div class="i-size">${nextRow}${!otherChips ? '' : html`<ul class="i-others num">${p.slice(1).map(function(y){ return html`<li class=${isChoice(x.it, y.id, null, y.obs) ? 'chosen' : nothing} ${attrs(cmpAttr(x.it.produto, y.obs || x.it.produto, G[y.id].nome, y.v, q0Of(x.it.produto), baseOf(x.it.produto)))}>${openLink(purchaseLink(y.id, y.obs || x.it.produto, y.link), 'i-chip', html`<span class="ic-n">${G[y.id].nome}</span><b class="num${aboveCls(x, y.id)}">${brl.format(costOf(y, N))}</b>${signHtml(y)}${measure ? html`<small>${measure}</small>` : ''}${y.online && y.carrinho ? html`<small>+ frete</small>` : y.online && y.frete ? html`<small>c/ frete</small>` : ''}${y.clube ? html`<small>clube</small>` : ''}${y.desc ? html`<small>−${pctTxt(y.desc)}%</small>` : ''}${watchedHtml(x.it.produto, y.id)}`)}${chooseButton(x.it, y.id, null, y.obs, G[y.id].nome + ' por ' + brl.format(costOf(y, N)))}</li>`; })}</ul>`}</div></details>` : ''}${
       separateBlock(x)}${
       clubHint(p, best)}${
       purchaseDetails(x, p, dc, mt)}${
@@ -156,9 +157,9 @@ function drawList(){
       searchedBlock(x.it.produto, 'Em ' + where + whenPrices(p), p.length)}${
       backRow(x)}${
       purchasesRow(x)}${refusedRow(x)}${
-      actionsBlock(html`<button type="button" class="ghost big ic-btn i-search-again" data-buscapreco="${x.i}" aria-busy=${itSearching(x.it.produto) ? 'true' : nothing}><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.ROTATE_CW)}</svg>${itSearching(x.it.produto) ? itSearchTxt(x.it.produto) : 'Buscar de novo'}</button>${
+      actionsBlock(html`<button type="button" class="ghost big ic-btn i-search-again" data-buscapreco="${x.i}" aria-busy=${itSearching(x.it.produto) ? 'true' : nothing}>${drawIcon(icons.ROTATE_CW)}${itSearching(x.it.produto) ? itSearchTxt(x.it.produto) : 'Buscar de novo'}</button>${
         // Os similares (a mesma seção da loja) só vêm da busca direta; ligados, o mesmo lugar os esconde
-        html`<button type="button" class="ghost big ic-btn i-yes" data-sim="${x.i}" aria-pressed="${!!x.it.similares}" aria-label="${x.it.similares ? 'Esconder os similares' : 'Buscar similares'}" ?disabled=${itSearching(x.it.produto)}>${x.it.similares ? html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.SQUARE_CHECK)}</svg>` : html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.SQUARE)}</svg>`}Similares</button>`}`)}${
+        html`<button type="button" class="ghost big ic-btn i-yes" data-sim="${x.i}" aria-pressed="${!!x.it.similares}" aria-label="${x.it.similares ? 'Esconder os similares' : 'Buscar similares'}" ?disabled=${itSearching(x.it.produto)}>${x.it.similares ? drawIcon(icons.SQUARE_CHECK) : drawIcon(icons.SQUARE)}Similares</button>`}`)}${
       // o erro da busca deste item, só nele
       itError(x.it.produto) ? html`<p class="i-error" role="status">${itError(x.it.produto)}</p>` : ''}</li
       >`;
@@ -209,7 +210,7 @@ var IC_AG = {
   cards: desenhoSvg(icons.ROWS_2),
   ordenar: desenhoSvg(icons.ARROW_UP_DOWN)
 };
-export function icAg(k){ return html`<svg viewBox="0 0 24 24" aria-hidden="true">${IC_AG[k] || k}</svg>`; }  // Ou o desenho, direto (o do setor)
+export function icAg(k){ return drawIcon(IC_AG[k] || k); }  // Ou o desenho, direto (o do setor)
 // Na primeira vez, o Agrupar por, o Ver como e o Filtros das Lojas nascem fechados no celular (a lista aparece logo, com o escolhido ao lado do
 // nome) e abertos no computador; depois, vale o que o aparelho lembra
 export function closedTop(k){ return typeof ui[k] === 'boolean' ? ui[k] : !onComputer(); }
@@ -305,21 +306,22 @@ function briefRow(x, p, soon){
 // ----- Selecionar, como no InventarIA, no ResolvIA e no GerencIA: Selecionar (ou segurar o dedo num item), marcar vários (ou Todos) e, de uma vez,
 // Comprei hoje ou Alterar (onde comprar e, com as listas prontas, para qual lista), ou Tirar da lista; depois, o Desfazer. A seleção vale só para o
 // que está na lista aberta; o Voltar do celular sai.
-export var SELL = null, SELL_BACK = null, SELL_UNDO = null, SELL_AFTER = {}, SELL_TOGETHER = null, TOAST_MORE = [], PAID_DONE = null, SELL_INV = [], INV_BEFORE = [];
+export var SELL = null, SELL_UNDO = null, SELL_AFTER = {}, SELL_TOGETHER = null, TOAST_MORE = [], PAID_DONE = null, SELL_INV = [], INV_BEFORE = [];
 export function setSELLTOGETHER(v) { return (SELL_TOGETHER = v); }
 export function setPAIDDONE(v) { return (PAID_DONE = v); }
 export function setSELLINV(v) { return (SELL_INV = v); }
 export function setINVBEFORE(v) { return (INV_BEFORE = v); }
-export function setSELLBACK(v) { return (SELL_BACK = v); }
-export function setSELLUNDO(v) { return (SELL_UNDO = v); }
+// O que o Desfazer do aviso põe de volta: a lista, o histórico, as listas prontas e a Reposição como eram, ou só os campos pedidos
+export function undoCopy(fields){ var o = {}; (fields || ['lista', 'historico', 'listas', 'reposicao']).forEach(function(k){ o[k] = state[k]; }); return JSON.stringify(o); }
+export function keepForUndo(copy){ SELL_UNDO = copy || undoCopy(); }
 export function setSELL(v) { return (SELL = v); }
-export var CHECK = html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.CHECK)}</svg>`;
+export var CHECK = drawIcon(icons.CHECK);
 export var IC_SEL = {
-  comprei: html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.SHOPPING_BAG_CHECK)}</svg>`,
-  alterar: html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.PENCIL)}</svg>`,
-  apagar: html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.TRASH)}</svg>`,
-  salvar: html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.CHECK)}</svg>`,
-  todos: html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.LIST_CHECKS)}</svg>`
+  comprei: drawIcon(icons.SHOPPING_BAG_CHECK),
+  alterar: drawIcon(icons.PENCIL),
+  apagar: drawIcon(icons.TRASH),
+  salvar: drawIcon(icons.CHECK),
+  todos: drawIcon(icons.LIST_CHECKS)
 };
 export function histSel(){ try { return !!(history.state && history.state.sell); } catch { return false; } }
 function selRow(x){
@@ -359,7 +361,7 @@ export function toastUndo(msg, more){
   if (back) showUndo(msg + '. Volta ' + restockWhenTxt(back).toLowerCase() + '.', [more, {rot:'Mudar', ic:bIc('clock'), faz:function(){ openRepeat(restockOf(one), back.item || back.nome); }}]);
   else showUndo(msg, more);
 }
-var ICON_UNDO = html`<svg class="toast-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.UNDO_2)}</svg>`;
+var ICON_UNDO = drawIcon(icons.UNDO_2, 'toast-ic');
 export function showUndo(msg, more, noUndo){
   var t = $('toast');
   TOAST_MORE = [].concat(more || []).filter(Boolean);
@@ -393,8 +395,7 @@ $('toast').addEventListener('click', function(e){
 /* =====: o Quanto pagou?, do aviso do Comprei hoje e do fim do Comprar agora. O preço vai à parte da lista (POST api/pago): entra no Histórico de
    preços do item e no Gasto por mês e por loja dos Gráficos. Sem conexão, fica neste aparelho (KEY_PAID) e vai quando ela volta, como as mudanças da
    lista. */
-export var KEY_PAID = 'ofertas-bairro:pago-por-salvar', PAID = null;
-export function setPAID(v) { return (PAID = v); }
+export var KEY_PAID = 'ofertas-bairro:pago-por-salvar';
 export var IC_PAID = desenhoSvg(icons.BANKNOTE);
 export function boughtTxt(n, day){ return (n === 1 ? '1 item comprado' : n + ' itens comprados') + (day && day !== todayISO() ? ' em ' + brDate(day) : ' hoje'); }
 // «1.299,90», «12,5» e «12.50» → o número (0 sem um)

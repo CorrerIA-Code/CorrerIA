@@ -19,10 +19,10 @@
 .window-field:not(.foldable):has(+ .window-field.foldable:not([hidden])){border-bottom:1px solid var(--line);padding-bottom:18px}
 .window-field.foldable:not([hidden]) + .window-field:not(.foldable){border-top:1px solid var(--line);padding-top:18px}
 .window-heading{display:flex;align-items:center;gap:8px;min-width:0;font-size:14px;font-weight:500;color:var(--ink-2);-webkit-tap-highlight-color:transparent}
-.window-heading > svg{width:18px;height:18px;flex:none;fill:none;stroke:var(--accent-text);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.window-heading > svg{width:18px;height:18px;flex:none;stroke:var(--accent-text)}
 .window-field.foldable > .window-heading{cursor:pointer;user-select:none}
 .sub-lbl{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:500;color:var(--muted);margin:18px 0 7px}
-.sub-lbl > svg{width:18px;height:18px;flex:none;fill:none;stroke:var(--accent-text);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sub-lbl > svg{width:18px;height:18px;flex:none;stroke:var(--accent-text)}
 .window-heading > .arrow{margin-left:auto;stroke:var(--muted);transition:transform .15s}
 .window-field.is-closed > .window-heading > .arrow{transform:rotate(-90deg)}
 .window-heading > .fl-val{display:none;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-weight:400}
@@ -67,7 +67,7 @@
 .fuel-prices li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0}
 .fuel-prices b{flex:none;font-family:var(--font-display);font-weight:700;font-size:19px;line-height:1.2;font-variant-numeric:tabular-nums}
 .fuel-name{display:flex;align-items:center;gap:10px;min-width:0;font-size:16px;font-weight:500}
-.fuel-name svg{flex:none;width:22px;height:22px;fill:none;stroke:var(--accent-text);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.fuel-name svg{flex:none;width:22px;height:22px;stroke:var(--accent-text)}
 .fuel-name small{display:block;font-size:14px;font-weight:400;color:var(--muted)}
 .fuel-card .map-a{align-self:flex-start;margin-top:10px}
 .refuels button{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:50px;padding:10px 0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
@@ -91,7 +91,7 @@
 .restock-row > .hist-add small{font-size:14px;color:var(--muted)}
 .restock-row > .hist-add small b{font-weight:600;color:var(--warn)}
 .restock-head,.restock-col{display:none}
-.restock-go{width:20px;height:20px;flex:none;fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.restock-go{width:20px;height:20px;flex:none;stroke:var(--muted)}
 .restock-row:not(.due) > .restock-do{display:none}
 .restock-row.due > .restock-do{flex:1 1 100%;flex-wrap:nowrap;margin-top:8px}
 .restock-do > :is(.ghost.big,.restock-on){flex:1 1 50% !important;min-width:0 !important}
@@ -115,9 +115,9 @@
 /* A linha Volta a cada, dentro do item da lista */
 .i-back{display:flex;align-items:center;gap:10px;width:100%;min-height:40px;padding:8px 0;border:0;border-top:1px dashed var(--line);background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
 .i-back > span{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
-.i-back > .detail-ic{width:20px;height:20px;flex:none;fill:none;stroke:var(--accent-ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.i-back > .detail-ic{width:20px;height:20px;flex:none;stroke:var(--accent-ink)}
 .i-back-val{color:var(--muted)}
-.i-back-arrow{width:18px;height:18px;flex:none;fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.i-back-arrow{width:18px;height:18px;flex:none;stroke:var(--muted)}
 @media (min-width:1000px){.rep-items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px}.rep-items > .hist-row:nth-child(2){border-top:0}
   .rep-items > .restock-turn:nth-child(2){border-top:0;padding-top:0}}  /* Nos cartões do Agora, as duas colunas começam alinhadas */
 .restock-days-val{display:flex;flex-direction:column;align-items:center;gap:4px;margin:0;text-align:center}
@@ -133,7 +133,7 @@
 .on-list > summary small{display:block;color:var(--muted);font-size:13px;overflow-wrap:anywhere}
 .on-list > summary > span{flex:1 1 auto;min-width:0}
 .on-list > summary > .b-ic{color:var(--accent-ink);margin-top:2px}
-.on-list-arrow{width:20px;height:20px;flex:none;align-self:center;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;color:var(--muted);transition:transform .15s}
+.on-list-arrow{width:20px;height:20px;flex:none;align-self:center;color:var(--muted);transition:transform .15s}
 .on-list[open] .on-list-arrow{transform:rotate(90deg)}
 .on-list > .rep-items{margin-top:12px}
 #restock-now-list:empty{display:none}
@@ -164,8 +164,8 @@ label:has(> .file-chip:focus-visible){outline:2px solid var(--accent-text);outli
 .photo-th{position:relative;aspect-ratio:1}
 .photo-th img{width:100%;height:100%;object-fit:cover;border-radius:10px;border:1px solid var(--line);display:block}
 .photo-rm{position:absolute;top:-7px;right:-7px;width:26px;height:26px;border-radius:50%;border:2px solid var(--surface);background:var(--ink);color:var(--surface);font-size:16px;line-height:1;display:grid;place-items:center;padding:0;cursor:pointer}
-.photo-add{aspect-ratio:1;border:1.5px dashed var(--accent-text);border-radius:var(--r-ctl);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--accent-text);font-size:12px;font-weight:600;text-align:center;cursor:pointer}
-.photo-add svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.photo-add{aspect-ratio:1;border:1.5px dashed var(--accent-text);border-radius:var(--r-ctl);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--accent-text);font-weight:600;text-align:center;cursor:pointer}
+.photo-add svg{width:22px;height:22px}
 .photo-box textarea{resize:vertical;min-height:72px;font:inherit}
 .flyer-store{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600}
 .photo-items{display:flex;flex-direction:column;gap:6px}
@@ -177,16 +177,15 @@ label:has(> .file-chip:focus-visible){outline:2px solid var(--accent-text);outli
 /* O nome de cada item e o benefício de cada cupom mostram o texto todo (crescem com ele; o canto aumenta) */
 textarea.field.grow{field-sizing:content;min-height:var(--height,50px);max-height:40vh;resize:vertical;line-height:1.4;padding-top:12px;padding-bottom:12px}
 
-.route-op{width:100%;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 10px;min-height:var(--height);background:transparent;border:1.5px solid color-mix(in srgb,var(--surface) 81%,var(--ink));border-radius:12px;padding:9px 12px;font:inherit;font-size:13.5px;color:var(--ink);text-align:left;cursor:pointer}
+.route-op{width:100%;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 10px;min-height:var(--height);background:transparent;border:1.5px solid color-mix(in srgb,var(--surface) 81%,var(--ink));border-radius:12px;padding:9px 12px;font:inherit;color:var(--ink);text-align:left;cursor:pointer}
 .route-op[aria-pressed="true"]{border-color:var(--accent-text);box-shadow:inset 0 0 0 1px var(--accent-text)}
 
 /* lojas */
 .rows{display:flex;flex-direction:column}
 .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;padding:10px 0;border-top:1px solid var(--line);align-items:center}
 .row:first-child{border-top:0}
-.r-name{font-weight:600}
-.r-sub{font-size:13px;color:var(--muted);grid-column:1 / -1;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}
-.r-val{font-family:var(--font-display);font-stretch:75%;font-weight:750;text-align:right}
+.r-sub{color:var(--muted);grid-column:1 / -1;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}
+.r-val{text-align:right}
 .track{display:inline-flex;align-items:center;gap:9px;cursor:pointer;min-width:0}
 .row.has-track .r-sub{padding-left:26px}
 #store-search{width:100%}
@@ -204,9 +203,9 @@ textarea.field.grow{field-sizing:content;min-height:var(--height,50px);max-heigh
 .stores-filter label{font-size:15px;font-weight:600;cursor:pointer}
 .stores-filter .n{color:var(--muted);font-weight:500}
 .row.out .r-name,.row.out .r-val,.row.out .src{color:var(--muted)}
-.src{font-size:12px;font-weight:600;padding:1px 7px;border-radius:6px;border:1px solid var(--line);color:var(--ink)}
+.src{padding:1px 7px;border-radius:6px;border:1px solid var(--line);color:var(--ink)}
 .src.map-a{display:inline-flex;align-items:center;gap:3px;color:var(--accent-text);border-color:var(--accent-text);text-decoration:none}
-.src.map-a svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.src.map-a svg{width:12px;height:12px}
 /* A linha da loja em blocos: cada informação numa linha, os links juntos, de onde vem o preço, os recolhidos */
 .r-sub > .r-l,.r-sub > .r-links,.r-sub > .r-price,.r-sub > details{flex:1 1 100%}
 .r-links,.r-price{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}
@@ -222,14 +221,14 @@ textarea.field.grow{field-sizing:content;min-height:var(--height,50px);max-heigh
 @media (min-width:1000px){.store-buttons{grid-template-columns:repeat(auto-fill,250px)}.store-buttons > :last-child:nth-child(odd){grid-column:auto}}
 .note{font-size:13px;color:var(--muted)}
 
-footer{font-size:13px;color:var(--muted)}
+footer{color:var(--muted)}
 /* O aviso como o do ResolvIA e da CronologIA: um retângulo de cantos redondos (não a pílula), as cores invertidas, a sombra, o texto em peso normal
    e, à direita, o Desfazer com o ícone, na cor do app e sem o sublinhado */
-.toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:20;display:flex;align-items:center;gap:14px;width:max-content;max-width:min(560px,calc(100% - 28px));box-sizing:border-box;padding:12px 18px;border-radius:16px;background:var(--ink);color:var(--surface);font-size:15px;font-weight:500;line-height:1.35;box-shadow:0 12px 34px rgba(0,0,0,.35);animation:ec-toast .28s cubic-bezier(.2,1.3,.4,1) both}
+.toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:20;display:flex;align-items:center;gap:14px;width:max-content;max-width:min(560px,calc(100% - 28px));box-sizing:border-box;padding:12px 18px;border-radius:16px;background:var(--ink);color:var(--surface);font-weight:500;line-height:1.35;box-shadow:0 12px 34px rgba(0,0,0,.35);animation:ec-toast .28s cubic-bezier(.2,1.3,.4,1) both}
 @keyframes ec-toast{from{opacity:0;transform:translate(-50%,14px)}}
 .toast:has(.toast-a){padding-right:10px}
 .toast .toast-a{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:0;margin:-6px 0;padding:6px 8px;border:0;border-radius:var(--r-ctl);background:none;color:var(--toast-action);font:inherit;font-weight:700;text-decoration:none;cursor:pointer}
-.toast .toast-ic{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.toast .toast-ic{width:18px;height:18px;flex:none}
 /* Com o Quanto pagou? ao lado do Desfazer, os botões juntos no fim; sem caber na linha da frase, embaixo dela */
 .toast .toast-m{flex:1 1 auto;min-width:0}
 .toast .toast-as{flex:none;display:flex;align-items:center;gap:4px;margin-left:auto}
@@ -239,11 +238,6 @@ footer{font-size:13px;color:var(--muted)}
 @media (prefers-reduced-motion:reduce){.toast{animation:none}}
 
 /* ===== Tipografia (a mesma do InventarIA): Barlow no texto, Barlow Condensed em títulos, números e valores ===== */
-:root{
-  --font-body:"Barlow",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-  --font-display:"Barlow Condensed",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-  --font-mono:"Barlow Condensed",ui-monospace,SFMono-Regular,Menlo,monospace;
-}
 body{font-size:16px;line-height:1.5;font-weight:400}
 h1,h2,.brand,.via,.fact .v,.t-ben,.off,.opp-val strong,.r-val,.people .field,.code{font-stretch:normal;letter-spacing:0}
 .num,.via,.de,.r-val,.opp-val,.fact .v,.t-ben,.off,.i-save,.i-others,.size-list,.stop,.route-total,.route-op,.code,.people .field{font-variant-numeric:tabular-nums}
@@ -260,7 +254,7 @@ h1{font-family:var(--font-display);font-weight:700;font-size:34px;line-height:1.
 /* O título da tela com o ícone num quadrado */
 #screenTitle{display:flex;align-items:center;gap:12px}
 .screen-ic{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:12px;background:var(--accent-soft);color:var(--accent-text)}
-.screen-ic svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.screen-ic svg{width:23px;height:23px}
 h2.big,.sec-head h2,.set-head h2{font-family:var(--font-display);font-weight:700;font-size:23px;line-height:1.1} /* igual nos 8 apps */
 h3{font-size:14px;font-weight:500}
 .set-t{font-size:16px;font-weight:600} /* o nome de uma opção */
@@ -282,7 +276,7 @@ h3{font-size:14px;font-weight:500}
 .people .field{font-family:inherit;font-size:16px;font-weight:400;line-height:1.4} /* O campo de número é um campo como os outros (o #nfce-gerencia-installment-n do InventarIA) */
 .stop-n{font-family:var(--font-display);font-size:15px}
 /* textos secundários 14px, legendas 13px, selos 12px, avisos 15px */
-.sec-meta,.rhythm,.d-meta,.r-sub,.i-online,.i-size,.i-loose,.opp-txt small,.sync,.cat-note,.t-cond,.stop ul,.route-sub,.set-line,.checks,.photo-items{font-size:14px}
+.sec-meta,.rhythm,.d-meta,.r-sub,.i-online,.i-size,.i-loose,.opp-txt small,.cat-note,.t-cond,.stop ul,.route-sub,.set-line,.photo-items{font-size:14px}
 .de,.opp-val small,.i-foot,.fact .s,.why,footer,.size-list li,.i-others li,.stop-h .sub,.coupon-row .r-name small,.r-tip,.photo-add,.hide-menu{font-size:13px}
 .chip,.dchip,.src,.band,.t-network,.i-best .lbl,.route-total .lbl,.i-save{font-size:12px;font-weight:600}
 .banner,.search-msg,.empty,.confirm-box,.toast{font-size:15px}
@@ -298,7 +292,7 @@ h3{font-size:14px;font-weight:500}
 /* ícone num quadradinho no tom da cor do app, em cada título */
 .sec-head h2,.set-head h2{display:flex;align-items:center;gap:10px;min-width:0}
 .h-ic{display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:11px;background:var(--accent-soft);color:var(--accent-text)}
-.h-ic svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.h-ic svg{width:21px;height:21px}
 /* Usar IA desligado: some tudo o que usa IA */
 .no-ai .only-ai{display:none!important}
 html:not(.no-ai) .only-no-ai{display:none!important}
@@ -316,7 +310,7 @@ html:not(.no-ai) .only-no-ai{display:none!important}
 .more-tab-row{position:sticky;top:0;z-index:12;display:flex;gap:2px;padding:4px;min-height:50px;align-items:center;border-radius:14px;background:color-mix(in srgb,var(--surface) 95%,var(--ink));border:1px solid color-mix(in srgb,var(--surface) 91%,var(--ink));box-shadow:0 0 0 8px var(--bg);overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .more-tab-row button{flex:1 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:6px;height:40px;padding:0 10px;border:0;border-radius:10px;background:none;color:var(--muted);font-size:15px;font-weight:500;white-space:nowrap}
 .more-tab-row button[aria-selected="true"]{background:var(--surface);color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.18)}
-.more-tab-row svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.more-tab-row svg{width:17px;height:17px}
 :root[data-theme="dark"] .more-tab-row button[aria-selected="true"]{background:color-mix(in srgb,var(--surface) 84%,var(--ink))}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .more-tab-row button[aria-selected="true"]{background:color-mix(in srgb,var(--surface) 84%,var(--ink))}}
 /* Até 600 px, só o nome */

@@ -1,35 +1,36 @@
 /* A janela de uma reposição. */
+import { $ } from "../core/boot.js";
+import { choicesHtml } from "../components/choices.js";
+import { itemFromList } from "../helpers/find-item.js";
 import { pace } from "../helpers/price-math.js";
-import { itemFromList } from "./chat.js";
 import { measuredDays, houseRhythm, itemOfRestock } from "./restock-rhythm.js";
 import { leaveSel } from "../components/selection.js";
 import { toast } from "../api/server.js";
 import { RESTOCK_UNIT } from "../components/custom-field.js";
-import { IC_PICK } from "../components/icons.js";
+import { IC_PICK, drawIcon } from "../components/icons.js";
 import { SUG_SOURCES, sugClosing } from "../components/suggestions.js";
 import { bIc } from "../components/title-icons.js";
 import { DLG, openDialog, closeDialog, photoJn } from "../components/window.js";
-import { $ } from "../core/boot.js";
 import { onWrite } from "../core/new-from-correria.js";
 import { save } from "../core/save.js";
 import { cap, state, ui } from "../core/state.js";
 import { saveUI } from "../core/theme.js";
 import { cuts, todayISO, norm, brDate, yearDate } from "../helpers/format.js";
 import * as icons from "../shared/icon-set.js";
-import { draw, desenhoSvg, html, chunks } from "../shared/lit.js";
+import { draw, html, chunks } from "../shared/lit.js";
 import { refuse } from "../shared/refuse-field.js";
 import { freeOf, htmlFree } from "./benefits.js";
-import { choicesHtml } from "./compare.js";
 import { historyOrder } from "./history.js";
-import { closedTop, setSELLUNDO, toastUndo, renderList } from "./list.js";
-import { RESTOCK_EDIT, RESTOCK_SOURCE, renderRestock, restockOf, restockOfDays, restockSources, restockWhenTxt, setREPEDIT, setREPSOURCE, setREPQ, restartRestock, restockUpcoming } from "./restock.js";
+import { closedTop, toastUndo, renderList, keepForUndo } from "./list.js";
+import { RESTOCK_EDIT, renderRestock, restockOf, restockOfDays, restockSources, restockWhenTxt, setREPEDIT, setREPQ, restartRestock, restockUpcoming } from "./restock.js";
 import { NAME } from "../shared/text-sizes.js";
+var RESTOCK_SOURCE = '';
 
 /* name: o item da lista de onde a janela abriu, quando ele ainda não volta sozinho */
 var FROM_ITEM = '';
 export function restockEdit(r, name){
   FROM_ITEM = name || '';
-  setREPEDIT(r ? r.id : null); setREPSOURCE(r && r.origem ? r.origem : '');
+  setREPEDIT(r ? r.id : null); RESTOCK_SOURCE = r && r.origem ? r.origem : '';
   RESTOCK_SEVERAL = []; renderSeveral();
   $('restock-name').value = r ? r.nome : FROM_ITEM; $('restock-every').value = r ? r.cada : usualDays(FROM_ITEM);
   $('restock-name-g').hidden = !!FROM_ITEM; putRestockUnit(r ? r.unidade : 'dia');
@@ -138,7 +139,7 @@ $('restock-grouping').addEventListener('click', function(e){
 // o Apagar da janela e o de cada linha: sai na hora, com o Desfazer
 export function restockDelete(x){
   if (!x) return;
-  setSELLUNDO(JSON.stringify({lista:state.lista, historico:state.historico, listas:state.listas, reposicao:state.reposicao}));
+  keepForUndo();
   state.reposicao = state.reposicao.filter(function(r){ return r !== x; });
   save(false); renderRestock();
   toastUndo('"' + x.nome + '" saiu da reposição');
@@ -162,7 +163,7 @@ function renderSeveral(){
   box.dataset.sujo = RESTOCK_SEVERAL.map(function(x){ return x.nome; }).join('|');
   draw(chunks(RESTOCK_SEVERAL.map(function(x, i){
     return html`<div class="field restock-varies"><span class="restock-several-n">${x.nome}</span><button type="button" class="hist-more hist-remove" data-rep-tira="${i}"
-      aria-label="Tirar ${x.nome}" title="Tirar"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.X)}</svg></button></div>`;
+      aria-label="Tirar ${x.nome}" title="Tirar">${drawIcon(icons.X)}</button></div>`;
   })), box);
   $('restock-name').placeholder = RESTOCK_SEVERAL.length ? 'Mais um item (opcional)' : 'Ex.: Filtro de água, Ração 15 kg';
 }
@@ -181,8 +182,8 @@ $('restock-source').addEventListener('change', function(){
     else if (RESTOCK_SEVERAL.some(function(x){ return norm(x.nome) === norm(nomeV); })) toast('"' + nomeV + '" já está aqui');
     else { RESTOCK_SEVERAL.push({nome: cuts(nomeV, NAME), origem: sourceV}); renderSeveral(); }
     if (before || isListed){ this.value = ''; return; }  // o A cada vem do primeiro escolhido; os outros vão com ele
-    setREPSOURCE(sourceV);
-  } else { $('restock-name').value = v.slice(i + 1); setREPSOURCE(v.slice(0, i)); }
+    RESTOCK_SOURCE = sourceV;
+  } else { $('restock-name').value = v.slice(i + 1); RESTOCK_SOURCE = v.slice(0, i); }
   if (RESTOCK_SOURCE === 'cronologia' && !RESTOCK_EDIT){ $('restock-every').value = 30; putRestockUnit('dia'); }
   // Um consumível do InventarIA com a duração estimada: o A cada já vem com ela (7 dias = 1 semana, 30 = 1 mês)
   var nameF = v.slice(i + 1), src = RESTOCK_SOURCE === 'inventario' && !RESTOCK_EDIT ? restockSources().inventario.itens.filter(function(x){ return x.nome === nameF; })[0] : null;
@@ -195,7 +196,7 @@ $('restock-source').addEventListener('change', function(){
 });
 $('restock-name').addEventListener('input', function(){  // o nome mudado à mão deixa de ser o do outro app
   var k = norm(this.value), f = restockSources();
-  if (RESTOCK_SOURCE && !f[RESTOCK_SOURCE].itens.some(function(i){ return norm(i.nome) === k; })) setREPSOURCE('');
+  if (RESTOCK_SOURCE && !f[RESTOCK_SOURCE].itens.some(function(i){ return norm(i.nome) === k; })) RESTOCK_SOURCE = '';
 });
 // Grava e deixa a janela aberta, limpa, com o A cada de antes; na janela do CorrerIA, avisa o adicionado
 export var RESTOCK_OTHER = false, ADD_OTHER = false, OTHER_NOTICE = false;
@@ -264,7 +265,7 @@ export function openDaysOf(rows){
     e.preventDefault();
     var n = Math.round(Number($('days-in').value));
     if (!(n >= 1 && n <= 365)){ toast('A cada quanto? De 1 a 365.'); refuse($('days-in')); return; }
-    setSELLUNDO(JSON.stringify({lista:state.lista, historico:state.historico, listas:state.listas, reposicao:state.reposicao}));
+    keepForUndo();
     rows.forEach(function(r){ r.cada = n; r.unidade = unit; r.ritmo = false; delete r.medido; });
     closeDialog(); leaveSel(); save(false); renderRestock();
     toastUndo((rows.length > 1 ? rows.length + ' itens voltam' : '"' + rows[0].nome + '" volta') + ' a cada ' + n + ' ' + RESTOCK_UNIT[unit][n > 1 ? 1 : 0]);
@@ -300,7 +301,7 @@ function restockOther(unit){  // a janela limpa para o próximo, com o A cada de
   OTHER_NOTICE = true;
   onWrite(function(){
     var each = $('restock-every').value;
-    restockEdit(null); setREPSOURCE('');
+    restockEdit(null); RESTOCK_SOURCE = '';
     $('restock-every').value = each; putRestockUnit(unit); renderEvery();
     if (DLG) DLG.foto = photoJn();
   });

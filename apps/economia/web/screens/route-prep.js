@@ -1,21 +1,21 @@
 /* A Preparação do Roteiro: quantas paradas, de quais listas, onde já se vai passar, como se vai e quanto se tem hoje. */
+import { asList, currentList, listName, listsOn } from "../helpers/lists.js";
+import { activeCategory, isTracking } from "../helpers/stores.js";
 import { fitMoney } from "./route-money.js";
 import { icPick, IC_PICK } from "../components/icons.js";
-import { $, arr, brl } from "../core/boot.js";
+import { arr, brl, $ } from "../core/boot.js";
 import { save } from "../core/save.js";
 import { G, STORE, state, ui, user } from "../core/state.js";
 import { saveUI } from "../core/theme.js";
-import { norm, todayISO, km } from "../helpers/format.js";
-import { activeCategory } from "../helpers/offers.js";
+import { norm, todayISO, km, joinWithAnd } from "../helpers/format.js";
 import { pricesOf } from "../helpers/price-math.js";
 import { WAYS, wayOf } from "../helpers/travel.js";
 import * as icons from "../shared/icon-set.js";
 import { chunks, desenhoSvg, draw, html } from "../shared/lit.js";
 import { readBrl } from "./list.js";
-import { asList, currentList, icList, joinWithAnd, listName, listsOn } from "./lists.js";
+import { icList } from "./lists.js";
 import { renderHero } from "./home.js";
 import { renderItinerary, setRouteView, storeDist, leftToBuy } from "./route.js";
-import { isTracking } from "../core/save.js";
 
 var WAY_ICONS = {pe:icons.FOOTPRINTS, bici:icons.BIKE, onibus:icons.BUS, carro:icons.CAR};
 /* A ida de hoje, só neste aparelho e só até a meia-noite: {dia, passo: as lojas em que a pessoa já vai passar, tenho: quanto ela tem, fora: o que ficou

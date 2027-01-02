@@ -7,17 +7,17 @@ import { within, wayOf } from "../helpers/travel.js";
 import { wayNow, routeLists, inLists, isLeftForLater, timesInLists, takesCommon, trip, purchaseList, renderRouteCtrl } from "./route-prep.js";
 import { amountBefore, priceTimes } from "../helpers/how-much.js";
 import { forNow } from "../helpers/item-wait.js";
+import { CART_STORES, SAVED_YES, SIMILAR_ONES } from "../core/server-data.js";
+import { asList, currentList } from "../helpers/lists.js";
 import { togglesChoice } from "./list-events.js";
 import { packOffer, packTaken } from "../components/pack-offer.js";
-import { SAVED_YES } from "./benefits.js";
-import { SIMILAR } from "../shared/icon-set.js";
 import { takeOf, plansOf, recommended } from "../helpers/shopping-account.js";
 import { isRunningOut } from "../helpers/running-out.js";
-import { errorMsg, toast } from "../api/server.js";
-import { IC_PICK, icPick } from "../components/icons.js";
+import { errorMsg, toast, sendJson, getJson } from "../api/server.js";
+import { IC_PICK, icPick, drawIcon } from "../components/icons.js";
 import { T_IC, groupIcons } from "../components/title-icons.js";
 import { DLG, openDialog } from "../components/window.js";
-import { $, arr, brl } from "../core/boot.js";
+import { arr, brl, $ } from "../core/boot.js";
 import { G, STORE, MODE, state, example, ui, D, FAIR } from "../core/state.js";
 import { saveUI } from "../core/theme.js";
 import { brDate, todayISO, km, norm } from "../helpers/format.js";
@@ -25,7 +25,7 @@ import { catOf, orderLines, pricesOf, pace, departmentOf, sumOf, oneDraw, costOf
 import * as icons from "../shared/icon-set.js";
 import { draw, desenhoSvg, html, doMerge, live } from "../shared/lit.js";
 import { bestSize } from "./compare.js";
-import { asList, currentList, toBuy } from "./lists.js";
+import { toBuy } from "./lists.js";
 import { renderDeals } from "./offers.js";
 import { openLater } from "./restock.js";
 import { limitOf, asksLimit } from "./settings-extras.js";
@@ -39,7 +39,7 @@ export function setRouteView(v) { return (routeView = v); }  // plano que a pess
 export var ROUTE_LIST = {}, ROUTES_ENABLED = false, ROUTES_ERROR = '', ROUTE_ROT = {};
 export function loadsRoutes(){
   if (MODE !== 'addon' || example) return;
-  fetch('api/rotas').then(function(r){ return r.ok ? r.json() : null; }).then(function(j){
+  getJson('api/rotas', '').then(function(j){
     if (!j) return;
     ROUTE_LIST = j.lojas || {}; ROUTES_ENABLED = !!j.ligado; ROUTES_ERROR = j.erro || ''; ROUTE_ROT = {};
     var st = $('g-routes-st'); st.textContent = ROUTES_ERROR; st.hidden = !ROUTES_ERROR || !!j.tomtom;
@@ -55,8 +55,7 @@ function googleOrder(ids){
   var k = ids.toSorted().join('|'), r = ROUTE_ROT[k];
   if (r === undefined){
     ROUTE_ROT[k] = 'pede';
-    fetch('api/rotas/roteiro', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ids:ids})})
-      .then(function(x){ return x.ok ? x.json() : {}; })
+    sendJson('api/rotas/roteiro', {ids:ids}, '')
       .then(function(j){ ROUTE_ROT[k] = j && arr(j.ordem).length ? j : null; if (j && j.erro){ ROUTES_ERROR = j.erro; } renderItinerary(); })
       .catch(function(){ ROUTE_ROT[k] = null; });
     return null;
@@ -106,7 +105,7 @@ export function economiaPlan(pl){
 var ROUTES_KEPT = {}, KEPT_OF = [];
 export function computeRoute(main, everything, without){
   if (state.roteiro.escopo === 'acabando') return countsRoute(main, everything, without);  // quem está acabando muda também com o InventarIA
-  var of = [D, D && D.lista, state, state.lista, SIMILAR, SAVED_YES, ROUTE_LIST, todayISO(), currentList(), JSON.stringify(state), JSON.stringify(ui.ida)], k = JSON.stringify([!!main, !!everything, arr(without)]);
+  var of = [D, D && D.lista, state, state.lista, SIMILAR_ONES, SAVED_YES, ROUTE_LIST, todayISO(), currentList(), JSON.stringify(state), JSON.stringify(ui.ida)], k = JSON.stringify([!!main, !!everything, arr(without)]);
   if (of.some(function(v, i){ return v !== KEPT_OF[i]; })){ KEPT_OF = of; ROUTES_KEPT = {}; }
   return ROUTES_KEPT[k] = ROUTES_KEPT[k] || countsRoute(main, everything, without);
 }
@@ -138,10 +137,8 @@ export function stopsTxt(n){ return n + (n > 1 ? ' paradas' : ' parada'); }
 // itens da parada no carrinho do site (sem comprar) e mostra o preço de agora, o que está fora do estoque, o frete de entregar e de retirar, o frete
 // grátis e as promoções
 var CART = {}, simulating = {};  // id da parada -> [{produto, quantidade}]; e as que esperam a resposta do site
-var IC_CART = html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.SHOPPING_CART)}</svg>`;
-var IC_MAP = html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.MAP)}</svg>`;
-export var CART_STORES = [];
-export function setCARTSTORES(v) { return (CART_STORES = v); }  // os nomes que o servidor manda (as lojas com o carrinho no site)
+var IC_CART = drawIcon(icons.SHOPPING_CART);
+var IC_MAP = drawIcon(icons.MAP);
 function storeCart(id){
   if (MODE !== 'addon' || !state.cep || !G[id]) return false;
   var n = norm(G[id].nome || '');
@@ -153,7 +150,7 @@ export function cartButton(id, its){
   return html`<button type="button" class="ghost big" data-carrinho="${id}" ?disabled=${!!simulating[id]}>${IC_CART}<span>${simulating[id] ? 'Simulando…' : 'Simular carrinho'}</span></button>`;
 }
 export function purchaseButton(id){
-  return html`<button type="button" class="ghost big" data-comprar="${id}"><svg viewBox="0 0 24 24" aria-hidden="true">${IC_BASKET}</svg><span>${
+  return html`<button type="button" class="ghost big" data-comprar="${id}">${drawIcon(IC_BASKET)}<span>${
     startedPurchases()[id + '|' + purchaseList()] ? 'Continuar a compra' : 'Comprar agora'}</span></button>`;
 }
 // a dica do tamanho ou do similar, no Comprar agora
@@ -191,8 +188,7 @@ function simulatesCart(id){
   delete CART_READY[id];
   if (ready && ready.de === asked){ showCart(ready.j); return; }
   simulating[id] = true; renderItinerary();
-  fetch('api/carrinho', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({loja: G[id].nome, itens: CART[id]})})
-    .then(function(r){ return r.json().then(function(j){ if (!r.ok) throw new Error(j.erro || 'O site da loja não respondeu. Tente de novo.'); return j; }); })
+  sendJson('api/carrinho', {loja: G[id].nome, itens: CART[id]}, 'O site da loja não respondeu. Tente de novo.')
     .then(function(j){
       if (!DLG){ showCart(j); return; }
       CART_READY[id] = {de:asked, j:j};  // por cima de outra janela, o que se escreve nela sumiria
@@ -244,11 +240,9 @@ function drawItinerary(){
   function noPriceBlock(title, items){
     if (!items.length) return '';
     var qtyCount = items.length + (items.length === 1 ? ' item' : ' itens');
-    return html`<details class="route-notice" ?open=${live(false)}><summary><svg
-      class="ra-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.CIRCLE_ALERT)}</svg><span
+    return html`<details class="route-notice" ?open=${live(false)}><summary>${drawIcon(icons.CIRCLE_ALERT, 'ra-ic')}<span
       class="ra-t">${title}</span><span
-      class="ra-n num">${qtyCount}</span><svg
-      class="ra-ch" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.CHEVRON_DOWN)}</svg></summary
+      class="ra-n num">${qtyCount}</span>${drawIcon(icons.CHEVRON_DOWN, 'ra-ch')}</summary
       ><ul class="route-notice-list">${
       items.map(function(x){ return html`<li>${amountBefore(x.it, x.n)}${x.it.produto}</li>`; })}</ul
       ></details>`;
@@ -260,7 +254,7 @@ function drawItinerary(){
     var keyP = r.pl.ids.toSorted().join('|') + '#' + r.pl.online.length;
     if (seenItems[keyP]) return; seenItems[keyP] = 1;
     var m = r.pl.ids.length, missing = c.comPreco.length - r.pl.cobre;
-    ops.push(html`<li><button type="button" class="route-op" data-rotk="${r.k}" aria-pressed="${r === view}"><span><svg class="b-ic" viewBox="0 0 24 24" aria-hidden="true">${m ? T_IC.pin : IC_PICK.online}</svg>${m ? stopsTxt(m) : 'Só online'}${r === c.rec ? ' · recomendado' : ''}</span><span class="num">${brl.format(r.pl.total)}${missing ? ' · sem ' + missing + (missing > 1 ? ' itens' : ' item') : economiaPlan(r.pl) > 0 ? ' · economia de ' + brl.format(economiaPlan(r.pl)) : ''}</span></button></li>`);
+    ops.push(html`<li><button type="button" class="route-op" data-rotk="${r.k}" aria-pressed="${r === view}"><span>${drawIcon(m ? T_IC.pin : IC_PICK.online, 'b-ic')}${m ? stopsTxt(m) : 'Só online'}${r === c.rec ? ' · recomendado' : ''}</span><span class="num">${brl.format(r.pl.total)}${missing ? ' · sem ' + missing + (missing > 1 ? ' itens' : ' item') : economiaPlan(r.pl) > 0 ? ' · economia de ' + brl.format(economiaPlan(r.pl)) : ''}</span></button></li>`);
   });
   h = doMerge(h, (ops.length > 1) ? html`<div class="group route-compare"><h3>Compare</h3><ul class="route-ops">${ops}</ul></div>` : '');
   h = doMerge(h, (c.ideal.n > n && c.ideal.total < pl.total - 0.004) ? html`<p class="hint">Sem limite de paradas: ${c.ideal.n} lojas, ${brl.format(c.ideal.total)}.</p>` : '');
@@ -272,8 +266,7 @@ $('route-result').addEventListener('click', function(e){ var esc = e.target.clos
    loja e lista, até 12 horas depois do último toque: a tela pode fechar e a conexão cair. O Terminar é o Comprei hoje dos marcados, com o Desfazer
    (que devolve a compra como estava) e o Quanto pagou?. */
 export var IC_BASKET = desenhoSvg(icons.SHOPPING_BASKET);
-export var ITINERARY = null, PURCHASE = null, PURCHASE_MS = 12 * 3600000, purchaseT = null;
-export function setPurchaseT(v) { return (purchaseT = v); }
+export var ITINERARY = null, PURCHASE = null, PURCHASE_MS = 12 * 3600000;
 export function setPURCHASE(v) { return (PURCHASE = v); }  // ROT: o que o Roteiro mostra, {pl, sem: os itens sem preço}
 // {'<loja>|<lista>': {loja, nome, lista, em, itens:[{k, n (o nome), q, v (o preço de cada um; 0: sem), d (a dica)}], ok:[k, na ordem dos toques]}}
 export function startedPurchases(){
@@ -304,7 +297,7 @@ function limitHtml(l){
   if (!l) return '';
   var until = ' até ' + brDate(l.ate) + '. ', ofIt = (l.so ? 'Esta lista dá ' : 'No mercado, esta lista dá ') + brl.format(l.soma), without = l.sem ? (l.sem === 1 ? ' 1 item sem preço fica' : ' ' + l.sem + ' itens sem preço ficam') + ' fora da conta.' : '';
   if (l.passa < 0.005) return html`<p class="hint route-fits" id="route-limit">${l.nome + ': sobram ' + brl.format(l.sobra) + ' do limite' + until + ofIt + ' e cabe.' + without}</p>`;
-  return html`<div class="route-notice" id="route-limit"><div class="route-notice ra-line"><svg class="ra-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.CIRCLE_ALERT)}</svg><span class="ra-t">${
+  return html`<div class="route-notice" id="route-limit"><div class="route-notice ra-line">${drawIcon(icons.CIRCLE_ALERT, 'ra-ic')}<span class="ra-t">${
     l.sobra > 0 ? 'Passa ' + brl.format(l.passa) + ' do limite do mês' : 'O limite do mês já ' + (l.sobra < 0 ? 'passou' : 'acabou')}</span></div><div class="route-notice-actions"><p class="route-lim-t">${
     l.nome + ': ' + (l.sobra > 0 ? 'sobram ' + brl.format(l.sobra) : l.sobra < 0 ? brl.format(-l.sobra) + ' acima' : 'nada sobra') + until + ofIt + '.' + without}</p><div
     class="row-form"><button type="button" class="ghost big" id="route-later">${icPick(IC_PICK.relogio)}<span>Deixar para depois</span></button></div></div></div>`;

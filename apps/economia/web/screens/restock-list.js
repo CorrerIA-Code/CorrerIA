@@ -1,18 +1,17 @@
 /* A tela Reposição: tudo o que volta, do que acaba antes para o que acaba depois. O que está na hora vem primeiro, com Pôr na lista e Já tenho. */
 import { appliesFolds } from "../components/folds.js";
-import { IC_PICK, cloneIcon } from "../components/icons.js";
+import { IC_PICK, cloneIcon, ARROW, IC_HOME } from "../components/icons.js";
 import { renderSel } from "../components/selection.js";
 import { bIc } from "../components/title-icons.js";
 import { openPhotoLb } from "../components/window.js";
-import { $, paintLater } from "../core/boot.js";
+import { paintLater, $ } from "../core/boot.js";
 import { save } from "../core/save.js";
 import { DEPARTMENTS, state, ui } from "../core/state.js";
-import { brDate, todayISO } from "../helpers/format.js";
+import { brDate, todayISO, foldTxt, hasAll } from "../helpers/format.js";
 import { departmentOf } from "../helpers/price-math.js";
 import { isEnding, restockEnd } from "../helpers/running-out.js";
 import * as icons from "../shared/icon-set.js";
 import { chunks, desenhoSvg, draw, html, keyedRow, keyedRows } from "../shared/lit.js";
-import { foldTxt, hasAll } from "./ai-memory.js";
 import { freeChip, freeOf } from "./benefits.js";
 import { CHECK, SELL, closedTop, icAg } from "./list.js";
 import { openRepeat } from "./restock-form.js";
@@ -46,8 +45,6 @@ function photo(r, photos, opens){
     : html`<img class="restock-photo" src="${src}" alt="" width="56" height="56" loading="lazy" decoding="async" data-foto="${ft}">`;
 }
 function restockName(r){ return html`<b>${r.nome}${r.origem ? html`<span class="restock-from">${RESTOCK_APP[r.origem]}</span>` : ''}${freeChip(freeOf(r.nome))}</b>`; }
-var IC_HOME = html`<svg class="b-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.HOUSE)}</svg>`;
-var ARROW = html`<svg class="restock-go" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.CHEVRON_RIGHT)}</svg>`;
 function restockSelRow(r, photos){
   var on = !!SELL.sel[r.id];
   return keyedRow(r.id, html`<li class="hist-row restock-sel${on ? ' on' : ''}"><button type="button" class="restock-selb" data-selrep="${r.id}" aria-pressed="${on}"><span

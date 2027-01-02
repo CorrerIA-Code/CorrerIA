@@ -32,7 +32,7 @@ class Scale(unittest.TestCase):
     def test_numero_de_destaque_com_tabular_nums(self):
         # O número do alto dos Gráficos e do Relatório é o do quadro das Ofertas (o .fact .v)
         self.assertIn('class="fact g-num', T)
-        for sel in (".receipt-v", ".notice-average b", ".restock-days-val b", ".i-best .via", ".route-total .via", ".fact .v", ".receipt-items .v"):
+        for sel in (".receipt-v", ".notice-average b", ".restock-days-val b", ".i-best .via", ".route-total .via", ".fact .v"):
             self.assertEqual((_rule(sel) or {}).get("font-variant-numeric"), "tabular-nums", sel)
 
     def test_papeis(self):

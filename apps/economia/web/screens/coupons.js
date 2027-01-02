@@ -1,22 +1,25 @@
 /* Os cupons. */
-import { errorMsg, read, noHA } from "../api/server.js";
+import { awaitReading } from "../api/ai-reading.js";
+import { errorMsg, sendJson } from "../api/server.js";
 import { openCam, camCan } from "../components/barcode.js";
-import { onOpen, bIc } from "../components/title-icons.js";
-import { $, arr } from "../core/boot.js";
+import { drawIcon } from "../components/icons.js";
+import { onOpen, bIc, NOTHING_FOUND } from "../components/title-icons.js";
+import { arr, $ } from "../core/boot.js";
 import { everything } from "../core/navigation.js";
-import { isTracking, save } from "../core/save.js";
-import { CAT, G, MODE, state, sourceLink, nameOfStoreId } from "../core/state.js";
-import { cuts, brDate, daysUntil, todayISO, norm, total, validity } from "../helpers/format.js";
+import { save } from "../core/save.js";
+import { CAT, G, MODE, state, sourceLink, nameOfStoreId, iaOn } from "../core/state.js";
+import { cuts, brDate, daysUntil, todayISO, norm, total, validity, joinWithAnd } from "../helpers/format.js";
+import { isTracking } from "../helpers/stores.js";
 import * as icons from "../shared/icon-set.js";
-import { draw, desenhoSvg, asText, html, live, nothing, chunks, travar, valorVivo } from "../shared/lit.js";
+import { draw, asText, html, live, nothing, chunks, travar, valorVivo } from "../shared/lit.js";
 import { renderHero } from "./home.js";
 import { ICO_MORE, noteLeftOut, shrinksAll } from "./list-photo.js";
-import { setSELLUNDO, toastUndo } from "./list.js";
-import { IC_L, joinWithAnd } from "./lists.js";
-import { NOTHING_FOUND, OF_SEARCH, OVERDUE_OPEN, findCoupon, renderScreenOffers, setOVERDUEOPEN } from "./offers.js";
-import { iaOn } from "./settings-options.js";
+import { toastUndo, keepForUndo, undoCopy } from "./list.js";
+import { IC_L } from "./lists.js";
+import { OF_SEARCH, findCoupon, renderScreenOffers } from "./offers.js";
 import { NAME } from "../shared/text-sizes.js";
 import { hasCoupon, openNewCoupon, usedButton } from "./new-coupon.js";
+var OVERDUE_OPEN = false;
 
 export function myCoupons(cat){
   return state.cupons_meus.filter(function(k){ return G[k.rede] && !k.usado && (!cat || G[k.rede].cat === cat) && (!k.valido_ate || daysUntil(k.valido_ate) >= 0); })
@@ -34,7 +37,7 @@ export function renderCoupons(){
   var ticket = function(c, i){
     var v = validity(c);
     var stub = c.codigo
-      ? html`<code class="code" id="code-${i}">${c.codigo}</code><button type="button" class="copy" data-code="${c.codigo}" data-target="code-${i}"><svg class="b-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.COPY)}</svg>Copiar</button>`
+      ? html`<code class="code" id="code-${i}">${c.codigo}</code><button type="button" class="copy" data-code="${c.codigo}" data-target="code-${i}">${drawIcon(icons.COPY, 'b-ic')}Copiar</button>`
       : html`<span class="lock">${c.meu && !c.escrito ? 'Já está no app da loja' : 'Sem código próprio'}</span>`;
     return html`<article class="ticket ${c.status}"><div
       class="t-main"><p class="t-network">${G[c.rede].nome}${c.meu ? html` <span class="chip seal">Seu cupom</span>` : ''}</p><p class="t-ben num">${c.beneficio}</p><p class="t-cond num">${c.condicao}${sourceLink(c.fonte) ? html` · ${sourceLink(c.fonte)}` : ''}</p></div><div
@@ -44,7 +47,7 @@ export function renderCoupons(){
     dueD.map(function(c, i){ return ticket(c, itemList.length + i); })}</div></details>` : '', $('tickets-inactive'));
   draw(itemList.length || appCard ? chunks([itemList.map(ticket), appCard]) : OF_SEARCH ? html`<p class="search-nothing">${NOTHING_FOUND}</p>` : html`<p class="empty">${dueD.length ? 'Nenhum cupom válido agora.' : 'Nenhum cupom das lojas que você acompanha.'}</p>`, $('tickets'));
 }
-onOpen($('tickets-inactive'), function(d, didOpen){ if (d.dataset.inat === 'cupons') setOVERDUEOPEN(didOpen); });
+onOpen($('tickets-inactive'), function(d, didOpen){ if (d.dataset.inat === 'cupons') OVERDUE_OPEN = didOpen; });
 document.addEventListener('click', function(e){
   var b = e.target.closest('.copy'); if (!b) return;
   var codeElement = $(b.dataset.target), ic = b.querySelector('svg'), says = function(t){ b.textContent = t; if (ic) b.prepend(ic); };  // O ícone fica (sumia depois do primeiro toque)
@@ -63,16 +66,6 @@ export function renderAccounts(){ renderCouponList(); }
 export var couponPhotos = [], coupT = null;
 var COUP_READ = [], COUP_REST = false;  // os cupons já lidos, e se a leitura parou no meio: os prints que faltaram ficam para o próximo toque
 var COUP_TURN = 0;  // a leitura de agora: o Fechar larga a de antes
-function awaitReading(id, n, isReady, failure, turn, done){
-  coupT = setTimeout(function(){
-    fetch('api/ler-lista?id=' + encodeURIComponent(id), {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(j){
-      if (turn !== COUP_TURN) return;
-      var now = Number(arr(j.partes)[0]) || 0;  // muitos prints vão em partes: a cada parte lida, a espera recomeça
-      if (j.status === 'lendo' && (n < 120 || now > (done || 0))) return awaitReading(id, now > (done || 0) ? 0 : n + 1, isReady, failure, turn, now);
-      if (j.status === 'pronto') isReady(j); else failure(j.erro || 'A leitura demorou demais. Tente de novo.');
-    }).catch(function(){ if (turn !== COUP_TURN) return; if (n < 120) awaitReading(id, n + 1, isReady, failure, turn, done); else failure(noHA()); });
-  }, 1500);
-}
 function couponCloses(){
   clearTimeout(coupT); COUP_TURN++; couponPhotos = []; COUP_READ = []; COUP_REST = false;
   $('coupon-box').hidden = true; draw(nothing, $('coupon-prev')); draw(nothing, $('coupon-items')); $('coupon-add-row').hidden = true; $('coupon-msg').textContent = ''; $('coupon-read').disabled = false;
@@ -143,9 +136,9 @@ $('coupon-read').addEventListener('click', function(){
     return;
   }
   var turn = ++COUP_TURN;
-  fetch('api/ler-lista', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({imagens:couponPhotos, tipo:'cupons'})})
-    .then(function(r){ return read(r, 'Não consegui enviar. Os prints podem estar grandes demais.'); })
-    .then(function(j){ if (turn === COUP_TURN) awaitReading(j.id, 0, function(res){ b.disabled = false; readCoupons(res); }, function(err){ b.disabled = false; msg.className = 'hint err'; msg.textContent = err; }, turn); })
+  sendJson('api/ler-lista', {imagens:couponPhotos, tipo:'cupons'}, 'Não consegui enviar. Os prints podem estar grandes demais.')
+    .then(function(j){ if (turn === COUP_TURN) awaitReading(j.id, {isCurrent:function(){ return turn === COUP_TURN; }, ready:function(res){ b.disabled = false; readCoupons(res); },
+      failure:function(err){ b.disabled = false; msg.className = 'hint err'; msg.textContent = err; }}); })
     .catch(function(e){ if (turn !== COUP_TURN) return; b.disabled = false; msg.className = 'hint err'; msg.textContent = errorMsg(e); });
 });
 $('coupon-add').addEventListener('click', function(){
@@ -180,9 +173,9 @@ function renderCouponList(){
 onOpen($('coupon-due'), function(d, didOpen){ if (d.dataset.inat === 'cupons') EXPIRING_COUPONS_OPEN = didOpen; });
 $('coupon-mine').addEventListener('click', function(e){
   var used = e.target.closest('[data-coupon-used]'), gone = used && state.cupons_meus[Number(used.dataset.couponUsed)];
-  if (gone){ setSELLUNDO(JSON.stringify({cupons_meus:state.cupons_meus})); gone.usado = todayISO(); save(false); toastUndo('Cupom usado: fora da conta'); everything(); return; }
+  if (gone){ keepForUndo(undoCopy(['cupons_meus'])); gone.usado = todayISO(); save(false); toastUndo('Cupom usado: fora da conta'); everything(); return; }
   var b = e.target.closest('[data-cup]'); if (!b) return;
-  setSELLUNDO(JSON.stringify({cupons_meus:state.cupons_meus}));
+  keepForUndo(undoCopy(['cupons_meus']));
   state.cupons_meus.splice(Number(b.dataset.cup), 1);
   save(false); toastUndo('Cupom apagado'); renderCouponList(); renderScreenOffers(); renderHero();
 });

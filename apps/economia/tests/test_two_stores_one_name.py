@@ -44,10 +44,10 @@ class OnTheScreen(unittest.TestCase):
 
     def test_a_new_password_does_not_mark_the_store_again(self):
         run = """((had) => { const taps = {}, real = $; $ = (id) => ({value: '123', addEventListener: (_, f) => { taps[id] = f; }, closest: () => null});
-          inHA = () => true; keyIn = () => 'senha'; forgetTyped = kept = putInteg = () => {}; saveInteg = (st, name, body, done) => done({tem_senha: true});
+          inHA = () => true; keyIn = () => 'senha'; forgetTyped = kept = putInteg = testaInteg = () => {}; saveInteg = (st, name, body, done) => done({tem_senha: true});
           INTEG = had; state.online.marketplaces = ['amazon'];
           const marked = []; markInStores = (ids) => marked.push(...ids);
-          enableStore('zz', () => {}, 'shopee', 'app_id', '', '', () => {}); taps['zz-save'](); $ = real; return marked; })(%s)"""
+          enableStore('shopee'); taps['sh-save'](); $ = real; return marked; })(%s)"""
         before = ("{shopee: {app_id: '1', tem_senha: true}}", "{shopee: {app_id: '', tem_senha: false}}", "{}")
         self.assertEqual(on_screen(*({"cfg": {}, "run": run % had} for had in before)), [[], ["shopee"], ["shopee"]])
 

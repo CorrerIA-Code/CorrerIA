@@ -69,10 +69,10 @@ async def main():
             check(r[8].startswith("Achei 1 item.") and r[9] is True, f"só um, já na lista ({r[8:]})")
             # Sem conexão até o fim da espera (120 tentativas): a frase diz, em vez de «A IA está lendo…» para sempre
             r = await pg.evaluate("""async () => { const T = ECO_T, r = [], over = async (id, wait) => { const m = document.getElementById(id); m.textContent = 'A IA está lendo…'; wait(); await dorme(1700); return m.textContent; };
-              L = {'GET api/ler-lista': 'cai'}; T.opensPhoto('fotos');
-              r.push(await over('photo-msg', () => T.waitReading('l1', 120, T.readingTurn(), 0)));
-              r.push(await over('flyer-msg', () => T.waitEnc('e1', 120, 0, [], 0)));
-              L = {}; T.opensPhoto(false); return r; }""")
+              L = {'GET api/ler-lista': 'cai'}; T.opensPhoto('fotos'); T.READ_TRIES = 0;
+              r.push(await over('photo-msg', () => T.waitReading('l1', T.readingTurn())));
+              r.push(await over('flyer-msg', () => T.waitEnc('e1', [], 0)));
+              T.READ_TRIES = 120; L = {}; T.opensPhoto(false); return r; }""")
             check(all(x.startswith("Sem conexão") for x in r), f"a conexão que não volta ({r})")
             ex = await pg.evaluate("""() => [ECO_T.sampleReading('').length, ECO_T.sampleReading('Oi\\nLista:\\n- 2 pacotes de café, e leite; traz pão e 3x sabão\\nobrigado\\nx').map((i) => i.produto + '|' + i.quantidade)]""")
             check(ex[0] == 4 and ex[1] == ["Café|2 pacotes", "Leite|", "Pão|", "Sabão|3x"], f"o exemplo separa a mensagem ({ex})")

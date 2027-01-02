@@ -2,32 +2,30 @@
 import { setScreens } from "../components/other-app.js";
 import { setLastPaid } from "../helpers/last-paid.js";
 import { followSearch, reloads } from "../api/search.js";
-import { BASE, KEY_PEND, backup, isEqual, mergeThree, noHA, setBASE, setTOSAVE } from "../api/server.js";
+import { noHA } from "../api/server.js";
 import { loadsAIs, loadsUsage } from "../components/ai-usage.js";
 import { haAndroid } from "../components/barcode.js";
 import { appliesFolds, cfgPairsObserve, markTabs } from "../components/folds.js";
-import { APP_ICON, setSIMILAR, setSEARCHED } from "../components/nav.js";
+import { APP_ICON } from "../components/nav.js";
 import { buttonIcons, groupIcons, titleIcons } from "../components/title-icons.js";
 import { testaIA } from "../screens/ai-settings.js";
-import { storeFree, setLOVED, setSITESEARCHES, setCLUBES, setBENCLUBS, setSAVEDYES } from "../screens/benefits.js";
 import { loadsLists, pullState, syncNow } from "../screens/home-assistant-lists.js";
-import { setLOWS, setDAYPRICES } from "../screens/list-item.js";
-import { setCOMP, setRECLAMEON } from "../screens/offers.js";
 import { sendPaid } from "../screens/paid-price.js";
 import { repCameBack } from "../screens/restock.js";
-import { loadsRoutes, setCARTSTORES } from "../screens/route.js";
+import { loadsRoutes } from "../screens/route.js";
 import { renderSync } from "../screens/settings-house.js";
 import { loadsMemory, setCORRERIAST } from "../screens/settings-options.js";
 import { loadsVoice } from "../screens/speak.js";
-import { setVIAAPI, setNOANSWER } from "../screens/stores.js";
 import { renderTables } from "../screens/tables.js";
 import { draw, html } from "../shared/lit.js";
 import { opening } from "../shared/opening.js";
-import { $, EX, NEW, EARLY_TAP, arr, setEARLYTAP } from "./boot.js";
+import { EX, NEW, EARLY_TAP, arr, setEARLYTAP, $ } from "./boot.js";
+import { backup, isEqual, mergeThree } from "./merge.js";
 import { goTo, everything } from "./navigation.js";
 import { opensNew } from "./new-from-correria.js";
-import { storePend, renderData, renderUnsaved, setNOBANK, trySave } from "./save.js";
-import { D, KEY, MODE, state, indexes, readLocal, normalizes, renderShortcut, setD, setState, setSample, setMODE, setUser, ui, useFlyers, useStores, user } from "./state.js";
+import { storePend, renderData, renderUnsaved, setNOBANK, trySave, BASE, KEY_PEND, setBASE, setTOSAVE } from "./save.js";
+import { storeAnswers } from "./server-data.js";
+import { D, KEY, MODE, state, indexes, readLocal, normalizes, renderShortcut, setD, setState, setSample, setMODE, setUser, ui, user } from "./state.js";
 
 function begin(){
   loadScreen('');
@@ -96,9 +94,9 @@ function loads(){
       function(){ clearTimeout(limit); if (state || occasion !== LOAD_TIME) return; loadScreen('caiu'); LOAD_T = setTimeout(loads, 5000); });
 }
 function arrived(api){
-    setMODE('addon'); setUser(api.usuario || null); setCOMP(api.comparacoes || {}); setLastPaid(api.pago_antes); setScreens(api.telas); setCARTSTORES(arr(api.carrinho)); setBENCLUBS(api.clubes || {}); setCLUBES(api.nomes_dos_clubes); setSITESEARCHES(api.buscas || {}); setSAVEDYES(api.similares || {}); setSIMILAR(api.parecidos || {}); setSEARCHED(api.procurados || {}); setDAYPRICES(api.precos_dia || {}); setLOWS(api.baixas || {}); setLOVED(api.amados || {}); storeFree(api.farmacia_popular); setCORRERIAST(api.correria || null); setRECLAMEON(!!api.reclame_aqui); setNOANSWER(api.sem_resposta || {}); setVIAAPI(arr(api.pela_api));
+    setMODE('addon'); setUser(api.usuario || null); setCORRERIAST(api.correria || null);
+    storeAnswers(api); setLastPaid(api.pago_antes); setScreens(api.telas);
     renderShortcut(api.atalho);
-    useStores(api.lojas_online); useFlyers(api.folhetos);
     // Sem uma busca ainda, as ofertas do Exemplo são só para ver; a casa nova começa vazia (o Exemplo virava a lista dela no 1º Salvar)
     setD(api.ofertas && api.ofertas.categorias ? api.ofertas : EX); setSample(D === EX); indexes();
     setNOBANK(!!api.sem_banco); renderData(api.dados); renderTables(arr(api.tabelas));

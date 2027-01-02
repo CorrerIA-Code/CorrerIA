@@ -1,15 +1,16 @@
 /* Ler o código de barras com a câmera, com uma foto ou digitado. */
-import { noHA, toast } from "../api/server.js";
-import { $, arr, brl } from "../core/boot.js";
+import { noHA, toast, getJson } from "../api/server.js";
+import { arr, brl, $ } from "../core/boot.js";
 import { MODE, state } from "../core/state.js";
-import { norm } from "../helpers/format.js";
+import { byName } from "../helpers/find-item.js";
+import { joinWithAnd } from "../helpers/format.js";
+import { byBlocked, listName } from "../helpers/lists.js";
 import { addReady } from "../screens/add-item.js";
 import { chooseChatFile, putFiles } from "../screens/chat.js";
 import { couponPhotos, renderCouponPhotos } from "../screens/coupons.js";
 import { goesOnList, isElsewhere, joinsList, renderHist } from "../screens/history.js";
 import { addList } from "../screens/item-window.js";
 import { closePanels, shrinks } from "../screens/list-photo.js";
-import { byBlocked, joinWithAnd, listName } from "../screens/lists.js";
 import { renderScreenOffers } from "../screens/offers.js";
 import { CHAT } from "../screens/speak.js";
 import { decodeEAN, validEan } from "../shared/ean-reader.js";
@@ -142,7 +143,7 @@ function findCode(txt){
   }
   if (MODE !== 'addon'){ codeMsg('Código ' + ean + '. No Home Assistant, o EconomIA procura o nome do produto; aqui, escreva o nome.'); $('barcode-name').value = ''; $('barcode-result').hidden = false; return; }
   codeMsg('Procurando o produto ' + ean + '…'); $('barcode-result').hidden = true;
-  fetch('api/produto-por-codigo?ean=' + ean, {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(j){
+  getJson('api/produto-por-codigo?ean=' + ean).then(function(j){
     if (CODE_ID.ean !== ean) return;
     var before = arr(j.na_lista).length ? ' Esse código já foi achado para "' + j.na_lista[0] + '".' : '';
     if (j.ok){
@@ -160,7 +161,7 @@ function findCode(txt){
 $('barcode-by').addEventListener('click', function(){
   var name = $('barcode-name').value.trim(), ean = CODE_ID.ean;
   if (name.length < 3){ codeMsg('Escreva o nome do produto.', 'err'); refuse($('barcode-name')); return; }
-  var isEqual = state.lista.filter(function(i){ return norm(i.produto) === norm(name); })[0];
+  var isEqual = byName(state.lista, name);
   var joined = joinsList(name);
   if (isEqual) isEqual.ean = ean;
   else if (goesOnList(name, $('new-aisle').value) === null){ codeMsg(byBlocked(), 'err'); return; }

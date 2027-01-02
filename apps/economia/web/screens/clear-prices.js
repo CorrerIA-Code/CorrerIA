@@ -1,18 +1,17 @@
 /* Limpar os preços de um item (o X ao lado do preço), com o Desfazer. */
-import { SIMILAR, SEARCHED_ONES } from "../components/nav.js";
-import { errorMsg, read, toast } from "../api/server.js";
+import { errorMsg, toast, sendJson } from "../api/server.js";
 import { arr } from "../core/boot.js";
 import { everything } from "../core/navigation.js";
 import { save } from "../core/save.js";
+import { SAVED_YES, SEARCHED_ONES, SIMILAR_ONES } from "../core/server-data.js";
 import { D, MODE, state } from "../core/state.js";
+import { byName } from "../helpers/find-item.js";
 import { norm } from "../helpers/format.js";
-import { SAVED_YES } from "./benefits.js";
 import { toastDoes } from "./list.js";
 
 function asksClear(body){
   if (MODE !== 'addon') return Promise.resolve({});
-  return fetch('api/limpar-preco', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)})
-    .then(function(r){ return read(r, 'Não consegui limpar. Tente de novo.'); });
+  return sendJson('api/limpar-preco', body, 'Não consegui limpar. Tente de novo.');
 }
 /* Tira desta tela os preços do item e devolve como pôr de volta */
 export function takesPrices(product){
@@ -27,13 +26,13 @@ export function takesPrices(product){
     report.sem_preco = report.sem_preco.filter(function(x){ return !mine(x); });
     back.push(function(){ report.sem_preco = report.sem_preco.concat([product]); });
   }
-  [report.sugestoes, SIMILAR, SEARCHED_ONES, SAVED_YES].forEach(fromMap);
+  [report.sugestoes, SIMILAR_ONES, SEARCHED_ONES, SAVED_YES].forEach(fromMap);
   state.lista.filter(function(it){ return mine(it.produto) && it.escolha; }).forEach(function(it){ var e = it.escolha; delete it.escolha; back.push(function(){ it.escolha = it.escolha || e; }); });
   return function(){ back.forEach(function(f){ f(); }); };
 }
 export function clearsPrices(product){
   return asksClear({produto:product}).then(function(j){
-    var hadChoice = state.lista.some(function(it){ return norm(it.produto) === norm(product) && it.escolha; }), putsBack = takesPrices(product);
+    var hadChoice = (byName(state.lista, product) || {}).escolha, putsBack = takesPrices(product);
     if (hadChoice) save(false);
     everything();
     toastDoes('Preços limpos: ' + product, 'Desfazer', function(){

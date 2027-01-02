@@ -17,17 +17,17 @@ KEYS = [
         ("nada", "", ""), (None, "", "")]),
     ("option-house", "casa", "POST api/em-casa", "Já tem em casa", "A lista mostra o que a casa já tem, pelo InventarIA.", [
         ({"tem": True, "aviso": "O InventarIA não respondeu."}, "O InventarIA não respondeu.", "error"), ({"tem": True, "total": 1}, "1 item no InventarIA.", "ok"),
-        ({"tem": True, "total": 1200}, "1.200 itens no InventarIA.", "ok"), ({"tem": True, "itens": "torto"}, "Nenhum item no InventarIA.", ""), (None, "", "")]),
+        ({"tem": True, "total": 1200}, "1.200 itens no InventarIA.", "ok"), ({"tem": True, "itens": "torto"}, "Nenhum item no InventarIA.", ""), (None, "Não consegui perguntar ao InventarIA agora. Tento de novo em alguns minutos.", "error")]),
     ("option-photos", "fotos", "POST api/fotos-da-lista", "Foto do que vocês compram", "A lista e o Comprar agora mostram a foto e o preço da última compra.", [
         ({"aviso": "O InventarIA não respondeu."}, "O InventarIA não respondeu.Num item sem foto", "error"), ({"total": 1}, "1 consumível com foto no InventarIA. Num item sem foto, ponha a sua nas Ações.", "ok"),
-        ({"total": 14}, "14 consumíveis com foto no InventarIA. Num item sem foto, ponha a sua nas Ações.", "ok"), ({"total": 0}, "Num item sem foto, ponha a sua nas Ações.", "ok"), (None, "", "")]),
+        ({"total": 14}, "14 consumíveis com foto no InventarIA. Num item sem foto, ponha a sua nas Ações.", "ok"), ({"total": 0}, "Num item sem foto, ponha a sua nas Ações.", "ok"), (None, "Não consegui perguntar ao InventarIA agora. Tento de novo em alguns minutos.", "error")]),
     ("option-allergy", "alergia", "POST api/alergias", "Alergias da família", "A lista avisa quando alguém não pode comer o produto.", [
         ({"aviso": "O CronologIA não respondeu."}, "O CronologIA não respondeu.", "error"), ({"pessoas": ["Beto"]}, "De Beto. Sem aviso não quer dizer que pode: leia o rótulo.", "ok"),
-        ({"pessoas": [], "itens": "torto"}, "", ""), (None, "", "")]),
+        ({"pessoas": [], "itens": "torto"}, "", ""), (None, "Não consegui perguntar ao CronologIA agora. Tento de novo em alguns minutos.", "error")]),
     ("option-generic", "generico", "POST api/genericos", "O mesmo remédio, mais barato", "Os genéricos do remédio da lista e o preço máximo por lei, pela tabela da Anvisa.", [
         ({"buscando": True}, "Baixando a tabela da Anvisa…", ""), ({"aviso": "A tabela da Anvisa não veio."}, "A tabela da Anvisa não veio.", "error"), ({}, "", ""),
         ({"tabela": "2026-12-20"}, "Salve o CEP em Configurações › Casa para ver o preço máximo do seu estado.", "error"),
-        ({"tabela": "2026-12-20", "uf": "ES", "itens": "torto"}, "Tabela da Anvisa de 20/12/2026, com o preço máximo de ES.", "ok"), (None, "", "")]),
+        ({"tabela": "2026-12-20", "uf": "ES", "itens": "torto"}, "Tabela da Anvisa de 20/12/2026, com o preço máximo de ES.", "ok"), (None, "Não consegui ver a tabela da Anvisa agora. Tento de novo em alguns minutos.", "error")]),
 ]
 CHANGES = """async ([id, liga]) => { const m = await aviso(() => muda('#' + id, liga)); await dorme(80); return [m, txt('#' + id + '-st').replace(/\\u00a0/g, ' '), el(id + '-st').className.replace('ai-st', '').trim()]; }"""
 

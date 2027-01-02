@@ -364,7 +364,7 @@ class MapAndSources(Server):
         cls.stores.route_list["/lenta/robots.txt"] = lambda p: (cls.release.wait(20), (404, "", "text/plain"))[1]
 
     def test_encontrar_lojas_e_o_teste(self):
-        self.config(categorias=["farmacias", "mercados"], usar_ia=False)
+        self.config(categorias=["farmacias", "mercados"], usar_ia=False, lojas_em_dia=False)  # senão o app pode começar sozinho antes do botão
         st, d = self.asks("POST", "/api/lojas-mapa/atualizar", {"raio_km": 2})
         self.assertIn(d["msg"], ("Achei 1 farmácias e 1 mercados até 2 km (OpenStreetMap).", "Achei 1 mercados e 1 farmácia até 2 km (OpenStreetMap)."))
         self.assertEqual(d["lojas"], {"farmacias": 1, "mercados": 1})

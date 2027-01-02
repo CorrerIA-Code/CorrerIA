@@ -1680,7 +1680,7 @@ Nada de recurso novo: o que falhava e o que estava fora do padrão da família.
   401 (`sessao`). O `noHA()` diz a frase da família para cada um; o `noHA(true)`, só o começo, onde o **Tentar de novo** está ao
   lado. O aviso e a linha «por salvar» seguem o mesmo `OUT_MARK`.
 - Os dados que não abriram, sem nenhuma versão boa: `/api/graficos` e `/api/relatorio.pdf` respondem 503 com o porquê
-  (`jsonResponse`), e o Baixar PDF fica apagado.
+  (`openJson`, do `web/api/server.js`), e o Baixar PDF fica apagado.
 - A IA fora do ar (500, 503, 529, `UNAVAILABLE`, `overloaded`): o `shared/python/ai_errors.py` reconhece no texto do Home Assistant, com as
   palavras da tabela `ai-errors`; o pedido que o Home Assistant recusa é o `HA_REFUSED`.
 - `tests/test_texts.py` confere as frases combinadas para os 8 apps e que nenhum texto de exceção chega à tela.
@@ -1778,7 +1778,7 @@ janelas novas.
 
 - **Mais fontes de preço** (`#h-fontes`): as integrações de preço num cartão só, uma linha para cada (`.grouping.source`, com o
   `data-fonte`), e os mesmos campos de antes dentro (`.source-c`). O cartão tem o `data-inicio-fechado`: a chave dele no
-  `economia.fechadas` quer dizer que a pessoa abriu. `renderSources` escreve o estado ao lado do nome (`KEY_SOURCE`, `sourceEnabled`;
+  `economia.fechadas` quer dizer que a pessoa abriu. `renderSources` escreve o estado ao lado do nome (a tabela `PRICE_SOURCES`, do `web/screens/price-sources.js`, e o `sourceEnabled`;
   «Com erro» com a chave recusada; nada enquanto a leitura não vem). `sortSources` põe as ligadas no alto só ao ler as chaves e com
   todas as linhas fechadas, para nada mudar de lugar debaixo do dedo. Na busca das Configurações, `searchSources` abre o cartão só com
   as linhas achadas (`FOUND_SOURCE`, e a classe `buscando`), e a única achada já vem aberta. A linha do Mercado Livre

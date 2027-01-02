@@ -1,10 +1,11 @@
 /* Guardar um cupom escrevendo, dizer que já usou, e o que ele muda em cada parada do Roteiro. */
+import { isTracking } from "../helpers/stores.js";
 import { toast } from "../api/server.js";
 import { bIc } from "../components/title-icons.js";
 import { closeDialog, DLG, openDialog, photoJn } from "../components/window.js";
-import { $, brl } from "../core/boot.js";
+import { brl, $ } from "../core/boot.js";
 import { everything } from "../core/navigation.js";
-import { isTracking, save } from "../core/save.js";
+import { save } from "../core/save.js";
 import { G, nameOfStoreId, state } from "../core/state.js";
 import { cuts, norm, todayISO, yearDate } from "../helpers/format.js";
 import { couponsToRemember, readCoupon } from "../helpers/own-discount.js";

@@ -1,14 +1,15 @@
 /* Configurações: as pessoas, o CEP e as lojas perto. */
 import { reloads } from "../api/search.js";
-import { noHA, toast } from "../api/server.js";
+import { noHA, toast, getJson, sendJson } from "../api/server.js";
 import { enableDueDate, dueDateTxt } from "../components/custom-field.js";
 import { bIc } from "../components/title-icons.js";
-import { $, toggles } from "../core/boot.js";
+import { toggles, $ } from "../core/boot.js";
 import { everything } from "../core/navigation.js";
 import { DATA, save } from "../core/save.js";
 import { MODE, PETS, state, example, n0, ui } from "../core/state.js";
+import { STOCK_ID } from "../helpers/due-dates.js";
 import { neverProduct, removeNever } from "../helpers/offers.js";
-import { STOCK_ID, stockOf } from "../helpers/price-math.js";
+import { stockOf } from "../helpers/price-math.js";
 import { draw, html, travar } from "../shared/lit.js";
 import { allBenefits } from "./benefits.js";
 import { setCOMB } from "./fuel.js";
@@ -65,7 +66,7 @@ export function zipAddress(cep, cb){
   if (d.length !== 8){ cb(null); return; }
   if (CEP_ADDR[d]){ cb(CEP_ADDR[d]); return; }
   if (MODE !== 'addon'){ cb(CEP_ADDR[d] = {ok:true, cep:mask(d), rua:'Rua das Flores', bairro:'Centro', cidade:'Exemplópolis', uf:'SP', endereco:'Rua das Flores, Centro, Exemplópolis - SP'}); return; }
-  fetch('api/cep?cep=' + d, {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(j){
+  getJson('api/cep?cep=' + d).then(function(j){
     var ok = j && (j.ok || j.nada) ? j : null;
     if (ok) CEP_ADDR[d] = ok;
     cb(ok);
@@ -116,15 +117,14 @@ function locateStores(b, msg, inStores){
   if (MODE !== 'addon'){ toast('No Home Assistant, este botão registra as lojas perto de casa pelo mapa.'); return; }
   var cats = markedCats();
   travar(b); msg.className = 'hint'; msg.textContent = 'Procurando as lojas no mapa…';
-  fetch('api/lojas-mapa/atualizar', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({raio_km:state.raio_km, categorias:cats})})
-    .then(function(r){ return r.json(); })
+  sendJson('api/lojas-mapa/atualizar', {raio_km:state.raio_km, categorias:cats})
     .then(function(j){
       msg.className = 'hint ' + (j.ok ? 'ok' : 'err');
       if (!j.ok){ b.disabled = false; msg.textContent = j.msg || 'Sem resposta.'; return; }
       reloads();
       var didFind = j.msg;
       var follows = function(){
-        fetch('api/lojas-mapa/teste', {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(t){
+        getJson('api/lojas-mapa/teste').then(function(t){
           if (t.rodando){
             msg.className = 'hint'; msg.textContent = didFind + (t.etapa === 'clubes' ? ' Procurando os benefícios do clube: ' + (t.loja || '') + '…'
               : ' Testando o preço de cada loja' + (t.total ? ': ' + (t.loja || '') + ' (' + t.atual + ' de ' + t.total + ')' : '') + '…');

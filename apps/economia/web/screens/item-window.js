@@ -1,17 +1,19 @@
 /* A janela de um item. */
 import { splitMessage } from "../helpers/split-message.js";
 import { fieldsOf, amountField, moreFields, bindFields, readAmount } from "../components/item-fields.js";
+import { choicesHtml } from "../components/choices.js";
 import { sugClosing } from "../components/suggestions.js";
 import { DLG, openDialog, photoJn } from "../components/window.js";
-import { $, arr } from "../core/boot.js";
+import { arr, $ } from "../core/boot.js";
 import { renderAddFields } from "../core/new-from-correria.js";
 import { MODE, state } from "../core/state.js";
 import { norm } from "../helpers/format.js";
+import { currentList, defaultList, listsOn } from "../helpers/lists.js";
 import { draw } from "../shared/lit.js";
-import { choicesHtml, renderSectorAdd } from "./compare.js";
+import { renderSectorAdd } from "./compare.js";
 import { renderHist } from "./history.js";
 import { closePanels } from "./list-photo.js";
-import { icList, currentList, defaultList, listsOn } from "./lists.js";
+import { icList } from "./lists.js";
 import { setADDOTHER } from "./restock-form.js";
 import { tasteHint, readTastesPg } from "./review.js";
 import { clearNewAsk } from "./same-question.js";

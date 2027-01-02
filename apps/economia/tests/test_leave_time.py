@@ -152,7 +152,7 @@ class LeaveViaAPI(Server):
         turns_on(sair=True)
         self.assertIsNone(self.file(), "sem a chave do Google, nada é oferecido")
         st, r = self.leave({"local": "Clínica Aurora"})
-        self.assertEqual((st, r["erro"]), (401, "O EconomIA recusou. Lá, ligue Mais › Configurações › Integrações › Mais fontes de preço › TomTom › Hora de sair do CronologIA."))
+        self.assertEqual((st, r["erro"]), (401, "O EconomIA recusou. Lá, ligue Mais › Configurações › Integrações › Mapas e trânsito › TomTom › Hora de sair do CronologIA."))
         self.assertNotIn("sair", self.asks("GET", "/api/integracoes")[1]["google"])
         self.assertEqual(self.asks("PUT", "/api/integracoes", {"google": {"key": "chave-google"}})[0], 200)
         a = self.file()

@@ -1,14 +1,16 @@
 /* Ler um encarte. */
+import { awaitReading } from "../api/ai-reading.js";
 import { reloads } from "../api/search.js";
-import { errorMsg, noHA, read } from "../api/server.js";
-import { SUG_SOURCES, encSel, encT, renderEnc, setEncSel, setEncT, sugClosing } from "../components/suggestions.js";
+import { errorMsg, sendJson } from "../api/server.js";
+import { drawIcon } from "../components/icons.js";
+import { SUG_SOURCES, encSel, renderEnc, setEncSel, sugClosing } from "../components/suggestions.js";
 import { T_IC } from "../components/title-icons.js";
 import { DLG, openDialog, closeDialog } from "../components/window.js";
-import { $, arr } from "../core/boot.js";
+import { arr, $ } from "../core/boot.js";
 import { CAT, D, G, MODE } from "../core/state.js";
-import { activeCategory } from "../helpers/offers.js";
+import { activeCategory } from "../helpers/stores.js";
 import * as icons from "../shared/icon-set.js";
-import { draw, desenhoSvg, html, travar } from "../shared/lit.js";
+import { draw, html, travar } from "../shared/lit.js";
 import { noteLeftOut, shrinksAll } from "./list-photo.js";
 import { storeDist } from "./route.js";
 
@@ -34,28 +36,25 @@ $('flyer-prev').addEventListener('click', function(e){ var b = e.target.closest(
 var ENC_BOX = $('flyer-box');
 export function openEnc(){
   var content = html`<div class="window-form"><p class="hint">Escolha as fotos ou os prints do encarte para a IA ler os preços.</p><div
-    class="row-form"><label class="ghost big" for="flyer-file" id="flyer-btn"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.IMAGE)}</svg>Escolher fotos</label></div>${ENC_BOX}</div>`;
+    class="row-form"><label class="ghost big" for="flyer-file" id="flyer-btn">${drawIcon(icons.IMAGE)}Escolher fotos</label></div>${ENC_BOX}</div>`;
   openDialog('Encarte ou print de preços', '', content, null, true);
-  draw(html`<svg viewBox="0 0 24 24" aria-hidden="true">${T_IC.image}</svg>`, $('window-ic'));  // o do Mandar encarte
+  draw(drawIcon(T_IC.image), $('window-ic'));  // o do Mandar encarte
   DLG.aoFechar = function(){ sugClosing(); $('flyer-sec').appendChild(ENC_BOX); };  // a leitura começada segue, e a caixa diz o resultado
 }
 // A leitura de agora: o Fechar da caixa larga a de antes, e o que ela trouxer não mexe nas fotos novas
 var READING = 0;
-$('flyer-close').addEventListener('click', function(){ clearTimeout(encT); READING++; $('flyer-read').disabled = false; setEncSel([]); $('flyer-store').value = ''; sugClosing(); renderEnc(); if (DLG && ENC_BOX.closest('#window-body')) closeDialog(); });
+$('flyer-close').addEventListener('click', function(){ READING++; $('flyer-read').disabled = false; setEncSel([]); $('flyer-store').value = ''; sugClosing(); renderEnc(); if (DLG && ENC_BOX.closest('#window-body')) closeDialog(); });
 document.addEventListener('click', function(e){
   var b = e.target.closest('[data-enc]'); if (!b) return;
   if (b.dataset.enc) $('flyer-store').value = b.dataset.enc;
   $('flyer-file').click();
 });
-function waitEnc(id, n, done, sent, turn){
-  setEncT(setTimeout(function(){
-    fetch('api/ler-lista?id=' + encodeURIComponent(id), {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(j){
-      if (turn !== READING) return;
-      var now = Number(arr(j.partes)[0]) || 0, unread = function(read){ setEncSel(encSel.filter(function(u){ return read.indexOf(u) < 0; })); renderEnc(); $('flyer-box').hidden = false; };
-      if (j.status === 'lendo' && (n < 120 || now > (done || 0))) return waitEnc(id, now > (done || 0) ? 0 : n + 1, now, sent, turn);
+function waitEnc(id, sent, turn){
+  var msg = $('flyer-msg'), unread = function(read){ setEncSel(encSel.filter(function(u){ return read.indexOf(u) < 0; })); renderEnc(); $('flyer-box').hidden = false; };
+  awaitReading(id, {isCurrent:function(){ return turn === READING; },
+    failure:function(why){ $('flyer-read').disabled = false; msg.className = 'hint err'; msg.textContent = why; },
+    ready:function(j){
       $('flyer-read').disabled = false;
-      var msg = $('flyer-msg');
-      if (j.status !== 'pronto'){ msg.className = 'hint err'; msg.textContent = j.erro || 'A leitura demorou demais. Tente de novo.'; return; }
       var itemList = arr(j.precos);
       msg.className = 'hint ok';
       msg.textContent = (j.ofertas ? 'Li ' + j.ofertas + (j.ofertas > 1 ? ' ofertas' : ' oferta') + ' do ' + j.loja + '.' : 'Não achei ofertas legíveis do ' + j.loja + '.')
@@ -66,8 +65,7 @@ function waitEnc(id, n, done, sent, turn){
       }
       unread(sent);  // as fotos escolhidas durante a leitura ficam, para o próximo toque
       reloads();
-    }).catch(function(){ if (turn !== READING) return; if (n < 120) waitEnc(id, n + 1, done, sent, turn); else { $('flyer-read').disabled = false; $('flyer-msg').className = 'hint err'; $('flyer-msg').textContent = noHA(); } });
-  }, 1500));
+    }});
 }
 $('flyer-read').addEventListener('click', function(){
   var store = $('flyer-store').value.trim(), msg = $('flyer-msg'), b = this;
@@ -76,8 +74,7 @@ $('flyer-read').addEventListener('click', function(){
   if (MODE !== 'addon'){ msg.className = 'hint'; msg.textContent = 'No Home Assistant, a IA lê o encarte do ' + store + ' e os preços entram nas ofertas e na sua lista.'; return; }
   msg.className = 'hint'; msg.textContent = 'A IA está lendo ' + (encSel.length > 1 ? 'as fotos' : 'a foto') + ' do encarte… pode levar até um minuto.'; travar(b);
   var cat = CAT && CAT.id !== 'online' ? CAT.id : 'mercados', sent = encSel.slice(), turn = ++READING;
-  fetch('api/ler-encarte', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({imagens:sent, loja:store, categoria:cat})})
-    .then(function(r){ return read(r, 'Não consegui enviar. As fotos podem estar grandes demais.'); })
-    .then(function(j){ if (turn === READING) waitEnc(j.id, 0, 0, sent, turn); })
+  sendJson('api/ler-encarte', {imagens:sent, loja:store, categoria:cat}, 'Não consegui enviar. As fotos podem estar grandes demais.')
+    .then(function(j){ if (turn === READING) waitEnc(j.id, sent, turn); })
     .catch(function(err){ if (turn !== READING) return; b.disabled = false; msg.className = 'hint err'; msg.textContent = errorMsg(err); });
 });

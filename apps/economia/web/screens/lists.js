@@ -2,18 +2,19 @@
 import { sendList, hasToSend, printButton } from "./send-list.js";
 import { forNow, whyWaits, wantsNow } from "../helpers/item-wait.js";
 import { toast } from "../api/server.js";
-import { IC_PICK, icPick } from "../components/icons.js";
+import { IC_PICK, icPick, drawIcon } from "../components/icons.js";
 import { renderSide } from "../components/nav.js";
 import { bIc, svgT } from "../components/title-icons.js";
 import { DLG, openDialog, dialogBody, closeDialog, photoJn } from "../components/window.js";
-import { $, arr } from "../core/boot.js";
+import { arr, $ } from "../core/boot.js";
 import { everything } from "../core/navigation.js";
 import { save } from "../core/save.js";
-import { LIST_ICONS, NONE_OF_THEM, state, ui, inSomeList } from "../core/state.js";
+import { LIST_ICONS, state, ui, inSomeList } from "../core/state.js";
 import { saveUI } from "../core/theme.js";
-import { cuts, norm } from "../helpers/format.js";
+import { cuts, norm, joinWithAnd } from "../helpers/format.js";
+import { asList, currentList, inCurrentList, listName, listObj, listsOn, ensureDefaultList } from "../helpers/lists.js";
 import * as icons from "../shared/icon-set.js";
-import { draw, desenhoSvg, html, live, nothing, chunks, valorVivo } from "../shared/lit.js";
+import { draw, html, live, nothing, chunks, valorVivo } from "../shared/lit.js";
 import { refuse } from "../shared/refuse-field.js";
 import { addList } from "./item-window.js";
 import { renderList, setRESOPEN } from "./list.js";
@@ -51,42 +52,12 @@ export function itemIcon(product, cat){
   return html`<span class="i-ic" aria-hidden="true">${ic || CAT_ICON[cat] || '🛒'}</span>`;
 }
 // ===== Listas prontas (Mais › Configurações › Opções › Listas; desligadas de começo): Compra semanal, Compra mensal… Uma lista só de produtos (os
-// preços e o histórico de cada um); as listas são atalhos no alto da Minha lista, e um item pode estar em mais de uma. A tela toda (a lista, o cupom
-// de economia) segue a lista aberta, que fica no aparelho. Com as listas ligadas não há "Todas": a lista aberta é uma lista pronta ou Nenhuma, os
-// itens que não estão em lista nenhuma ('' em ui.listaAtual; no roteiro, NENHUMA). Com as listas ligadas, todo item fica numa lista: Nenhuma só
-// aparece enquanto tem item (os de antes de ligar, os de uma lista apagada), para passar para uma lista com Mover itens; sem lista aberta, nada
-// entra (canPut).
-export function listsOn(){ return state.listas.length > 0; }  // sem nenhuma, a lista da casa é uma só
-export function hasNone(){ return state.lista.some(function(it){ return !arr(it.listas).length; }); }
-export function ensureDefaultList(preferredId){
-  if (!state.listas.length) return null;
-  var pad = (preferredId && listObj(preferredId)) || state.listas.filter(function(l){ return l.padrao === true; })[0] || state.listas[0];
-  state.listas.forEach(function(l){ if (l === pad) l.padrao = true; else delete l.padrao; });
-  return pad;
-}
-export function defaultList(){ return ensureDefaultList(); }
-export function currentList(){
-  if (!listsOn()) return '';
-  var id = ui.listaAtual || '';
-  if (state.listas.some(function(l){ return l.id === id; })) return id;
-  var pad = defaultList();
-  return id === '' && hasNone() || !pad ? '' : pad.id;
-}
 export function canPut(){ return !listsOn() || !!addList(); }
-export function byBlocked(){ return state.listas.length ? 'Abra uma lista para pôr itens.' : 'Crie uma lista para pôr itens.'; }
-// «A, B e C»
-export function joinWithAnd(ns){ return ns.length > 1 ? ns.slice(0, -1).join(', ') + ' e ' + ns[ns.length - 1] : ns.join(''); }
 /* «Kimbino e Shopee não responderam.»; vazio sem ninguém. */
 export function didNotReply(ns){ return arr(ns).length ? joinWithAnd(ns) + (ns.length > 1 ? ' não responderam.' : ' não respondeu.') : ''; }
-export function asList(it, id){ return id && id !== NONE_OF_THEM ? arr(it.listas).indexOf(id) >= 0 : !arr(it.listas).length; }
-export function inCurrentList(it){ return !listsOn() || asList(it, currentList()); }
-// A lista pronta é fixa; o que já foi comprado nesta rodada fica marcado (lista.comprados) até Começar de novo
-export function listObj(id){ return state.listas.filter(function(l){ return l.id === id; })[0] || null; }
 export function listId(name){ return (norm(name).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 24) || 'lista') + '-' + Date.now().toString(36).slice(-4); }
-export function bought(it, id){ var l = id && listObj(id); return !!l && arr(l.comprados).indexOf(norm(it.produto)) >= 0; }
 // o que falta comprar na lista aberta: a análise (cupom, oportunidades, roteiro) olha só para isso
 export function toBuy(it){ return inCurrentList(it) && forNow(it); }
-export function listName(id){ var l = state.listas.filter(function(x){ return x.id === id; })[0]; return l ? l.nome : id === NONE_OF_THEM || id === '' ? 'Nenhuma' : ''; }
 // o nome com o ícone na frente, no que está escrito (o campo fechado); num botão, o icList: o emoji da lista no lugar do ícone
 export function icList(id){ var l = listObj(id); return l && l.icone || IC_PICK.lista; }
 function listLabel(id){ var l = listObj(id); return (l && l.icone ? l.icone + ' ' : '') + listName(id); }
@@ -102,7 +73,7 @@ export function renderLists(){
   var a = currentList();
   $('listasWrap').hidden = false;
   var n = function(id){ return state.lista.filter(function(it){ return asList(it, id); }).length; };
-  draw(chunks([state.listas.map(function(l){ return html`<button type="button" class="pick" data-la="${l.id}" aria-pressed="${a === l.id}" title=${l.padrao ? 'Lista padrão' : nothing}>${icPick(icList(l.id))}<span>${l.nome}</span> <small class="num">${n(l.id)}</small></button>`; }), html`<button type="button" class="pick list-new" data-lnova="1"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.PLUS)}</svg>Nova lista</button>`]), $('lists-bar'));
+  draw(chunks([state.listas.map(function(l){ return html`<button type="button" class="pick" data-la="${l.id}" aria-pressed="${a === l.id}" title=${l.padrao ? 'Lista padrão' : nothing}>${icPick(icList(l.id))}<span>${l.nome}</span> <small class="num">${n(l.id)}</small></button>`; }), html`<button type="button" class="pick list-new" data-lnova="1">${drawIcon(icons.PLUS)}Nova lista</button>`]), $('lists-bar'));
   var ed = LIST_ED, h = '';
   // A Nova lista, o Editar, o Apagar lista e o Mover itens abrem numa janela da família (o título com o ícone, os campos com título que fecham, as
   // escolhas numa grade do mesmo tamanho, o botão verde na largura, sem o Cancelar: o X, o toque fora e o Voltar fecham); embaixo da barra ficam só
@@ -123,16 +94,16 @@ export function renderLists(){
   draw(h, $('lists-extra'));
 }
 export var IC_L = {
-  tag:html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.TAG)}</svg>`,
-  smile:html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.SMILE)}</svg>`,
-  seta:html`<svg class="arrow" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.CHEVRON_DOWN)}</svg>`,
-  para:html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.ARROW_RIGHT)}</svg>`,
-  lista:html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.LIST)}</svg>`,
-  mais:html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.PLUS)}</svg>`,
-  ok:html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.CHECK)}</svg>`,
-  lixo:html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.TRASH)}</svg>`,
-  todos:html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.CHECK_CHECK)}</svg>`,
-  opcoes:html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.TOGGLE_RIGHT)}</svg>`  // o desenho da aba Opções
+  tag:drawIcon(icons.TAG),
+  smile:drawIcon(icons.SMILE),
+  seta:drawIcon(icons.CHEVRON_DOWN, 'arrow'),
+  para:drawIcon(icons.ARROW_RIGHT),
+  lista:drawIcon(icons.LIST),
+  mais:drawIcon(icons.PLUS),
+  ok:drawIcon(icons.CHECK),
+  lixo:drawIcon(icons.TRASH),
+  todos:drawIcon(icons.CHECK_CHECK),
+  opcoes:drawIcon(icons.TOGGLE_RIGHT)  // o desenho da aba Opções
 };
 // um campo da janela que fecha pelo título; fechado, o escolhido ao lado (o aparelho lembra os fechados)
 function listField(k, ic, tit, val, body){

@@ -1,10 +1,11 @@
 /* As sugestões embaixo de um campo. */
-import { $, arr } from "../core/boot.js";
+import { getJson } from "../api/server.js";
+import { arr, $ } from "../core/boot.js";
 import { MODE, state } from "../core/state.js";
 import { norm } from "../helpers/format.js";
+import { currentList, inCurrentList } from "../helpers/lists.js";
 import { HIST_OPEN, historyOrder } from "../screens/history.js";
 import { ICO_MORE } from "../screens/list-photo.js";
-import { currentList, inCurrentList } from "../screens/lists.js";
 import { draw, html, chunks } from "../shared/lit.js";
 
 // ===== Sugestões no visual do app, no lugar da lista do celular (<datalist>, que no Android abre fora do padrão): o campo
@@ -66,8 +67,7 @@ document.addEventListener('click', function(e){
 });
 
 // ===== Encarte ou print de preços: a IA lê e os preços entram nas ofertas e na lista
-export var encSel = [], encT = null;
-export function setEncT(v) { return (encT = v); }
+export var encSel = [];
 export function setEncSel(v) { return (encSel = v); }
 export function renderEnc(){
   $('flyer-box').hidden = !encSel.length;
@@ -92,7 +92,7 @@ function searchNameSug(inp){
   if (MODE !== 'addon' || q.length < 2 || SUG_NAMES[q]) return;
   clearTimeout(SUG_T);
   SUG_T = setTimeout(function(){
-    fetch('api/sugestoes?q=' + encodeURIComponent(inp.value.trim()), {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(j){
+    getJson('api/sugestoes?q=' + encodeURIComponent(inp.value.trim())).then(function(j){
       SUG_NAMES[q] = arr(j && j.nomes); SUG_NAMES_N.push(q);
       if (SUG_NAMES_N.length > 60) delete SUG_NAMES[SUG_NAMES_N.shift()];
       if (document.activeElement === inp && norm(inp.value) === q) sugShowList(inp);

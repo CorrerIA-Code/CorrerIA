@@ -8,9 +8,9 @@ import * as storeErrors from "../../app/tables/service-errors.json";
 import stores from "../../app/tables/stores.json";
 import * as suggestedNames from "../../app/tables/suggested-names.json";
 import { reloads } from "../api/search.js";
-import { errorMsg, toast } from "../api/server.js";
+import { errorMsg, toast, sendJson } from "../api/server.js";
 import { svgT } from "../components/title-icons.js";
-import { $, arr } from "../core/boot.js";
+import { arr, $ } from "../core/boot.js";
 import { MODE } from "../core/state.js";
 import { yearDate } from "../helpers/format.js";
 import { clearBusy, draw, html, markBusy } from "../shared/lit.js";
@@ -51,7 +51,7 @@ $('tablesRefresh').addEventListener('click', function(){
   if (MODE !== 'addon'){ toast('No Home Assistant, este botão busca as tabelas na hora.'); return; }
   var button = this;
   markBusy(button, html`${button.querySelector('svg').cloneNode(true)}Buscando…`);
-  fetch('api/tabelas', {method:'POST'}).then(function(r){ return r.json().then(function(j){ if (!r.ok) throw new Error(j.erro || ''); return j; }); }).then(function(j){
+  sendJson('api/tabelas', {}, '').then(function(j){
     renderTables(j.tables);
     toast(tablesTxt(j));
     if (j.changed.length){ reloads(null, true); asksGenerics(true); }

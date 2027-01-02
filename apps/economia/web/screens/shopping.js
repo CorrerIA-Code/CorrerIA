@@ -7,23 +7,27 @@ import { openOtherDay } from "./past-purchases.js";
 import { lastPaidTxt } from "../helpers/last-paid.js";
 import { priceTimes } from "../helpers/how-much.js";
 import { forNow } from "../helpers/item-wait.js";
-import { backup, toast } from "../api/server.js";
+import { toast } from "../api/server.js";
+import { drawIcon } from "../components/icons.js";
 import { changeList } from "../components/selection.js";
 import { bIc } from "../components/title-icons.js";
 import { DLG, openPhotoLb, openDialog, closeDialog } from "../components/window.js";
-import { $, arr, brl } from "../core/boot.js";
+import { arr, brl, $ } from "../core/boot.js";
+import { backup } from "../core/merge.js";
 import { G, state, ui } from "../core/state.js";
 import { saveUI } from "../core/theme.js";
 import { todayISO, norm } from "../helpers/format.js";
 import { inSector, departmentOf, watchedAt, pricesOf, priceSign, priceEach } from "../helpers/price-math.js";
+import { listObj } from "../helpers/lists.js";
 import { attrs, draw, html, live, chunks, repeat } from "../shared/lit.js";
 import { freeChip, freeOf } from "./benefits.js";
 import { CHECK, purchaseToday, boughtTxt, setSELLTOGETHER } from "./list.js";
-import { itemIcon, listObj } from "./lists.js";
+import { itemIcon } from "./lists.js";
 import { paidStores, morePaid, itemPaid } from "./paid-price.js";
-import { PURCHASE, IC_BASKET, ITINERARY, purchaseButton, purchaseT, startedPurchases, stoppedHint, storePurchase, renderItinerary, setPURCHASE, setPurchaseT } from "./route.js";
+import { PURCHASE, IC_BASKET, ITINERARY, purchaseButton, startedPurchases, stoppedHint, storePurchase, renderItinerary, setPURCHASE } from "./route.js";
 import { photoOf, viewPhoto } from "./settings-extras.js";
 import { openTierNote, tierNoteButton } from "./own-price.js";
+var purchaseT = null;
 
 // a compra começada numa loja que saiu das paradas (os preços mudaram, outra busca)
 export function loosePurchases(ids){
@@ -59,7 +63,7 @@ export function openPurchase(id){
   openDialog('Compra em ' + c.nome, '', html`<div class="purchase-list${c.hasPhotos ? ' with-photo' : ''}" id="purchase-list" role="group" aria-label="Itens da compra"></div>${tierNoteButton()}<div id="purchase-extra"></div><div id="purchase-forgot"></div><div
     class="row-form window-actions purchase-footer"><p class="purchase-tot num" id="purchase-tot" aria-live="polite"></p><button type="button" class="ghost big" id="purchase-other-day">${bIc('history')}Foi outro dia</button><button type="button" class="btn" id="purchase-end">${bIc('check')}Terminar</button></div>`, purchaseClick);
   document.querySelector('#window .window').classList.add('purchase');
-  draw(html`<svg viewBox="0 0 24 24" aria-hidden="true">${IC_BASKET}</svg>`, $('window-ic'));
+  draw(drawIcon(IC_BASKET), $('window-ic'));
   DLG.aoFechar = function(){ clearTimeout(purchaseT); setPURCHASE(null); screenOn(false); renderItinerary(); };
   renderPurchaseRows(); renderExtras(); renderForgotten(); renderPurchaseFoot(); screenOn(true);
 }
@@ -89,7 +93,7 @@ function purchaseClick(e){
   b.setAttribute('aria-checked', String(i < 0));
   storePurchase(PURCHASE); renderPurchaseFoot();
   // a linha desce um instante depois: um segundo toque no mesmo lugar não marca a de baixo
-  clearTimeout(purchaseT); setPurchaseT(setTimeout(tidyPurchase, 450));
+  clearTimeout(purchaseT); purchaseT = setTimeout(tidyPurchase, 450);
 }
 function sumPurchase(){
   return Math.round(PURCHASE.itens.reduce(function(s, x){ return PURCHASE.ok.indexOf(x.k) >= 0 ? s + x.v * x.q : s; }, extrasSum(PURCHASE)) * 100) / 100;

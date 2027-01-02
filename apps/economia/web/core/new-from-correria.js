@@ -1,12 +1,13 @@
 /* O Adicionar aberto pelo CorrerIA. */
-import { BASE, RECORDING, backup } from "../api/server.js";
 import { DLG, closeDialog, asksClose, leaveOpen } from "../components/window.js";
 import { putSectorAdd } from "../screens/compare.js";
 import { openItemDialog, renderListAdd, setADDLIST } from "../screens/item-window.js";
 import { readForList } from "../screens/list-photo.js";
 import { OTHER_NOTICE, openRepeat, setOTHERNOTICE } from "../screens/restock-form.js";
-import { $, NEW } from "./boot.js";
+import { NEW, $ } from "./boot.js";
+import { backup } from "./merge.js";
 import { everything } from "./navigation.js";
+import { BASE, RECORDING } from "./save.js";
 import { state, setState } from "./state.js";
 
 $('new-list-choice').addEventListener('click', function(e){ var b = e.target.closest('button[data-v]'); if (b){ setADDLIST(b.dataset.v); renderListAdd(); readForList(); } });

@@ -1,8 +1,9 @@
 /* Configurações › Aparência. */
+import { $ } from "../core/boot.js";
+import { picks } from "../components/choices.js";
 import { renderFoodPeople } from "./food-people.js";
 import { renderDueDate } from "../components/custom-field.js";
-import { IC_PICK, IC_TAG, icPick } from "../components/icons.js";
-import { $ } from "../core/boot.js";
+import { IC_PICK, IC_TAG, drawIcon } from "../components/icons.js";
 import { writeColor } from "../core/navigation.js";
 import { D, DAYS, NEVER, PETS, LABEL_TAG, cap, describePets, state, petsTotal, ui } from "../core/state.js";
 import { applyColor, appliesTheme, currentColor, dayColorOn, saveUI, setColorDay } from "../core/theme.js";
@@ -15,11 +16,6 @@ import { renderHomeCep } from "./settings-house.js";
 import { renderSettings, renderFuelOp, renderStoresOp } from "./settings-options.js";
 
 // ===== Perfil =====
-export function picks(el, items, sel){
-  $(el).setAttribute('data-choice-grid', '');  // As colunas são as do CSS da .picks
-  draw(chunks(items.map(function(x){ return html`<button type="button" class="pick" data-v="${x.id}" aria-pressed="${sel.indexOf(x.id) >= 0}">${
-    icPick(x.ic)}<span>${x.nome}</span></button>`; })), $(el));
-}
 // "Avisar no celular" fica de fora da tela enquanto o aviso não existe (cotidiano.avisar continua guardado na config)
 export function renderProfile(){
   if (typeof renderFuelOp === 'function') renderFuelOp();
@@ -44,7 +40,7 @@ export function renderProfile(){
   renderFoodPeople();
   // sem criança ou sem pet em Quem mora, esses produtos já ficam escondidos: os dois botões só voltam com um Nada de pet numa oferta
   picks('household-never', NEVER.filter(function(t){ return ['bebe', 'pet'].indexOf(t) < 0 || p.nunca.indexOf(t) >= 0; }).map(function(t){ return {id:t, nome:cap(LABEL_TAG[t]), ic:IC_TAG[t]}; }), p.nunca);
-  draw(chunks(p.nunca_produtos.map(function(t){ return html`<button type="button" class="never-t" data-termo="${t}" aria-label="Voltar a mostrar ${t}"><span>${t}</span><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.X)}</svg></button>`; })), $('household-never-prod'));
+  draw(chunks(p.nunca_produtos.map(function(t){ return html`<button type="button" class="never-t" data-termo="${t}" aria-label="Voltar a mostrar ${t}"><span>${t}</span>${drawIcon(icons.X)}</button>`; })), $('household-never-prod'));
   picks('d-market', DAYS.map(function(d){ return {id:d.id, nome:d.n}; }), r.mercado);
   picks('d-fair', DAYS.map(function(d){ return {id:d.id, nome:d.n}; }), r.feira);
   renderDueDate('estoque');
@@ -76,7 +72,7 @@ function renderThemeChoice(){
     claro:desenhoSvg(icons.SUN),
     escuro:desenhoSvg(icons.MOON)};
   draw(chunks([['auto', 'Sistema'], ['claro', 'Claro'], ['escuro', 'Escuro']].map(function(t){
-    return html`<button type="button" role="radio" data-v="${t[0]}" aria-checked="${current === t[0]}"><svg viewBox="0 0 24 24" aria-hidden="true">${ic[t[0]]}</svg><span>${t[1]}</span></button>`;
+    return html`<button type="button" role="radio" data-v="${t[0]}" aria-checked="${current === t[0]}">${drawIcon(ic[t[0]])}<span>${t[1]}</span></button>`;
   })), $('theme'));
 }
 $('theme').addEventListener('click', function(e){

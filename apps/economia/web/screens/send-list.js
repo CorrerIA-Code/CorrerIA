@@ -1,12 +1,13 @@
 /* O Mandar a lista, o Mandar de cada parada do Roteiro e o Imprimir. */
+import { joinWithAnd } from "../helpers/format.js";
+import { listsOn, asList, currentList, listObj, listName } from "../helpers/lists.js";
 import { asksForgotten } from "./forgotten.js";
 import { onCellphone } from "./chat.js";
 import { watchedAt } from "../helpers/price-math.js";
 import { amountBefore } from "../helpers/how-much.js";
 import { forNow } from "../helpers/item-wait.js";
-import { listsOn, asList, currentList, listObj, listName, joinWithAnd } from "./lists.js";
 import { toast } from "../api/server.js";
-import { $, brl } from "../core/boot.js";
+import { brl, $ } from "../core/boot.js";
 import { G, STORE, state, MODE } from "../core/state.js";
 import { ITINERARY, computeRoute, stopSum } from "./route.js";
 import { routeLists } from "./route-prep.js";

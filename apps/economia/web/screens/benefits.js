@@ -1,28 +1,27 @@
 /* Os benefícios. */
-import suggestedNames from "../../app/tables/suggested-names.json";
-import { noHA, toast } from "../api/server.js";
+import { toast, errorMsg, sendJson } from "../api/server.js";
 import { shortWhen } from "../components/ai-usage.js";
+import { drawIcon } from "../components/icons.js";
 import { openDialog } from "../components/window.js";
-import { $, arr, brl } from "../core/boot.js";
-import { isTracking } from "../core/save.js";
+import { arr, brl, $ } from "../core/boot.js";
+import { BEN_CLUBS, CLUBS, FP, LOVED } from "../core/server-data.js";
 import { SUBS, D, G, STORE, MKT, MODE, state } from "../core/state.js";
-import { norm } from "../helpers/format.js";
+import { norm, storeKey } from "../helpers/format.js";
 import { ICO_OPEN, IC_TAKE, IC_MEDICINE, openLink } from "../helpers/price-math.js";
+import { isTracking } from "../helpers/stores.js";
 import * as icons from "../shared/icon-set.js";
-import { draw, desenhoSvg, asText, html, live, nothing, chunks } from "../shared/lit.js";
-import { storeKey, host, renderStores } from "./stores.js";
+import { draw, asText, html, live, nothing, chunks } from "../shared/lit.js";
+import { host, renderStores } from "./stores.js";
 
 // O clube de cada rede, com o preço de membro na loja ou no app: da tabela do servidor (o official_tables.py) ou, sem ele, da que veio com o módulo. Os outros vêm
 // marcados pela busca com IA ("Clube" nas fontes). Sem nome: clube só de pontos ou cartão, que não muda o preço da prateleira
-var CLUBS = suggestedNames.data.clubes;
-export function setCLUBES(v) { return (CLUBS = arr(v).length ? v : suggestedNames.data.clubes); }
 function clubOf(c, l){
   var n = ' ' + norm(G[l.rede].nome) + ' ';
   var club = CLUBS.filter(function(x){ return x.redes.some(function(network){ return n.indexOf(' ' + network + ' ') >= 0; }); })[0];
   if (club) return club.nome || null;
   return arr(c.contas).some(function(a){ return a.rede === l.rede; }) || arr(l.fontes).indexOf('Clube') >= 0 ? 'tem' : '';
 }
-export var SVG_CLUB = html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.TICKET)}</svg>`;
+export var SVG_CLUB = drawIcon(icons.TICKET);
 export function clubHtml(c, l){
   if (!/^(farmacias|mercados|petshops)$/.test(c.id)) return '';
   var k = clubOf(c, l), partner = state.clubes.indexOf(l.rede) >= 0, rb = BEN_CLUBS[storeKey(G[l.rede].nome)];
@@ -35,7 +34,7 @@ export function clubHtml(c, l){
   return html`<button type="button" class="ghost big ic-btn store-btn club" data-clube="${l.rede}" aria-pressed="${partner}" aria-label="${labelText + ': ' + G[l.rede].nome}" title="${labelText}">${
     smallBox(partner)}Sou do clube</button>`;
 }
-function smallBox(on){ return html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.SQUARE)}${on ? desenhoSvg(icons.CHECK) : ''}</svg>`; }
+function smallBox(on){ return drawIcon(on ? icons.SQUARE + icons.CHECK : icons.SQUARE); }
 // Nas lojas online, a assinatura com frete grátis (Prime, Meli+, Clube iFood) é o Sou do clube da linha, como nas outras
 export function subscriptionHtml(name){
   var n = norm(name || ''), m = MKT.filter(function(x){ return n.indexOf(norm(x.nome)) === 0; })[0], a = m && SUBS.filter(function(x){ return x.loja === m.id; })[0];
@@ -45,18 +44,11 @@ export function subscriptionHtml(name){
     smallBox(on)}Sou do clube</button>`;
 }
 // Benefícios do clube: a IA procura o que o clube da loja dá (guardado no servidor, por loja); com a IA ligada
-export var BEN_CLUBS = {}, CLUB_SEARCH = null, CLUB_OPEN = {};
-export function setBENCLUBS(v) { return (BEN_CLUBS = v); }
-export var SITE_SEARCHES = {};
-export function setSITESEARCHES(v) { return (SITE_SEARCHES = v); }  // {loja: a busca do site, com {} no lugar das palavras}, das lojas em que ela funcionou no teste
-export var LOVED = {};
-export function setLOVED(v) { return (LOVED = v); }  // {produto: {nome, porque?, redes}}, os amados do InventarIA (o servidor diz quais lojas têm o amado)
-export var ICO_LOVED = html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.HEART)}</svg>`;
+export var CLUB_SEARCH = null, CLUB_OPEN = {};
+export var ICO_LOVED = drawIcon(icons.HEART);
 // o coração com o porquê e, com preço, a conta do amado contra o mais barato do item (os preços do mesmo tamanho): o que está na lista oficial do
 // programa (o farmacia_popular.py: pelo código de barras ou pelo nome com a dose). A etiqueta vai no item, na Reposição e na oferta; a janela diz o
 // que levar
-export var FP = {itens:{}, ofertas:{}};
-export function storeFree(fp){ FP = fp && fp.itens ? fp : {itens:{}, ofertas:{}}; }
 export function freeOf(name){ return FP.itens[norm(name)] || null; }
 var FREE_CHIP = html`<span class="chip seal" title="Na Farmácia Popular">De graça</span>`;
 export function freeChip(g){ return g ? html` ${FREE_CHIP}` : ''; }
@@ -87,8 +79,6 @@ export function lovedBlock(x, p){
   return html`${h}<p class="i-loved num"><span>O que vocês amam sai <b>${brl.format(a.v)}</b> (${G[a.id].nome}), ${pct}% a mais que o mais barato: ${
     brl.format(best.v)}${best.obs ? ', ' + asText(best.obs) : ''}.</span></p>`;
 }
-export var SAVED_YES = {};
-export function setSAVEDYES(v) { return (SAVED_YES = v); }  // {item: {em, itens}}, os similares que uma busca de antes achou (o servidor guarda)
 // O nome que cada similar vira na lista (o itemName), para o Pôr na lista dele dizer Tirar da lista quando ele já está nela
 export var YES_NAME = {};
 // O nome da loja também das online que a busca ainda não trouxe (mkt:amazon), para os benefícios (Prime, Meli+)
@@ -116,16 +106,13 @@ export function searchBenefits(rid, batch){
   if (MODE !== 'addon'){ toast('No Home Assistant, a IA procura os benefícios do clube desta loja.'); return Promise.resolve('fora'); }
   var name = storeName(rid), cat = G[rid] ? (D.categorias.filter(function(c){ return c.id === G[rid].cat; })[0]) || {} : null, k = cat ? clubOf(cat, STORE[rid] || {rede:rid}) : '';
   CLUB_SEARCH = rid; if (!batch) CLUB_OPEN[rid] = true; renderStores();
-  return fetch('api/clube/beneficios', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({nome:name, clube:k && k !== 'tem' ? k : ''})})
-    .then(function(r){ return r.json().then(function(j){ return {ok:r.ok, j:j}; }); })
-    .then(function(x){
-      CLUB_SEARCH = null;
-      if (!x.ok){ if (!batch) toast(x.j.erro || 'Não consegui procurar agora. Tente de novo.'); renderStores(); return x.j.erro || 'Não consegui procurar agora. Tente de novo.'; }
-      BEN_CLUBS[storeKey(name)] = x.j; renderStores();
-      if (!batch) toast(x.j.clube || arr(x.j.beneficios).length ? 'Benefícios ' + (x.j.clube ? 'do ' + x.j.clube : 'do clube') + ' guardados' : 'Não achei clube de vantagens em ' + name);
+  return sendJson('api/clube/beneficios', {nome:name, clube:k && k !== 'tem' ? k : ''}, 'Não consegui procurar agora. Tente de novo.')
+    .then(function(j){
+      CLUB_SEARCH = null; BEN_CLUBS[storeKey(name)] = j; renderStores();
+      if (!batch) toast(j.clube || arr(j.beneficios).length ? 'Benefícios ' + (j.clube ? 'do ' + j.clube : 'do clube') + ' guardados' : 'Não achei clube de vantagens em ' + name);
       return '';
     })
-    .catch(function(){ CLUB_SEARCH = null; if (!batch) toast(noHA()); renderStores(); return noHA(); });
+    .catch(function(e){ CLUB_SEARCH = null; if (!batch) toast(errorMsg(e)); renderStores(); return errorMsg(e); });
 }
 // Benefícios de todas: as lojas que você acompanha nas abas com clube (uma por rede, pelo nome), menos as procuradas nos últimos 60 dias (o
 // CLUB_DAYS do servidor; o Benefícios de cada loja procura de novo); uma de cada vez, com Parar

@@ -1,9 +1,9 @@
 /* Uma parada do Roteiro: o total, quantos itens e o Comprar agora à vista; os itens abrem no toque. No computador, cada loja é uma coluna, já aberta. */
+import { joinWithAnd } from "../helpers/format.js";
 import { couponRows } from "./new-coupon.js";
-import { $, arr, brl } from "../core/boot.js";
+import { arr, brl, $ } from "../core/boot.js";
 import { G, ui } from "../core/state.js";
 import { saveUI } from "../core/theme.js";
-import { joinWithAnd } from "./lists.js";
 import { amountBefore } from "../helpers/how-much.js";
 import { pctTxt, signHtml, watchedHtml } from "../helpers/price-math.js";
 import { weightTxt } from "../helpers/travel.js";

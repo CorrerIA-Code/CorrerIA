@@ -1,11 +1,13 @@
 /* O cartão do Uso da IA. */
-import { $, arr } from "../core/boot.js";
+import { getJson } from "../api/server.js";
+import { arr, $ } from "../core/boot.js";
 import { MODE, state } from "../core/state.js";
 import { brDate, fmtDayISO, todayISO, total } from "../helpers/format.js";
 import { renderAI } from "../screens/ai-settings.js";
 import { IA_CENTRAL, usageBars, usageCost, weekday, usageDay, usageLegend, aiNotes, usageNoteList, boardsUsage, lastUsage, usdRequest, chosenUsage, todayUsage, usageSeconds } from "../shared/ai-usage.js";
 import * as icons from "../shared/icon-set.js";
-import { draw, desenhoSvg, html, chunks, renderAfter } from "../shared/lit.js";
+import { draw, html, chunks, renderAfter } from "../shared/lit.js";
+import { drawIcon } from "./icons.js";
 
 // IA do Home Assistant
 export var AIS = null, IA_ST = {busca:null, fotos:null};
@@ -36,12 +38,12 @@ export function aiName(id){
   var t = (AIS && arr(AIS.tarefas).concat(arr(AIS.agentes))) || [], x = t.filter(function(y){ return y.id === id; })[0];
   return x ? x.nome : String(id || '').replace(/^[a-z_]+\./, '').replace(/_/g, ' ');
 }
-var IC_USAGE = html`<svg class="t-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.WALLET)}</svg>`;
+var IC_USAGE = drawIcon(icons.WALLET, 't-ic');
 export var USAGE_APP = {grade:'usage-tiles', quadro:'usage-tile', rotulo:'k', nota:'usage-remark', lista:'usage-cost num', mil:thousandTokens, toque:function(d){ return {'data-dia':d}; },
   dia:function(d){ return weekday(d) + ', ' + brDate(d); }, ic:function(){ return IC_USAGE; }};
 export function loadsUsage(){
   if (MODE !== 'addon'){ USAGE = sampleUsage(); renderUsage(); return; }
-  fetch('api/uso-ia', {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(j){ USAGE = j; renderUsage(); }).catch(function(){});
+  getJson('api/uso-ia').then(function(j){ USAGE = j; renderUsage(); }).catch(function(){});
 }
 export function renderUsage(){
   var u = USAGE; if (!u || !u.hoje) return;
@@ -83,6 +85,6 @@ export function loadsAIs(){
     AIS = {tarefas:[{id:'ai_task.google_ai_task', nome:'Google AI Task', anexos:true}], agentes:[{id:'conversation.google_generative_ai', nome:'Google Generative AI'}]};
     renderAI(); return;
   }
-  fetch('api/ias', {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(j){ AIS = j; renderAI(); })
+  getJson('api/ias').then(function(j){ AIS = j; renderAI(); })
     .catch(function(){ AIS = {tarefas:[], agentes:[], falhou:true}; renderAI(); });
 }

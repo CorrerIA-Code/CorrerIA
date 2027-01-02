@@ -3,7 +3,7 @@ import { openTrip } from "./past-purchases.js";
 import { bIc } from "../components/title-icons.js";
 import { dayInWords } from "../helpers/last-paid.js";
 import { APP_ICON } from "../components/nav.js";
-import { $, arr, brl } from "../core/boot.js";
+import { arr, brl, $ } from "../core/boot.js";
 import { DATA } from "../core/save.js";
 import { CARDS, state, ui } from "../core/state.js";
 import { cssColor, saveUI } from "../core/theme.js";

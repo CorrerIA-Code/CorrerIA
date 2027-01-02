@@ -1,21 +1,24 @@
 /* O histórico da lista. */
 import { forNow, wantsNow } from "../helpers/item-wait.js";
-import { newItem, KEPT_FIELDS } from "../helpers/price-math.js";
+import { newItem, KEPT_FIELDS, markSince, ofHistory } from "../helpers/price-math.js";
+import { drawIcon } from "../components/icons.js";
+import { everything } from "../core/navigation.js";
+import { byName, itemFromList } from "../helpers/find-item.js";
+import { asList, byBlocked } from "../helpers/lists.js";
 import { changeList } from "../components/selection.js";
 import { toast } from "../api/server.js";
-import { $, arr } from "../core/boot.js";
+import { arr, $ } from "../core/boot.js";
 import { tidiesTiles } from "../core/new-from-correria.js";
 import { save } from "../core/save.js";
 import { DEPARTMENTS, state, FAIR } from "../core/state.js";
-import { brDate, todayISO, norm } from "../helpers/format.js";
+import { brDate, todayISO, norm, hasAll } from "../helpers/format.js";
+import { qtyOf } from "../helpers/quantity.js";
 import * as icons from "../shared/icon-set.js";
-import { draw, desenhoSvg, html, chunks } from "../shared/lit.js";
-import { hasAll } from "./ai-memory.js";
-import { qtyOf } from "./compare.js";
+import { draw, html, chunks } from "../shared/lit.js";
 import { addList } from "./item-window.js";
 import { closePanels } from "./list-photo.js";
 import { renderList } from "./list.js";
-import { asList, canPut, byBlocked } from "./lists.js";
+import { canPut } from "./lists.js";
 import { likeOnList } from "./same-question.js";
 import { renderScreenOffers } from "./offers.js";
 
@@ -23,7 +26,7 @@ import { renderScreenOffers } from "./offers.js";
 export function goesToHistory(items){
   var today = todayISO();
   items.forEach(function(it){
-    var k = norm(it.produto), h = state.historico.filter(function(x){ return norm(x.produto) === k; })[0];
+    var h = byName(state.historico, it.produto);
     if (!h){ h = {produto:it.produto, compras:[]}; state.historico.push(h); }
     arr(it.compras).forEach(function(d){ if (h.compras.indexOf(d) < 0) h.compras.push(d); });
     if (it.levou) h.levou = Object.assign({}, it.levou, h.levou);
@@ -34,7 +37,7 @@ export function goesToHistory(items){
 // two: a pessoa já disse que é outro item. Sem isso, o que se parece com um da lista leva a pergunta junto
 export function goesOnList(name, department, qtyCount, two){  // item novo ou de volta do histórico, com as compras de antes (só com uma lista aberta: canPut)
   if (!canPut()) return null;
-  var target = addList(), wasThere = state.historico.some(function(x){ return norm(x.produto) === norm(name); }), it = newItem(name, {listas:target ? [target] : undefined});
+  var target = addList(), wasThere = !!byName(state.historico, name), it = newItem(name, {listas:target ? [target] : undefined});
   if (DEPARTMENTS[department] || department === FAIR) it.setor = department;
   if (qtyCount > 0) it.qtd = qtyCount > 1 ? qtyCount : undefined;
   if (!two) it.parecido_com = likeOnList(it.produto) || undefined;
@@ -44,7 +47,7 @@ export function goesOnList(name, department, qtyCount, two){  // item novo ou de
 // O item que já está em outra lista (ou em nenhuma), ou que espera (em casa, sem pressa, mais tarde), entra também na escolhida, com a quantidade maior; devolve o item, ou null
 export function isElsewhere(it){ var target = addList(); return !!it && (!forNow(it) || (!!target && !asList(it, target))); }
 export function joinsList(name, qtyCount){
-  var k = norm(name), it = state.lista.filter(function(x){ return norm(x.produto) === k; })[0];
+  var it = byName(state.lista, name);
   if (!isElsewhere(it)) return null;
   if (addList() && !asList(it, addList())) it.listas = arr(it.listas).concat([addList()]);
   if (!forNow(it)) wantsNow(it);
@@ -77,7 +80,7 @@ export function renderHist(){
     // o tirar do histórico no mesmo padrão do +, com o ícone de tirar
     return html`<li class="hist-row"><button type="button" class="hist-add" data-hist="${i}"><b>${x.produto}</b><small>${sub}</small></button><button
       type="button" class="hist-more" data-hist="${i}" aria-label="Pôr ${x.produto} na lista">+</button><button
-      type="button" class="hist-more hist-remove" data-hist-rm="${i}" tabindex="-1" aria-label="Tirar ${x.produto} do histórico" title="Tirar do histórico"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.X)}</svg></button></li>`;
+      type="button" class="hist-more hist-remove" data-hist-rm="${i}" tabindex="-1" aria-label="Tirar ${x.produto} do histórico" title="Tirar do histórico">${drawIcon(icons.X)}</button></li>`;
   })), $('hist-list'));
 }
 $('histBtn').addEventListener('click', function(){ if (!HIST_OPEN) closePanels('hist'); HIST_OPEN = !HIST_OPEN; renderHist(); });
@@ -96,3 +99,12 @@ $('hist-list').addEventListener('click', function(e){
   $('addMsg').className = 'hint ok'; $('addMsg').textContent = '"' + h.produto + '" voltou para a lista.';
   save('"' + h.produto + '" voltou para a lista'); renderList(); renderScreenOffers(); renderHist();
 });
+export function swapForSimilar(it, nt){
+  if (itemFromList(nt) >= 0){ toast('"' + nt + '" já está na lista'); return; }
+  var stale = it.produto;
+  goesToHistory([Object.assign({}, it, {produto:stale})]);
+  ofHistory(it, nt);
+  state.listas.forEach(function(l){ l.comprados = arr(l.comprados).map(function(k){ return k === norm(stale) ? norm(nt) : k; }); });
+  it.produto = nt; it.desde = markSince(); delete it.escolha; delete it.similares; delete it.ean; delete it.foto; delete it.recusados; delete it.desconto; delete it.faixas;
+  save('"' + stale + '" trocado por "' + nt + '"'); everything(); renderHist();
+}

@@ -2,7 +2,7 @@
 import { fieldIcon } from "../components/item-fields.js";
 import { bIc } from "../components/title-icons.js";
 import { closeDialog, DLG, openDialog, photoJn } from "../components/window.js";
-import { $, arr } from "../core/boot.js";
+import { arr, $ } from "../core/boot.js";
 import { everything } from "../core/navigation.js";
 import { save } from "../core/save.js";
 import { nameOfStoreId, state } from "../core/state.js";

@@ -1,26 +1,22 @@
 /* Trocar por similar, tamanho e comparar. */
-import { priceTimes } from "../helpers/how-much.js";
+import { choicesHtml } from "../components/choices.js";
 import { dueDateTxt } from "../components/custom-field.js";
-import { IC_PICK, icPick } from "../components/icons.js";
+import { IC_PICK, drawIcon } from "../components/icons.js";
 import { itSearching } from "../components/nav.js";
 import { T_IC, svgT } from "../components/title-icons.js";
-import { $, arr, brl } from "../core/boot.js";
-import { newChip, histScreen, putEntry } from "../core/navigation.js";
+import { arr, brl, $ } from "../core/boot.js";
+import { histScreen, putEntry } from "../core/navigation.js";
 import { renderAddFields } from "../core/new-from-correria.js";
-import { isTracking } from "../core/save.js";
-import { D, G, DEPARTMENTS, state, FAIR } from "../core/state.js";
+import { D, G, DEPARTMENTS, state, FAIR, iaOn } from "../core/state.js";
+import { itemFromList } from "../helpers/find-item.js";
 import { brDate, norm } from "../helpers/format.js";
-import { activeCategory } from "../helpers/offers.js";
-import { notBoughtAt } from "../helpers/store-parts.js";
-import { ICON_SIMILAR, SVG_ESC, openLink, chooseButton, costOf, ownPrice, withDiscount, isChoice, isYes, stockOf, stockDays, shippingTxt, sameQ, itemOf, purchaseLink, measurementTxt, unitName, perUnit, whoConsumes, yesSavedAt, similarTo, timeTxt, watchedHtml } from "../helpers/price-math.js";
+import { ICON_SIMILAR, SVG_ESC, openLink, chooseButton, costOf, withDiscount, isChoice, isYes, stockOf, stockDays, shippingTxt, sameQ, itemOf, purchaseLink, measurementTxt, unitName, perUnit, whoConsumes, yesSavedAt, similarTo, timeTxt, watchedHtml, DET_OPEN, newChip, sizeOptions } from "../helpers/price-math.js";
+import { qtyOf } from "../helpers/quantity.js";
 import * as icons from "../shared/icon-set.js";
-import { attrs, draw, desenhoSvg, html, live, nothing, chunks } from "../shared/lit.js";
+import { attrs, draw, html, live, nothing, chunks, desenhoSvg } from "../shared/lit.js";
 import { YES_NAME } from "./benefits.js";
-import { itemFromList } from "./chat.js";
-import { DET_OPEN } from "./list-item.js";
 import { renderList } from "./list.js";
 import { ICO_STAR, rateButton } from "./review.js";
-import { iaOn } from "./settings-options.js";
 
 function yesButton(it, s){
   var on = isYes(it, s), i = state.lista.indexOf(it);
@@ -49,14 +45,14 @@ export function similarBlock(x, p){
     // O Pôr na lista, o Trocar por este e o Avaliar viram botões com ícone, lado a lado e do mesmo tamanho (o Escolher fica ao lado do nome, para a
     // linha dos três caber)
     return html`<li class=${cls || nothing} ${attrs(cmpAttr(x.it.produto, s.nome, G[s.rede].nome, pr, q, bu))}>${openLink(purchaseLink(s.rede, s.nome, s.fonte), 'size-a', html`<b>${s.nome}</b><span>${G[s.rede].nome} · ${measurementTxt(q, bu)}</span><span>${brl.format(pr)}</span><span class="pu">${perUnit(pr, q, bu)}</span>${s.site_novo ? newChip(s.site_novo) : ''}`)}${yesButton(x.it, s)}<div
-      class="i-buttons yes-actions"><button type="button" class="ghost big yes-b" data-simpor="${x.i}" data-sim-nome="${s.nome}" aria-pressed="${naL}"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(naL ? icons.MINUS : icons.PLUS)}</svg>${naL ? 'Tirar da lista' : 'Pôr na lista'}</button><button
-      type="button" class="ghost big yes-b" data-simtroca="${x.i}" data-sim-nome="${s.nome}"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.ARROW_RIGHT_LEFT)}</svg>Trocar por este</button>${
+      class="i-buttons yes-actions"><button type="button" class="ghost big yes-b" data-simpor="${x.i}" data-sim-nome="${s.nome}" aria-pressed="${naL}">${drawIcon(naL ? icons.MINUS : icons.PLUS)}${naL ? 'Tirar da lista' : 'Pôr na lista'}</button><button
+      type="button" class="ghost big yes-b" data-simtroca="${x.i}" data-sim-nome="${s.nome}">${drawIcon(icons.ARROW_RIGHT_LEFT)}Trocar por este</button>${
       iaOn() ? html`<button type="button" class="ghost big yes-b only-ai" data-avaliar="${s.nome}" data-avaliar-atual="${x.it.produto}">${ICO_STAR}Avaliar</button>` : ''}</div></li>`;
   }));
   var note = ref && b && ss[0].unidade === b.unidade ? 'O item pedido sai ' + perUnit(best.v, Number(b.quantidade), b) + ' (' + G[best.id].nome + ').' : '';
   var howMany = !ref ? '' : nAccount ? (nAccount === 1 ? '1 sai' : nAccount + ' saem') + ' mais em conta que o item. ' : 'Nenhum sai mais em conta que o item agora. ';
   var wasSaved = yesSavedAt(x.it);
-  return html`<details class="i-detail" data-det="${k}" ?open=${live(!!(DET_OPEN[k]))}><summary><svg class="detail-ic" viewBox="0 0 24 24" aria-hidden="true">${ICON_SIMILAR}</svg>Similares (${ss.length})</summary><div
+  return html`<details class="i-detail" data-det="${k}" ?open=${live(!!(DET_OPEN[k]))}><summary>${drawIcon(ICON_SIMILAR, 'detail-ic')}Similares (${ss.length})</summary><div
     class="i-size"><p class="i-sub">${wasSaved ? 'Da busca de ' + brDate(wasSaved) + '. ' : ''}${howMany}Mesma seção da loja, do mais barato por ${unit} para o mais caro. ${note}</p><ul class="size-list yes-list num">${lis}</ul>${moreOf(k, ss, 6)}</div></details>`;
 }
 // as listas compridas (os similares e os tamanhos de um item) abrem com as primeiras; o Mostrar mais traz todas
@@ -67,17 +63,6 @@ $('wish').addEventListener('click', function(e){
   var b = e.target.closest('[data-mais-de]'); if (!b) return;
   MORE_OPEN[b.dataset.maisDe] = true; renderList();
 });
-export function sizeOptions(info, p, withNew){  // comNovos: os de um site novo, só para a escolha que a pessoa já fez
-  var q0 = Number(info.base.quantidade), ops = [];
-  p.forEach(function(y){ ops.push({y:y, id:y.id, q:q0, total:y.v, preco:y.online ? y.preco : y.v, frete:y.online ? y.frete : 0, carrinho:!!y.carrinho, online:!!y.online, prazo:y.prazo, emb:'', link:y.link || '', obs:y.obs || '', parecido:y.parecido}); });
-  arr(info.tamanhos).forEach(function(t){
-    var q = Number(t.quantidade), y = ownPrice({id:t.rede, v:Math.round((withDiscount(t.rede, Number(t.preco)) + (Number(t.frete) || 0)) * 100) / 100, frete:Number(t.frete) || 0, online:'frete' in t}, info.produto, {obs:t.embalagem}, 1, false), fr = y.frete, pr = Math.round((y.v - fr) * 100) / 100;
-    if (!(q > 0 && pr > 0) || !G[t.rede] || !activeCategory(t.rede) || !isTracking(t.rede) || ((t.site_novo || notBoughtAt(t.rede, info.produto)) && !withNew)) return;
-    ops.push({y:y, id:t.rede, q:q, total:y.v, preco:pr, frete:fr, carrinho:t.frete === null || !!t.carrinho, online:'frete' in t, prazo:t.prazo_dias == null ? null : Number(t.prazo_dias), emb:t.embalagem || '', link:t.fonte || '', novo:t.site_novo});
-  });
-  var seenItems = {};  // a mesma loja, o mesmo tamanho e o mesmo preço contam uma vez só
-  return ops.filter(function(o){ var k = o.id + '|' + o.q + '|' + o.total; if (seenItems[k]) return false; seenItems[k] = 1; return true; });
-}
 // jeito mais barato de levar a quantidade Q: um pacote de Q ou vários iguais menores, na mesma loja
 function wayFor(Q, ops){
   var m = null;
@@ -91,9 +76,6 @@ function wayFor(Q, ops){
 }
 function howTxt(j, b){ return j.n === 1 ? (j.o.emb || measurementTxt(j.o.q, b)) : j.n + ' × ' + measurementTxt(j.o.q, b); }
 function whereText(o){ return G[o.id].nome + (o.online ? ',' + shippingTxt(o, true) : ''); }
-// quantas unidades do item: o − e o + do cartão (1 de começo, até 99); multiplica o total, a economia e o roteiro
-export function qtyOf(it){ var n = Math.round(Number(it && it.qtd)); return n >= 2 && n <= 99 ? n : 1; }
-export function timesOf(it, es){ return es && (es.q || es.sim) ? 1 : priceTimes(it); }
 // o − e o + (de 1 a 99), no começo dos botões do cartão
 export function qtySelector(x){
   var n = qtyOf(x.it);
@@ -105,9 +87,6 @@ export function enabledDepartments(){ return Object.keys(DEPARTMENTS).filter(fun
 /* O Onde comprar e a Lista do Novo item são botões com a borda, do mesmo tamanho, numa grade até a borda do campo (no computador, numa linha quando
    cabem, pelo no-clipping.js); o escolhido fica cheio na cor do app. O valor fica num campo escondido (#new-aisle, #new-list), como o da caixa de
    antes. O Onde comprar tem no máximo 4 (Qualquer e os 3 setores); a Lista, uma por lista. */
-export function choicesHtml(ops, v){
-  return chunks(ops.map(function(o){ return html`<button type="button" data-v="${o[0]}" aria-pressed="${o[0] === v}">${icPick(o[2])}<span>${o[1]}</span></button>`; }));
-}
 // Sem escolha, o setor é o das lojas em que o item mais aparece
 function sectorOptions(cs){ return [['', 'Automático', T_IC.zap]].concat(cs.map(function(c){ return [c, DEPARTMENTS[c], IC_PICK[c]]; }), [[FAIR, 'Feira', desenhoSvg(icons.LEAF)]]); }
 export function renderSectorAdd(){  // antes do Adicionar: Automático, Mercado, Farmácia ou Pet shop (cada item pode ser de um lugar)

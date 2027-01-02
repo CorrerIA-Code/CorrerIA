@@ -1,5 +1,5 @@
 /* Opções › Lista de compras › Quem só pede: o que essas pessoas põem na lista espera o sim de outra, em Pedidos. */
-import { $, arr } from "../core/boot.js";
+import { arr, $ } from "../core/boot.js";
 import { state } from "../core/state.js";
 import { norm } from "../helpers/format.js";
 import { draw, html, nothing } from "../shared/lit.js";

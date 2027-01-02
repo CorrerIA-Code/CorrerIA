@@ -1,7 +1,7 @@
 /* Opções › Busca de preços: quanto a IA lê em cada busca, numa pergunta só. */
+import { $ } from "../core/boot.js";
 import { renderFlyers } from "./stores.js";
 import { icPick } from "../components/icons.js";
-import { $ } from "../core/boot.js";
 import { save } from "../core/save.js";
 import { READ_LIMITS, state } from "../core/state.js";
 import * as icons from "../shared/icon-set.js";

@@ -1,8 +1,8 @@
 /* A Memória da IA. */
-import { noHA, toast } from "../api/server.js";
 import { $ } from "../core/boot.js";
+import { toast, errorMsg, sendJson } from "../api/server.js";
 import { MODE } from "../core/state.js";
-import { cuts } from "../helpers/format.js";
+import { cuts, foldTxt, hasAll } from "../helpers/format.js";
 import { draw, html, chunks } from "../shared/lit.js";
 import { tryHere } from "./fuel.js";
 import { IC_L } from "./lists.js";
@@ -34,9 +34,6 @@ export function renderMemory(){
 }
 /* O campo fica sempre no alto e filtra enquanto se escreve, sem acento nem maiúscula; o X limpa. Nas Configurações, com algo escrito, os cartões de
    todas as abas, sem as abas. Esconde pela classe search-outside (o hidden de cada cartão é das opções). */
-export function foldTxt(t){ return String(t == null ? '' : t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim(); }
-// As palavras em qualquer ordem («chave casa» acha «Chave da casa»), como nos outros apps; txt e q já sem acento nem maiúscula
-export function hasAll(txt, q){ return q.split(' ').every(function(p){ return txt.indexOf(p) >= 0; }); }
 function applyMemSearch(){
   var q = foldTxt($('mem-search-in').value), someOne = false;
   $('mem-search-x').hidden = !$('mem-search-in').value;
@@ -55,8 +52,7 @@ export function changeMemory(body, ok){
     }
     $('memTexto').value = ''; renderMemory(); toast(ok); return;
   }
-  fetch('api/memoria-ia', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)})
-    .then(function(r){ return r.json().then(function(j){ return {ok:r.ok, j:j}; }); })
-    .then(function(r){ if (!r.ok){ toast(r.j.erro || 'Não consegui salvar. Tente de novo.'); return; } MEM = r.j; if (body.acao !== 'apagar') $('memTexto').value = ''; renderMemory(); toast(ok); })
-    .catch(function(){ toast(noHA()); });
+  sendJson('api/memoria-ia', body, 'Não consegui salvar. Tente de novo.')
+    .then(function(j){ MEM = j; if (body.acao !== 'apagar') $('memTexto').value = ''; renderMemory(); toast(ok); })
+    .catch(function(e){ toast(errorMsg(e)); });
 }

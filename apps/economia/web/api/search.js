@@ -2,22 +2,22 @@
 import { setScreens } from "../components/other-app.js";
 import { setLastPaid } from "../helpers/last-paid.js";
 import { renderUsage, setUSAGE } from "../components/ai-usage.js";
-import { SEARCHING, SEARCH_IT, searchT, itSearch, itSearching, renderSide, setSEARCHING, setSEARCHIT, setSearchT, setSIMILAR, setSEARCHED } from "../components/nav.js";
-import { $, EX, arr } from "../core/boot.js";
+import { SEARCH_IT, itSearch, itSearching, renderSide, setSEARCHIT } from "../components/nav.js";
+import { EX, arr, $ } from "../core/boot.js";
+import { drawIcon } from "../components/icons.js";
 import { openMore, everything } from "../core/navigation.js";
-import { D, MODE, example, state, indexes, setD, setSample, ui, useFlyers, useStores } from "../core/state.js";
+import { D, MODE, example, state, indexes, setD, setSample, ui } from "../core/state.js";
+import { storeAnswers } from "../core/server-data.js";
 import { norm } from "../helpers/format.js";
 import { validityError } from "../helpers/offers.js";
-import { storeFree, setLOVED, setSITESEARCHES, setCLUBES, setBENCLUBS, setSAVEDYES } from "../screens/benefits.js";
-import { setLOWS, setDAYPRICES } from "../screens/list-item.js";
 import { renderList } from "../screens/list.js";
-import { COMPARING, renderDeals, setCOMP, setCOMPARING, setRECLAMEON } from "../screens/offers.js";
+import { COMPARING, renderDeals, setCOMPARING } from "../screens/offers.js";
 import { loadsRoutes } from "../screens/route.js";
 import { renderSync } from "../screens/settings-house.js";
-import { setVIAAPI, setNOANSWER } from "../screens/stores.js";
 import * as icons from "../shared/icon-set.js";
-import { draw, desenhoSvg, html, live, nothing } from "../shared/lit.js";
-import { noHA, toast, toastAlone } from "./server.js";
+import { draw, html, live, nothing } from "../shared/lit.js";
+import { toast, toastAlone, errorMsg, getJson, sendJson } from "./server.js";
+var SEARCHING = false, searchT = null;
 
 export function searchPrice(name){
   if (MODE !== 'addon'){ toast('No Home Assistant, este botão procura o preço só deste item.'); return; }
@@ -25,16 +25,14 @@ export function searchPrice(name){
   if (itSearching(name)){ toast(itSearch(name) === 'fila' ? name + ' está na fila: começa quando a busca de agora terminar.' : 'Procurando o preço de ' + name + '…'); return; }
   var k = norm(name);
   SEARCH_IT[k] = {nome:name, estado:'fila', msg:'', local:true}; renderList();  // local: o servidor ainda não sabe
-  fetch('api/buscar-itens', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({itens:[name]})})
-    .then(function(r){ return r.json().then(function(j){ return {ok:r.ok, j:j}; }); })
-    .then(function(x){
-      if (!x.ok){ SEARCH_IT[k] = {nome:name, estado:'erro', msg:x.j.erro || 'Não consegui começar a busca. Tente de novo.', local:true}; renderList(); return; }
-      var e = (x.j.itens || {})[name] || {estado:'buscando'};
+  sendJson('api/buscar-itens', {itens:[name]}, 'Não consegui começar a busca. Tente de novo.')
+    .then(function(j){
+      var e = (j.itens || {})[name] || {estado:'buscando'};
       SEARCH_IT[k] = {nome:name, estado:e.estado, msg:e.msg || ''}; renderList();
       toast(e.estado === 'fila' ? name + ' entrou na fila: começa quando a busca de agora terminar.' : 'Procurando o preço de ' + name + '. Leva cerca de 1 minuto.');
       followSearch(false);
     })
-    .catch(function(){ SEARCH_IT[k] = {nome:name, estado:'erro', msg:noHA(), local:true}; renderList(); });
+    .catch(function(e){ SEARCH_IT[k] = {nome:name, estado:'erro', msg:errorMsg(e), local:true}; renderList(); });
 }
 function searchComparisons(st){  // o Comparar de cada oferta pelo /api/busca; devolve uma que terminou agora (ou null)
   var now = {}, end = null, cmp = arr(st.comparando);
@@ -68,7 +66,7 @@ function searchButton(isRunning, txt){
   var t = $('fetch-top'); t.disabled = isRunning; t.classList.toggle('spinning', isRunning);
   t.querySelector('.ic-search').toggleAttribute('hidden', isRunning); t.querySelector('.ic-rotate').toggleAttribute('hidden', !isRunning);
   $('fetch-top-txt').textContent = isRunning ? (txt === 'Na fila' ? 'Na fila…' : 'Buscando…') : 'Buscar ofertas';
-  if (SEARCHING !== isRunning){ setSEARCHING(isRunning); renderSide(); if (D && state) renderSync(); }
+  if (SEARCHING !== isRunning){ SEARCHING = isRunning; renderSide(); if (D && state) renderSync(); }
 }
 export function showSearch(st, initial){
   var m = $('search-msg');
@@ -79,8 +77,7 @@ export function showSearch(st, initial){
   if (st.rodando){
     searchButton(!!everything, everything === 'fila' ? 'Na fila' : 'Buscando');
     m.hidden = false; m.className = 'search-msg';
-    draw(html`<div class="route-notice ra-line ra-rotate"><svg
-      class="ra-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.ROTATE_CW)}</svg><span
+    draw(html`<div class="route-notice ra-line ra-rotate">${drawIcon(icons.ROTATE_CW, 'ra-ic')}<span
       class="ra-t">Buscando ${st.etapa || 'ofertas'}</span>${
       st.total > 1 ? html`<span class="ra-n num">${st.atual} de ${st.total}</span>` : ''}</div
       >`, m);
@@ -90,8 +87,7 @@ export function showSearch(st, initial){
   if (!initial && (st.erro || st.terminou_em) && ui.view !== 'ofertas') toast(st.erro ? st.erro : arr(st.avisos).length ? st.avisos[0] : 'Busca concluída');
   if (st.erro){
     m.hidden = false; m.className = 'search-msg err';
-    draw(html`<div class="route-notice ra-line ra-err"><svg
-      class="ra-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.CIRCLE_ALERT)}</svg><span
+    draw(html`<div class="route-notice ra-line ra-err">${drawIcon(icons.CIRCLE_ALERT, 'ra-ic')}<span
       class="ra-t">${st.erro}</span></div
       >`, m);
   }
@@ -100,12 +96,10 @@ export function showSearch(st, initial){
   else if (!initial && st.terminou_em && arr(st.avisos).length){
     var avs = arr(st.avisos);
     m.hidden = false; m.className = 'search-msg ok';
-    draw(avs.length === 1 ? html`<div class="route-notice ra-line"><svg class="ra-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.CIRCLE_ALERT)}</svg><span class="ra-t">${avs[0]}</span></div>`
-      : html`<details class="route-notice" ?open=${live(false)}><summary><svg
-      class="ra-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.CIRCLE_ALERT)}</svg><span
+    draw(avs.length === 1 ? html`<div class="route-notice ra-line">${drawIcon(icons.CIRCLE_ALERT, 'ra-ic')}<span class="ra-t">${avs[0]}</span></div>`
+      : html`<details class="route-notice" ?open=${live(false)}><summary>${drawIcon(icons.CIRCLE_ALERT, 'ra-ic')}<span
       class="ra-t">Avisos da busca</span><span
-      class="ra-n num">${avs.length}${avs.length === 1 ? ' aviso' : ' avisos'}</span><svg
-      class="ra-ch" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.CHEVRON_DOWN)}</svg></summary
+      class="ra-n num">${avs.length}${avs.length === 1 ? ' aviso' : ' avisos'}</span>${drawIcon(icons.CHEVRON_DOWN, 'ra-ch')}</summary
       ><ul class="route-notice-list">${
       avs.map(function(a){ return html`<li>${a}</li>`; })}</ul
       ></details>`, m);
@@ -114,25 +108,24 @@ export function showSearch(st, initial){
 }
 export function followSearch(initial){
   clearTimeout(searchT);
-  fetch('api/busca', {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(st){
+  getJson('api/busca').then(function(st){
     showSearch(st, initial);
     var finished = searchItems(st), comp = searchComparisons(st);
     var advances = st.rodando || st.fila > 0 || Object.keys(SEARCH_IT).some(function(k){ return itSearching(SEARCH_IT[k].nome); });
     if (advances){
-      setSearchT(setTimeout(function(){ followSearch(false); }, 3000));
+      searchT = setTimeout(function(){ followSearch(false); }, 3000);
       // O item ou a oferta que terminou mostra o resultado sem esperar os da fila
       if ((finished || comp) && !initial) reloads(comp);
     } else {
       if (!initial) reloads(comp, false, !!st.erro);  // com um erro no meio, o que já tinha vindo aparece
       else if (comp) renderDeals();
     }
-  }).catch(function(){ setSearchT(setTimeout(function(){ followSearch(initial); }, 5000)); });
+  }).catch(function(){ searchT = setTimeout(function(){ followSearch(initial); }, 5000); });
 }
 export function reloads(comp, silenced, stopped){  // calado: só os amados e os odiados do InventarIA, que chegaram depois
-  fetch('api/estado', {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(api){
+  getJson('api/estado').then(function(api){
     if (api.uso_ia){ setUSAGE(api.uso_ia); renderUsage(); }
-    useStores(api.lojas_online); useFlyers(api.folhetos);
-    setCOMP(api.comparacoes || {}); setLastPaid(api.pago_antes); setScreens(api.telas); setBENCLUBS(api.clubes || {}); setCLUBES(api.nomes_dos_clubes); setSITESEARCHES(api.buscas || {}); setSAVEDYES(api.similares || {}); setSIMILAR(api.parecidos || {}); setSEARCHED(api.procurados || {}); setDAYPRICES(api.precos_dia || {}); setLOWS(api.baixas || {}); setLOVED(api.amados || {}); storeFree(api.farmacia_popular); setRECLAMEON(!!api.reclame_aqui); setNOANSWER(api.sem_resposta || {}); setVIAAPI(arr(api.pela_api));
+    storeAnswers(api); setLastPaid(api.pago_antes); setScreens(api.telas);
     if (api.ofertas && api.ofertas.categorias){ setD(api.ofertas); setSample(false); indexes(); renderSync(); everything(); loadsRoutes(); if (!comp && !silenced && !stopped && !arr((api.busca || {}).avisos).length) toastAlone('Ofertas atualizadas'); }
     else if (!example && MODE === 'addon'){ setD(EX); setSample(true); indexes(); renderSync(); everything(); }  // a casa mudou: as de antes não valem
     else if (comp) renderDeals();
@@ -144,8 +137,7 @@ $('fetch').addEventListener('click', function(){
   if (MODE !== 'addon'){ toast('No Home Assistant, este botão busca as ofertas do seu CEP na hora.'); return; }
   if (!state.cep){ openMore('config', 'casa'); toast('Salve o CEP antes de buscar.'); return; }
   searchButton(true, 'Começando');
-  fetch('api/buscar', {method:'POST'})
-    .then(function(r){ return r.json().then(function(j){ return {ok:r.ok, j:j}; }); })
-    .then(function(x){ if (!x.ok){ showSearch({erro:x.j.erro || 'Não consegui começar a busca. Tente de novo.'}); return; } toast(x.j.fila ? 'Na fila: começa quando a busca de agora terminar.' : 'Buscando os preços…'); followSearch(false); })
-    .catch(function(){ showSearch({erro:noHA()}); });
+  sendJson('api/buscar', {}, 'Não consegui começar a busca. Tente de novo.')
+    .then(function(j){ toast(j.fila ? 'Na fila: começa quando a busca de agora terminar.' : 'Buscando os preços…'); followSearch(false); })
+    .catch(function(e){ showSearch({erro:errorMsg(e)}); });
 });

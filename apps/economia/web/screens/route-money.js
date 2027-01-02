@@ -2,7 +2,7 @@
    caber. Vale só para a ida de hoje. A mesma conta do app/services/fits_money.py (o tests/test_route_trip.py compara as duas). */
 import { bIc } from "../components/title-icons.js";
 import { DLG, closeDialog, dialogBody, openDialog } from "../components/window.js";
-import { $, brl } from "../core/boot.js";
+import { brl, $ } from "../core/boot.js";
 import { norm } from "../helpers/format.js";
 import { daysLeft } from "../helpers/running-out.js";
 import { takeOf } from "../helpers/shopping-account.js";

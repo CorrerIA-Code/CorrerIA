@@ -41,7 +41,7 @@ class OneQuestion(Scenario):
     def test_as_lojas_em_dia(self):
         """Ligado de início, uma vez por mês; o Nunca de antes era o de início; os dias que a casa pôs valem; desligado, só pelo botão."""
         S = self.S
-        for cfg, days in (({}, (30, 30)), ({"lojas_cada": 0, "ben_cada": 0}, (30, 30)), ({"lojas_cada": 7, "ben_cada": 90}, (7, 90)), ({"lojas_em_dia": False, "lojas_cada": 7}, (0, 0))):
+        for cfg, days in (({"cep": "01001-000"}, (30, 30)), ({"lojas_cada": 0, "ben_cada": 0}, (30, 30)), ({"lojas_cada": 7, "ben_cada": 90}, (7, 90)), ({"lojas_em_dia": False, "lojas_cada": 7}, (0, 0))):
             self.assertEqual((S.each_store(cfg), S.ben_each(cfg)), days, cfg)
         self.config(correria=True)
         self.assertIn("só quando pedido", self.uses("mudar_opcoes", encontrar_lojas_a_cada_dias=0))

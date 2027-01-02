@@ -1,7 +1,8 @@
 /* Selecionar vários e mudar de uma vez. */
 import { openOtherDay } from "../screens/past-purchases.js";
+import { currentList, listName, listObj, listsOn } from "../helpers/lists.js";
 import { openDaysOf } from "../screens/restock-form.js";
-import { $, arr } from "../core/boot.js";
+import { arr, $ } from "../core/boot.js";
 import { histScreen, putEntry } from "../core/navigation.js";
 import { save } from "../core/save.js";
 import { DEPARTMENTS, state } from "../core/state.js";
@@ -9,17 +10,18 @@ import { norm } from "../helpers/format.js";
 import { inSector, departmentOf } from "../helpers/price-math.js";
 import { CMP, leaveCompare } from "../screens/compare.js";
 import { renderHist, goesToHistory } from "../screens/history.js";
-import { IC_SEL, INV_BEFORE, SELL, SELL_BACK, purchaseToday, boughtTxt, histSel, renderList, setINVBEFORE, setSELL, setSELLUNDO, setSELLINV, setSELLBACK, toastUndo } from "../screens/list.js";
-import { IC_L, icList, currentList, listObj, listsOn, listName } from "../screens/lists.js";
+import { IC_SEL, INV_BEFORE, SELL, purchaseToday, boughtTxt, histSel, renderList, setINVBEFORE, setSELL, setSELLINV, toastUndo, keepForUndo, undoCopy } from "../screens/list.js";
+import { IC_L, icList } from "../screens/lists.js";
 import { renderScreenOffers } from "../screens/offers.js";
 import { morePaid, itemPaid } from "../screens/paid-price.js";
 import { renderRestock, putAll } from "../screens/restock.js";
 import * as icons from "../shared/icon-set.js";
 import { draw, desenhoSvg, html } from "../shared/lit.js";
-import { IC_PICK, icPick } from "./icons.js";
+import { IC_PICK, icPick, drawIcon } from "./icons.js";
 import { renderSide } from "./nav.js";
 import { T_IC, bIc } from "./title-icons.js";
 import { DLG, openDialog, afterWindow, closeDialog, photoJn } from "./window.js";
+var SELL_BACK = null;
 
 function selMarked(){
   if (SELL && SELL.rep) return state.reposicao.filter(function(r){ return SELL.sel[r.id]; });
@@ -50,7 +52,7 @@ export function renderSel(){
    numa grade até a borda do campo, a escolhida cheia na cor do app; embaixo, o Tirar da lista (ou o Tirar desta lista) e o Salvar, do mesmo tamanho.
    Mudou algo e fechou: «Salvar as mudanças?». */
 var IC_SAME = desenhoSvg(icons.EQUAL);
-var IC_WHERE = html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.STORE)}</svg>`;
+var IC_WHERE = drawIcon(icons.STORE);
 function altBody(){
   var alt = SELL.alt, otherOnes = state.listas.filter(function(l){ return l.id !== currentList(); });
   var labelText = currentList() ? 'Mover para a lista' : 'Pôr na lista';
@@ -92,16 +94,16 @@ export function leaveSel(){
   if (!SELL) return;
   var rep = SELL.rep;
   setSELL(null); renderSel(); renderScreenSel(rep);
-  if (histSel()){ setSELLBACK(true); try { history.back(); } catch { setSELLBACK(null); } }
+  if (histSel()){ SELL_BACK = true; try { history.back(); } catch { SELL_BACK = null; } }
 }
 // Tudo o que muda a lista num toque passa por aqui. O fazer muda e devolve o aviso; o que muda vira uma cópia antes (o Desfazer volta a lista, o
 // histórico, as listas prontas e a Reposição como eram) mais: o outro botão do aviso (o Quanto pagou?), antes do Desfazer
 export function changeList(make, more){
-  var photo = function(){ return JSON.stringify({lista:state.lista, historico:state.historico, listas:state.listas, reposicao:state.reposicao}); }, before = photo();
+  var before = undoCopy();
   setINVBEFORE([]);
   var msg = make();
-  if (photo() === before && !$('toast').hidden && $('sel-undo')) return;  // O segundo toque não mudou nada: fica o Desfazer do primeiro
-  setSELLUNDO(before);
+  if (undoCopy() === before && !$('toast').hidden && $('sel-undo')) return;  // O segundo toque não mudou nada: fica o Desfazer do primeiro
+  keepForUndo(before);
   save(false); toastUndo(msg, more);
   setSELLINV(INV_BEFORE);  // Os consumíveis avisados como comprados
   renderList(); renderScreenOffers(); renderHist(); renderSide(); renderRestock();
@@ -181,7 +183,7 @@ function selClick(b){
   }
 }
 window.addEventListener('popstate', function(){
-  if (SELL_BACK){ setSELLBACK(null); return; }  // a entrada desfeita ao sair
+  if (SELL_BACK){ SELL_BACK = null; return; }  // a entrada desfeita ao sair
   if (SELL && !histSel()){ var rp = SELL.rep; setSELL(null); renderSel(); renderScreenSel(rp); }  // o Voltar do celular
 });
 // segurar o dedo num item (no celular, o contextmenu) começa o Selecionar com ele marcado

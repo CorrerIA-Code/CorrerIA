@@ -1,16 +1,18 @@
 /* Configurações › Opções. */
 import { renderReadLevel } from "./ai-reading.js";
 import { renderOnlyAsks } from "./only-asks.js";
+import { picks } from "../components/choices.js";
 import { GAS, readCars } from "../helpers/refuels.js";
 import { reloads } from "../api/search.js";
-import { errorMsg, toast } from "../api/server.js";
+import { errorMsg, toast, getJson, sendJson, openJson, noResponseTxt } from "../api/server.js";
 import { loadsAIs, loadsUsage, renderUsage, shortWhen } from "../components/ai-usage.js";
 import { DUE_DATES, enableDueDate, renderDueDate, dueDateTxt, presetDays, comma } from "../components/custom-field.js";
 import { IC_PICK } from "../components/icons.js";
 import { renderSide } from "../components/nav.js";
-import { $, arr } from "../core/boot.js";
+import { arr, $ } from "../core/boot.js";
 import { save } from "../core/save.js";
-import { COMB_KINDS, DROP_PCT, ETHANOL_LIMIT, ETHANOL_RANGE, MODE, state, ethanolLimit } from "../core/state.js";
+import { COMB_KINDS, DROP_PCT, ETHANOL_LIMIT, ETHANOL_RANGE, MODE, state, ethanolLimit, iaOn } from "../core/state.js";
+import { deliveryKm, deliveryKms } from "../helpers/stores.js";
 import { ofHome, noSite } from "../shared/house.js";
 import * as icons from "../shared/icon-set.js";
 import { draw, desenhoSvg, html, doMerge, nothing, chunks, travar } from "../shared/lit.js";
@@ -18,12 +20,11 @@ import { PALETTE } from "../shared/palette.js";
 import { MEM, memoryMissing, renderMemory, setMEM } from "./ai-memory.js";
 import { renderBackups } from "./backups.js";
 import { closeChatPanel } from "./chat.js";
-import { AV_PEOPLE, IC_SEND, IC_PERSON, IC_USERS, combSel, jsonResponse, noticePeople, noResponseTxt, setCOMB, tryHere } from "./fuel.js";
+import { AV_PEOPLE, IC_SEND, IC_PERSON, IC_USERS, combSel, noticePeople, setCOMB, tryHere } from "./fuel.js";
 import { renderIntegSt, reloadsGemini } from "./integrations.js";
 import { renderList } from "./list.js";
 import { renderScreenOffers } from "./offers.js";
 import { renderRestockOptions } from "./restock.js";
-import { picks } from "./settings-look.js";
 import { CHAT, loadsVoice } from "./speak.js";
 import { renderStores } from "./stores.js";
 
@@ -103,8 +104,7 @@ $('opLojasSec').addEventListener('click', function(e){
   if (!t) return;
   if (MODE !== 'addon'){ toast('No Home Assistant, o aviso chega no seu celular.'); return; }
   travar(t);
-  fetch('api/avisos/testar', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({tipo:t.dataset.testar})})
-    .then(function(r){ return r.json().then(function(j){ if (!r.ok) throw new Error(j.erro || 'O aviso não foi.'); return j; }); })
+  sendJson('api/avisos/testar', {tipo:t.dataset.testar}, 'O aviso não foi.')
     .then(function(){ toast('Aviso enviado para o seu celular.'); }, function(err){ toast(errorMsg(err)); })
     .then(function(){ t.disabled = false; });
 });
@@ -139,12 +139,11 @@ export function loadsMemory(){
     setMEM(MEM || {lista:[{id:'m1', texto:'O café é sempre o da marca azul', em:'2026-11-02T09:30:00-0300', app:'EconomIA', quem:'Ana'}], max:60});
     renderMemory(); return;
   }
-  fetch('api/memoria-ia', {cache:'no-store', priority:'low'}).then(jsonResponse).then(function(j){ setMEM(j); renderMemory(); })
+  openJson('api/memoria-ia', {priority:'low'}).then(function(j){ setMEM(j); renderMemory(); })
     .catch(function(e){ if (!MEM) memoryMissing(noResponseTxt(e)); });  // a lista que já tinha chegado continua
 }
 
 // ----- Usar IA, Sensores no Home Assistant e Opções: valem para todos os aparelhos -----
-export function iaOn(){ return !state || state.usar_ia !== false; }
 export function renderSettings(){
   var on = iaOn();
   document.documentElement.classList.toggle('no-ai', !on);
@@ -178,7 +177,7 @@ export function loadsDirect(){
   if (MODE !== 'addon'){ el.className = 'ai-st ok'; el.textContent = 'No Home Assistant, aqui aparece qual loja de cada mercado atende o seu CEP.'; return; }
   if (!state.cep){ el.className = 'ai-st'; el.textContent = 'Salve o CEP em Configurações › Casa para ver as lojas.'; return; }
   el.className = 'ai-st'; el.textContent = 'Verificando as lojas do seu CEP…';
-  fetch('api/lojas-diretas', {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(j){
+  getJson('api/lojas-diretas').then(function(j){
     DIRECT_ONES = arr(j.lojas); tryHere(el);
     var ok = DIRECT_ONES.filter(function(l){ return l.atende || l.paginas; });
     el.className = 'ai-st' + (ok.length ? ' ok' : '');
@@ -225,11 +224,6 @@ $('on-delivery').addEventListener('change', function(){
   state.online.mercados_entrega = this.checked; save(this.checked ? 'Mercados que entregam: ligado' : 'Mercados que entregam: desligado');
   renderDeliveryKm(); if (this.checked) refreshesRegion();
 });
-// Até quantos km procurar os mercados que entregam (só as distâncias maiores que a da casa); Em botões, e pelo Outro qualquer uma maior que a da
-// casa, até o DELIVERY_MAX (o do stores/region.py)
-export var DELIVERY_MAX = 200;
-function deliveryKms(){ return [10, 15, 20, 30, 50].filter(function(k){ return k > state.raio_km; }); }
-export function deliveryKm(){ var ks = deliveryKms(), k = state.online.entrega_km; return k > state.raio_km && k <= DELIVERY_MAX ? k : ks.indexOf(15) >= 0 ? 15 : ks[0]; }
 export function readyKms(ks){ return ks.map(function(k){ return {id:String(k), n:k, un:'km'}; }); }
 function renderDeliveryKm(){
   var c = DUE_DATES['delivery-km'], ks = deliveryKms();
@@ -240,8 +234,7 @@ function renderDeliveryKm(){
 export function refreshesRegion(){
   if (MODE !== 'addon') return;
   var msg = $('delivery-msg'); msg.className = 'hint'; msg.textContent = 'Procurando mercados até ' + comma(deliveryKm()) + ' km e se entregam no seu CEP…';
-  fetch('api/regiao/atualizar', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({entrega_km:deliveryKm(), mercados_entrega:state.online.mercados_entrega})})
-    .then(function(r){ return r.json(); })
+  sendJson('api/regiao/atualizar', {entrega_km:deliveryKm(), mercados_entrega:state.online.mercados_entrega})
     .then(function(j){ msg.className = 'hint ' + (j.ok ? 'ok' : 'err'); msg.textContent = j.msg || ''; reloads(); })
     .catch(function(e){ msg.className = 'hint err'; msg.textContent = errorMsg(e); });
 }

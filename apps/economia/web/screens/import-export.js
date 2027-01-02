@@ -1,14 +1,17 @@
 /* Exportar e importar. */
+import { backup, isEqual } from "../core/merge.js";
+import { byName } from "../helpers/find-item.js";
+import { listObj, ensureDefaultList } from "../helpers/lists.js";
 import { newItem, KEPT_FIELDS } from "../helpers/price-math.js";
 import { readCars } from "../helpers/refuels.js";
-import { backup, errorMsg, isEqual, toast } from "../api/server.js";
-import { $, arr } from "../core/boot.js";
+import { errorMsg, toast, sendJson } from "../api/server.js";
+import { arr, $ } from "../core/boot.js";
 import { everything } from "../core/navigation.js";
 import { DATA, save, setIMPORT } from "../core/save.js";
 import { MODE, state, normalizes, inSomeList } from "../core/state.js";
-import { cuts, norm } from "../helpers/format.js";
+import { cuts, norm, joinWithAnd } from "../helpers/format.js";
 import { storeVersion } from "./integrations.js";
-import { ensureDefaultList, listId, joinWithAnd, listObj } from "./lists.js";
+import { listId } from "./lists.js";
 import { renderSettings } from "./settings-options.js";
 import { NAME } from "../shared/text-sizes.js";
 
@@ -38,8 +41,7 @@ function importSpreadsheet(f){
   var reader = new FileReader();
   reader.onload = function(){
     var b64 = String(reader.result).split(',')[1] || '';
-    fetch('api/importar/planilha', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({xlsx:b64})})
-      .then(function(r){ return r.json().then(function(j){ if (!r.ok) throw new Error(j.erro || 'Não consegui ler a planilha. Tente de novo.'); return j; }); })
+    sendJson('api/importar/planilha', {xlsx:b64}, 'Não consegui ler a planilha. Tente de novo.')
       .then(function(datum){ return storeVersion('importar').then(function(){ matters(datum); }); })
       .catch(function(err){ msg.className = 'hint err'; msg.textContent = errorMsg(err); });
   };
@@ -74,14 +76,14 @@ export function matters(datum){
     var name = cuts(i.produto.trim(), NAME);
     if (name.length < 3) return;
     var purchases = i.compras.filter(function(x){ return /^\d{4}-\d{2}-\d{2}$/.test(x); });
-    var ex = state.lista.filter(function(x){ return norm(x.produto) === norm(name); })[0];
+    var ex = byName(state.lista, name);
     if (ex){ merged += joinsPurchases(ex, {compras:purchases, levou:i.levou}); return; }
     var ls = arr(i.listas).map(function(id){ return ids[id]; }).filter(Boolean), more = {compras:purchases, levou:i.levou, listas:ls.length ? ls : undefined};
     KEPT_FIELDS.forEach(function(f){ if (f !== 'foto') more[f] = i[f]; });  // a foto só vai no Backup
     state.lista.push(newItem(name, more)); newOnes++;
   });
   d.historico.forEach(function(h){  // o que já está aqui, na lista ou no Histórico, ganha as datas que faltam
-    var ex = state.lista.concat(state.historico).filter(function(x){ return norm(x.produto) === norm(h.produto); })[0];
+    var ex = byName(state.lista, h.produto) || byName(state.historico, h.produto);
     if (ex) merged += joinsPurchases(ex, h);
   });
   var merge = function(k, newOnes, one, several){

@@ -1,10 +1,11 @@
 /* Integrações › Google Places e TomTom › o que já se usou no mês, por tipo de pedido, e o limite que a pessoa pode pôr no lugar do da tabela (o google_quota.py). */
-import { errorMsg, read, toast } from "../api/server.js";
-import { $, arr } from "../core/boot.js";
+import { errorMsg, toast, sendJson } from "../api/server.js";
+import { drawIcon } from "../components/icons.js";
+import { arr, $ } from "../core/boot.js";
 import { state } from "../core/state.js";
 import { manages } from "../shared/home-assistant.js";
 import * as icons from "../shared/icon-set.js";
-import { draw, desenhoSvg, html, nothing, valorVivo } from "../shared/lit.js";
+import { draw, html, nothing, valorVivo } from "../shared/lit.js";
 import { FREE_NUMBERS, numberFields } from "../shared/number-field.js";
 import { save } from "../core/save.js";
 import { numberLook } from "./backups.js";
@@ -30,7 +31,7 @@ function limitsCard(card){
     box.hidden = !rows.length;
     draw(!rows.length ? nothing : html`${rows.map(function(x){
       return html`${cotaBarra(x.nome, x, '')}${x.parou ? html`<p class="ai-st error">${x.parou}</p>` : x.limite > x.gratis ? html`<p class="ai-st error">${card.over(count(x.gratis))}</p>` : ''}`;
-    })}${manages() ? html`<details class="ml-how-to"><summary><svg class="t-ic last-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.CHEVRON_RIGHT)}</svg><svg class="t-ic last-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.GAUGE)}</svg>Mudar os limites do mês</summary>
+    })}${manages() ? html`<details class="ml-how-to"><summary>${drawIcon(icons.CHEVRON_RIGHT, 't-ic last-ic')}${drawIcon(icons.GAUGE, 't-ic last-ic')}Mudar os limites do mês</summary>
       <p class="sec-meta">${card.help}</p>
       ${free.field('google_pct', FREE_NUMBERS.google_pct, state.opcoes.google_pct)}
       <div class="sh-row">${rows.map(function(x){
@@ -46,8 +47,7 @@ function limitsCard(card){
     if (!row) return;
     change[row.id] = field.value ? Number(field.value) : null;
     body[card.field] = change;
-    fetch('api/integracoes', {method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)})
-      .then(function(r){ return read(r, 'Não consegui salvar. Tente de novo.'); })
+    sendJson('api/integracoes', body, 'Não consegui salvar. Tente de novo.', {method:'PUT'})
       .then(function(j){
         render(((j || {})[card.answer] || {}).limites);
         toast(row.nome + ': ' + (change[row.id] ? 'até ' + count(change[row.id]) + ' por mês' : 'voltou ao limite da tabela'));
