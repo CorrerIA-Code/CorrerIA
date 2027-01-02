@@ -24,8 +24,15 @@ for t in "${names[@]}"; do
   f="$HERE/$t.py" log="$E2E_TMP/logs/$t.txt" tmp="$E2E_TMP/tmp/$t"
   [ -f "$f" ] || { echo "?? $t (não existe)"; bad+=("$t"); fail=$((fail+1)); continue; }
   mkdir -p "$tmp"
+  day=$(date +%F)
   (cd "$ROOT" && TMPDIR="$tmp" TEMP="$tmp" TMP="$tmp" timeout 600 "$PY" -u "$f") > "$log" 2>&1
   code=$?
+  # o dia virou no meio do teste, que guarda o «hoje» de quando começou: mais uma vez, já no dia novo (o DAY_TURNS, do tests.yml, quer ver a virada)
+  if { [ "$(date +%F)" != "$day" ] && [ -z "${DAY_TURNS:-}" ]; } && { [ $code -ne 0 ] || grep -q "^FALHOU\|Traceback" "$log"; }; then
+    echo "~~ $t: o dia virou no meio, de novo"
+    (cd "$ROOT" && TMPDIR="$tmp" TEMP="$tmp" TMP="$tmp" timeout 600 "$PY" -u "$f") > "$log" 2>&1
+    code=$?
+  fi
   rm -rf "$tmp"
   if [ $code -ne 0 ] || grep -q "^FALHOU\|Traceback" "$log"; then
     echo "XX $t"; grep -h "^FALHOU\|Error" "$log" | head -5 | sed 's/^/     /'

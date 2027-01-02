@@ -216,6 +216,7 @@ jobs:
         env:
           PYTHONPATH: ${{ inputs.each && format('{0}/tools/clock', github.workspace) || '' }}
           E2E_TMP: ${{ runner.temp }}/e2e
+          DAY_TURNS: ${{ inputs.each && '1' || '' }}
           E2E_PARTE: ${{ matrix.part }}
           E2E_PARTES: ${{ matrix.parts }}
           COBERTURA_TELA: ${{ github.workspace }}/measures/tela
@@ -263,6 +264,7 @@ jobs:
           BROWSER: ${{ matrix.browser }}
           PYTHONPATH: ${{ github.workspace }}/tools/${{ inputs.each && 'clock' || 'browser' }}
           E2E_TMP: ${{ runner.temp }}/e2e
+          DAY_TURNS: ${{ inputs.each && '1' || '' }}
           E2E_PARTE: ${{ matrix.part }}
           E2E_PARTES: ${{ matrix.parts }}
       - name: Clock back

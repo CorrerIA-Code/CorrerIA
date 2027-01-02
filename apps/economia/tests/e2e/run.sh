@@ -26,6 +26,7 @@ for t in "${names[@]}"; do
   [ -f "$f" ] || { echo "?? $t (não existe)"; bad+=("$t"); fail=$((fail+1)); continue; }
   # a Temp do script (o perfil do Chromium, os dados do servidor) numa pasta dele, apagada em seguida
   mkdir -p "$E2E_TMP/tmp/$t"
+  day=$(date +%F)
   (cd "$HERE" && TMP="$E2E_TMP/tmp/$t" TEMP="$E2E_TMP/tmp/$t" TMPDIR="$E2E_TMP/tmp/$t" timeout 400 python3 -u "$f" > "$E2E_TMP/logs/$t.txt" 2>&1)
   code=$?
   # tempo esgotado no Playwright (o GitHub às vezes fica lento): roda mais uma vez e deixa a 1ª falha no registro.
@@ -33,6 +34,12 @@ for t in "${names[@]}"; do
   if [ $code -ne 0 ] && grep -q "TimeoutError" "$E2E_TMP/logs/$t.txt"; then
     mv "$E2E_TMP/logs/$t.txt" "$E2E_TMP/logs/$t.1.txt"
     echo "~~ $t: tempo esgotado, de novo ($(grep -h "TimeoutError" "$E2E_TMP/logs/$t.1.txt" | tail -1 | cut -c1-120))"
+    (cd "$HERE" && TMP="$E2E_TMP/tmp/$t" TEMP="$E2E_TMP/tmp/$t" TMPDIR="$E2E_TMP/tmp/$t" timeout 400 python3 -u "$f" > "$E2E_TMP/logs/$t.txt" 2>&1)
+    code=$?
+  fi
+  # o dia virou no meio do teste, que guarda o «hoje» de quando começou: mais uma vez, já no dia novo (o DAY_TURNS, do tests.yml, quer ver a virada)
+  if { [ "$(date +%F)" != "$day" ] && [ -z "${DAY_TURNS:-}" ]; } && { [ $code -ne 0 ] || grep -q "^FAIL\|Traceback" "$E2E_TMP/logs/$t.txt"; }; then
+    echo "~~ $t: o dia virou no meio, de novo"
     (cd "$HERE" && TMP="$E2E_TMP/tmp/$t" TEMP="$E2E_TMP/tmp/$t" TMPDIR="$E2E_TMP/tmp/$t" timeout 400 python3 -u "$f" > "$E2E_TMP/logs/$t.txt" 2>&1)
     code=$?
   fi

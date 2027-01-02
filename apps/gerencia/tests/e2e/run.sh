@@ -36,7 +36,9 @@ if [ -n "${E2E_PARTES:-}" ]; then
   names=("${parte[@]}")
 fi
 pass=0; fail=0; skip=0; bad=()
-for t in "${names[@]}"; do
+again=""
+for ((n = 0; n < ${#names[@]}; n++)); do
+  t="${names[$n]}" day=$(date +%F)
   f="$HERE/$t.py"
   [ -f "$f" ] || { echo "?? $t (não existe)"; bad+=("$t"); fail=$((fail+1)); continue; }
   # sobe o InventarIA para quem fala com ele (a porta 8098 ou as rotas dele), não para quem só cita o nome (o Sobre)
@@ -66,6 +68,8 @@ for t in "${names[@]}"; do
   rm -rf "$D/tmp"
   erros=$(grep -h "^ERROS " "$E2E_TMP/logs/$t.txt" | grep -v "^ERROS \[\]$")
   if [ $code -ne 0 ] || grep -q "Traceback\|^FALHOU" "$E2E_TMP/logs/$t.txt" || [ -n "$erros" ]; then
+    # o dia virou no meio do teste, que guarda o «hoje» de quando começou: mais uma vez, já no dia novo (o DAY_TURNS, do tests.yml, quer ver a virada)
+    if [ "$again" != "$t" ] && { [ "$(date +%F)" != "$day" ] && [ -z "${DAY_TURNS:-}" ]; }; then echo "~~ $t: o dia virou no meio, de novo"; again="$t"; n=$((n-1)); continue; fi
     echo "XX $t"; (grep -h "Error\|^ERROS \[.\|^FALHOU" "$E2E_TMP/logs/$t.txt" | head -5 | sed 's/^/     /')
     bad+=("$t"); fail=$((fail+1))
   else

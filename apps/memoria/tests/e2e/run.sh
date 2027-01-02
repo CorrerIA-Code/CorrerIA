@@ -26,6 +26,10 @@ fi
 fail=0
 for t in "${checks[@]}"; do
   echo "== $t"
-  python3 "$t" "$out" || { echo "XX $t"; fail=1; }
+  day=$(date +%F)
+  python3 "$t" "$out" && continue
+  # o dia virou no meio do teste, que guarda o «hoje» de quando começou: mais uma vez, já no dia novo (o DAY_TURNS, do tests.yml, quer ver a virada)
+  if { [ "$(date +%F)" != "$day" ] && [ -z "${DAY_TURNS:-}" ]; } && echo "~~ $t: o dia virou no meio, de novo" && python3 "$t" "$out"; then continue; fi
+  echo "XX $t"; fail=1
 done
 exit $fail

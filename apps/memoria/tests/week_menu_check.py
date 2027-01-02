@@ -3,7 +3,7 @@
 #
 # Usa a prévia (sem servidor): cd frontend && npm run build, e então
 #   python3 tests/week_menu_check.py [pasta das fotos]
-import os, sys, tempfile
+import datetime, os, sys, tempfile
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
@@ -39,6 +39,7 @@ with sync_playwright() as p:
         tag = f"{w} px"
         ctx = b.new_context(viewport={"width": w, "height": h}, color_scheme=theme_name, has_touch=phone_num, is_mobile=phone_num, device_scale_factor=2 if phone_num else 1)
         ctx.set_default_timeout(8000)
+        ctx.clock.set_system_time(datetime.datetime.now().replace(hour=12))  # a semana começa em hoje: à meia-noite, os 7 dias andam
         pg = ctx.new_page()
         errs = []
         pg.on("pageerror", lambda e: errs.append(str(e)))

@@ -77,6 +77,10 @@ with sync_playwright() as p:
     pg.emulate_media(color_scheme="dark")
     pg.evaluate("() => window.modo(true, '#0d1a26', '#172636')")
     pg.wait_for_timeout(900)
+    for _ in range(30):  # o WebKit demora a repintar o fundo
+        if app.evaluate(BG) == "rgb(13, 26, 38)":
+            break
+        pg.wait_for_timeout(100)
     check(app.evaluate("() => window.__haTema.doHA") == "dark", "Home Assistant dark: read again")
     check(app.evaluate(VARS) == ["#fafafa", "#ffffff", "#0d1a26", "#172636"], f"now the dark colors of the theme ({app.evaluate(VARS)})")
     check(app.evaluate(BG) == "rgb(13, 26, 38)", f"dark: the background of the theme ({app.evaluate(BG)})")

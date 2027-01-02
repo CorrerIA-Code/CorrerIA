@@ -170,7 +170,8 @@ with sync_playwright() as p:
         tap(pg, a.locator("nav.write .ink-done"))
         pg.wait_for_timeout(1200)
         when = a.evaluate("(el) => { const x = el.renderRoot.querySelector('.leaf-top .when'); return [getComputedStyle(x).display, x.textContent, x.scrollWidth, x.clientWidth]; }")
-        check(when[0] != "none" and when[1].startswith("hoje") and when[2] <= when[3], f"{tag}: no Pronto, a data volta inteira ({when})")
+        check(when[0] != "none" and when[1].startswith(("hoje", "ontem"))  # ontem: salva às 23:59 e lida depois da meia-noite
+              and when[2] <= when[3], f"{tag}: no Pronto, a data volta inteira ({when})")
         view = a.locator(".ink-view")
         check(view.count() == 1 and view.inner_text().strip() == "Café forte e leite", f"{tag}: fora do editor, sem as marcas ({view.inner_text()!r})")
         big = a.evaluate("(el) => { const v = el.renderRoot.querySelector('.ink-view'), b = v.querySelector('.fmt.big'); return b && parseFloat(getComputedStyle(b).fontSize) / parseFloat(getComputedStyle(v).fontSize); }")

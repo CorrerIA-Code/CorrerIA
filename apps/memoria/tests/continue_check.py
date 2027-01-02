@@ -27,7 +27,7 @@ def check(c, label):
 PE = """(el) => { const s = el.renderRoot.querySelector('.sheet'), p = s.querySelector(':scope > .sheet-actions'), r = s.getBoundingClientRect(), q = p.getBoundingClientRect();
   const b = p.querySelector('.btn.primary').getBoundingClientRect(), no = el.renderRoot.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2);
   return {rola: s.scrollHeight - s.clientHeight, fim: Math.round(r.bottom - q.bottom), dentro: b.top >= r.top && b.bottom <= innerHeight, toca: !!no && !!no.closest('.btn.primary'),
-    lados: [Math.round(q.left - r.left), Math.round(r.right - q.right)], fundo: getComputedStyle(p).backgroundColor === getComputedStyle(s).backgroundColor, folga: Math.round(r.bottom - b.bottom)}; }"""
+    lados: [Math.round(q.left - r.left), Math.round(r.right - q.right - (s.offsetWidth - s.clientWidth - 2 * parseFloat(getComputedStyle(s).borderRightWidth)))], fundo: getComputedStyle(p).backgroundColor === getComputedStyle(s).backgroundColor, folga: Math.round(r.bottom - b.bottom)}; }"""
 
 with sync_playwright() as p:
     b = p.chromium.launch()

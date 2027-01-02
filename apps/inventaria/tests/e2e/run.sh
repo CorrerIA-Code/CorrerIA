@@ -31,9 +31,11 @@ one() {
   local t="$1" f="$HERE/$1.py" log="$E2E_TMP/logs/$1.txt"
   [ -f "$f" ] || { echo "?? $t (não existe)" > "$log.res"; return; }
   local tmp="$E2E_TMP/tmp/$1"
-  mkdir -p "$tmp"
-  (cd "$HERE" && TMPDIR="$tmp" TEMP="$tmp" TMP="$tmp" timeout 900 python3 -u "$f") > "$log" 2>&1
-  local code=$? last
+  local code last day; day=$(date +%F)
+  play() { mkdir -p "$tmp"; (cd "$HERE" && TMPDIR="$tmp" TEMP="$tmp" TMP="$tmp" timeout 900 python3 -u "$f") > "$log" 2>&1; code=$?; }
+  play
+  # o dia virou no meio do teste, que guarda o «hoje» de quando começou: mais uma vez, já no dia novo (o DAY_TURNS, do tests.yml, quer ver a virada)
+  if { [ "$(date +%F)" != "$day" ] && [ -z "${DAY_TURNS:-}" ]; } && { [ $code -ne 0 ] || grep -q "^FAIL" "$log"; }; then play; fi
   rm -rf "$tmp"
   last=$(tail -1 "$log")
   if [ $code -ne 0 ] || grep -q "^FAIL" "$log"; then

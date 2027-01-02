@@ -56,11 +56,18 @@ for t in "${names[@]}"; do
     if needs "$f" "$dep" && [ ! -d "${!var}" ]; then miss="$miss ${dep,,}"; fi
   done
   if [ -n "$miss" ]; then echo "-- $t (pulado: falta$miss)"; skip=$((skip+1)); continue; fi
+  day=$(date +%F)
   run_one "$f" "$E2E_TMP/logs/$t.txt"
   code=$?
   # o servidor do teste não abriu a tempo (o GitHub às vezes fica lento): mais uma vez
   if [ $code -ne 0 ] && grep -q "ERR_CONNECTION_REFUSED" "$E2E_TMP/logs/$t.txt"; then
     echo "~~ $t: o servidor não abriu a tempo, de novo"
+    run_one "$f" "$E2E_TMP/logs/$t.txt"
+    code=$?
+  fi
+  # o dia virou no meio do teste, que guarda o «hoje» de quando começou: mais uma vez, já no dia novo (o DAY_TURNS, do tests.yml, quer ver a virada)
+  if { [ "$(date +%F)" != "$day" ] && [ -z "${DAY_TURNS:-}" ]; } && { [ $code -ne 0 ] || grep -q "^FAIL\|Traceback" "$E2E_TMP/logs/$t.txt"; }; then
+    echo "~~ $t: o dia virou no meio, de novo"
     run_one "$f" "$E2E_TMP/logs/$t.txt"
     code=$?
   fi

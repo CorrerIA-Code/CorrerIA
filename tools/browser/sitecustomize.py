@@ -14,13 +14,23 @@ PERMISSIONS = {"geolocation", "notifications"}  # as que os três têm
 FAKE_DEVICES = {"media.navigator.streams.fake": True, "media.navigator.permission.disabled": True}
 # no celular, o módulo só aceita o foco num campo que a pessoa tocou (o phone-keyboard.js), e o fill() e o press() destes dois põem o foco sem tocar
 TOUCH = "(e) => e.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true }))"
+# o WebKit do computador não deixa a página criar um toque (new Touch), com que os visuais arrastam o dedo; no iPhone, deixa
+MAKE_TOUCH = """(() => { try { new Touch({ identifier: 1, target: document.documentElement }); } catch {
+  window.Touch = function (o) { Object.assign(this, o); };
+  window.TouchEvent = class extends UIEvent { constructor(name, { touches = [], targetTouches = [], changedTouches = [], ...o } = {}) { super(name, o); for (const [k, v] of Object.entries({ touches, targetTouches, changedTouches })) Object.defineProperty(this, k, { value: v }); } };
+} })()"""
 
 
 def swap(api):
     """Troca o navegador na API do Playwright (a sync_api ou a async_api)."""
-    def without(cls, method, clean):
+    def without(cls, method, clean, then=lambda made: made):
         original = getattr(cls, method)
-        setattr(cls, method, lambda self, *args, **options: original(self, *args, **clean(options)))
+        setattr(cls, method, lambda self, *args, **options: then(original(self, *args, **clean(options))))
+
+    def with_touch(made):  # na sync_api, a resposta já é o contexto ou a página
+        if NAME == "webkit" and hasattr(made, "add_init_script"):
+            made.add_init_script(MAKE_TOUCH)
+        return made
 
     def launch(options):
         options = {k: v for k, v in options.items() if k not in ("args", "channel", "ignore_default_args", "chromium_sandbox")}
@@ -35,8 +45,8 @@ def swap(api):
 
     api.Playwright.chromium = property(lambda self: getattr(self, NAME))
     without(api.BrowserType, "launch", launch)
-    without(api.Browser, "new_context", context)
-    without(api.Browser, "new_page", context)
+    without(api.Browser, "new_context", context, with_touch)
+    without(api.Browser, "new_page", context, with_touch)
     grant = api.BrowserContext.grant_permissions
     api.BrowserContext.grant_permissions = lambda self, permissions, **options: grant(self, [p for p in permissions if p in PERMISSIONS], **options)
 

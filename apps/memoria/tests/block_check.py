@@ -45,6 +45,7 @@ with sync_playwright() as p:
         for name in ("", "Um bloco com um nome bem comprido para ocupar três linhas no alto da tela"):
             a.evaluate("async (el, nome) => { const b = el._blocks()[0]; if (nome) el._putBlock({ ...b, name: nome }); el._openPage(b.id); await el.updateComplete; }", name)
             pg.wait_for_timeout(700)
+            a.evaluate("(el) => Promise.all(el.renderRoot.querySelector('.page').getAnimations().map((x) => x.finished.catch(() => 0)))")  # a entrada da tela, que o WebKit começa depois
             m = a.evaluate(SCROLLS)
             check(m["main"][0] <= m["main"][1] + 1, f"{tag}: a tela do bloco não rola{' (nome comprido)' if name else ''} ({m})")
             check(0 <= m["fim"] <= 70 and m["alto"] >= 170, f"{tag}: a folha vai até o fim da tela, sem passar ({m})")
