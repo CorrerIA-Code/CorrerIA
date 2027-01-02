@@ -1,7 +1,7 @@
 /* A janela de uma reposição. */
 import { $ } from "../core/boot.js";
+import { itemFromList } from "../helpers/find-item.js";
 import { pace } from "../helpers/price-math.js";
-import { itemFromList } from "./chat.js";
 import { measuredDays, houseRhythm, itemOfRestock } from "./restock-rhythm.js";
 import { leaveSel } from "../components/selection.js";
 import { toast } from "../api/server.js";

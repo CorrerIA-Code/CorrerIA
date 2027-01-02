@@ -1,4 +1,5 @@
 /* Configurações › Opções: as receitas, o limite, as fotos, a alergia e os genéricos. */
+import { byName } from "../helpers/find-item.js";
 import { renderScreenOffers } from "./offers.js";
 import { renderFoodPeople } from "./food-people.js";
 import * as icms from "../../app/tables/medicine-icms.json";
@@ -184,7 +185,7 @@ $('item-photo-file').addEventListener('change', function(){
     return;
   }
   sendPhoto(f).then(function(id){
-    var it = state.lista.filter(function(i){ return i.produto === to; })[0];
+    var it = byName(state.lista, to);
     if (it) changeList(function(){ it.foto = id; return 'Foto em ' + it.produto; });
   }).catch(function(er){ toast(er.message); });
 });

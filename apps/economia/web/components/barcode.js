@@ -2,7 +2,7 @@
 import { noHA, toast, getJson } from "../api/server.js";
 import { $, arr, brl } from "../core/boot.js";
 import { MODE, state } from "../core/state.js";
-import { norm } from "../helpers/format.js";
+import { byName } from "../helpers/find-item.js";
 import { addReady } from "../screens/add-item.js";
 import { chooseChatFile, putFiles } from "../screens/chat.js";
 import { couponPhotos, renderCouponPhotos } from "../screens/coupons.js";
@@ -160,7 +160,7 @@ function findCode(txt){
 $('barcode-by').addEventListener('click', function(){
   var name = $('barcode-name').value.trim(), ean = CODE_ID.ean;
   if (name.length < 3){ codeMsg('Escreva o nome do produto.', 'err'); refuse($('barcode-name')); return; }
-  var isEqual = state.lista.filter(function(i){ return norm(i.produto) === norm(name); })[0];
+  var isEqual = byName(state.lista, name);
   var joined = joinsList(name);
   if (isEqual) isEqual.ean = ean;
   else if (goesOnList(name, $('new-aisle').value) === null){ codeMsg(byBlocked(), 'err'); return; }

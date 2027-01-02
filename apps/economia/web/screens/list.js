@@ -1,4 +1,5 @@
 /* A Lista. */
+import { byName } from "../helpers/find-item.js";
 import { takeOf, takeTxt } from "../helpers/shopping-account.js";
 import { packOffer } from "../components/pack-offer.js";
 import { backRow } from "./item-back.js";
@@ -83,7 +84,7 @@ function drawList(){
   var photosList = restockPhotos();
   var photoItemHtml = function(prod){
     if (state.repor.fotos){
-      var f = photoOf(state.lista.filter(function(i){ return i.produto === prod; })[0]);
+      var f = photoOf(byName(state.lista, prod));
       return f ? html`<button type="button" class="i-photo-btn" ${attrs(viewPhoto(f))}><img class="i-photo" src="${f.src}" alt="" width="48" height="48" loading="lazy" decoding="async" data-foto="${f.id}"></button>` : '';
     }
     var ft = photosList[norm(prod)] || '';

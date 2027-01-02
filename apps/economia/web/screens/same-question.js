@@ -2,11 +2,11 @@
 import { $, arr } from "../core/boot.js";
 import { save } from "../core/save.js";
 import { state } from "../core/state.js";
+import { itemFromList } from "../helpers/find-item.js";
 import { cuts, norm } from "../helpers/format.js";
 import { resemblingName } from "../helpers/same-item.js";
 import { draw, html, nothing } from "../shared/lit.js";
 import { NAME } from "../shared/text-sizes.js";
-import { itemFromList } from "./chat.js";
 import { joinsList, renderHist } from "./history.js";
 import { addList } from "./item-window.js";
 import { renderList, setSELLUNDO, toastUndo } from "./list.js";

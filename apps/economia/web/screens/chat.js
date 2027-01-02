@@ -9,7 +9,8 @@ import { $, arr, brl } from "../core/boot.js";
 import { openMore, histScreen, goTo, everything } from "../core/navigation.js";
 import { save, mergeWith } from "../core/save.js";
 import { CONFIG_TABS, G, MORE_SCREENS, MODE, TITLES, state, writeLocal, readLocal, ui } from "../core/state.js";
-import { cuts, yearDate, norm } from "../helpers/format.js";
+import { itemFromList } from "../helpers/find-item.js";
+import { cuts, yearDate } from "../helpers/format.js";
 import * as icons from "../shared/icon-set.js";
 import { draw, desenhoSvg, html, doMerge, nothing, chunks, excerpts, valorVivo } from "../shared/lit.js";
 import { SimulatedRecorder } from "../shared/voice-demo.js";
@@ -403,7 +404,6 @@ $('chatSug').addEventListener('click', function(e){
   }
   renderSug();
 });
-export function itemFromList(name){ var k = norm(name); for (var i = 0; i < state.lista.length; i++) if (norm(state.lista[i].produto) === k) return i; return -1; }
 // together: no Fazer todas, quem grava, desenha e avisa uma vez só é o doAllChat
 /* A mudança que o servidor faz, pela mesma função do CorrerIA; a tela junta a configuração nova com o que ainda não foi salvo daqui */
 function doesTool(a){

@@ -5,6 +5,7 @@ import { arr } from "../core/boot.js";
 import { everything } from "../core/navigation.js";
 import { save } from "../core/save.js";
 import { D, MODE, state } from "../core/state.js";
+import { byName } from "../helpers/find-item.js";
 import { norm } from "../helpers/format.js";
 import { SAVED_YES } from "./benefits.js";
 import { toastDoes } from "./list.js";
@@ -32,7 +33,7 @@ export function takesPrices(product){
 }
 export function clearsPrices(product){
   return asksClear({produto:product}).then(function(j){
-    var hadChoice = state.lista.some(function(it){ return norm(it.produto) === norm(product) && it.escolha; }), putsBack = takesPrices(product);
+    var hadChoice = (byName(state.lista, product) || {}).escolha, putsBack = takesPrices(product);
     if (hadChoice) save(false);
     everything();
     toastDoes('Preços limpos: ' + product, 'Desfazer', function(){

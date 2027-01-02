@@ -5,6 +5,7 @@ import { drawIcon } from "../components/icons.js";
 import { setVoiceRec, voiceRec } from "../components/voice.js";
 import { $, arr } from "../core/boot.js";
 import { MODE, state } from "../core/state.js";
+import { byName } from "../helpers/find-item.js";
 import { norm } from "../helpers/format.js";
 import { splitMessage } from "../helpers/split-message.js";
 import * as icons from "../shared/icon-set.js";
@@ -137,7 +138,7 @@ $('photo-items').addEventListener('click', function(e){
 });
 /* O que já foi lido, com o que a pessoa ajustou na tela: o Ler o resto junta o que falta sem desfazer nada. */
 var READ = [];
-function onChosenList(name){ var k = norm(name), it = state.lista.filter(function(x){ return norm(x.produto) === k; })[0]; return !!it && !isElsewhere(it); }
+function onChosenList(name){ var it = byName(state.lista, name); return !!it && !isElsewhere(it); }
 function takeEdits(){
   [].forEach.call($('photo-items').children, function(li, k){
     var i = READ[k], n = li.querySelector('.quantity b'); if (!i) return;

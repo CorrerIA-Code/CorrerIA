@@ -8,7 +8,6 @@ import { newChip, everything } from "../core/navigation.js";
 import { isTracking, save } from "../core/save.js";
 import { D, G, MKT, MODE, DEPARTMENTS, state, example, petsTotal } from "../core/state.js";
 import { SAVED_YES } from "../screens/benefits.js";
-import { itemFromList } from "../screens/chat.js";
 import { sizeOptions } from "../screens/compare.js";
 import { renderHist, goesToHistory } from "../screens/history.js";
 import { DET_OPEN } from "../screens/list-item.js";
@@ -19,6 +18,7 @@ import { iaOn } from "../screens/settings-options.js";
 import { mktOf } from "../screens/stores.js";
 import * as icons from "../shared/icon-set.js";
 import { attrs, desenhoSvg, asText, html, live, chunks } from "../shared/lit.js";
+import { byName, itemFromList } from "./find-item.js";
 import { yearDate, brDate, fmtDayISO, longDay, daysUntil, todayISO, norm, total, utc } from "./format.js";
 import { activeCategory } from "./offers.js";
 
@@ -53,7 +53,7 @@ export function pace(it){
 // Nada se compara entre setores (álcool de 30 ml da farmácia e galão de 5 L do atacado são compras diferentes). Cada item fica num setor: o
 // escolhido (mercado, farmácia ou pet shop) ou, sem escolha, o das lojas físicas em que ele mais aparece; as lojas online valem com qualquer um
 function chosenDepartment(product){
-  var k = norm(product), it = state.lista.filter(function(i){ return norm(i.produto) === k; })[0];
+  var it = byName(state.lista, product);
   return it && DEPARTMENTS[it.setor] ? it.setor : '';
 }
 function autoDepartment(uncooked){
@@ -70,7 +70,7 @@ export function inSector(s){ return function(id){ var c = catOf(id); return !s |
 // de agora. A marca é a hora do servidor dos dados de agora (sem depender do relógio do celular): só vale o preço visto por uma busca depois dela
 export function markSince(){ return String((D && !example && (D.atualizado_em || D.gerado_em)) || new Date().toISOString()); }
 function sinceOf(product){
-  var k = norm(product), it = state.lista.filter(function(i){ return norm(i.produto) === k; })[0];
+  var it = byName(state.lista, product);
   return it && it.desde ? Date.parse(it.desde) || 0 : 0;
 }
 // O preço do encarte sai com ele, como a oferta: o servidor já tira, e a página que ficou aberta na virada do dia também
@@ -82,13 +82,13 @@ function withoutExpired(item){
 }
 // O encarte que era o único preço do item, e venceu: «Encarte vencido», sem entrar em conta nenhuma
 export function expiredOf(product){
-  var k = norm(product), raw = arr(D.lista).filter(function(i){ return norm(i.produto) === k; })[0], item = withoutExpired(raw), e = (raw && raw.encarte_vencido) || null;
+  var raw = byName(D.lista, product), item = withoutExpired(raw), e = (raw && raw.encarte_vencido) || null;
   if (!item || Object.keys(item.precos || {}).length) return '';
   if (!e && item !== raw) e = Object.keys(raw.precos || {}).map(function(id){ return {rede:id, preco:priceOf(id, raw.precos[id]).v}; }).sort(function(a, b){ return a.preco - b.preco; })[0];
   return e && G[e.rede] && isTracking(e.rede) ? G[e.rede].nome + ', ' + brl.format(e.preco) : '';
 }
 function rawItem(product){
-  var k = norm(product), uncooked = withoutExpired(arr(D.lista).filter(function(i){ return norm(i.produto) === k; })[0]), d = sinceOf(product);
+  var uncooked = withoutExpired(byName(D.lista, product)), d = sinceOf(product);
   if (!uncooked || !d) return uncooked;
   var seenItems = uncooked.vistos || {}, priceValues = {}, now = function(id){ return !!seenItems[id] && Date.parse(seenItems[id].em) > d; };
   Object.keys(uncooked.precos || {}).forEach(function(id){ if (now(id)) priceValues[id] = uncooked.precos[id]; });
@@ -97,7 +97,7 @@ function rawItem(product){
 }
 // O odiado que era o único preço do item (o so_odiado do servidor), numa busca de depois de ele entrar na lista
 export function onlyHated(product){
-  var k = norm(product), raw = arr(D.lista).filter(function(i){ return norm(i.produto) === k; })[0], d = sinceOf(product);
+  var raw = byName(D.lista, product), d = sinceOf(product);
   if (!raw || !raw.so_odiado) return '';
   var seenItems = raw.vistos || {};
   return !d || Object.keys(seenItems).some(function(id){ return Date.parse(seenItems[id].em) > d; }) ? raw.so_odiado : '';
@@ -437,7 +437,7 @@ export var KEPT_FIELDS = ['ean', 'foto', 'similares', 'setor', 'qtd', 'escolha']
 /* Um item novo da lista, venha de onde vier (o new_item do servidor): com as compras e as escolhas que o Histórico tem dele, que sai de lá, e com o desde,
    que deixa de fora o preço visto antes. more: o que quem chama já sabe dele, e vale primeiro */
 export function newItem(name, more){
-  var k = norm(name), h = state.historico.filter(function(x){ return norm(x.produto) === k; })[0], it = {produto:h ? h.produto : name, compras:[], desde:markSince()};
+  var h = byName(state.historico, name), it = {produto:h ? h.produto : name, compras:[], desde:markSince()};
   KEPT_FIELDS.forEach(function(f){ if (h && h[f]) it[f] = h[f]; });
   Object.keys(more || {}).forEach(function(f){ if (more[f] !== undefined) it[f] = more[f]; });
   ofHistory(it, name);

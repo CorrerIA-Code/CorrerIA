@@ -1,4 +1,5 @@
 /* As janelas: abrir, desenhar, fechar e perguntar se salva. */
+import { byName } from "../helpers/find-item.js";
 import { openRefuel } from "../screens/refuel-form.js";
 import { toast } from "../api/server.js";
 import { $, NEW, arr, setEARLYTAP } from "../core/boot.js";
@@ -77,7 +78,7 @@ if (window.parent !== window && !NEW) {
     if (m){ var id = m[1]; try { id = decodeURIComponent(id); } catch {} ui.aba = id; saveUI(); setFilter('todas'); goTo('ofertas'); renderScreenOffers(); }
     else if (/^\/item\/./.test(p)){  // O Procurar do CorrerIA, pelo nome do item
       var name = p.slice(6); try { name = decodeURIComponent(name); } catch {}
-      var it = state.lista.filter(function(x){ return norm(x.produto) === norm(name); })[0];
+      var it = byName(state.lista, name);
       if (!it) toast('Este item não está mais na lista.');
       else {
         if (!inCurrentList(it) || bought(it, currentList())){  // na lista em que falta comprar; senão, na primeira dele

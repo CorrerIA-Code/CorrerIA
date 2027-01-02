@@ -1,4 +1,5 @@
 /* Exportar e importar. */
+import { byName } from "../helpers/find-item.js";
 import { newItem, KEPT_FIELDS } from "../helpers/price-math.js";
 import { readCars } from "../helpers/refuels.js";
 import { backup, errorMsg, isEqual, toast, sendJson } from "../api/server.js";
@@ -73,14 +74,14 @@ export function matters(datum){
     var name = cuts(i.produto.trim(), NAME);
     if (name.length < 3) return;
     var purchases = i.compras.filter(function(x){ return /^\d{4}-\d{2}-\d{2}$/.test(x); });
-    var ex = state.lista.filter(function(x){ return norm(x.produto) === norm(name); })[0];
+    var ex = byName(state.lista, name);
     if (ex){ merged += joinsPurchases(ex, {compras:purchases, levou:i.levou}); return; }
     var ls = arr(i.listas).map(function(id){ return ids[id]; }).filter(Boolean), more = {compras:purchases, levou:i.levou, listas:ls.length ? ls : undefined};
     KEPT_FIELDS.forEach(function(f){ if (f !== 'foto') more[f] = i[f]; });  // a foto só vai no Backup
     state.lista.push(newItem(name, more)); newOnes++;
   });
   d.historico.forEach(function(h){  // o que já está aqui, na lista ou no Histórico, ganha as datas que faltam
-    var ex = state.lista.concat(state.historico).filter(function(x){ return norm(x.produto) === norm(h.produto); })[0];
+    var ex = byName(state.lista, h.produto) || byName(state.historico, h.produto);
     if (ex) merged += joinsPurchases(ex, h);
   });
   var merge = function(k, newOnes, one, several){

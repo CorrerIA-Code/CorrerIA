@@ -24,6 +24,7 @@ import "./shared/phone-keyboard.js";
 import "./shared/calm-keyboard.js";
 import "./core/boot.js";
 import "./helpers/format.js";
+import "./helpers/find-item.js";
 import "./helpers/refuels.js";
 import "./helpers/same-item.js";
 import "./core/state.js";

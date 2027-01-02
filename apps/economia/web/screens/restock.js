@@ -1,5 +1,6 @@
 /* A reposição. */
 import { offlineQueue } from "../core/offline-queue.js";
+import { itemFromList } from "../helpers/find-item.js";
 import { houseRhythm, everyOf } from "./restock-rhythm.js";
 import { renderRestockList } from "./restock-list.js";
 import { toast, getJson } from "../api/server.js";
@@ -16,7 +17,6 @@ import { brDate, daysUntil, todayISO, norm, utc } from "../helpers/format.js";
 import { closestName } from "../helpers/same-item.js";
 import { isEnding, restockEnd } from "../helpers/running-out.js";
 import { draw, asText, html, doMerge, nothing } from "../shared/lit.js";
-import { itemFromList } from "./chat.js";
 import { CMP } from "./compare.js";
 import { goesOnList, goesToHistory } from "./history.js";
 import { CHECK, INV_BEFORE, SELL, renderList } from "./list.js";

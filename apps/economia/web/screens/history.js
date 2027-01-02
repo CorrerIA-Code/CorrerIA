@@ -1,5 +1,6 @@
 /* O histórico da lista. */
 import { drawIcon } from "../components/icons.js";
+import { byName } from "../helpers/find-item.js";
 import { newItem, KEPT_FIELDS } from "../helpers/price-math.js";
 import { changeList } from "../components/selection.js";
 import { toast } from "../api/server.js";
@@ -23,7 +24,7 @@ import { renderScreenOffers } from "./offers.js";
 export function goesToHistory(items){
   var today = todayISO();
   items.forEach(function(it){
-    var k = norm(it.produto), h = state.historico.filter(function(x){ return norm(x.produto) === k; })[0];
+    var h = byName(state.historico, it.produto);
     if (!h){ h = {produto:it.produto, compras:[]}; state.historico.push(h); }
     arr(it.compras).forEach(function(d){ if (h.compras.indexOf(d) < 0) h.compras.push(d); });
     if (it.levou) h.levou = Object.assign({}, it.levou, h.levou);
@@ -34,7 +35,7 @@ export function goesToHistory(items){
 // two: a pessoa já disse que é outro item. Sem isso, o que se parece com um da lista leva a pergunta junto
 export function goesOnList(name, department, qtyCount, two){  // item novo ou de volta do histórico, com as compras de antes (só com uma lista aberta: canPut)
   if (!canPut()) return null;
-  var target = addList(), wasThere = state.historico.some(function(x){ return norm(x.produto) === norm(name); }), it = newItem(name, {listas:target ? [target] : undefined});
+  var target = addList(), wasThere = !!byName(state.historico, name), it = newItem(name, {listas:target ? [target] : undefined});
   if (DEPARTMENTS[department]) it.setor = department;
   if (qtyCount > 0) it.qtd = qtyCount > 1 ? qtyCount : undefined;
   if (!two) it.parecido_com = likeOnList(it.produto) || undefined;
@@ -44,7 +45,7 @@ export function goesOnList(name, department, qtyCount, two){  // item novo ou de
 // O item que já está em outra lista (ou em nenhuma) entra também na escolhida, com a quantidade maior; devolve o item, ou null
 export function isElsewhere(it){ var target = addList(); return !!it && !!target && !asList(it, target); }
 export function joinsList(name, qtyCount){
-  var k = norm(name), it = state.lista.filter(function(x){ return norm(x.produto) === k; })[0];
+  var it = byName(state.lista, name);
   if (!isElsewhere(it)) return null;
   it.listas = arr(it.listas).concat([addList()]);
   if (qtyCount > qtyOf(it)) it.qtd = qtyCount;

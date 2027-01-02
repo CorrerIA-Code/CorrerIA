@@ -1,4 +1,5 @@
 /* Lista: os cliques. */
+import { itemFromList } from "../helpers/find-item.js";
 import { clearsPrices } from "./clear-prices.js";
 import { searchPrice } from "../api/search.js";
 import { toast } from "../api/server.js";
@@ -14,7 +15,6 @@ import { isChoice, isYes, sameQ, itemOf, inSector, itemName, departmentOf, swapF
 import { travar } from "../shared/lit.js";
 import { swapName } from "./add-item.js";
 import { YES_NAME, SAVED_YES } from "./benefits.js";
-import { itemFromList } from "./chat.js";
 import { CMP, CMP_RETURN, histCmp, renderCmp, qtyOf, setCMP, setCMPBACK } from "./compare.js";
 import { goesOnList, renderHist, goesToHistory } from "./history.js";
 import { storeVersion } from "./integrations.js";

@@ -1,6 +1,7 @@
 /* Salvar as mudanças: juntar com o que outra pessoa mudou, a fila e o Desfazer. */
 import { BASE, QUEUE, OUT_MARK, OFFLINE, RECORDING, IC_OFFLINE, KEY_PEND, UNSAVED, SAVE_ERROR, backup, isEqual, mergeThree, saveT, noHA, setBASE, setQUEUE, setRECORDING, setTOSAVE, setSAVEERROR, setSaveT, has, toast } from "../api/server.js";
 import { drawIcon } from "../components/icons.js";
+import { byName, positionOf } from "../helpers/find-item.js";
 import { norm, todayISO } from "../helpers/format.js";
 import { radiusOf } from "../helpers/offers.js";
 import { dataAs, renderBackups } from "../screens/backups.js";
@@ -42,15 +43,14 @@ function latestCount(o, m, d){
 // O item que um tirou da lista e o outro só comprou continua fora: a compra vai para o Histórico dele, e o item não volta sozinho
 var PURCHASE_FIELDS = ['compras', 'levou'];
 function settleRemoved(base, sides, merged){
-  var find = function(l, k){ return arr(l).filter(function(x){ return norm(x.produto) === k; })[0]; };
   arr(base && base.lista).forEach(function(stale){
-    var k = norm(stale.produto), kept = sides.filter(function(s){ return find(s.lista, k); });
+    var k = stale.produto, kept = sides.filter(function(s){ return byName(s.lista, k); });
     if (kept.length !== 1) return;
-    var item = find(kept[0].lista, k), rest = function(x){ var o = Object.assign({}, x); PURCHASE_FIELDS.forEach(function(f){ delete o[f]; }); return o; };
+    var item = byName(kept[0].lista, k), rest = function(x){ var o = Object.assign({}, x); PURCHASE_FIELDS.forEach(function(f){ delete o[f]; }); return o; };
     if (!isEqual(rest(item), rest(stale))) return;
-    var i = merged.lista.findIndex(function(x){ return norm(x.produto) === k; }); if (i < 0) return;
+    var i = positionOf(merged.lista, k); if (i < 0) return;
     merged.lista.splice(i, 1);
-    var h = find(merged.historico, k);
+    var h = byName(merged.historico, k);
     if (!h){ h = Object.assign({}, item, {saiu:todayISO()}); delete h.listas; delete h.desde; merged.historico.push(h); return; }
     h.compras = arr(h.compras).concat(arr(item.compras).filter(function(d){ return arr(h.compras).indexOf(d) < 0; })).sort();
     if (item.levou) h.levou = Object.assign({}, item.levou, h.levou);
