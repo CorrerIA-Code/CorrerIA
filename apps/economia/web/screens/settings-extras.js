@@ -76,12 +76,14 @@ export function homeOf(name){
   if (MODE !== 'addon') return norm(name) === 'detergente 500 ml' ? {txt:'Tem 2, na Lavanderia', quais:''} : null;  // o exemplo
   return HOME && HOME.itens[name] || null;
 }
+// A pergunta que não chegou: o que já se sabia fica, e a opção diz que não deu para perguntar, e não que a casa não tem nada
+function homeSilent(before){ return Object.assign({tem:true, total:0, itens:{}}, before, {aviso:'Não deu para perguntar ao InventarIA agora. Tento de novo em alguns minutos.'}); }
 export function asksHome(already){
   if (MODE !== 'addon' || !state.repor.casa || HOME_ASKING) return;
   var names = state.lista.map(function(i){ return i.produto; }), k = JSON.stringify(names);
   if (!already && HOME && k === HOME_NAMES && Date.now() - HOME_T < 300000) return;
   HOME_ASKING = true;
-  fetch('api/em-casa', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({nomes:names})}).then(function(r){ return r.json(); }).then(function(j){
+  fetch('api/em-casa', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({nomes:names})}).then(function(r){ if (!r.ok) throw new Error(); return r.json(); }).then(function(j){
     var before = HOME && HOME.itens, staleList = HOME_NAMES ? JSON.parse(HOME_NAMES) : [];
     HOME_ASKING = false; HOME_T = Date.now(); HOME_NAMES = k;
     HOME = {tem:!!(j && j.tem), aviso:j && j.aviso || '', total:j && j.total || 0, itens:j && j.itens && typeof j.itens === 'object' ? j.itens : {}};
@@ -92,7 +94,7 @@ export function asksHome(already){
     names.forEach(function(n){ HOME_SAID[n] = true; });  // uma vez só: o Desfazer do Tirar da lista não avisa de novo
     if (newItem && newItem.length === 1) toastAlone(newItem[0] + ': ' + HOME.itens[newItem[0]].txt.charAt(0).toLowerCase() + HOME.itens[newItem[0]].txt.slice(1) + '.');
     if (JSON.stringify(state.lista.map(function(i){ return i.produto; })) !== k) asksHome();
-  }).catch(function(){ HOME_ASKING = false; HOME_T = Date.now(); HOME_NAMES = k; HOME = HOME || {tem:true, aviso:'', total:0, itens:{}}; });
+  }).catch(function(){ HOME_ASKING = false; HOME_T = Date.now(); HOME_NAMES = k; HOME = homeSilent(HOME); renderHomeOp(); });
 }
 export function homeRow(x, opened){
   var c = homeOf(x.it.produto);

@@ -33,9 +33,11 @@ function readBrands(){
   if (!m) return;
   fetch('api/marcas?item=' + encodeURIComponent(m.item) + (m.troca ? '&genericos_de=' + encodeURIComponent(m.troca.produto) : ''), {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(j){
     if (BRANDS_DLG !== m || !j || j.erro) return;
-    m.dado = j; renderBrands(); followsBrands();
+    m.dado = whileWaitingBrands(j); renderBrands(); followsBrands();
   }).catch(function(){ followsBrands(); });
 }
+// Quem esperava a busca e ouve que não há nenhuma: o módulo reiniciou no meio
+function whileWaitingBrands(j){ return j.estado ? j : Object.assign({}, j, {estado:'erro', msg:'A busca parou no meio, porque o EconomIA reiniciou. Toque em Buscar de novo.'}); }
 function renderBrands(){  // o foco fica onde estava: o botão (o Amar e o Odiar redesenham a lista) ou o Procurar, com o que se escreve
   var m = BRANDS_DLG;
   if (!m || !DLG || DLG.marcas !== m) return;

@@ -9,7 +9,7 @@ import { CAT, D, G, MODE } from "../core/state.js";
 import { activeCategory } from "../helpers/offers.js";
 import * as icons from "../shared/icon-set.js";
 import { draw, desenhoSvg, html, travar } from "../shared/lit.js";
-import { shrinksAll } from "./list-photo.js";
+import { noteLeftOut, shrinksAll } from "./list-photo.js";
 import { storeDist } from "./route.js";
 
 // as sugestões do campo da loja: as lojas do tipo da aba (na aba Online, os mercados)
@@ -24,11 +24,11 @@ SUG_SOURCES.pagoLojas = function(){
 $('flyer-file').addEventListener('change', function(){
   var inp = this, fileList = [].slice.call(inp.files || []);
   if (!fileList.length){ inp.value = ''; return; }
-  shrinksAll(fileList).then(function(urls){
-    setEncSel(encSel.concat(urls)); inp.value = ''; renderEnc();
-    $('flyer-msg').className = 'hint'; $('flyer-msg').textContent = (encSel.length > 1 ? encSel.length + ' fotos.' : '1 foto.') + ' Diga de qual loja é e toque em Ler com IA.';
+  shrinksAll(fileList).then(function(r){
+    setEncSel(encSel.concat(r.fotos)); inp.value = ''; renderEnc();
+    $('flyer-msg').className = 'hint'; $('flyer-msg').textContent = (encSel.length > 1 ? encSel.length + ' fotos.' : '1 foto.') + ' Diga de qual loja é e toque em Ler com IA.'; noteLeftOut('flyer-msg', r.fora);
     if (!$('flyer-store').value) $('flyer-store').focus();
-  }, function(){ inp.value = ''; $('flyer-msg').className = 'hint err'; $('flyer-msg').textContent = 'Não consegui abrir essa foto. Use JPG ou PNG.'; });
+  }, function(e){ inp.value = ''; $('flyer-msg').className = 'hint err'; $('flyer-msg').textContent = e.message; });
 });
 $('flyer-prev').addEventListener('click', function(e){ var b = e.target.closest('.photo-rm'); if (!b) return; encSel.splice(Number(b.dataset.i), 1); renderEnc(); });
 var ENC_BOX = $('flyer-box');

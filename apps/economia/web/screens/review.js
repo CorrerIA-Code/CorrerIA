@@ -55,9 +55,11 @@ function readReview(){
   if (!a) return;
   fetch('api/avaliar?produto=' + encodeURIComponent(a.produto) + (a.atual ? '&atual=' + encodeURIComponent(a.atual) : ''), {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(j){
     if (AV_DIALOG !== a || !j || !j.estado) return;
-    a.dado = j; renderRating(); followsRating();
+    a.dado = whileWaiting(j); renderRating(); followsRating();
   }).catch(function(){ followsRating(); });
 }
+// Quem esperava uma busca e ouve que não há nenhuma: o módulo reiniciou no meio
+function whileWaiting(j){ return j.estado === 'novo' ? {estado:'erro', msg:'A busca parou no meio, porque o EconomIA reiniciou. Toque em Avaliar de novo.'} : j; }
 export function renderRating(){
   var a = AV_DIALOG;
   if (!a || !DLG || DLG.avaliacao !== a) return;
