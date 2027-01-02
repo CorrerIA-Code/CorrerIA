@@ -1,4 +1,5 @@
 /* Selecionar vários e mudar de uma vez. */
+import { openDaysOf } from "../screens/restock-form.js";
 import { $, arr } from "../core/boot.js";
 import { histScreen, putEntry } from "../core/navigation.js";
 import { save } from "../core/save.js";
@@ -11,12 +12,12 @@ import { IC_SEL, INV_BEFORE, SELL, SELL_BACK, purchaseToday, boughtTxt, histSel,
 import { IC_L, icList, currentList, listObj, listsOn, listName } from "../screens/lists.js";
 import { renderScreenOffers } from "../screens/offers.js";
 import { morePaid, itemPaid } from "../screens/paid-price.js";
-import { renderRestock } from "../screens/restock.js";
+import { renderRestock, putAll } from "../screens/restock.js";
 import * as icons from "../shared/icon-set.js";
 import { draw, desenhoSvg, html } from "../shared/lit.js";
 import { IC_PICK, icPick } from "./icons.js";
 import { renderSide } from "./nav.js";
-import { T_IC } from "./title-icons.js";
+import { T_IC, bIc } from "./title-icons.js";
 import { DLG, openDialog, afterWindow, closeDialog, photoJn } from "./window.js";
 
 function selMarked(){
@@ -38,8 +39,8 @@ export function renderSel(){
   var n = selMarked().length, allItems = n > 0 && arr(SELL.vis).every(function(k){ return SELL.sel[k]; });
   $('selN').textContent = n ? (n === 1 ? '1 selecionado' : n + ' selecionados') : 'Selecionar';
   draw([IC_SEL.todos, allItems ? 'Nenhum' : 'Todos'], $('sel-all'));
-  if (SELL.rep){  // Na Reposição, só o Apagar
-    draw(html`<button type="button" class="ghost big risk" id="sel-delete-rep" ?disabled=${!n}>${IC_SEL.apagar}Apagar</button>`, $('sel-actions'));
+  if (SELL.rep){
+    draw(html`<button type="button" class="btn" id="sel-put-rep" ?disabled=${!n}>${bIc('plus')}Pôr na lista</button><button type="button" class="ghost big" id="sel-days-rep" ?disabled=${!n}>${bIc('clock')}Mudar os dias</button><button type="button" class="ghost big risk" id="sel-delete-rep" ?disabled=${!n}>${IC_SEL.apagar}Apagar</button>`, $('sel-actions'));
     return;
   }
   draw(html`<button type="button" class="ghost big" id="sel-bought" ?disabled=${!n}>${IC_SEL.comprei}Comprei hoje</button><button type="button" class="btn" id="sel-edit" ?disabled=${!n}>${IC_SEL.alterar}${n ? 'Alterar ' + (n === 1 ? '1 item' : n + ' itens') : 'Alterar'}</button>`, $('sel-actions'));
@@ -133,6 +134,8 @@ function selClick(b){
     return;
   }
   if (b.id === 'sel-edit'){ openAlt(); return; }
+  if (b.id === 'sel-put-rep'){ var put = selMarked().map(function(r){ return r.nome; }); leaveSel(); putAll(put); return; }
+  if (b.id === 'sel-days-rep'){ openDaysOf(selMarked()); return; }
   if (b.id === 'sel-delete-rep'){  // Os itens marcados saem da Reposição; o aviso tem o Desfazer
     var ms = selMarked();
     if (!ms.length) return;

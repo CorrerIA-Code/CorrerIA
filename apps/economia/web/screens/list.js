@@ -1,4 +1,5 @@
 /* A Lista. */
+import { backRow } from "./item-back.js";
 import { daysLeft, isRunningOut } from "../helpers/running-out.js";
 import { backup, mergeThree } from "../api/server.js";
 import { IC_PICK } from "../components/icons.js";
@@ -96,7 +97,7 @@ export function renderList(){
     var remove = html`<button type="button" class="ghost big ic-btn rm" data-rm="${x.i}"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.MINUS)}</svg>${opened ? 'Tirar desta lista' : 'Tirar da lista'}</button>`;
     // O Avaliar (a estrela), com a IA ligada; o Tirar da lista fica sozinho na linha de baixo quando sobra
     var rate = iaOn() ? html`<button type="button" class="ghost big ic-btn i-rate only-ai" data-avaliar="${x.it.produto}">${ICO_STAR}Avaliar</button>` : '';
-    var buttons = function(more){ return html`${departmentSelector(x)}<div class="i-buttons" data-choice-grid>${more}${rate}${photoButton(x)}${remove}</div>`; };
+    var buttons = function(more){ return html`${departmentSelector(x)}<div class="i-buttons" data-choice-grid>${more}${rate}${photoButton(x)}<button type="button" class="ghost big ic-btn" data-rename="${x.i}">${bIc('pencil')}Mudar o nome</button>${remove}</div>`; };
     var kIt = norm(x.it.produto);
     var actionsBlock = function(more){
       var kAc = kIt + '|acoes';
@@ -108,14 +109,14 @@ export function renderList(){
       var searched = arr((D.relatorio || {}).sem_preco).map(norm).indexOf(norm(x.it.produto)) >= 0;
       var hated = onlyHated(x.it.produto);
       var searching = itSearching(x.it.produto), errorB = itError(x.it.produto), sug = ((D.relatorio || {}).sugestoes || {})[x.it.produto];
-      return html`<li class="item wait" data-k="${norm(x.it.produto)}"><div class="i-head" ${attrs(closeRes(x, summarizedOne))}>${itemIcon(x.it.produto)}<p class="i-prod">${x.it.produto}</p>${photoItemHtml(x.it.produto)}</div>${
+      return html`<li class="item wait" data-k="${norm(x.it.produto)}"><div class="i-head" ${attrs(closeRes(x, summarizedOne))}>${itemIcon(x.it.produto)}<p class="i-prod">${x.it.produto}${aloneChip(x.it)}</p>${photoItemHtml(x.it.produto)}</div>${
         x.r.txt ? html`<p class="rhythm${soon ? ' soon' : ''}">${x.r.txt}</p>` : ''}${
         allergyRow(x)}${freeRow(x.it.produto)}${genericRow(x)}${homeRow(x, opened)}${lowRow(x)}${lovedBlock(x, [])}<div
         class="i-best"><span class="lbl">Sem preço</span>${
         // O quadro só com o aviso e a sugestão numa linha dela; embaixo, as ações retraídas
         errorB ? html`<span class="i-wait i-error" role="status">${errorB}</span>` : hated ? html`<span class="i-wait">Só achei ${hated}, que está nos odiados.</span>` : itNothing(x.it.produto) ? html`<span class="i-wait">${itNothing(x.it.produto)}</span>` : searched ? html`<span class="i-wait">A última busca não achou.</span>${sug ? html`<span class="i-tried">Quis dizer <button type="button" class="link fix-btn" data-de="${x.it.produto}" data-para="${sug}">${sug}</button>? Toque no nome para trocar.</span>` : ''}` : ''}</div
         >${
-        separateBlock(x)}${searchedBlock(x.it.produto, '')}${
+        separateBlock(x)}${searchedBlock(x.it.produto, '')}${backRow(x)}${
         actionsBlock(html`<button type="button" class="ghost big ic-btn i-search" data-buscapreco="${x.i}" aria-busy=${searching ? 'true' : nothing}><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.TAG)}</svg>${searching ? itSearchTxt(x.it.produto) : 'Buscar preço'}</button><button
           type="button" class="ghost big ic-btn i-brand" data-buscaitem="${x.i}"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.SEARCH)}</svg>Buscar item</button>`)}</li>`;
     }
@@ -127,7 +128,7 @@ export function renderList(){
     var nextRow = !es && dc && dc.prox ? html`<p class="i-loose num">O próximo mais barato: <b>${brl.format(dc.prox.porUn)}</b> por ${dc.un} · ${dc.prox.rot} por ${brl.format(dc.prox.total)} (${openLink(purchaseLink(dc.prox.id, dc.prox.obs || x.it.produto, dc.prox.link), 'i-txtlink', G[dc.prox.id].nome)}${watchedHtml(x.it.produto, dc.prox.id, ', ')})</p>` : '';
     var otherChips = p.length > 1 && !(dc && dc.comum && !es);
     var clearBtn = html`<button type="button" class="i-clear-price" data-limpar-preco="${x.i}" aria-label="Limpar preços de ${x.it.produto}" title="Limpar preços"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.X)}</svg></button>`;
-    return html`<li class="item" data-k="${norm(x.it.produto)}"><div class="i-head" ${attrs(closeRes(x, summarizedOne))}>${itemIcon(x.it.produto, G[best.id].cat)}<p class="i-prod">${x.it.produto}</p>${photoItemHtml(x.it.produto)}</div>${
+    return html`<li class="item" data-k="${norm(x.it.produto)}"><div class="i-head" ${attrs(closeRes(x, summarizedOne))}>${itemIcon(x.it.produto, G[best.id].cat)}<p class="i-prod">${x.it.produto}${aloneChip(x.it)}</p>${photoItemHtml(x.it.produto)}</div>${
       x.r.txt ? html`<p class="rhythm${soon ? ' soon' : ''}">${x.r.txt}</p>` : ''}${
       allergyRow(x)}${freeRow(x.it.produto)}${genericRow(x)}${homeRow(x, opened)}${lowRow(x)}${lovedBlock(x, p)}${
       x.it.escolha && !es ? html`<p class="i-choice-note">Sua escolha (${G[x.it.escolha.rede] ? G[x.it.escolha.rede].nome : 'a loja'}) não veio na última busca. <button type="button" class="link" data-desescolher="${x.i}">Desfazer escolha</button></p>` : ''}${
@@ -144,7 +145,7 @@ export function renderList(){
       historyBlock(x)}${
       similarBlock(x, p)}${
       searchedBlock(x.it.produto, 'Em ' + where + whenPrices(p))}${
-      // Recolhido, logo embaixo dos Similares
+      backRow(x)}${
       actionsBlock(html`<button type="button" class="ghost big ic-btn i-search-again" data-buscapreco="${x.i}" aria-busy=${itSearching(x.it.produto) ? 'true' : nothing}><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.ROTATE_CW)}</svg>${itSearching(x.it.produto) ? itSearchTxt(x.it.produto) : 'Buscar de novo'}</button>${
         // Os similares (a mesma seção da loja) só vêm da busca direta; ligados, o mesmo lugar os esconde
         state.opcoes.lojas_diretas || x.it.similares ? html`<button type="button" class="ghost big ic-btn i-yes" data-sim="${x.i}" aria-pressed="${!!x.it.similares}" aria-label="${x.it.similares ? 'Esconder os similares' : 'Buscar similares'}" ?disabled=${itSearching(x.it.produto)}>${x.it.similares ? html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.SQUARE_CHECK)}</svg>` : html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.SQUARE)}</svg>`}Similares</button>` : ''}`)}${
@@ -267,6 +268,8 @@ export function summaryPrice(x, p){
   if (dc) return {id:dc.id, v:dc.total, onde:G[dc.id].nome + ' · ' + dc.como, emb:true};
   return {id:best.id, v:costOf(best, N), onde:times + G[best.id].nome};
 }
+// o que a Reposição pôs na lista no dia, sem ninguém pedir
+function aloneChip(it){ return it.origem === 'auto' ? html` <span class="chip">entrou sozinho</span>` : ''; }
 // os comprados nesta rodada da lista pronta, no fim e recolhidos (como os inativos dos apps da família)
 export var BOUGHT_OPEN = false;
 export function setBOUGHTOPEN(v) { return (BOUGHT_OPEN = v); }
@@ -278,7 +281,7 @@ function renderBought(xs, opened){
 function briefRow(x, p, soon){
   var r = p.length ? summaryPrice(x, p) : null, k = norm(x.it.produto);
   return html`<li class="item mini" data-k="${k}"><button type="button" class="i-mini" data-abrir="${k}" aria-expanded="false">${itemIcon(x.it.produto, p.length ? G[p[0].id].cat : null)}<span
-    class="i-prod">${x.it.produto}${freeChip(freeOf(x.it.produto))}${homeOf(x.it.produto) ? html` <span class="chip seal">Tem em casa</span>` : ''}${writeOffChip(x)}${allergyChip(x.it.produto)}</span>${LOVED[x.it.produto] ? html`<span class="i-mini-loved" title="Vocês amam">${ICO_LOVED}</span>` : ''}${soon ? html`<span class="soon-dot" title="${x.r.txt || ''}"></span>` : ''}${
+    class="i-prod">${x.it.produto}${aloneChip(x.it)}${freeChip(freeOf(x.it.produto))}${homeOf(x.it.produto) ? html` <span class="chip seal">Tem em casa</span>` : ''}${writeOffChip(x)}${allergyChip(x.it.produto)}</span>${LOVED[x.it.produto] ? html`<span class="i-mini-loved" title="Vocês amam">${ICO_LOVED}</span>` : ''}${soon ? html`<span class="soon-dot" title="${x.r.txt || ''}"></span>` : ''}${
     r ? html`<span class="i-mini-v num"><b class="num${aboveCls(x, r.emb ? '' : r.id)}">${brl.format(r.v)}</b><small>${r.onde}</small>${watchedHtml(x.it.produto, r.id)}</span>`
       : html`<span class="i-mini-v no"><b>${itSearching(x.it.produto) ? itSearchTxt(x.it.produto) : 'Sem preço'}</b></span>`}</button></li>`;
 }
@@ -317,6 +320,7 @@ export function purchaseToday(its, lo){
     if (arr(it.compras).indexOf(today) < 0){
       it.compras = arr(it.compras).concat([today]);
       noteTaken(it, today, qtyOf(it), chosenTimes(it));
+      if (it.origem === 'auto') it.origem = undefined;
     }
     (lo !== undefined ? [lo] : listsOn() ? arr(it.listas).map(listObj) : []).forEach(function(l){
       if (l && arr(l.comprados).indexOf(norm(it.produto)) < 0) l.comprados = arr(l.comprados).concat([norm(it.produto)]);

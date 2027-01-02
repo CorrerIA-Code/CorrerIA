@@ -1,28 +1,24 @@
 /* A reposição. */
+import { houseRhythm, everyOf } from "./restock-rhythm.js";
+import { renderRestockList } from "./restock-list.js";
 import { toast } from "../api/server.js";
-import { DUE_DATES, RESTOCK_UNIT, enableDueDate, renderDueDate } from "../components/custom-field.js";
-import { appliesFolds } from "../components/folds.js";
-import { IC_PICK, cloneIcon } from "../components/icons.js";
+import { DUE_DATES, enableDueDate, renderDueDate } from "../components/custom-field.js";
+import { IC_PICK } from "../components/icons.js";
 import { renderAccount } from "../components/nav.js";
-import { enterSel, changeList, renderSel, removeFromList } from "../components/selection.js";
+import { enterSel, changeList, removeFromList } from "../components/selection.js";
 import { bIc } from "../components/title-icons.js";
-import { DLG, openPhotoLb, openDialog, dialogBody, afterWindow, closeDialog } from "../components/window.js";
-import { $, arr, brl, paintLater } from "../core/boot.js";
+import { openDialog, afterWindow, closeDialog } from "../components/window.js";
+import { $, arr, brl } from "../core/boot.js";
 import { isTracking, save } from "../core/save.js";
-import { D, G, MODE, NONE_OF_THEM, DEPARTMENTS, state, writeLocal, readLocal, ui } from "../core/state.js";
+import { D, G, MODE, NONE_OF_THEM, state, writeLocal, readLocal } from "../core/state.js";
 import { brDate, daysUntil, todayISO, norm, utc } from "../helpers/format.js";
-import { departmentOf } from "../helpers/price-math.js";
 import { isEnding, restockEnd } from "../helpers/running-out.js";
-import * as icons from "../shared/icon-set.js";
-import { draw, desenhoSvg, asText, html, doMerge, keyedRow, keyedRows, nothing, chunks } from "../shared/lit.js";
-import { foldTxt, hasAll } from "./ai-memory.js";
-import { freeChip, freeOf } from "./benefits.js";
+import { draw, asText, html, doMerge, nothing } from "../shared/lit.js";
 import { itemFromList } from "./chat.js";
 import { CMP } from "./compare.js";
 import { goesOnList, goesToHistory } from "./history.js";
-import { CHECK, INV_BEFORE, SELL, closedTop, icAg, renderList, setSELLUNDO, toastUndo } from "./list.js";
-import { IC_L, bought, asList, currentList, listObj, listsOn, listName, canPut, byBlocked } from "./lists.js";
-import { openRepeat, restockDelete } from "./restock-form.js";
+import { CHECK, INV_BEFORE, SELL, renderList } from "./list.js";
+import { bought, asList, currentList, listObj, listsOn, listName, canPut, byBlocked } from "./lists.js";
 import { renderToRestock } from "./to-restock.js";
 import { ITINERARY, limitWithout, purchaseList, renderItinerary } from "./route.js";
 import { asksAllergy, asksHome, asksPhotos, asksGenerics, asksLimit, renderAllergyOp, renderHomeOp, renderPhotosOp, renderGenericOp, renderLimitOp } from "./settings-extras.js";
@@ -31,12 +27,12 @@ import { asksAllergy, asksHome, asksPhotos, asksGenerics, asksLimit, renderAller
 // de `desde`; na hora, o item aparece no cartão Hora de repor, no alto da Minha lista, com Pôr na lista e Já tenho (os dois recomeçam a contagem de
 // hoje). Com a chave ligada em Opções, o item pode ser escolhido entre os remédios do CronologIA e os consumíveis do InventarIA
 // (api/reposicao/fontes): fica guardado só o nome e de qual app veio.
-var RESTOCK_APP = {cronologia:'CronologIA', inventario:'InventarIA'}, RESTOCK_GROUP = {cronologia:'Remédios e limpeza do CronologIA', inventario:'Consumíveis do InventarIA'};
+export var RESTOCK_APP = {cronologia:'CronologIA', inventario:'InventarIA'}, RESTOCK_GROUP = {cronologia:'Remédios e limpeza do CronologIA', inventario:'Consumíveis do InventarIA'};
 var RESTOCK_EX = {cronologia:[{nome:'Vitamina C', detalhe:'1 comprimido'}, {nome:'Vitamina D', detalhe:'1 comprimido'}], inventario:[{nome:'Pilhas AA', detalhe:'Pilhas e eletrônicos', dias:180, dura_ate:'2020-01-01'}, {nome:'Filtro de café', detalhe:'Cozinha e despensa'}]};
 export var RESTOCK_F = null, RESTOCK_F_ASKING = false, RESTOCK_F_T = 0, RESTOCK_EDIT = null, RESTOCK_SOURCE = '';
 export function setREPSOURCE(v) { return (RESTOCK_SOURCE = v); }
 export function setREPEDIT(v) { return (RESTOCK_EDIT = v); }
-function restockEveryTxt(r){ return 'A cada ' + r.cada + ' ' + RESTOCK_UNIT[r.unidade][r.cada > 1 ? 1 : 0]; }
+export function restockEveryTxt(r){ return 'A cada ' + everyOf(r) + (r.ritmo && r.medido ? ', pelas últimas compras' : ''); }
 // O consumível do InventarIA que é o item deste nome: o de nome igual; o que já teve esse nome ou foi juntado com quem tinha (tambem); ou o
 // parecido. A mesma escolha do consumivel_de do servidor
 var CONS_OF = {de:null, m:{}};
@@ -123,6 +119,7 @@ export function repCameBack(){
 export function renderRestockOptions(){
   if (!$('option-rep-cron')) return;
   $('option-recipes').checked = state.repor.memoria;
+  $('option-rep-enters').checked = state.repor.entra;
   renderLimitOp(); renderHomeOp(); renderAllergyOp(); renderGenericOp(); renderPhotosOp();
   var f = restockSources();
   [['cronologia', 'option-rep-cron', 'remédio', 'remédios', 'O CronologIA não está nesta casa.', 'Os remédios do CronologIA entram na escolha da Reposição.'],
@@ -181,6 +178,7 @@ export function openLater(){
     if (p && p.then) p.then(loadsRepeatSources); else loadsRepeatSources();  // o servidor só lê o outro app com a chave já gravada
   });
 });
+$('option-rep-enters').addEventListener('change', function(){ state.repor.entra = this.checked; save(this.checked ? 'O que vence entra na lista sozinho' : 'Nada entra na lista sozinho'); });
 export function renderRestock(){
   if (!state || !$('restock-items')) return;
   renderRestockList();
@@ -261,74 +259,8 @@ export function invRunningOut(occasion){
   }).toSorted(function(a, b){ return a.dura_ate.localeCompare(b.dura_ate) || a.nome.localeCompare(b.nome, 'pt-BR'); });
 }
 export function restockOf(id){ return state.reposicao.filter(function(r){ return r.id === id; })[0]; }
-// Mais › Reposição com o Procurar e o Abrir tudo no alto, o Agrupar por (Categoria, Quando repor, De onde veio, Nenhum por último; ui.repAgrupar) e
-// cada grupo num cartão que fecha; o toque na linha abre o Editar, e o Apagar fica dentro dele (o X da linha saiu)
 export var RESTOCK_Q = '';
 export function setREPQ(v) { return (RESTOCK_Q = v); }
-var RESTOCK_GROUP_BY = [['categoria', 'Categoria', 'tag'], ['quando', 'Quando repor', 'clock'], ['origem', 'De onde veio', 'layers'], ['nenhum', 'Nenhum', 'list']];
-function restockGroupBy(){ var v = ui.repAgrupar; return RESTOCK_GROUP_BY.some(function(o){ return o[0] === v; }) ? v : 'categoria'; }
-function restockGroup(r, how){
-  if (how === 'categoria'){ var st = departmentOf(r.nome) || (r.origem === 'cronologia' ? 'farmacias' : ''); return st ? [st, DEPARTMENTS[st]] : ['outros', 'Sem categoria']; }
-  if (how === 'origem') return r.origem ? [r.origem, RESTOCK_APP[r.origem]] : ['voce', 'Você'];
-  var d = daysUntil(restockUpcoming(r));
-  return d <= 0 ? ['hora', 'Hora de repor'] : d <= 7 ? ['semana', 'Nesta semana'] : d <= 31 ? ['mes', 'Neste mês'] : ['depois', 'Mais tarde'];
-}
-// O ícone de cada grupo (eram todos o da tela)
-var RESTOCK_IC = {mercados:IC_PICK.mercados, farmacias:IC_PICK.farmacias, petshops:IC_PICK.petshops, outros:'tag', hora:'clock', semana:IC_PICK.cal, mes:IC_PICK.cal, depois:IC_PICK.cal, voce:desenhoSvg(icons.USER), cronologia:IC_PICK.farmacias, inventario:desenhoSvg(icons.BOX)};
-var RESTOCK_ORDER = {mercados:1, farmacias:2, petshops:3, outros:9, hora:1, semana:2, mes:3, depois:4, voce:1, cronologia:2, inventario:3};
-function renderRestockGroupBy(){
-  var el = $('restock-grouping'), cur = restockGroupBy(), shut = closedTop('repAgruparFechado'), name = RESTOCK_GROUP_BY.filter(function(o){ return o[0] === cur; })[0][1];
-  el.className = 'grouping' + (shut ? ' is-closed' : '');
-  draw(html`<button type="button" class="grouping-l" id="restock-grouping-l" tabindex="-1" data-rep-agrupar-dobra aria-expanded="${!shut}">${icAg('layers')}<span>Agrupar por</span>${shut ? html`<span class="grouping-val">· ${name}</span>` : ''}</button>${
-    shut ? '' : html`<div class="seg grouping-seg" role="group" aria-labelledby="restock-grouping-l" data-n="${RESTOCK_GROUP_BY.length}" style="--n:${RESTOCK_GROUP_BY.length}">${RESTOCK_GROUP_BY.map(function(o){
-      return html`<button type="button" data-rep-agrupar="${o[0]}" aria-pressed="${o[0] === cur}">${icAg(o[2])}<span>${o[1]}</span></button>`;
-    })}</div>`}`, el);
-}
-// Na linha, fora do toque que abre o Editar, um dia a menos e um a mais no A cada (o item passa a contar em dias; nunca menos de 1 nem mais de 365);
-// a linha muda na hora e o app grava uma vez, 900 ms depois do último toque, com o Desfazer. Com menos de 380 px, os dois viram o ⋯, que abre a
-// janela com o − e o + grandes
-var IC_DAY = {menos:html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.MINUS)}</svg>`, mais:html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.PLUS)}</svg>`,
-  tres:html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.ELLIPSIS)}</svg>`};
-function restockDaysCal(r){ return Math.round((utc(restockUpcoming(r)) - utc(restockSince(r))) / 86400000); }  // o A cada em dias (os meses pelo calendário, como o repor_dias do servidor)
-function restockButtons(r, big){
-  var d = restockDaysCal(r), nm = r.nome;
-  var b = function(n, ic, txt, off){
-    return html`<button type="button" class="${big ? 'ghost big restock-dg' : 'restock-d'}" data-rep-dias="${n}" data-id="${r.id}" aria-label="${txt}${big ? '' : ': ' + nm}" title="${txt}" ?disabled=${off}>${ic}${big ? txt : ''}</button>`;
-  };
-  if (big) return html`<div class="restock-days-large">${b(-1, IC_DAY.menos, 'Um dia a menos', d <= 1)}${b(1, IC_DAY.mais, 'Um dia a mais', d >= 365)}</div>`;
-  return html`<div class="restock-days" role="group" aria-label="Dias de ${nm}">${b(-1, IC_DAY.menos, 'Um dia a menos', d <= 1)}${b(1, IC_DAY.mais, 'Um dia a mais', d >= 365)}<button
-    type="button" class="restock-d restock-erase-after" data-rep-apaga="${r.id}" aria-label="Apagar: ${nm}" title="Apagar">${IC_L.lixo}</button><button
-    type="button" class="restock-d restock-dmenu" data-rep-dmenu="${r.id}" aria-label="Mudar os dias: ${nm}" title="Mudar os dias">${IC_DAY.tres}</button></div>`;
-}
-function restockDaysBody(r){ return html`<div class="window-form restock-days-window"><p class="restock-days-val"><b>${restockEveryTxt(r)}</b><small>${restockWhen(r)}</small></p>${restockButtons(r, true)}</div>`; }
-function openRepeatDays(id){
-  var r = restockOf(id); if (!r) return;
-  openDialog(r.nome, 'menu-restock', restockDaysBody(r), function(e){ var b = e.target.closest('[data-rep-dias]'); if (b && !b.disabled) restockStep(restockOf(b.dataset.id), Number(b.dataset.repDias)); });
-  DLG.repDias = r.id;
-}
-var RESTOCK_TAPS = {};
-function restockStep(r, n){
-  if (!r) return;
-  var newItem = restockDaysCal(r) + n;
-  if (newItem < 1 || newItem > 365) return;
-  var t = RESTOCK_TAPS[r.id] || (RESTOCK_TAPS[r.id] = {cada:r.cada, unidade:r.unidade, timer:0});
-  r.cada = newItem; r.unidade = 'dia';
-  clearTimeout(t.timer);
-  renderRestockList();
-  if (DLG && DLG.repDias === r.id) dialogBody(restockDaysBody(r));
-  t.timer = setTimeout(function(){ restockWriteDays(r.id, t); }, 900);
-}
-function restockWriteDays(id, t){
-  delete RESTOCK_TAPS[id];
-  var x = restockOf(id);
-  renderRestock();
-  if (!x || (x.cada === t.cada && x.unidade === t.unidade)) return;
-  var v = JSON.parse(JSON.stringify({lista:state.lista, historico:state.historico, listas:state.listas, reposicao:state.reposicao}));
-  v.reposicao.forEach(function(y){ if (y.id === id){ y.cada = t.cada; y.unidade = t.unidade; } });
-  setSELLUNDO(JSON.stringify(v));
-  save(false);
-  toastUndo(x.nome + ': ' + restockEveryTxt(x).toLowerCase() + ', ' + restockWhenTxt(x).replace(/^Hora/, 'hora'));
-}
 // O consumível do InventarIA com foto (o `foto` da lista é o id dele lá); o servidor pede a miniatura ao InventarIA, guarda e manda (o navegador só
 // fala com o EconomIA). Os remédios do CronologIA e os itens da pessoa não têm foto; a que não carrega sai da linha e não é pedida de novo
 export var RESTOCK_PHOTO_FAILED = {};
@@ -342,55 +274,6 @@ export function restockPhotos(){
 export function restockPhotoOf(r, photos){
   if (r.origem !== 'inventario') return '';
   return r.foto && !RESTOCK_PHOTO_FAILED[r.foto] ? String(r.foto) : photos[norm(r.nome)] || '';
-}
-// a ordem é pela próxima vez; o que está nos toques do − e do +, pela de antes deles: a linha não sai de baixo do dedo, e a lista se arruma ao gravar
-function ignoreTaps(r){ var t = RESTOCK_TAPS[r.id]; return t ? Object.assign({}, r, {cada:t.cada, unidade:t.unidade}) : r; }
-function renderRestockList(){
-  var allItems = state.reposicao.toSorted(function(a, b){ return utc(restockUpcoming(ignoreTaps(a))) - utc(restockUpcoming(ignoreTaps(b))) || a.nome.localeCompare(b.nome, 'pt-BR'); });
-  var q = foldTxt(RESTOCK_Q), how = restockGroupBy(), ic = $('menu-restock').querySelector('.h-ic');
-  var vis = allItems.filter(function(r){ return !q || hasAll(foldTxt(r.nome + ' ' + (r.origem ? RESTOCK_APP[r.origem] : '')), q); });
-  var photos = restockPhotos(), sel = !!(SELL && SELL.rep);
-  if (sel){  // Só o que está à vista fica marcado
-    SELL.vis = vis.map(function(r){ return r.id; });
-    Object.keys(SELL.sel).forEach(function(k){ if (SELL.vis.indexOf(k) < 0) delete SELL.sel[k]; });
-  }
-  var selRepRow = function(r){
-    var on = !!SELL.sel[r.id], ft = restockPhotoOf(r, photos);
-    return keyedRow(r.id, html`<li class="hist-row restock-sel${on ? ' on' : ''}"><button type="button" class="restock-selb" data-selrep="${r.id}" aria-pressed="${on}"><span
-      class="sel-brand" aria-hidden="true">${CHECK}</span>${
-      ft ? html`<img class="restock-photo" src="api/reposicao/foto?id=${encodeURIComponent(ft)}" alt="" width="56" height="56" loading="lazy" decoding="async" data-foto="${ft}">` : ''}<span
-      class="hist-add"><b>${r.nome}${r.origem ? html`<span class="restock-from">${RESTOCK_APP[r.origem]}</span>` : ''}${freeChip(freeOf(r.nome))}</b><small>${restockEveryTxt(r)} · ${restockWhen(r)}</small></span></button></li>`);
-  };
-  var row = function(r){
-    if (sel) return selRepRow(r);
-    var ft = restockPhotoOf(r, photos);  // A foto do consumível, quando há
-    return keyedRow(r.id, html`<li class="hist-row">${ft ? html`<img class="restock-photo" src="api/reposicao/foto?id=${encodeURIComponent(ft)}" alt="" width="56" height="56" loading="lazy" decoding="async" data-ver-foto="api/reposicao/foto?id=${encodeURIComponent(ft)}" data-ver-tit="${r.nome}" data-foto="${ft}">` : ''}<button
-      type="button" class="hist-add" data-rep="${r.id}" aria-label="Editar ${r.nome}"><b>${r.nome}${r.origem ? html`<span class="restock-from">${RESTOCK_APP[r.origem]}</span>` : ''}${freeChip(freeOf(r.nome))}</b><small
-      >${restockEveryTxt(r)} · ${restockWhen(r)}</small></button>${restockButtons(r)}</li>`);
-  };
-  var card = function(id, name, n, body, k){
-    return html`<section class="panel restock-grp" aria-labelledby="${id}"><div class="sec-head"><h2 id="${id}"><span class="h-ic" aria-hidden="true">${RESTOCK_IC[k] ? icAg(RESTOCK_IC[k]) : cloneIcon(ic)}</span>${name}${
-      n != null ? html`<span class="sec-n">${n}</span>` : ''}</h2></div>${body}</section>`;
-  };
-  var h;
-  // O + do meio (e o Adicionar do alto no computador) cria a reposição. Nem com a lista vazia há a Nova reposição no fim; o cartão fica só com a
-  // frase
-  if (!allItems.length) h = card('h-rep', 'Itens da reposição', null, html`<p class="sec-meta">O que você compra de tempos em tempos. Na hora de comprar, o item aparece no Agora.</p>`);
-  else if (how === 'nenhum') h = vis.length ? card('h-rep', 'Itens da reposição', vis.length, html`<ul class="rep-items">${keyedRows(vis.map(row))}</ul>`) : '';
-  else {
-    var gs = {}, order = [];
-    vis.forEach(function(r){ var g = restockGroup(ignoreTaps(r), how); if (!gs[g[0]]){ gs[g[0]] = {nome:g[1], itens:[]}; order.push(g[0]); } gs[g[0]].itens.push(r); });
-    order.sort(function(a, b){ return RESTOCK_ORDER[a] - RESTOCK_ORDER[b]; });
-    h = chunks(order.map(function(k){ return card('h-restock-group-' + how + '-' + k, gs[k].nome, gs[k].itens.length, html`<ul class="rep-items">${keyedRows(gs[k].itens.map(row))}</ul>`, k); }));
-  }
-  draw(h, $('restock-items'));
-  $('restock-line').hidden = !allItems.length; $('restock-upper').hidden = !allItems.length;
-  $('restock-nothing').hidden = !allItems.length || vis.length > 0;
-  $('restock-bar').hidden = !allItems.length || sel;
-  $('restock-n').textContent = (q && vis.length !== allItems.length ? vis.length + ' de ' + allItems.length : allItems.length) + (allItems.length === 1 ? ' item' : ' itens');
-  if (sel) renderSel();
-  if (allItems.length) renderRestockGroupBy();
-  appliesFolds();
 }
 // ----- O Comprei hoje e a Reposição (e o consumível do InventarIA) ----- O item comprado que está na Reposição, ou que é um consumível do
 // InventarIA (pelo nome igual ou parecido: o mesmo tipo, a primeira palavra, e as palavras de um dentro das do outro), recomeça a contar de hoje; o
@@ -471,6 +354,8 @@ export function repDesfazInventaria(x){ notifiesInv('desfeito', x); }
 // recomeçava a do Shampoo). A mesma escolha do _restockFromName do servidor. O que só se parece com o consumível não leva os parecidos dele (o
 // Sabonete Dove recomeçava o Sabonete líquido)
 export function repFromName(product, con){
+  var linked = state.reposicao.filter(function(r){ return r.item && norm(r.item) === norm(product); })[0];  // o sabão da lista é este, com outro nome aqui
+  if (linked) return linked;
   var yours = con ? [product, con.nome].concat(arr(con.tambem)) : [product], equal = yours.map(norm), names = state.reposicao.map(function(r){ return r.nome; });
   var n = names.filter(function(x){ return norm(x) === equal[0]; })[0] || names.filter(function(x){ return equal.indexOf(norm(x)) >= 0; })[0];
   if (!n){
@@ -483,7 +368,7 @@ export function repFromName(product, con){
 export function restockBought(product, times){
   var con = consOf(product), rep = repFromName(product, con);
   if (!rep && !con){ RESTOCK_COMP = null; renderRestockBought(); return; }
-  if (rep) restartRestock(rep, todayISO(), times);
+  if (rep){ restartRestock(rep, todayISO(), times); houseRhythm(rep); }
   if (con){
     if (MODE === 'addon') INV_BEFORE.push({nome:con.nome, dura_ate:con.dura_ate || '', em:todayISO()});  // para o Desfazer; Vazio, não tinha duração
     repAvisaInventaria(con.nome, 0, todayISO());
@@ -510,10 +395,10 @@ function restockChooseDur(n, unit){
   var c = RESTOCK_COMP, days = unit === 'mes' && n % 12 === 0 ? n / 12 * 365 : restockDays({cada:n, unidade:unit}); if (!c) return;
   var rep = c.rep ? restockOf(c.rep) : null;
   if (!rep){
-    rep = {id:'r' + Math.random().toString(36).slice(2, 10), nome:c.con || c.produto, cada:n, unidade:unit};
+    rep = {id:'r' + Math.random().toString(36).slice(2, 10), nome:c.con || c.produto, item:c.produto, cada:n, unidade:unit, ritmo:true};
     if (c.con) rep.origem = 'inventario';
     state.reposicao.push(rep);
-  } else { rep.cada = n; rep.unidade = unit; }
+  } else { rep.cada = n; rep.unidade = unit; delete rep.medido; }
   restartRestock(rep, c.em, c.vezes);  // O dia da compra, também respondendo noutro dia
   if (c.con) repAvisaInventaria(c.con, days, c.em);
   RESTOCK_COMP = null;
@@ -523,24 +408,6 @@ function restockChooseDur(n, unit){
 enableDueDate('restock-bought-op', {prontos:RESTOCK_DUR, un:['dia', 'semana', 'mes'], rot:'Dura quanto tempo', ok:'restock-bought-ok',
   valor:function(){ return RESTOCK_COMP ? {n:RESTOCK_COMP.n, un:RESTOCK_COMP.un} : {n:0}; }, guarda:function(p){ restockChooseDur(p.n, p.un); }});
 $('restock-bought-no').addEventListener('click', function(){ RESTOCK_COMP = null; renderRestockBought(); });
-$('restock-items').addEventListener('error', function(e){
-  var im = e.target;
-  if (im && im.classList && im.classList.contains('restock-photo')){ RESTOCK_PHOTO_FAILED[im.dataset.foto] = true; paintLater(renderRestock); }
-}, true);
-$('restock-items').addEventListener('click', function(e){
-  var sr = e.target.closest('[data-selrep]');
-  if (sr && SELL && SELL.rep){  // No Selecionar, o toque marca ou desmarca
-    if (SELL.sel[sr.dataset.selrep]) delete SELL.sel[sr.dataset.selrep]; else SELL.sel[sr.dataset.selrep] = true;
-    renderRestock(); return;
-  }
-  var vf = e.target.closest('[data-ver-foto]');
-  if (vf && !(SELL && SELL.rep)){ openPhotoLb(vf.dataset.verFoto, vf.dataset.verTit || ''); return; }
-  var ed = e.target.closest('[data-rep]'), day = e.target.closest('[data-rep-dias]'), menu = e.target.closest('[data-rep-dmenu]'), deletes = e.target.closest('[data-rep-apaga]');
-  if (deletes){ restockDelete(restockOf(deletes.dataset.repApaga)); return; }
-  if (day){ if (!day.disabled) restockStep(restockOf(day.dataset.id), Number(day.dataset.repDias)); return; }
-  if (menu){ openRepeatDays(menu.dataset.repDmenu); return; }
-  if (ed && restockOf(ed.dataset.rep)) openRepeat(restockOf(ed.dataset.rep));
-});
 // O Selecionar da Reposição, pelo botão ou segurando o dedo num item (no celular, o contextmenu)
 $('restock-sel').addEventListener('click', function(){ enterSel(null, true); });
 $('restock-items').addEventListener('contextmenu', function(e){

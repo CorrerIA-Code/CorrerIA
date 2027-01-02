@@ -6,7 +6,7 @@ from datetime import datetime, timedelta
 from assistant import common
 from data import config, export
 from helpers import dates, money, text_economia as text
-from services import popular_pharmacy, restock, running_out
+from services import popular_pharmacy, restock, restock_rhythm, running_out
 from assistant import schema
 
 NOW_MAX = 40  # as linhas do agora: cada quadro do CorrerIA mostra só um tipo, e poucas esconderiam as dele
@@ -75,7 +75,7 @@ def _tool_restocking(a, cfg, of):
     for r in items:
         src = {"cronologia": " (remédio do CronologIA)", "inventario": " (consumível do InventarIA)"}.get(r.get("origem"), "")
         g = popular_pharmacy.free_txt(free_of_charge.get(text.norm(r["nome"])))
-        rows.append(f'- {r["nome"]}{src}: {restock._restock_every(r)}; ' + _restock_status(r, today, na) + (f"; {g}" if g else ""))
+        rows.append(f'- {r["nome"]}{src}: {restock.every_txt(r)}; ' + _restock_status(r, today, na) + (f"; {g}" if g else ""))
     for source, title in (("inventario", "Acabando no InventarIA"), ("ritmo", "Acabando pelo ritmo das compras, já na lista")):
         found = [x for x in ending if x["de"] == source and (source == "ritmo" or text.norm(x["nome"]) not in na)]
         if found:
@@ -84,26 +84,44 @@ def _tool_restocking(a, cfg, of):
 
 
 def _tool_restock(a, cfg, of):
-    name = common._arg_text(a, "item")
-    try:
-        n = int(a.get("a_cada"))
-    except (TypeError, ValueError):
-        n = 0
-    unit = restock.RESTOCK_ARG.get(text.norm(str(a.get("unidade") or "dias")).replace(" ", ""))
-    if not 1 <= n <= 365 or isinstance(a.get("a_cada"), bool) or not unit:
-        raise schema.ToolError("a_cada vale de 1 a 365, e unidade, dias, semanas ou meses.")
+    """A janela da Reposição. Um item novo segue o ritmo da casa, como na tela, a não ser um remédio ou o que a pessoa pediu com prazo certo."""
+    name, last = common._arg_text(a, "item"), a.get("ultima_vez")
+    every = read_every(a.get("a_cada"), a.get("unidade"))
+    if last is not None and not (dates.data_ok(str(last)) and last <= dates.today_br()):
+        raise schema.ToolError("ultima_vez vale AAAA-MM-DD, até hoje.")
     items = restock.restock_items(cfg)
     r = next((x for x in items if text.norm(x["nome"]) == text.norm(name)), None)
-    if r:
-        if (r["cada"], r["unidade"]) == (n, unit):
-            return f'{r["nome"]} já está na Reposição, {restock._restock_every(r)}.', None
-        r["cada"], r["unidade"] = n, unit
-        return f'{r["nome"]} agora volta {restock._restock_every(r)}: a próxima em {dates.br_date(restock.restock_next(r))}.', {"tipo": "repor", "produto": r["nome"], "item": dict(r)}
-    if len(items) >= 200:
-        raise schema.ToolError("A Reposição chegou a 200 itens.")
-    r = {"id": "r" + secrets.token_hex(4), "nome": name, "cada": n, "unidade": unit, "desde": dates.today_br()}
-    cfg["reposicao"] = [*items, r]
-    return f'Pus {name} na Reposição, {restock._restock_every(r)}: volta em {dates.br_date(restock.restock_next(r))}.', {"tipo": "repor", "produto": name, "item": dict(r)}
+    before, is_new = dict(r or {}), r is None
+    if is_new:
+        if len(items) >= 200:
+            raise schema.ToolError("A Reposição chegou a 200 itens.")
+        r = {"id": "r" + secrets.token_hex(4), "nome": name, "desde": dates.today_br(), "ritmo": a.get("no_ritmo_da_casa") is not False}
+        cfg["reposicao"] = [*items, r]
+    if (r.get("cada"), r.get("unidade")) != every:
+        r["cada"], r["unidade"] = every
+        r.pop("medido", None)
+    for field, key in (("ritmo", "no_ritmo_da_casa"), ("entra", "entra_sozinho")):
+        if a.get(key) is not None:
+            r[field] = a[key] is True
+    if last is not None:
+        restock.restart(r, last)
+    restock_rhythm.settle(cfg, r)
+    if r == before:
+        return f'{r["nome"]} já está na Reposição, {restock.every_txt(r)}.', None
+    start = f"Pus {name} na Reposição, {restock.every_txt(r)}: volta" if is_new else f'{r["nome"]} agora volta {restock.every_txt(r)}: a próxima'
+    return start + f" em {dates.br_date(restock.restock_next(r))}." + (" Entra na lista sozinho no dia." if r.get("entra") is True else ""), {"tipo": "repor", "produto": r["nome"], "item": dict(r)}
+
+
+def read_every(number, unit):
+    """(cada, unidade) do pedido; levanta ToolError."""
+    try:
+        n = int(number)
+    except (TypeError, ValueError):
+        n = 0
+    kind = restock.RESTOCK_ARG.get(text.norm(str(unit or "dias")).replace(" ", ""))
+    if not 1 <= n <= 365 or isinstance(number, bool) or not kind:
+        raise schema.ToolError("a_cada vale de 1 a 365, e unidade, dias, semanas ou meses.")
+    return n, kind
 
 
 def _tool_restock_days(a, cfg, of):
@@ -119,6 +137,8 @@ def _tool_restock_days(a, cfg, of):
     if new_item == current:
         return f'{r["nome"]} já volta a cada 1 dia: não fica abaixo disso.', None
     r["cada"], r["unidade"] = new_item, "dia"
+    r.pop("medido", None)
+    r["ritmo"] = False  # a pessoa disse o número
     return f'{r["nome"]} agora volta {restock._restock_every(r)}: a próxima em {dates.br_date(restock.restock_next(r))}.', {"tipo": "repor", "produto": r["nome"], "item": dict(r)}
 
 

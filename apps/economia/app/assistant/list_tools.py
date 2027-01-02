@@ -3,7 +3,7 @@ import re
 import secrets
 
 from integrations import cmed
-from assistant import common
+from assistant import common, restock_tools
 from data import config, export
 from helpers import dates, money, text_economia as text
 from integrations import inventory, purchases
@@ -256,10 +256,38 @@ def _tool_change(a, cfg, of):
         target = shopping_list._ready_list(a, cfg)
         fields["listas"] = [target["id"]]
         mud.append(f'na lista {target["nome"]}')
-    if not fields:
-        raise schema.ToolError("Diga o que muda: quantidade, setor ou lista.")
+    if a.get("novo_nome") is None and a.get("volta_a_cada") is None and not fields:
+        raise schema.ToolError("Diga o que muda: quantidade, setor, lista, novo_nome ou volta_a_cada.")
     common._apply_fields(item, fields)
-    return f'{item["produto"]}: {", ".join(mud)}.', {"tipo": "campos", "produto": item["produto"], "campos": fields}
+    stale = item["produto"]
+    if a.get("novo_nome") is not None:
+        name = common._arg_text(a, "novo_nome", n=NAME)
+        if any(text.norm(config.name_of_item(i)) == text.norm(name) for i in cfg["lista"] if i is not item):
+            raise schema.ToolError(f'"{name}" já está na lista. Para ficar com um só, tire o outro.')
+        shopping_list.rename_item(cfg, stale, name)
+        mud.append(f"agora é {name}, com as mesmas compras")
+    if a.get("volta_a_cada") is not None:
+        mud.append(_come_back_every(a, cfg, item["produto"]))
+    return f'{stale}: {", ".join(mud)}.', {"tipo": "campos", "produto": item["produto"], "campos": fields}
+
+
+def _come_back_every(a, cfg, name):
+    """A linha Volta a cada do item: a Reposição dele. 0 tira."""
+    items = restock.restock_items(cfg)
+    entry = purchases._restock_from_name(cfg, items, name)
+    if a["volta_a_cada"] == 0 and not isinstance(a["volta_a_cada"], bool):
+        cfg["reposicao"] = [r for r in items if r is not entry]
+        return "não volta mais sozinho" if entry else "já não voltava"
+    every = restock_tools.read_every(a["volta_a_cada"], a.get("unidade"))
+    if not entry:
+        if len(items) >= purchase_record.MAX_RESTOCK:
+            raise schema.ToolError("A Reposição chegou a 200 itens.")
+        entry = {"id": "r" + secrets.token_hex(4), "nome": name, "item": name, "desde": dates.today_br(), "ritmo": False}
+        items.append(entry)
+    entry.update(cada=every[0], unidade=every[1], ritmo=False)
+    entry.pop("medido", None)
+    cfg["reposicao"] = items
+    return f"volta {restock._restock_every(entry)}, a próxima em {dates.br_date(restock.restock_next(entry))}"
 
 
 def _tool_new_list(a, cfg, of):

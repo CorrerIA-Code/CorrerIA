@@ -178,6 +178,9 @@ def _with_norm(names):
 def _restock_from_name(cfg, reps, product):
     """O item da Reposição do que foi comprado: o de nome igual ou o parecido, nunca o de outro consumível do InventarIA (a
     compra do Shampoo Aurora Kids recomeçava a do Shampoo Aurora). A mesma escolha da página (rep_from_name)."""
+    linked = next((x for x in reps if x.get("item") and text.norm(x["item"]) == text.norm(product)), None)  # o sabão da lista é este, com outro nome aqui
+    if linked:
+        return linked
     n = _name_purchases(product, _inv_names(cfg))(_with_norm(x["nome"] for x in reps))
     return next((x for x in reps if x["nome"] == n), None) if n else None
 
@@ -352,6 +355,8 @@ def shopping_do(datum, app="InventarIA"):
                 for x in cfg.get("reposicao") or []:
                     if isinstance(x, dict) and text.norm(x.get("nome")) == text.norm(target):
                         x["origem"] = SHOPPING_APPS[app][0]
+                        if app == "CronologIA":  # o remédio tem prazo certo
+                            x["ritmo"] = False
                         change_info["item"] = dict(x)  # também no diário: senão, a página aberta que gravasse depois perderia a origem
             try:
                 versions.store_version("auto")

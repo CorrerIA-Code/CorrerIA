@@ -35,6 +35,7 @@ def _tool_options(a, cfg, of):
         **{key: house_numbers.get(NUMBERS, cfg.get("opcoes"), key) for key in NUMBERS},
         "lojas_diretas": op.get("lojas_diretas") is not False, "remedios_do_cronologia": (cfg.get("repor") or {}).get("cronologia") is True,
         "consumiveis_do_inventario": (cfg.get("repor") or {}).get("inventario") is True,
+        "reposicao_entra_sozinha": restock.restock_enabled(cfg, "entra"),
         "receitas_do_memoria": (cfg.get("repor") or {}).get("memoria") is True, "limite_do_mercado": restock.restock_enabled(cfg, "limite"),
         "ja_tem_em_casa": restock.restock_enabled(cfg, "casa"),
         "alergias_da_familia": restock.restock_enabled(cfg, "alergia"),
@@ -131,7 +132,7 @@ def _tool_change_options(a, cfg, of):
             mud.append(sentence)
     except ValueError as e:
         raise schema.ToolError(str(e)) from e
-    for k, key in (("remedios_do_cronologia", "cronologia"), ("consumiveis_do_inventario", "inventario"), ("receitas_do_memoria", "memoria"), ("limite_do_mercado", "limite"), ("ja_tem_em_casa", "casa"), ("alergias_da_familia", "alergia"), ("remedio_mais_barato", "generico"), ("foto_do_que_compram", "fotos"), ("hora_de_sair_do_cronologia", "sair")):
+    for k, key in (("remedios_do_cronologia", "cronologia"), ("consumiveis_do_inventario", "inventario"), ("reposicao_entra_sozinha", "entra"), ("receitas_do_memoria", "memoria"), ("limite_do_mercado", "limite"), ("ja_tem_em_casa", "casa"), ("alergias_da_familia", "alergia"), ("remedio_mais_barato", "generico"), ("foto_do_que_compram", "fotos"), ("hora_de_sair_do_cronologia", "sair")):
         if a.get(k) is not None:
             if not isinstance(a[k], bool):
                 raise schema.ToolError(f"{k}: true ou false.")

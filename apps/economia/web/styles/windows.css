@@ -75,17 +75,41 @@
 .rep-items .hist-add b{overflow-wrap:break-word;max-width:100%}
 /* O Mapa de cada posto, como o das lojas */
 .fuel-p > .map-a{align-self:flex-start;margin-top:4px}
-/* O − e o + de um dia na linha da Reposição (os do InventarIA: 40 px, redondos, à direita); com menos de 380 px, o ⋯ */
-.restock-days{display:flex;align-items:center;gap:6px;flex:none}
-.restock-d{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;-webkit-tap-highlight-color:transparent}
-.restock-d svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.restock-d.restock-dmenu svg{fill:currentColor;stroke:none}
-.restock-d:disabled{opacity:.4;cursor:default}
-.restock-d.restock-dmenu{display:none}
-@media (max-width:379.98px){.restock-days > .restock-d:not(.restock-dmenu):not(.restock-erase-after){display:none}.restock-days > .restock-d.restock-dmenu{display:inline-flex}}
-/* O Apagar de cada linha, redondo como o − e o +, em vermelho com a lixeira; no computador, as linhas de cada cartão em duas colunas (a de cima de
-   cada coluna sem o traço) */
-.restock-d.restock-erase-after{color:var(--deal);border-color:color-mix(in srgb,var(--deal) 55%,transparent)}
+/* A tela Reposição: no celular, uma linha por item, com os botões no que está na hora; no computador, uma tabela */
+.restock-rows{list-style:none;margin:0;padding:0}
+.restock-row{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:12px 0;border-top:1px solid var(--line)}
+.restock-row:first-child,.restock-head + .restock-row{border-top:0}
+.restock-row > .hist-add{flex:1 1 0;min-width:0}
+.restock-row > .hist-add small{font-size:14px;color:var(--muted)}
+.restock-row > .hist-add small b{font-weight:600;color:var(--warn)}
+.restock-head,.restock-col{display:none}
+.restock-go{width:20px;height:20px;flex:none;fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.restock-row:not(.due) > .restock-do{display:none}
+.restock-row.due > .restock-do{flex:1 1 100%;flex-wrap:nowrap;margin-top:8px}
+.restock-do > :is(.ghost.big,.restock-on){flex:1 1 50% !important;min-width:0 !important}
+.restock-on{display:inline-flex;align-items:center;justify-content:center;gap:8px;color:var(--muted)}
+.restock-on > .b-ic{color:var(--accent-ink)}
+.restock-idea > .ghost.big{flex:none !important;width:auto !important;min-width:0}
+.restock-opt{margin:0}
+.restock-last{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:1000px){
+  .restock-row:not(.restock-idea){display:grid;grid-template-columns:minmax(0,1fr) 84px 104px 170px 250px;gap:0 16px;padding:10px 0}
+  .restock-head{color:var(--muted);font-size:13px}
+  .restock-row > .restock-photo{display:none}
+  .restock-row > .hist-add .restock-phone,.restock-row > .restock-go{display:none}
+  .restock-col{display:block;overflow-wrap:anywhere}
+  .restock-next{display:flex;align-items:center;gap:6px}
+  .restock-row.due > .restock-next{color:var(--warn);font-weight:600}
+  .restock-row > .restock-do{display:flex !important;margin-top:0 !important;justify-content:flex-end}
+  .restock-do > :is(.ghost.big,.restock-on){flex:none !important;width:auto !important}
+  .restock-row:not(.due) .restock-have{display:none}
+}
+/* A linha Volta a cada, dentro do item da lista */
+.i-back{display:flex;align-items:center;gap:10px;width:100%;min-height:40px;padding:8px 0;border:0;border-top:1px dashed var(--line);background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.i-back > span{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+.i-back > .detail-ic{width:20px;height:20px;flex:none;fill:none;stroke:var(--accent-ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.i-back-val{color:var(--muted)}
+.i-back-arrow{width:18px;height:18px;flex:none;fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 @media (min-width:1000px){.rep-items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px}.rep-items > .hist-row:nth-child(2){border-top:0}
   .rep-items > .restock-turn:nth-child(2){border-top:0;padding-top:0}}  /* Nos cartões do Agora, as duas colunas começam alinhadas */
 .restock-days-val{display:flex;flex-direction:column;align-items:center;gap:4px;margin:0;text-align:center}

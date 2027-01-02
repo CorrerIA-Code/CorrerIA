@@ -17,6 +17,7 @@ import { renderScreenOffers } from "./offers.js";
 import { RESTOCK_F, RESTOCK_PHOTO_FAILED, consOf, inSelList, invRunningOut, putAll, putOrRemove, renderRestock, restartRestock, restockInNowList, restockNowTxt, restockOf, restockOfDays, restockPhotoOf, restockPhotos, restockUpcoming, restockWhenTxt } from "./restock.js";
 
 var ON_LIST_OPEN = false;
+var IC_HOME = html`<svg class="b-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.HOUSE)}</svg>`;
 var IC_MINUS = html`<svg class="b-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.MINUS)}</svg>`, IC_MORE = html`<svg class="on-list-arrow" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.CHEVRON_RIGHT)}</svg>`;
 function runsOutTxt(until){
   var n = daysUntil(until);
@@ -41,7 +42,7 @@ function rowHead(x){
 }
 function row(x, onList){
   return html`<li class="restock-turn">${rowHead(x)}${onList ? '' : freeRow(x.nome)}<div class="row-form"><button type="button" class="ghost big" data-turn-put="${x.nome}" aria-pressed="${onList}">${
-    onList ? IC_MINUS : bIc('plus')}${onList ? 'Tirar da lista' : 'Pôr na lista'}</button><button type="button" class="ghost big" data-turn-have="${x.nome}">${bIc('check')}Já tenho</button></div></li>`;
+    onList ? IC_MINUS : bIc('plus')}${onList ? 'Tirar da lista' : 'Pôr na lista'}</button><button type="button" class="ghost big" data-turn-have="${x.nome}">${IC_HOME}Já tenho</button></div></li>`;
 }
 export function renderToRestock(){
   if (!$('repAgora')) return;

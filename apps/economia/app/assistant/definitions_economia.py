@@ -42,8 +42,8 @@ CORRERIA_TOOLS = [
                   "da tela: cada produto com o menor preço, a loja e o preço por litro, quilo ou unidade; primeiro o que a casa ama "
                   "(InventarIA), por último o que ela odeia. Se não couberem todos, o fim diz quantos faltam e como ver. "
                   "Para \"qual leite eu compro?\". Sem uma busca das últimas horas, "
-                  "começa a busca e diz para perguntar de novo em 1 minuto. Para pôr o escolhido na lista, economia_mudar_item "
-                  "(o nome) ou economia_por_na_lista; o preço vem na próxima busca.",
+                  "começa a busca e diz para perguntar de novo em 1 minuto. Para o item que já está na lista, economia_mudar_item "
+                  "com novo_nome; para um que não está, economia_por_na_lista. O preço vem na próxima busca.",
      "entrada": schema._obj({"produto": {"type": "string", "description": "O produto sem marca, como \"leite\" ou \"sabão em pó\"."},
                             "a_partir_de": {"type": "integer", "minimum": 1, "description": "Para ver o resto de uma resposta que não coube: o número da linha que ela disse."}},
                            ["produto"])},
@@ -161,11 +161,15 @@ CORRERIA_TOOLS = [
                   "continua contando de onde estava). Na hora, o item aparece no EconomIA para comprar.",
      "entrada": schema._obj({"item": schema.PRODUCT,
                       "a_cada": {"type": "integer", "minimum": 1, "maximum": 365, "description": "De quanto em quanto tempo."},
-                      "unidade": {"type": "string", "enum": ["dias", "semanas", "meses"], "description": "A unidade do intervalo (padrão: dias)."}},
+                      "unidade": {"type": "string", "enum": ["dias", "semanas", "meses"], "description": "A unidade do intervalo (padrão: dias)."},
+                      "ultima_vez": {"type": "string", "description": "Quando foi comprado ou trocado pela última vez, AAAA-MM-DD (padrão: hoje). A próxima conta daí."},
+                      "no_ritmo_da_casa": {"type": "boolean", "description": "true (o padrão num item novo): depois de três compras, o intervalo vira o tempo que ele dura de "
+                                           "verdade. false para o que tem prazo certo, como filtro e remédio."},
+                      "entra_sozinho": {"type": "boolean", "description": "true: no dia, o item entra na lista de compras sozinho."}},
                      ["item", "a_cada"])},
     # O − e o + da linha da Reposição
     {"nome": "repor_dias", "titulo": "Mais ou menos dias na reposição", "grava": True, "apaga": False,
-     "descricao": "Aumenta ou diminui em dias o intervalo de um item da Reposição, como o − e o + da linha no EconomIA. O intervalo passa "
+     "descricao": "Aumenta ou diminui em dias o intervalo de um item da Reposição. O intervalo passa "
                   "a contar em dias (um de 1 mês vira os dias até a próxima vez, com os dados a mais ou a menos), nunca abaixo de 1 dia "
                   "nem acima de 365; o tempo continua contando de onde estava.",
      "entrada": schema._obj({"item": {"type": "string", "description": "O item, com o nome como está na Reposição (de economia_reposicao)."},
@@ -189,11 +193,14 @@ CORRERIA_TOOLS = [
                                                                  "e o preço de cada item, dizendo os que estão na lista."}})},
     {"nome": "mudar_item", "titulo": "Mudar item da lista", "grava": True, "apaga": False,
      "descricao": "Muda a quantidade de um item da lista (1 a 99), onde comprar (o setor: mercado, farmácia ou pet shop; "
-                  "automatico volta ao que o EconomIA escolhe) e, com as listas prontas, passa o item para outra lista (sai das outras), "
+                  "automatico volta ao que o EconomIA escolhe), o nome dele, de quanto em quanto tempo ele volta e, com as listas prontas, passa o item para outra lista (sai das outras), "
                   "como na lista da tela (o Selecionar muda vários: chame uma vez para cada item).",
      "entrada": schema._obj({"produto": schema.DO_ITEM, "quantidade": {"type": "integer", "minimum": 1, "maximum": 99},
                       "setor": {"type": "string", "enum": ["mercado", "farmacia", "petshop", "automatico"]},
-                      "lista": {"type": "string", "description": "O nome da lista pronta para onde o item vai (só com as listas ligadas)."}}, ["produto"])},
+                      "lista": {"type": "string", "description": "O nome da lista pronta para onde o item vai (só com as listas ligadas)."},
+                      "novo_nome": {"type": "string", "description": "Corrige o nome do item, com a marca ou o tamanho; as compras continuam com ele."},
+                      "volta_a_cada": {"type": "integer", "minimum": 0, "maximum": 365, "description": "De quanto em quanto tempo o item volta (a Reposição dele); 0 tira."},
+                      "unidade": {"type": "string", "enum": ["dias", "semanas", "meses"], "description": "A unidade do volta_a_cada (padrão: dias)."}}, ["produto"])},
     {"nome": "nova_lista", "titulo": "Nova lista pronta", "grava": True, "apaga": False,
      "descricao": "Cria uma lista pronta (como Compra semanal ou Churrasco), com as listas prontas ligadas. Para pôr um item nela, "
                   "use economia_por_na_lista com lista.",
@@ -230,7 +237,7 @@ CORRERIA_TOOLS = [
      "descricao": "Muda opções (só o que for mandado): cep, raio_km (1 a 100), tipos (as categorias de loja), a casa (adultos, criancas, "
                   "bebes, cachorros, gatos), listas_prontas, itens_sem_preco, encartes, lojas_diretas, folhetos (os encartes postados no "
                   "Instagram das lojas), remedios_do_cronologia e "
-                  "consumiveis_do_inventario (a Reposição, e as compras que esses módulos pedem), hora_de_sair_do_cronologia (o trânsito até os compromissos, com a chave do TomTom ou do Google Places), receitas_do_memoria (os ingredientes de uma folha "
+                  "consumiveis_do_inventario (a Reposição, e as compras que esses módulos pedem), reposicao_entra_sozinha (o que vence na Reposição entra na lista sozinho), hora_de_sair_do_cronologia (o trânsito até os compromissos, com a chave do TomTom ou do Google Places), receitas_do_memoria (os ingredientes de uma folha "
                   "do MemorIA vão para a lista), limite_do_mercado (o Roteiro diz se a compra cabe no Limite por mês do GerencIA), ja_tem_em_casa (a lista diz o que a casa já tem, pelo InventarIA), alergias_da_familia (a lista avisa o que alguém não pode comer, pelo CronologIA), remedio_mais_barato (a lista diz os genéricos do remédio e o preço máximo por lei, pela tabela da Anvisa), icms_do_remedio (o ICMS do remédio no estado da casa, em %, no lugar do da tabela; vazio, o da tabela), foto_do_que_compram (a lista e o Comprar agora mostram a foto e o preço da última compra), backup_sozinho (um backup por semana na pasta "
                   "share) e sensores; combustiveis: os que aparecem na tela "
                   "Combustíveis e no economia_combustivel; postos: liga ou desliga os Postos de combustível (os postos ficam a até raio_km de casa); "
@@ -246,7 +253,7 @@ CORRERIA_TOOLS = [
                       "tipos": {"type": "array", "items": {"type": "string", "enum": ["mercados", "farmacias", "petshops", "online"]}},
                       **{k: {"type": "integer", "minimum": 0, "maximum": 20} for k in ("adultos", "criancas", "bebes", "cachorros", "gatos")},
                       **{k: {"type": "boolean"} for k in ("listas_prontas", "itens_sem_preco", "encartes", "lojas_diretas", "folhetos", "remedios_do_cronologia",
-                                                          "consumiveis_do_inventario", "receitas_do_memoria", "limite_do_mercado", "ja_tem_em_casa", "alergias_da_familia", "remedio_mais_barato", "foto_do_que_compram", "hora_de_sair_do_cronologia", "backup_sozinho", "sensores")},
+                                                          "consumiveis_do_inventario", "reposicao_entra_sozinha", "receitas_do_memoria", "limite_do_mercado", "ja_tem_em_casa", "alergias_da_familia", "remedio_mais_barato", "foto_do_que_compram", "hora_de_sair_do_cronologia", "backup_sozinho", "sensores")},
                       **{k: {"type": "integer", "minimum": 0, "maximum": money.COUNT_LIMIT} for k in ("paginas_por_folheto", "folhetos_por_busca", "encartes_por_busca")}, **house_numbers.tool_fields(NUMBERS),
                       "combustiveis": {"type": "array", "items": {"type": "string"}},
                       "postos": {"type": "boolean"}, "buscar_preco_a_cada_dias": {"type": "integer", "minimum": 0, "maximum": money.EVERY_LIMIT},

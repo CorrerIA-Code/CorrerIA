@@ -54,6 +54,9 @@ def rename_item(cfg, src, to):
         item_record.goes_to_history(cfg, item, dates.today_br())
         return other
     item["produto"] = to
+    for entry in restock.restock_items(cfg):
+        if text.norm(entry.get("item")) == kd:
+            entry["item"] = to
     if kd != kp:
         for field in ("escolha", "similares", "ean", "foto"):
             item.pop(field, None)

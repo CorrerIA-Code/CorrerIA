@@ -7,7 +7,7 @@ import threading
 from data import config, files as data_files
 from helpers import dates, text_economia as text
 from integrations import inventory, purchases
-from services import item_record, restock, spending
+from services import item_record, restock, restock_rhythm, spending
 import settings
 
 # O que cada compra de hoje mudou, para o Desfazer: {nome sem acento: o `done` do buy}. Num arquivo, para valer também depois de o módulo reiniciar
@@ -64,6 +64,8 @@ def buy(cfg, i, day, *, count=None, size=None, every=None, cons=()):
         bought.sort()
         usual_count, usual_size = item_record.usual_take(item)
         item_record.note_taken(item, day, count or usual_count, size or usual_size)
+        if item.get("origem") == "auto":  # o «entrou sozinho» era desta vez
+            item.pop("origem")
     if latest:
         done["listas"] = _mark_lists(cfg, item)
     if done["nova"] or every:
@@ -91,18 +93,22 @@ def _restart(cfg, item, day, done, latest, every, cons):
         done.update(con=consumable["nome"], dura_ate=consumable.get("dura_ate") or "")
     entry = purchases._restock_from_name(cfg, items, name)
     if not entry and every and len(items) < MAX_RESTOCK:
-        entry = {"id": "r" + secrets.token_hex(4), "nome": consumable["nome"] if consumable else name, "cada": every[0], "unidade": every[1], "desde": day,
+        entry = {"id": "r" + secrets.token_hex(4), "nome": consumable["nome"] if consumable else name, "cada": every[0], "unidade": every[1], "desde": day, "ritmo": True,
                  **({"origem": "inventario"} if consumable else {})}
         items.append(entry)
         done["nasceu"] = True
     if not entry or not (every or latest and entry["desde"] <= day):
         return
     entry["id"] = entry.get("id") or "r" + secrets.token_hex(4)
-    done.update(rep=entry["id"], antes={k: entry.get(k) for k in ("desde", "vezes", *(("cada", "unidade") if every else ()))})
+    interval = ("cada", "unidade", "medido") if every or entry.get("ritmo") else ()
+    done.update(rep=entry["id"], antes={k: entry.get(k) for k in ("desde", "vezes", "adiado", *interval)})
     if every:
         entry["cada"], entry["unidade"] = every
+        entry.pop("medido", None)
     if latest and entry["desde"] <= day:
         restock.restart(entry, day, item_record.taken(item, day))
+    if not every:
+        restock_rhythm.settle(cfg, entry)
     cfg["reposicao"] = items
 
 
@@ -143,7 +149,7 @@ def _undo_restock(cfg, done):
         cfg["reposicao"] = [r for r in cfg["reposicao"] if r is not entry]
         return True
     still_counting = entry["desde"] == done["dia"]
-    back = {k: v for k, v in done["antes"].items() if still_counting or k in ("cada", "unidade")}
+    back = {k: v for k, v in done["antes"].items() if still_counting or k in ("cada", "unidade", "medido")}
     for field, value in back.items():
         if value is None:
             entry.pop(field, None)

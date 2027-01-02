@@ -160,7 +160,7 @@ export function normalizes(c){
     online: {marketplaces: Array.isArray(on.marketplaces) ? on.marketplaces : ['mercadolivre', 'amazon'], assinaturas: arr(on.assinaturas), mercados_entrega: on.mercados_entrega !== false,
       entrega_km: Number(on.entrega_km) || null, entrega_sim: arr(on.entrega_sim).filter(function(x){ return typeof x === 'string' && x; })},
     lojas: {ignorar: arr(l.ignorar), manter: arr(l.manter), adicionar: arr(l.adicionar), folhetos: arr(l.folhetos).filter(function(f){ return f && f.nome; }).map(function(f){ return {nome:String(f.nome), categoria:f.categoria || 'mercados'}; })},
-    lista: arr(c.lista).map(function(i){ return typeof i === 'string' ? {produto:i, compras:[]} : {produto:String(i.produto || ''), compras:arr(i.compras), origem:i.origem === 'ha' ? 'ha' : undefined,
+    lista: arr(c.lista).map(function(i){ return typeof i === 'string' ? {produto:i, compras:[]} : {produto:String(i.produto || ''), compras:arr(i.compras), origem:i.origem === 'ha' || i.origem === 'auto' ? i.origem : undefined,
       similares:i.similares ? true : undefined, ean:/^\d{8,14}$/.test(String(i.ean || '')) ? String(i.ean) : undefined, foto:/^[0-9a-f]{16}$/.test(String(i.foto || '')) ? String(i.foto) : undefined, qtd:qtyOf(i) > 1 ? qtyOf(i) : undefined, setor:DEPARTMENTS[i.setor] ? i.setor : undefined,
       desde:/^\d{4}-\d{2}-\d{2}T/.test(String(i.desde || '')) ? String(i.desde) : undefined,
       listas:arr(i.listas).filter(function(id){ return idsLists[id]; }).length ? arr(i.listas).filter(function(id, k, a){ return idsLists[id] && a.indexOf(id) === k; }) : undefined,
@@ -214,11 +214,16 @@ export function normalizes(c){
         desde:/^\d{4}-\d{2}-\d{2}$/.test(String(x.desde || '')) ? String(x.desde) : todayISO()};
       if (x.origem === 'cronologia' || x.origem === 'inventario') r.origem = x.origem;
       if (Number(x.vezes) > 0 && Number(x.vezes) <= 999 && Number(x.vezes) !== 1) r.vezes = Number(x.vezes);  // por quantos intervalos a última compra dura
+      if (x.item) r.item = cuts(String(x.item).trim(), NAME);  // o item da lista que é este, quando o nome é outro
+      if (typeof x.ritmo === 'boolean') r.ritmo = x.ritmo;  // No ritmo da casa; medido: o A cada já é o das últimas compras
+      if (x.medido === true) r.medido = true;
+      if (x.entra === true) r.entra = true;  // entra na lista sozinho no dia; entrou: o vencimento em que já entrou
+      if (/^\d{4}-\d{2}-\d{2}$/.test(String(x.entrou || ''))) r.entrou = String(x.entrou);
       if (/^\d{4}-\d{2}-\d{2}$/.test(String(x.adiado || ''))) r.adiado = String(x.adiado);  // o Já tenho por mais uma semana ou um mês
       if (x.origem === 'inventario' && /^[A-Za-z0-9_-]{1,64}$/.test(String(x.foto || ''))) r.foto = String(x.foto);  // O id do consumível
       return r;
     }),
-    repor: {cronologia:(c.repor || {}).cronologia === true, inventario:(c.repor || {}).inventario === true, memoria:(c.repor || {}).memoria === true, sair:(c.repor || {}).sair === true,
+    repor: {entra:(c.repor || {}).entra === true, cronologia:(c.repor || {}).cronologia === true, inventario:(c.repor || {}).inventario === true, memoria:(c.repor || {}).memoria === true, sair:(c.repor || {}).sair === true,
       limite:(c.repor || {}).limite === true, limite_cat:String((c.repor || {}).limite_cat || '').slice(0, NAME),
       casa:(c.repor || {}).casa === true, alergia:(c.repor || {}).alergia === true, generico:(c.repor || {}).generico === true, fotos:(c.repor || {}).fotos === true,
       icms:/^\d{1,2}(\.\d)?$/.test(String((c.repor || {}).icms || '')) ? String(c.repor.icms) : undefined},  // o do remédio, no lugar do da tabela

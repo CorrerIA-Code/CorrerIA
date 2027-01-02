@@ -832,7 +832,7 @@ class Tools(Scenario):
         self.assertEqual((it["qtd"], it["setor"]), (3, "farmacias"))
         self.uses("mudar_item", produto="Leite integral", quantidade=1)
         self.assertNotIn("qtd", S.load_config()["lista"][1], "1 é o padrão: sai")
-        for args, error in (({"produto": "Leite integral"}, "quantidade, setor ou lista"), ({"produto": "Leite integral", "quantidade": 0}, "de 1 a 99"),
+        for args, error in (({"produto": "Leite integral"}, "quantidade, setor, lista, novo_nome ou volta_a_cada"), ({"produto": "Leite integral", "quantidade": 0}, "de 1 a 99"),
                            ({"produto": "Leite integral", "setor": "padaria"}, "mercado, farmacia, petshop ou automatico"),
                            ({"produto": "Leite integral", "lista": "Semanal"}, "listas prontas estão desligadas"), ({"produto": "Leite"}, "mais de um item")):
             with self.assertRaisesRegex(S.ToolError, error):
@@ -1080,7 +1080,7 @@ class Tools(Scenario):
         c = S.load_config()
         new_item = c["reposicao"][-1]
         self.assertEqual((c["rev"], c["mudou_por"], {k: v for k, v in new_item.items() if k != "id"}),
-                         (rev + 1, "CorrerIA", {"nome": "Sabão em pó", "cada": 3, "unidade": "semana", "desde": TODAY}))
+                         (rev + 1, "CorrerIA", {"nome": "Sabão em pó", "cada": 3, "unidade": "semana", "desde": TODAY, "ritmo": True}))
         self.assertRegex(new_item["id"], r"^r[0-9a-f]{8}$")
         self.assertEqual(len(c["reposicao"]), 5, "o que não valia (sem nome, sem data) sai ao gravar")
         # o mesmo item com outro intervalo: muda, e o tempo continua de onde estava

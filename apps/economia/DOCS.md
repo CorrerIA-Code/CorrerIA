@@ -133,6 +133,7 @@ A base é feita por voluntários e tem falhas. **Sem aviso não quer dizer que p
 Ligue em **Mais › Configurações › Opções › Lista de compras** (desligado de início). Cada item mostra uma foto pequena do que foi comprado da última vez. Um toque abre grande, com o preço pago, a loja e o dia.
 
 - Ela vem do consumível no InventarIA: o item «Xampu» acha o «Xampu Lume 400 ml» de lá.
+- **Mudar o nome**, nas Ações, corrige o nome do item. As compras e a conta de quando acaba continuam com ele.
 - **A sua foto**: em **Foto**, no Novo item, ou em **Pôr foto**, nas Ações. Ela vale no lugar da outra. **Tirar a foto** tira. Ela entra no **Criar backup**, e o **Começar do zero** apaga.
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/heart.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Amados e odiados
@@ -163,12 +164,18 @@ No **Adicionar**, que abre o Novo item:
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/reposicao.webp" width="260" alt="Uma reposição nova"></p>
 
-Em **Mais › Reposição** fica o que você compra de tempos em tempos: o filtro de água, a ração, o remédio de todo mês. O **+** abre a janela: escreva o item e escolha **A cada** quantos dias, semanas ou meses (de 1 a 365). O tempo conta do dia em que o item entrou.
+Em **Mais › Reposição** fica o que você compra de tempos em tempos: o filtro de água, a ração, o remédio de todo mês. O **+** abre a janela: escreva o item e escolha **A cada** quantos dias, semanas ou meses (de 1 a 365).
+
+- **No ritmo da casa**: depois de três compras, o **A cada** vira o tempo que o item dura de verdade, pelas últimas compras. Já vem ligado num item novo. Desligue no que tem prazo certo, como o filtro e o remédio; o que já estava aqui continua com os mesmos dias.
+- **Última vez**: quando você comprou ou trocou. A data da próxima aparece embaixo. Quem não sabe deixa em **Hoje**.
+- **Entra na lista sozinho**: no dia, o item vai para a lista sem ninguém pedir, com **entrou sozinho** ao lado do nome. Para valer em todos, ligue **O que vence entra na lista sozinho**, em **Mais › Configurações › Opções › Reposição**. Quem tira da lista não o vê voltar antes da próxima vez.
+
+A mesma janela abre dentro de cada item da lista, na linha **Volta a cada**: o item e a Reposição dele são uma coisa só, mesmo com nomes diferentes. A tela mostra primeiro o que está na hora, com **Pôr na lista** e **Já tenho**, e depois o resto, do que acaba antes para o que acaba depois. No computador, é uma tabela. Em **Pelo que vocês já compraram** fica o que a casa compra sempre e ainda não está aqui, com os dias calculados: **Pôr** põe.
 
 - **Para repor**, no alto do Agora: o que já acabou e o que acaba nos próximos 7 dias, pela Reposição e, com ele ligado, pelo InventarIA. **Pôr na lista** põe um, e **Pôr todos na lista**, os que faltam. O que já está na lista vira uma linha só, que abre no toque. Um item que volta a cada semana ou menos só aparece depois de um dia.
 - **Já tenho** pergunta por mais quanto tempo: **Mais uma semana** e **Mais um mês** deixam o item quieto até o dia, e **Está cheio** começa a conta de novo, a partir de hoje.
 - **Acabando quer dizer a mesma coisa em todo lugar**: no Para repor, nas Oportunidades, no Roteiro com **Acabando**, nos sensores e no que a IA responde. Vale o **A cada** da Reposição ou o **Dura até** do InventarIA, o que acabar antes; sem nenhum dos dois, o ritmo das suas compras.
-- Toque num item para mudar. **−** e **+** mudam um dia. A lixeira apaga, com **Desfazer**. **Selecionar** apaga vários.
+- Toque num item para mudar os dias ou apagar, com **Desfazer**. **Selecionar** marca vários, para **Pôr na lista**, **Mudar os dias** ou **Apagar**.
 - **Comprei hoje** de um item que está aqui recomeça a contagem e pergunta **Dura quanto tempo?**. A resposta vira o **A cada**. Quem leva três no lugar de um espera três vezes o tempo.
 
 ### Com os outros módulos

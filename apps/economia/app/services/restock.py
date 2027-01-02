@@ -91,6 +91,11 @@ def restock_next(r, since=None):
     return f"{year:04d}-{month:02d}-{min(d.day, end):02d}"
 
 
+def every_txt(r):
+    """«a cada 19 dias, pelas últimas compras» quando o intervalo segue o ritmo da casa."""
+    return _restock_every(r) + (", pelas últimas compras" if r.get("ritmo") is True and r.get("medido") is True else "")
+
+
 def _restock_every(r):
     return f'a cada {r["cada"]} {RESTOCK_UN[r["unidade"]][1 if r["cada"] > 1 else 0]}'
 
