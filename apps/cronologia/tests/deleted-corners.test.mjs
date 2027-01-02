@@ -116,6 +116,22 @@ describe("o índice dos calendários", () => {
     h.home.rebuild();
     assert.deepEqual(h.home.ontem.map((m) => [m.summary, m.who, m.time]), [["Melatonina", "Ana", "23:00"]]);
   });
+  it("as listas escondidas vão para quem conta as tarefas; com o ResolvIA desligado, ninguém conta", () => {
+    const h = casa();
+    h.home.todos = { index: (now, hidden) => ({ lists: [], items: [], hidden }) };
+    h.store.setApp({ resolvia_on: true, todo_hidden: ["todo.trabalho"] });
+    h.home.rebuild();
+    assert.deepEqual(h.home.index.todos.hidden, ["todo.trabalho"]);
+    h.store.setApp({ resolvia_on: false });
+    h.home.rebuild();
+    assert.deepEqual(h.home.index.todos, { lists: [], items: [] });
+  });
+  it("a dose de quem tem um celular só diz que avisa no celular; a de quem não tem, não", () => {
+    const h = casa();
+    h.criar(dose("Cálcio", 0, 20));
+    const phone = (...l) => ((h.home.phonesOf = () => l), h.home.rebuild(), h.home.index.meds[0].phone);
+    assert.deepEqual([phone("mobile_app_ana"), phone()], [true, false]);
+  });
   it("os dias fora e os Feriados desligados chegam ao Agora e às Esquecidas", () => {
     const h = casa();
     // 25/12 é feriado: a rotina que pula só é para fazer com os Feriados desligados
