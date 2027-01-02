@@ -137,8 +137,9 @@ class Medicine(Base):
 
     def test_two_medicines_in_one_name(self):
         """O nome cabe em duas substâncias: não escolhe uma."""
-        b = self.base(row("LOSARTANA", "LOSARTANA"), row("IBUPROFENO", "IBUPROFENO"))
-        self.assertIsNone(b._by_name("Losartana Ibuprofeno 50 mg 30 comprimidos"))
+        b = self.base(row("AMBROXOL", "AMBROXOL"), row("DOMPERIDONA", "DOMPERIDONA"))
+        self.assertEqual([len(b._by_name(f"{n} 50 mg 30 comprimidos")[0]) for n in ("Ambroxol", "Domperidona")], [1, 1])
+        self.assertIsNone(b._by_name("Ambroxol Domperidona 50 mg 30 comprimidos"))
 
     def test_does_it_need_a_prescription(self):
         """Metade sem tarja ainda pede a receita; só a maioria sem tarja a dispensa."""

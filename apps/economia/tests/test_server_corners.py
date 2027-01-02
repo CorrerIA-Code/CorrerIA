@@ -1,6 +1,7 @@
 """O servidor nos limites: quem pede, o que a tela recebe ao abrir, o que não se perde quando dois gravam juntos e a autorização do Mercado Livre.
 Casa inventada (Ana, Exemplópolis)."""
 import hashlib
+import importlib
 import json
 import os
 import shutil
@@ -136,6 +137,93 @@ class Saving(test_api_routes.RouteList):
         self.assertGreater(rev, 0)
         with mock.patch.object(S.list_sync, "sync_list", lambda: None):
             self.assertEqual(self.asks("POST", "/api/sincronizar-lista", {})[1]["rev"], rev)
+
+
+class Routes(test_api_routes.RouteList):
+    """Cada endereço leva à função dele o que a página mandou, e recusa o que veio sem nome."""
+
+    def stub(self, module, **functions):
+        for name, answer in functions.items():
+            p = mock.patch.object(module, name, answer)
+            p.start()
+            self.addCleanup(p.stop)
+
+    def get(self, address):
+        return self.asks("GET", address)
+
+    def post(self, address, body):
+        return self.asks("POST", address, body)
+
+    def test_cronologia_asks(self):
+        """O CronologIA pergunta a limpeza e a hora de sair: com a chave e a opção ligada; falta uma, e não sai nada."""
+        S = self.S
+        on = {"apps": ["CronologIA"], "leave": True}
+        self.stub(S.purchases, purchases_enabled=lambda cfg: on["apps"], cleanup_missing=lambda cfg: ["sabao"])
+        self.stub(S.google_routes, leave_enabled=lambda cfg: on["leave"], time_to_leave=lambda d: {"local": d["local"]})
+        key = S.integration_key()
+        def both(key, app="CronologIA"):
+            hdr = {"Authorization": "Bearer " + key, "X-App": app}
+            st, d = self.asks("GET", "/api/integracao/limpeza", hdr=hdr)
+            leave = self.asks("POST", "/api/integracao/sair", {"local": "Mercado Sol"}, hdr=hdr)
+            return st, d.get("produtos"), leave[0], leave[1].get("local")
+        self.assertEqual(both(key), (200, ["sabao"], 200, "Mercado Sol"))
+        self.assertEqual(both("outra"), (401, None, 401, None))
+        self.assertEqual(both(key, "MemorIA")[0], 401)
+        on.update(apps=[], leave=False)
+        self.assertEqual(both(key), (401, None, 401, None))
+
+    def test_the_brands(self):
+        """O item, a foto e a escolha da marca, com o que a página pediu; sem o item, o erro diz o que falta."""
+        S = self.S
+        self.stub(importlib.import_module("services.generics"), generics_only=lambda d, of: {"d": d, "de": of})
+        self.stub(S.brands, item_brands=lambda name: "marcas de " + name, brand_photo=lambda i, big: (f"{i} {big}".encode(), "image/png"), choose_brand=lambda name, key: {"produto": f"{name} {key}"},
+                  generic_item=lambda name, cfg: name == "Leite", request_brands=lambda name, once_more: f"busca {name} {once_more}")
+        self.assertEqual(self.get("/api/marcas?item=Leite++integral&genericos_de=x")[1], {"d": "marcas de Leite integral", "de": "x"})
+        self.assertEqual(self.get("/api/marcas?item=Leite")[1], {"d": "marcas de Leite", "de": ""})
+        self.assertEqual(self.get("/api/marcas")[1], {"erro": "Mande o item."})
+        self.assertEqual([self.get("/api/marcas/foto?id=7" + more)[1] for more in ("", "&grande=1")], [b"7 False", b"7 True"])
+        self.assertEqual(self.post("/api/marcas/escolher", {"item": " Leite ", "chave": "sol"}), (200, {"produto": "Leite sol", "ok": True}))
+        self.assertEqual(self.post("/api/marcas/escolher", {"item": "Leite"}), (200, {"produto": "Leite ", "ok": True}))
+        self.assertEqual(self.post("/api/marcas/escolher", {"chave": "sol"})[0], 400)
+        found = {"d": "busca Leite False", "de": None, "generico": True}
+        self.assertEqual(self.post("/api/marcas", {"item": "Leite", "so_generico": True}), (202, found))
+        self.assertEqual(self.post("/api/marcas", {"item": "Leite Sol", "so_generico": True}), (200, {"item": "Leite Sol", "generico": False}))
+        self.assertEqual(self.post("/api/marcas", {"item": "Leite Sol"}), (202, {**found, "d": "busca Leite Sol False"}))
+        S.write_config({**S.load_config(), "cep": ""})
+        self.assertEqual(self.post("/api/marcas", {"item": "Leite"})[0], 400)
+
+    def test_love_and_hate(self):
+        """O coração da linha vai para o InventarIA; não é uma busca de marcas."""
+        self.stub(self.S.tastes, mark_taste=lambda d: (200, {"gosto": d["item"]}))
+        self.assertEqual(self.post("/api/gostos", {"item": "Leite"}), (200, {"gosto": "Leite"}))
+
+    def test_rating_and_name(self):
+        """Um produto de duas letras tem avaliação; o de uma, não. E o nome do item chega inteiro."""
+        self.stub(self.S.reviews, rating_state=lambda p, now: {"p": p, "atual": now})
+        self.stub(self.S.item_name, item_label=lambda t: t.upper())
+        self.assertEqual([self.get("/api/avaliar?produto=" + p)[1] for p in ("TV&atual=LG", "TV", "T", "")], [{"p": "TV", "atual": "LG"}, {"p": "TV", "atual": None}, {"erro": "Mande o produto."}, {"erro": "Mande o produto."}])
+        self.assertEqual([self.get("/api/nome-item" + q)[1] for q in ("?nome=leite", "")], [{"nome": "LEITE"}, {"nome": ""}])
+
+    def test_the_way_to_the_stores(self):
+        """O caminho de carro usa as lojas da última busca; sem caminho, a resposta diz por quê."""
+        S = self.S
+        S.write_json(S.OFFERS, {"categorias": [{"id": "mercados"}]})
+        cats = lambda of: [c["id"] for c in of.get("categorias") or []]
+        self.stub(S.google_routes, store_routes=lambda cfg, of: cats(of), itinerary_route=lambda cfg, of, ids: {"cats": cats(of), "ids": ids} if ids else None, erro_das_rotas=lambda: "sem chave")
+        self.assertEqual(self.get("/api/rotas")[1]["lojas"], ["mercados"])
+        self.assertEqual(self.post("/api/rotas/roteiro", {"ids": ["a", 2]})[1], {"cats": ["mercados"], "ids": ["a", "2"]})
+        self.assertEqual(self.post("/api/rotas/roteiro", {})[1], {"erro": "sem chave"})
+
+    def test_bought_and_undone(self):
+        """O Comprei hoje e o Desfazer dele: o nome de duas letras vale, e os dias vão de 1 a 3650 (ou nenhum)."""
+        self.stub(self.S.inventory, inventaria_comprado=lambda name, days, *a: {"nome": name, "dias": days}, inventaria_desfazer=lambda name, until, *a: {"nome": name, "ate": until})
+        for days, want in ((None, 200), (1, 200), (3650, 200), (0, 400), (3651, 400), (True, 400), ("7", 400)):
+            self.assertEqual(self.post("/api/reposicao/comprado", {"nome": "Pá", "dias": days})[0], want, days)
+        self.assertEqual([self.post("/api/reposicao/comprado", {"nome": n, "dias": 7})[0] for n in ("P", "")], [400, 400])
+        self.assertEqual(self.post("/api/reposicao/comprado", {"nome": "Pá", "dias": 7})[1], {"nome": "Pá", "dias": 7})
+        for name, until, want in (("Pá", "2026-06-20", 200), ("Pá", "", 200), ("Pá", "amanhã", 400), ("Pá", None, 400), ("P", "", 400), ("P", "2026-06-20", 400), ("", "", 400)):
+            self.assertEqual(self.post("/api/reposicao/desfeito", {"nome": name, "dura_ate": until})[0], want, (name, until))
+        self.assertEqual(self.post("/api/reposicao/desfeito", {"nome": " Pá ", "dura_ate": "2026-06-20"})[1], {"nome": "Pá", "ate": "2026-06-20"})
 
 
 if __name__ == "__main__":
