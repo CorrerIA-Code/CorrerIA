@@ -3,7 +3,7 @@
 from ai import meaning
 from helpers import money, text_economia as text
 from integrations import mercado_livre
-from matching import barcodes, loose, match, sections, size, vocabulary
+from matching import another_product, barcodes, loose, match, sections, size, vocabulary
 from search import brands, focused, results, silent_stores
 from services import shopping_list, tastes
 import settings
@@ -44,6 +44,12 @@ def direct_search(cfg, items=None, cats=("mercados",), relax=False):
                 if not cand and cores:  # "álcool perfumado": busca "álcool" e fica com os que combinam
                     res = results.uniques(res + [c for t in cores for c in stores_direct.search_vtex(k, t, reg, 40)])
                     cand = loose._home_search(name, res, vet, rivals, monday=True)
+                if not cand:  # «Biscoito maisena» na loja que escreve «Bolacha»
+                    for other in another_product.other_terms(name):
+                        res = results.uniques(res + stores_direct.search_vtex(k, other, reg))
+                        cand = loose._home_search(name, res, vet, rivals, monday=True)
+                        if cand:
+                            break
                 if not cand and vocabulary.fix_text(name):  # "Álcool de lompeza": busca como "Álcool de limpeza"
                     fixed = vocabulary.fix_text(name)
                     res2 = stores_direct.search_vtex(k, fixed, reg)

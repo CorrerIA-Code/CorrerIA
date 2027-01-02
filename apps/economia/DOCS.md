@@ -45,6 +45,8 @@ Com a tela de 1000 pixels ou mais, as abas viram uma **barra lateral**, com a Re
 
 O **+** abre a janela **Novo item**. Escreva o **Item** e toque em **Adicionar**, ou em **Adicionar e abrir outro**. Embaixo ficam os outros jeitos: **Escolher fotos**, **Colar mensagem**, **Falar**, **Histórico** e **Código de barras**.
 
+**Colar mensagem** separa os itens e mostra a lista para conferir: «traz 2 leites, detergente e pão» vira três itens, com a quantidade. Sem a IA, o EconomIA separa por linha, vírgula e «e». Colar várias linhas no campo **Item** faz o mesmo.
+
 Quando o nome se parece com um da lista, o EconomIA pergunta: «Já há **Leite integral 1 L**. É o mesmo?». **É o mesmo** fica com o que já estava, e **São dois** põe o outro também. Ele nunca junta sozinho. A pergunta vem também nos itens lidos de uma foto ou mensagem, e a IA pergunta na conversa. O que chega da lista do Home Assistant ou de outro módulo entra, e a pergunta aparece em cima da lista. A Vitamina C e a Vitamina D são itens diferentes, e ele não pergunta.
 
 Em cada item da lista:
@@ -65,7 +67,8 @@ Em cada item da lista:
 
 O aparelho lembra:
 
-- **Ver como**: **Completa** (o cartão inteiro) ou **Resumida** (uma linha por item; um toque abre).
+- **Ver como**: **Completa** (o cartão inteiro) ou **Resumida** (uma linha por item; um toque abre). Embaixo do nome, a loja e, quando é o caso, «Acaba amanhã».
+- **De onde veio o preço**: «Clube» (só para sócio), «Encarte até 24/11», «Encarte vencido» ou «Da internet» (a IA achou: confira na loja). Sem nada, veio do site da loja. Com a última busca há mais de 7 dias, uma faixa diz de quando são os preços, e **Buscar** procura os de hoje.
 - **Agrupar por**: **Onde comprar**, **Loja** ou **Nenhum**.
 - **Selecionar**, ou segurar o dedo num item, marca vários. **Comprei hoje** anota em todos. **Alterar** muda o **Onde comprar** e a lista, ou tira da lista. Com **Desfazer**.
 
@@ -416,7 +419,7 @@ A aba **Online** compara iFood, Rappi, Mercado Livre, Amazon e os outros que voc
 - **iFood e Rappi** trazem os preços das lojas do bairro no app, que podem ser maiores que no balcão.
 - Cada item diz se **compensa pedir** ou **comprar na loja**. Se o pedido chegaria depois de acabar, o EconomIA sugere a loja.
 - Só entram lojas oficiais ou vendedores bem avaliados. Importados ficam marcados, e remédio de receita fica só nas farmácias.
-- **De quando é o preço**: o de outro dia diz «visto em 21/12». O da busca na web vem marcado, para você conferir no link.
+- **De quando é o preço**: o de outro dia diz «visto em 21/12». O que a IA achou na internet diz «Da internet»: confira na loja.
 - **Mercados da região que entregam**, no alto da aba: os de fora do raio que entregam no seu CEP, até 10, 15 (de início), 20, 30, 50 km ou **Outro**. Cada um diz **Entrega no seu CEP**, **Não sei se entrega** ou **Não entrega**. **Entrega aqui** confirma à mão.
 
 ### Site novo e Reclame Aqui
@@ -582,7 +585,7 @@ Em **Mais › Gráficos**. Cada um responde uma pergunta, com uma frase em verde
 - **Economia de verdade**: o que você pagou contra a média das lojas no mesmo dia, na mesma unidade, vezes quantos vieram.
 - **Gasto por mês e por loja**: as 3 lojas onde você mais gasta e as **Outras**, contra a média dos 3 meses antes. A compra que você anotou e a nota dela contam uma vez, mesmo com a loja escrita de dois jeitos: a nota com o mesmo total ou os mesmos itens no mesmo dia. Dali em diante, o EconomIA já sabe qual loja é aquela razão social.
 - **A inflação da sua casa**: o preço dos mesmos itens no último ano e o que mais puxou. O que você compra mais pesa mais. Aparece com 3 itens com preço em 2 meses.
-- **Reposição: real × planejada**: os itens com 2 compras ou mais. O que acaba antes fica em vermelho: diminua o intervalo.
+- **Reposição: real × planejada**: os itens com 2 compras ou mais. O que acaba antes fica em vermelho: diminua o intervalo. Todos os que não batem aparecem.
 - **Combustível** (com os **Postos**): a gasolina e o etanol na sua cidade, mês a mês. Embaixo, o preço nos postos perto de casa e qual dos dois abastecer, com a mesma conta de **Mais › Combustíveis**. Sem preço deste mês, a frase diz de que mês é o último.
 
 Sem histórico, o cartão diz o que falta. O EconomIA guarda para sempre o total das compras e o preço da ANP de cada mês. Para apagar os mais velhos, escolha o prazo em **Dados › Onde ficam os dados › Mais opções**. A nota lida pelo CorrerIA vale pelo dia na loja. Tudo sai no **Começar do zero**.
@@ -974,7 +977,7 @@ Passe o mouse num botão: ele mostra a tecla dele.
 
 - **F1**: põe o cursor no **Procurar** da janela aberta ou da tela.
 - **/**: faz o mesmo na tela. Sem o campo ali, abre as **Ofertas**.
-- **F2**: abre {{f2}}.
+- **F2**: abre o **Novo item**.
 - **F3**: abre a Conversa. Com ela aberta, fecha.
 - **F4**: toca no botão verde (o **Salvar**, o **Adicionar**) da janela aberta. Sem janela, no do cartão onde você está.
 - **Ctrl+>** é o **Abrir tudo**, **Ctrl+<** é o **Fechar tudo**, e **F6** faz o que o botão diz.

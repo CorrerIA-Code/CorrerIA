@@ -1122,7 +1122,7 @@ Passe o mouse num botão: ele mostra a tecla dele.
 
 - **F1**: põe o cursor no **Procurar** da janela aberta ou da tela.
 - **/**: faz o mesmo na tela. Sem o campo ali, abre os **Investimentos**.
-- **F2**: abre {{f2}}.
+- **F2**: abre o **Adicionar**.
 - **F3**: abre a Conversa. Com ela aberta, fecha.
 - **F4**: toca no botão verde (o **Salvar**, o **Adicionar**) da janela aberta. Sem janela, no do cartão onde você está.
 - **Ctrl+>** é o **Abrir tudo**, **Ctrl+<** é o **Fechar tudo**, e **F6** faz o que o botão diz.

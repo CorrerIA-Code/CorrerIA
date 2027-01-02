@@ -2,7 +2,7 @@
 import re
 
 from helpers import text_economia as text
-from matching import item_name, loose, same_item, vocabulary
+from matching import another_product, item_name, loose, same_item, vocabulary
 from stores import direct as stores_direct
 
 
@@ -18,6 +18,7 @@ def home_list(item, texts, translate=True, names=None, monday=False):
     pi = vocabulary.search_words(item)
     if not pi:
         return [False] * len(texts)
+    texts, names = another_product.as_items(item, texts, names)
     toks = [text.norm(vocabulary.DOSE.sub(r"\1\2", str(t))).split() for t in texts]
     leftovers = [()] * len(toks)
     if names is not None and len(names) == len(toks):  # o que vem depois do nome: a marca e a seção da loja
@@ -61,8 +62,9 @@ NEGATE = ("sem", "zero")
 
 def kind_in_front(item, c):
     """O produto (da busca direta) tem o tipo do item na frente do nome, e não só depois de outro tipo ("Pão Bisnaguinha")."""
-    pp = text.norm(vocabulary.DOSE.sub(r"\1\2", str(c.get("busca_em") or c.get("nome") or ""))).split()
-    nt = text.norm(vocabulary.DOSE.sub(r"\1\2", str(c.get("nome") or ""))).split()
+    name = str(c.get("nome") or "")
+    (whole,), (name,) = another_product.as_items(item, [str(c.get("busca_em") or name)], [name])
+    pp, nt = (text.norm(vocabulary.DOSE.sub(r"\1\2", t)).split() for t in (whole, name))
     rest = pp[len(nt):] if pp[:len(nt)] == nt else ()
     return any(item_name.head_matches(pi[0], pp, set(pi), rest, None) for pi in (vocabulary.search_words(a) for a in vocabulary.alternatives(item)) if pi)
 
@@ -215,7 +217,7 @@ def over_qualified(item, c):
     """O produto da busca direta é o tipo do item com um "de|em <x>" ou um uso que os nomes vistos não decidem
     («Abacaxi em calda» com tantos nomes quanto o «Abacaxi Pérola»)."""
     pi = vocabulary.search_words(item)
-    pp = text.norm(vocabulary.DOSE.sub(r"\1\2", str(c.get("nome") or ""))).split()
+    pp = text.norm(vocabulary.DOSE.sub(r"\1\2", another_product.as_item(item, c.get("nome")))).split()
     i = next((k for k, w in enumerate(pp) if pi and item_name.word_matches(pi[0], [w])), None)
     return i is not None and _qualified(text.norm(item).split(), pi, pp, i) == "empate"
 
@@ -268,7 +270,7 @@ def _without_others(item, pi, toks, out, names=None):
         of_list, general = _compound(itn, pi[0], pp)
         # O "<x> de <item>" sai sempre, não só quando a maioria dos achados é o item sozinho: o «Bolo de cenoura» pode ser o único achado da
         # loja para «Cenoura»
-        if of_list or general or _something_else(itn, pi, ntoks[j], raw_items[j]):
+        if of_list or general or _something_else(itn, pi, ntoks[j], raw_items[j]) or another_product.is_another(item, raw_items[j]):
             out[j] = False
     return out
 

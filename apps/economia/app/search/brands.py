@@ -36,6 +36,11 @@ NO_BRAND_SECTIONS = ("hortifruti", "acougue", "frutas verduras")  # a granel; a 
 _ready = {"arq": None}
 
 
+# vêm embalados e com marca, mesmo nas seções a granel da lista pronta
+PACKAGED = {"bacon", "camarao", "tilapia", "linguica", "ovo", "ovos", "milho verde", "peru", "presunto", "salsicha", "mortadela", "salame", "hamburguer", "croissant", "pao integral", "pao forma", "steak", "nuggets", "polpa"}
+BULK = {"coxa", "sobrecoxa", "asa", "coxinha asa"}
+
+
 def _ready_list_brands():
     """Da lista pronta (common_items.txt): `granel`, os itens das seções sem marca (Hortifrúti, Açougue e peixaria, Frutas e
     verduras); `padaria`, os da Padaria; `de_marca`, as linhas das seções «Marcas ·»; `palavras`, as palavras
@@ -79,12 +84,18 @@ def generic_item(name, cfg=None):
     if cfg is not None and text.norm(name) in barcodes.list_eans(cfg):
         return False
     pr, brands = _ready_list_brands(), vocabulary.vocab()["marcas"]
+    k = " ".join(pi)
+    if all(w in BULK for w in pi):
+        return False
     for w in pi:
+        if w in match.FOR_ANOTHER:  # «Ração para gatos»: para quem é não é marca
+            continue
         if w in pr["palavras"] or (w in brands and w not in pr["comuns"] and not item_name.is_kind(w)):
             return False
     if any(" ".join(pi[i:j]) in brands for i in range(len(pi)) for j in range(i + 2, len(pi) + 1)):
         return False
-    k = " ".join(pi)
+    if k in PACKAGED or any(w in PACKAGED for w in pi):
+        return True
     if k in pr["granel"] or sum(1 for g in pr["granel"] if g.startswith(k + " ")) >= 2:
         return False
     if any(g == k or g.startswith(k + " ") for g in pr["padaria"]):

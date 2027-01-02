@@ -24,7 +24,7 @@ class ItemOffer(Scenario):
 
     def test_o_tipo_e_a_palavra_inteira(self):
         self.assertEqual(self.names("ovo", "Ovomalte achocolatado 400 g", "Ovos brancos 12 un", "Ovo de páscoa novo"),
-                         (["Ovos brancos 12 un", "Ovo de páscoa novo"], []))
+                         (["Ovos brancos 12 un"], []))
         self.assertEqual(self.names("Ovos", "Ovomalte 400 g", "Ovo caipira 10 un")[0], ["Ovo caipira 10 un"], "o plural das duas mãos")
         self.assertEqual(self.names("leite", "Leite condensado Dunalvi 395 g", "Leite integral Bemtal 1 L", "Doce de leite 400 g")[0],
                          ["Leite integral Bemtal 1 L"])

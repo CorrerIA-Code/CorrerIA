@@ -382,6 +382,8 @@ O carrinho (`simulate_cart`) faz a mesma conta com o que a simulação devolve.
 
 ## <img src="icons/link.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Casamento do item com o produto
 
+`matching/another_product.py` guarda as duas regras por família: o que faz de um produto outro com as mesmas palavras (`is_another`: o fresco que virou frito, seco ou em pó; «de banho» contra «de louça»; com contra sem) e os outros nomes do mesmo produto (`as_item`: «Pasta de dente», «Bolacha», «Pap. Hig.»; `other_terms`: o que procurar quando o nome do item não acha nada). Os cenários de `tests/simulation` cobrem as duas.
+
 `PACK_NAME` ("com 12", "c/ 6", "cx com 4") não conta "com 10%", "por cento", "off", "reais" nem "de desconto" como pacote.
 
 Padrão de nome do varejo: tipo + marca + variante + tamanho. `home_list(item, textos)` casa o item com os produtos de uma busca de uma vez; `combines(item, produto)` é o mesmo para um produto só, sem tradução.

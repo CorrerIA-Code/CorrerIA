@@ -1006,7 +1006,7 @@ Passe o mouse num botão: ele mostra a tecla dele.
 
 - **F1**: põe o cursor no **Procurar** da janela aberta ou da tela.
 - **/**: faz o mesmo na tela. Sem o campo ali, abre o **Buscar**.
-- **F2**: abre {{f2}}.
+- **F2**: abre o item novo.
 - **N** faz o mesmo que o F2, e **Ctrl+Enter**, o mesmo que o F4.
 - **F3**: abre a Conversa. Com ela aberta, fecha.
 - **F4**: toca no botão verde (o **Salvar**, o **Adicionar**) da janela aberta. Sem janela, no do cartão onde você está.

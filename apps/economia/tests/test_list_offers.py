@@ -105,7 +105,7 @@ class OfList(Scenario):
         with self.assertRaisesRegex(S.ToolError, "ordem vale: desconto, preco, para_voce"):
             uses(ordem="nome")
         with self.assertRaisesRegex(S.ToolError, "so_da_lista"):
-            uses(so_da_lista="sim")
+            uses(so_da_lista="talvez")
 
 
 if __name__ == "__main__":

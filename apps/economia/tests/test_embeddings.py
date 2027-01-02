@@ -12,9 +12,9 @@ from support import Scenario
 MODEL = "gemini-embedding-001"
 EMB = f"/gemini/models/{MODEL}:batchEmbedContents"
 # os «sentidos» falsos: cada palavra puxa para um eixo; os nomes parecidos ficam perto, os outros longe
-AXES = {"leite": 0, "integral": 1, "int": 1, "desnatado": 2, "batata": 3, "palha": 4, "ovo": 5, "ovos": 5, "ovomalte": 6,
+AXES = {"leite": 0, "integral": 1, "int": 1, "desnatado": 2, "batata": 3, "baroa": 4, "ovo": 5, "ovos": 5, "ovomalte": 6,
          "achocolatado": 6, "arroz": 7, "farinha": 8, "cafe": 9, "condensado": 10}
-WEIGHT = {"palha": 1.3, "farinha": 1.4, "condensado": 1.2}
+WEIGHT = {"baroa": 1.3, "farinha": 1.4, "condensado": 1.2}
 
 
 def vector(text, dim=12):
@@ -187,12 +187,12 @@ class Rule(Scenario):
                          "pelo sentido, é: o tipo inteiro no nome e o sentido acima da medida aceita")
         self.assertEqual(self.names(S.offers_for_item("Ovo", ofs, self.vet)), [], "«ovo» não é «Ovomalte»: nem candidato")
         # as letras batem, o sentido diz que não (abaixo da recusa)
-        bp = self.of("Batata palha Bemtal 1 kg", "Batata inglesa Corvelo 1 kg")
-        self.assertEqual(self.names(S.offers_for_item("Batata", bp)), ["Batata palha Bemtal 1 kg", "Batata inglesa Corvelo 1 kg"])
+        bp = self.of("Batata baroa Bemtal 1 kg", "Batata inglesa Corvelo 1 kg")
+        self.assertEqual(self.names(S.offers_for_item("Batata", bp)), ["Batata baroa Bemtal 1 kg", "Batata inglesa Corvelo 1 kg"])
         self.assertEqual(self.names(S.offers_for_item("Batata", bp, self.vet)), ["Batata inglesa Corvelo 1 kg"])
         # sem os vetores (erro, desligado): as letras, como antes
-        self.assertEqual(self.names(S.offers_for_item("Batata", bp, lambda t: None)), ["Batata palha Bemtal 1 kg", "Batata inglesa Corvelo 1 kg"])
-        self.assertEqual(self.names(S.offers_for_item("Batata", bp, lambda t: {})), ["Batata palha Bemtal 1 kg", "Batata inglesa Corvelo 1 kg"])
+        self.assertEqual(self.names(S.offers_for_item("Batata", bp, lambda t: None)), ["Batata baroa Bemtal 1 kg", "Batata inglesa Corvelo 1 kg"])
+        self.assertEqual(self.names(S.offers_for_item("Batata", bp, lambda t: {})), ["Batata baroa Bemtal 1 kg", "Batata inglesa Corvelo 1 kg"])
 
     def test_a_folga_sobre_o_outro_item_da_lista(self):
         S = self.S
@@ -413,7 +413,7 @@ class Paths(Scenario):
 
     def test_os_precos_das_lojas(self):
         S = self.S
-        res = self.res("Batata palha Bemtal 1 kg", "Batata inglesa Corvelo 1 kg")
+        res = self.res("Batata baroa Bemtal 1 kg", "Batata inglesa Corvelo 1 kg")
         self.assertEqual([c["nome"] for c in S._home_search("Batata", res)], [c["nome"] for c in res], "sem o sentido: as letras")
         self.assertEqual([c["nome"] for c in S._home_search("Batata", res, self.vet, ["Batata", "Arroz"], monday=True)],
                          ["Batata inglesa Corvelo 1 kg"], "o sentido tira a armadilha")
@@ -430,7 +430,7 @@ class Paths(Scenario):
     def offers_and_history(self):
         self.offers({"gerado_em": "2026-12-01T10:00:00", "categorias": [{"id": "mercados", "nome": "Mercados", "singular": "Mercado",
                       "redes": [{"id": "m-sol", "nome": "Mercado Solaris"}], "lojas": [{"rede": "m-sol", "distancia_km": 1}],
-                      "ofertas": [{"rede": "m-sol", "produto": "Batata palha Bemtal 1 kg", "preco_oferta": 9.9, "preco_normal": 12.9},
+                      "ofertas": [{"rede": "m-sol", "produto": "Batata baroa Bemtal 1 kg", "preco_oferta": 9.9, "preco_normal": 12.9},
                                   {"rede": "m-sol", "produto": "Batata inglesa Corvelo 1 kg", "preco_oferta": 5.9, "preco_normal": 7.9}],
                       "cupons": []}]})
         today = self.S.today_br()
@@ -442,18 +442,18 @@ class Paths(Scenario):
         self.offers_and_history()
         self.config(sentido="desligado", lista=[{"produto": "Batata"}])
         self.assertIsNone(S._meaning_of(S.load_config()))
-        self.assertIn("Batata palha", S.use_tool("ofertas", {"busca": "batata"}, "CorrerIA"), "desligado: as letras")
-        self.assertIn("Batata palha", S.use_tool("preco", {"produto": "batata"}, "CorrerIA"))
-        self.assertEqual(S._product_hist("Batata palha Bemtal 1 kg"), [6.5], "pelas letras, a batata da lista é a palha")
+        self.assertIn("Batata baroa", S.use_tool("ofertas", {"busca": "batata"}, "CorrerIA"), "desligado: as letras")
+        self.assertIn("Batata baroa", S.use_tool("preco", {"produto": "batata"}, "CorrerIA"))
+        self.assertEqual(S._product_hist("Batata baroa Bemtal 1 kg"), [6.5], "pelas letras, a batata da lista é a baroa")
         self.assertEqual(requests, [], "desligado: nenhum pedido")
         self.config(correria=True, lista=[{"produto": "Batata"}])
         central(S, self.stores.base)
         r = S.use_tool("ofertas", {"busca": "batata"}, "CorrerIA")
         self.assertIn("Batata inglesa", r)
-        self.assertNotIn("Batata palha", r, "o sentido tira a armadilha")
+        self.assertNotIn("Batata baroa", r, "o sentido tira a armadilha")
         r = S.use_tool("preco", {"produto": "batata"}, "CorrerIA")
         self.assertIn("Batata inglesa", r)
-        self.assertNotIn("Batata palha", r)
-        self.assertEqual(S._product_hist("Batata palha Bemtal 1 kg", S._meaning_of(S.load_config())), [])
+        self.assertNotIn("Batata baroa", r)
+        self.assertEqual(S._product_hist("Batata baroa Bemtal 1 kg", S._meaning_of(S.load_config())), [])
         self.assertEqual(S._product_hist("Batata inglesa Corvelo 1 kg", S._meaning_of(S.load_config())), [6.5])
         self.assertEqual(len(requests), 1, "um pedido só: o resto do cache")

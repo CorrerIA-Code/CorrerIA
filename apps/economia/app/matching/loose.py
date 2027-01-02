@@ -5,7 +5,7 @@ import re
 from ai import meaning
 from data import files as data_files
 from helpers import text_economia as text
-from matching import item_name, match, same_item, vocabulary
+from matching import another_product, item_name, match, same_item, vocabulary
 import settings
 from stores import direct as stores_direct
 
@@ -191,6 +191,7 @@ def home_loose(search_term, texts, brands=(), item="", names=None):
     sub = (len(it_ws) >= 2 and it_ws[1] not in match.LINK_WORDS and it_ws[1] not in stores_direct.EMPTY_SEARCHES and not any(ch.isdigit() for ch in it_ws[1])
            and item_name.before_of(it_ws[1]).get(it_ws[0], 0) >= 5)
     out, toks = [], []
+    texts, names = another_product.as_items(item or search_term, texts, names)
     for t in texts:
         pp = text.norm(vocabulary.DOSE.sub(r"\1\2", str(t))).split()
         toks.append(pp)

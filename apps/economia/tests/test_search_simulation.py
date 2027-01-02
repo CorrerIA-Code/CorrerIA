@@ -193,7 +193,7 @@ def seed_shapes(S):
     seed(S)
     names = []
     for sentence, times in (("Shampoo", 10), ("Shampoo para Cães", 4), ("Coleira", 3), ("Coleira para Cães", 10), ("Sal", 10),
-                         ("Sal de Banho", 4), ("Farinha", 3), ("Farinha de Trigo", 10), ("Abacaxi Pérola", 6), ("Abacaxi em Calda", 6),
+                         ("Sal de Banho", 4), ("Farinha", 3), ("Farinha de Trigo", 10), ("Abacaxi Pérola", 6), ("Abacaxi em Rodelas", 6),
                          ("Escova de Cabelo", 4), ("Escova Dental", 4), ("Caldo de Galinha", 4), ("Caldo de Carne", 4), ("Tábua de Corte", 4),
                          ("Leite UHT Integral", 6), ("Leite Integral", 6)):
         names += [f"{sentence} {WAYS[i % len(WAYS)]} {BRANDS[i % len(BRANDS)]}" for i in range(times)]
@@ -247,22 +247,22 @@ class Traps(Scenario):
         self.assertEqual(S.home_list("Farinha", ["Farinha de Trigo Doce Lar 1 kg"]), [True], "o jeito comum de vender a farinha")
         self.assertEqual(S.home_list("Vinagre", ["Vinagre de Maçã Flor 500 ml"]), [True], "a forma que os nomes vistos não conhecem")
         self.assertEqual(S.home_list("Café", ["Café em Pó Flor 500 g"]), [True], "a forma do produto")
-        self.assertEqual(S.home_list("Abacaxi", ["Abacaxi em Calda Flor 400 g"]), [True], "o empate: só a busca direta decide")
-        self.assertTrue(S.over_qualified("Abacaxi", {"nome": "Abacaxi em Calda Flor 400 g"}))
+        self.assertEqual(S.home_list("Abacaxi", ["Abacaxi em Rodelas Flor 400 g"]), [True], "o empate: só a busca direta decide")
+        self.assertTrue(S.over_qualified("Abacaxi", {"nome": "Abacaxi em Rodelas Flor 400 g"}))
         self.assertFalse(S.over_qualified("Abacaxi", {"nome": "Abacaxi Pérola Doce Lar 1 un"}))
 
     def test_o_empate_sai_quando_outra_loja_tem_o_tipo_sozinho(self):
         S = self.S
         seed_shapes(S)
         self.stores.catalog["giassi"] = [prod("Abacaxi Pérola Doce Lar 1 un", 7.9, "Hortifruti/Frutas")]
-        self.stores.catalog["angeloni"] = [prod("Abacaxi em Calda Flor 400 g", 6.5, "Mercearia/Conservas")]
+        self.stores.catalog["angeloni"] = [prod("Abacaxi em Rodelas Flor 400 g", 6.5, "Mercearia/Conservas")]
         cfg = self.config(lista=[{"produto": "Abacaxi"}])
         did_find = {name: sorted(ent["precos"]) for _, partial in S.direct_search(cfg, ["Abacaxi"]) for name, ent in partial.items()}
         self.assertEqual(did_find["Abacaxi"], ["merc-giassi"])
         self.assertEqual(S.SIMPLE_FOUND.get("abacaxi"), True, "a Shopee, logo depois, sabe")
         S.write_secrets({"shopee": {"app_id": "1", "secret": "s"}})
         self.stores.route_list["/shopee"] = lambda p: {"data": {"productOfferV2": {"nodes": [
-            {"productName": "Abacaxi em Calda Flor 400 g", "priceMin": "6.10", "ratingStar": "4.9", "productLink": "https://shopee.com.br/calda"}]}}}
+            {"productName": "Abacaxi em Rodelas Flor 400 g", "priceMin": "6.10", "ratingStar": "4.9", "productLink": "https://shopee.com.br/calda"}]}}}
         cfg = self.config(categorias=["online"], lista=[{"produto": "Abacaxi"}], online={"marketplaces": ["shopee"]})
         self.assertEqual(S.search_shopee(cfg, ["Abacaxi"]), [], "a Shopee não põe a calda no lugar do abacaxi")
         S.SIMPLE_FOUND.clear()
