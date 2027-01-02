@@ -157,7 +157,7 @@ def _tool_price(a, cfg, of):
 
 
 MAX_BRANDS_TEXT = 7000  # o CorrerIA corta uma resposta de mais de 8.000 letras
-UNIT_NAMES = {"L": "litro", "kg": "quilo", "un": "unidade", "m": "metro"}
+UNIT_NAMES = {**offers.UNIT_TXT, "kg": "quilo"}
 
 
 def _brand_row(i, l):
