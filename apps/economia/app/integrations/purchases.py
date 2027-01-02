@@ -16,7 +16,7 @@ from services import item_record, list_sync, receipt, restock
 import settings
 import state
 from assistant import schema
-from shared import app_link
+from shared import app_link, safe_files
 from shared.text_sizes import NAME
 
 # As compras do EconomIA para os outros apps: o InventarIA (os consumíveis), o CronologIA (o remédio que está acabando) e o MemorIA (os
@@ -67,12 +67,7 @@ def publish_integration(cfg=None):
                  **({"nota": True} if "InventarIA" in src else {}),  # O InventarIA pode mandar a nota fiscal (nota_ver)
                  **({"limpeza": "/api/integracao/limpeza"} if "CronologIA" in src else {}),  # O dia da diarista (cleanup_missing)
                  **({"sair": "/api/integracao/sair"} if leave else {})}
-        os.makedirs(settings.SHARE, exist_ok=True)
-        tmp = settings.INTEGRATION_FILE + ".tmp"
-        with open(tmp, "w", encoding="utf-8") as f:
-            json.dump(body, f, ensure_ascii=False, indent=1)
-        os.chmod(tmp, 0o600)
-        os.replace(tmp, settings.INTEGRATION_FILE)
+        safe_files.write(settings.INTEGRATION_FILE, json.dumps(body, ensure_ascii=False, indent=1), 0o600)
         INTEGRATION_SEEN.update(de=src, sair=leave)
     except OSError as e:
         settings.log(f"integração: não consegui gravar {settings.INTEGRATION_FILE} ({e})")

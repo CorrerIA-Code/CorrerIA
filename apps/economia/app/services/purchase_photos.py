@@ -11,6 +11,7 @@ import time
 from datetime import date, timedelta
 
 from services import at_home_rules
+from shared import safe_files
 from shared.text import fold_words
 
 ID = re.compile(r"[0-9a-f]{16}")
@@ -87,10 +88,7 @@ def stashes(folder, datum, cfg, also=()):
 
 
 def writes(folder, fid, d):
-    file = full_path(folder, fid)
-    with open(file + ".tmp", "wb") as f:
-        f.write(d)
-    os.replace(file + ".tmp", file)
+    safe_files.write(full_path(folder, fid), d)
 
 
 def opens(folder, fid):

@@ -14,6 +14,7 @@ from integrations import cronologia, web
 from services import restock, spending, tastes
 import settings
 import contextlib
+from shared import safe_files
 from shared.text_sizes import NAME
 
 INVENTARIA_NAO_COMPARTILHA = "O InventarIA não está nesta casa."
@@ -332,11 +333,7 @@ def foto_inventaria(iid):
             continue
         if d[:2] != b"\xff\xd8" or len(d) > RESTOCK_PHOTO_MAX:
             continue
-        os.makedirs(RESTOCK_PHOTOS, exist_ok=True)
-        tmp = f"{file}.{threading.get_ident()}.tmp"
-        with open(tmp, "wb") as f:
-            f.write(d)
-        os.replace(tmp, file)
+        safe_files.write(file, d)
         for stale in os.listdir(RESTOCK_PHOTOS):  # as de consumíveis que saíram da casa não ficam para sempre
             _delete_repair_photo(os.path.join(RESTOCK_PHOTOS, stale), RESTOCK_PHOTO_DAYS_OUT * 86400)
         return d

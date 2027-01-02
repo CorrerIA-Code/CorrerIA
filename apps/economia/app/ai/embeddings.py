@@ -15,9 +15,8 @@ import struct
 import threading
 import urllib.error
 import urllib.request
-import contextlib
 
-from shared import api_versions, key_domains
+from shared import api_versions, key_domains, safe_files
 
 DIM = 768
 KIND, TAKES_TASK, TASK_TEXT = "SEMANTIC_SIMILARITY", "gemini-embedding-001", "task: sentence similarity | query: "  # só esse modelo aceita o tipo à parte; nos outros, vai no texto
@@ -159,12 +158,7 @@ class Cache:
                 d[k] = base64.b64encode(struct.pack(f"<{len(v)}e", *unit_price(v))).decode("ascii")
             for k in list(d)[:-self.MAX]:
                 del d[k]
-            tmp = self.file + ".tmp"
-            with open(tmp, "w", encoding="utf-8") as f:
-                json.dump({"versao": 1, "v": d}, f)
-            with contextlib.suppress(OSError):
-                os.chmod(tmp, 0o600)
-            os.replace(tmp, self.file)
+            safe_files.write(self.file, json.dumps({"versao": 1, "v": d}), 0o600)
 
 
 def batch_of(central):
