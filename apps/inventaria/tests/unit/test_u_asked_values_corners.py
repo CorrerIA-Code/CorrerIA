@@ -4,7 +4,7 @@ import unittest.mock as mock
 
 from _boot import UnitBase
 
-from assistant import values_inventaria as V
+from assistant import definitions_inventaria as D, values_inventaria as V
 
 TV, SOUND = "sal-007", "sal-009"
 CARDS = [{"id": "azul", "nome": "Banco Azul", "meses": 12}, {"id": "lua", "nome": "Banco Lua", "meses": 12}]
@@ -27,7 +27,7 @@ class Rooms(Base):
         """Pelo id, pelo código e pelo nome inteiro, mesmo com outro que tem o nome dentro."""
         for name, code in (("Despensa", "ZZT"), ("Sótão da Ana", "QAN"), ("Sótão", "STT")):
             self.store.create_room({"name": name, "code": code})
-        self.store.room("varanda")["id"] = "x9"
+        self.store.room("varanda")["id"], self.store.room("sotao")["id"] = "x9", "x8"
         self.assertEqual([V._find_room(v)["name"] for v in ("x9", "zzt", "sotao", "sotao da")], ["Varanda", "Despensa", "Sótão", "Sótão da Ana"])
         for nothing in (None, {}, [], " "):
             self.refused("Falta o cômodo", V._find_room, nothing)
@@ -87,6 +87,22 @@ class Fields(Base):
         for on, zone, shown in ((True, "Rack", True), (False, "Rack", False), (True, "", False)):
             self.store.settings["zones"], self.item(TV)["zone"] = on, zone
             self.assertEqual("zona" in V._row(self.item(TV)), shown, (on, zone))
+
+
+class Told(unittest.TestCase):
+    """O que a IA lê de cada ferramenta muda com o que está ligado."""
+    ON = {"areas": True, "bens": False, "consumiveis": False, "patrimonio": True, "garantia": False, "consumiveis_por_comodo": False}
+
+    def test_one_side_or_more(self):
+        one, two = self.ON, {**self.ON, "bens": True}
+        self.assertTrue(D._d_register(one).startswith("Cadastra um ou mais itens num cômodo. Cada item"))
+        self.assertTrue(D._d_register(two).startswith("Cadastra um ou mais itens num cômodo (ou em Bens: casa, terreno, carro). Cada item"))
+        self.assertIn("Selecionar. Para levar", D._d_update(one))
+        self.assertIn("Selecionar: todos do mesmo lado (só itens da casa ou só bens). Para levar", D._d_update(two))
+
+    def test_what_is_missing(self):
+        """O item de R$ 1 ou de cinquenta centavos tem valor; o de zero, não."""
+        self.assertEqual(["valor" in D.missing_in({"value": v}) for v in (1, 0.5, 0, None)], [False, False, True, True])
 
 
 class Card(Base):
