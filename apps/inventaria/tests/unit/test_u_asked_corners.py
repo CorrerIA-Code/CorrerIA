@@ -5,7 +5,7 @@ import unittest.mock as mock
 
 from _boot import UnitBase, server as S
 
-from assistant import consumables as C, overview as O, rooms as R, values_inventaria as values
+from assistant import consumables as C, overview as O, rooms as R, sales as V, values_inventaria as values
 from services import news
 
 TV, SOUND, RACK = "sal-007", "sal-009", "sal-008"
@@ -226,6 +226,69 @@ class Consumables(Base):
                 C._dislike_brand({"tirar": True, **wrong}, "Ana")
         C._dislike_brand({"tirar": True, "nome": "lux"}, "Ana")
         self.assertEqual(left(), [("marca", "Rex")], "sem dizer o tipo, qualquer um")
+
+
+class Sales(Base):
+    def error(self, part, fn, *a):
+        with self.assertRaises(values.ToolError) as e:
+            fn(*a)
+        self.assertIn(part, str(e.exception))
+
+    def test_the_sales_in_order(self):
+        """À venda e vendidos, o mais novo primeiro; no mesmo dia de venda, o da hora mais nova."""
+        for iid, at in ((TV, "2026-10-01"), (SOUND, "2026-11-01")):
+            self.item(iid)["sale"] = {"at": at, "price": 100}
+        self.store.data["sold"] = [{"id": f"v{n}", "name": name, "soldAt": day, "soldTs": ts, "soldValue": 10, "soldRoom": room} for n, (name, day, ts, room) in enumerate(
+            (("Um", "2026-10-02", "2026-10-02T09:00", "Sala"), ("Dois", "2026-10-02", "2026-10-02T10:00", None), (None, "2026-10-03", None, "Sala"), ("Quatro", "2026-10-01", "2026-10-09", "Sala")))]
+        d = json.loads(V._sales())
+        self.assertEqual([x["id"] for x in d["a_venda"]], [SOUND, TV])
+        self.assertEqual([(x["nome"], x["comodo"]) for x in d["vendidos"]], [("", "Sala"), ("Dois", ""), ("Um", "Sala"), ("Quatro", "Sala")])
+        self.assertEqual((d["soma_pedida"], d["soma_vendida"]), (200, 40))
+
+    def sell(self, *ids, **a):
+        return V._put_on_sale({"ids": list(ids), **a}, "Ana")
+
+    def test_many_at_once(self):
+        """Vários de uma vez, sem preço; e fora da venda, com o nome de cada um."""
+        for bad in ("x", [], {"a": 1}, None):
+            self.error("Falta: ids", V._put_on_sale, {"ids": bad}, "Ana")
+        self.assertEqual(self.sell(TV, SOUND), "2 itens à venda: Smart TV 55 polegadas, Soundbar.")
+        self.assertTrue(self.item(TV)["sale"])
+        self.sell(TV, SOUND, observacao="retirar aqui")
+        self.assertEqual(self.item(SOUND)["sale"]["note"], "retirar aqui")
+        self.assertEqual(self.sell(TV, SOUND, tirar=True), "Fora da venda: Smart TV 55 polegadas, Soundbar.")
+
+    def test_the_price_it_suggests(self):
+        """Sem dizer o preço, vai o valor do item, também o de R$ 1; o sem valor vai sem preço, e o que já tem preço fica com o dele."""
+        for value, price in ((1, 1), (0.5, 0.5), (0, None)):
+            self.item(TV).update(value=value)
+            self.item(TV).pop("sale", None)
+            self.sell(TV)
+            self.assertEqual(self.item(TV)["sale"].get("price"), price)
+        self.item(SOUND)["sale"] = {"at": "2026-10-01", "price": 70}
+        self.sell(SOUND)
+        self.assertEqual(self.item(SOUND)["sale"]["price"], 70)
+
+    def test_a_percentage_of_the_value(self):
+        """Vinte por cento abaixo de R$ 2.300 são R$ 1.840; o sem valor fica sem preço."""
+        self.item(SOUND)["value"] = 0
+        self.assertEqual(self.sell(TV, SOUND, percentual=-20), "À venda (-20% sobre o valor): Smart TV 55 polegadas: R$ 1840,00; Soundbar: sem preço (sem valor).")
+        self.item(SOUND)["value"] = 1
+        self.assertEqual(self.sell(TV, SOUND, percentual=10), "À venda (+10% sobre o valor): Smart TV 55 polegadas: R$ 2530,00; Soundbar: R$ 1,10.")
+        self.assertIn("(0% sobre o valor): Soundbar: R$ 1,00", self.sell(SOUND, percentual=0))
+        self.assertIn("(+1% sobre o valor)", self.sell(SOUND, percentual=1))
+        for pct, price in ((500, 6), (-99, 0.01)):
+            self.sell(SOUND, percentual=pct)
+            self.assertEqual(self.item(SOUND)["sale"]["price"], price)
+        for bad in (501, -100):
+            self.error("percentual: de -99 a 500", V._put_on_sale, {"ids": [SOUND], "percentual": bad}, "Ana")
+
+    def test_what_it_says_about_the_money(self):
+        """Com o GerencIA ligado, a venda com valor lembra de lançar o recebimento; a sem valor e a casa sem o GerencIA, não."""
+        for on, value, reminds in ((True, 100, True), (True, 0, False), (False, 100, False)):
+            sold = {"sold": {"id": "x", "name": "TV", "soldValue": value, "soldAt": "2026-11-01"}, "recebido": False, "erro_gerencia": ""}
+            with mock.patch.object(V.gerencia, "sell", lambda *a, sold=sold, **k: sold), mock.patch.object(V.gerencia, "gerencia_receives", lambda on=on: {} if on else None):
+                self.assertEqual("não foi lançado" in V._mark_sold({"id": TV, "valor": value}, "Ana"), reminds, (on, value))
 
 
 if __name__ == "__main__":
