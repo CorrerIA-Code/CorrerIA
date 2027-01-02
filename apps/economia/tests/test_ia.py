@@ -451,7 +451,7 @@ class Requests(Scenario):
         cfg = dict(self.cfg(), _ja_tenho={"farmacias": ["Drogaria Serra"]},
                    _mapa={"farmacias": [{"nome": "Farmácia Azul", "endereco": "Rua A, 10", "distancia_km": 1.2}]})
         t = S.instructions_for("farmacias", cfg)
-        for excerpt in (f"perto do CEP {CEP}, num raio de 3 km", "Casa: 2 adulto(s)", "Não traga: etiqueta alcool", "Restrições: lactose",
+        for excerpt in (f"perto do CEP {CEP}, num raio de 3 km", "Casa: 2 adulto(s)", "Não traga: etiqueta alcool", "O que ninguém da casa come: lactose",
                        "Interesses, que devem vir primeiro: cafe", "1) Leite integral; 2) Café Pilão 500 g; 3) Dipirona",
                        "Lojas para ignorar: merc-longe", "Lojas para incluir mesmo mais longe: farm-farmacias-serra",
                        "Farmácia do Zé (site: https://farmaciadoze.com.br/ofertas)", '"receita": "tarja"',

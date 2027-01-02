@@ -902,7 +902,7 @@ class Panel(Request):
             items = datum.get("itens") if isinstance(datum, dict) else None
             if not isinstance(items, list):
                 return self.submit(400, {"erro": "Mande itens."})
-            return self.submit(200, allergy.allergies(allergy._allerg_items([dict(i, produto=i["produto"][:NAME]) for i in items if isinstance(i, dict) and isinstance(i.get("produto"), str) and i["produto"].strip()])))
+            return self.submit(200, dict(allergy.allergies(allergy._allerg_items([dict(i, produto=i["produto"][:NAME]) for i in items if isinstance(i, dict) and isinstance(i.get("produto"), str) and i["produto"].strip()])), ofertas=allergy.of_offers()))
         if route in ("/api/fotos-da-lista", "/api/foto-item"):
             datum = self._body()
             if datum is None:

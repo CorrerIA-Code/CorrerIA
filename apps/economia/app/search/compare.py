@@ -7,7 +7,7 @@ from data import config, files as data_files
 from helpers import dates, money, text_economia as text
 from matching import item_name, size, vocabulary
 from search import focused, queue, results, silent_stores, without_ai
-from services import options
+from services import food_rules, options
 import settings
 import state
 from stores import site_age
@@ -107,7 +107,7 @@ def hidden_offer(cfg, o):
         critters = [b for b in ("gato", "cachorro") if b in tags]
         if critters and not any(pets[b] > 0 for b in critters):
             return True
-    return any(r in RESTR_TAG and RESTR_TAG[r] in tags for r in (p.get("restricoes") or []))
+    return any(r in RESTR_TAG and RESTR_TAG[r] in tags for r in food_rules.whole_house(cfg))
 
 
 def other_product(offer, name):

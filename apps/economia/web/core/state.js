@@ -1,4 +1,5 @@
 /* O estado da tela e o que se guarda no aparelho. */
+import { readPeople } from "../screens/food-people.js";
 import { html } from "../shared/lit.js";
 import flyers from "../../app/tables/flyer-sites.json";
 import stores from "../../app/tables/stores.json";
@@ -170,6 +171,7 @@ export function normalizes(c){
       qtd:qtyOf(i) > 1 ? qtyOf(i) : undefined, levou:takenOf(i.levou), escolha:choiceIn(i.escolha)}; }),
     perfil: {adultos:n0(p.adultos, 1), criancas:n0(p.criancas, 0), bebes:n0(p.bebes, 0), pets:petsOf(p.pets), restricoes:arr(p.restricoes), interesses:arr(p.interesses), nunca:arr(p.nunca),
       nunca_produtos:arr(p.nunca_produtos).map(function(t){ return cuts(String(t).trim(), NAME); }).filter(function(t){ return norm(t); })},
+    comida: readPeople(c),  // o que cada pessoa não pode comer e o que evita; o nome vazio é a casa toda
     cotidiano: {mercado:arr(r.mercado), farmacia:arr(r.farmacia), avisar:r.avisar || 'vespera', estoque:STOCK_ID.some(function(p){ return p.id === r.estoque; }) || otherStock(r.estoque) ? r.estoque : 'normal'},
     ia: {conversa:String((c.ia || {}).conversa || ''), busca:String((c.ia || {}).busca || ''), fotos:String((c.ia || {}).fotos || ''), voz:String((c.ia || {}).voz || '')},
     clubes: arr(c.clubes),
@@ -225,7 +227,7 @@ export function normalizes(c){
     }),
     repor: {entra:(c.repor || {}).entra === true, cronologia:(c.repor || {}).cronologia === true, inventario:(c.repor || {}).inventario === true, memoria:(c.repor || {}).memoria === true, sair:(c.repor || {}).sair === true,
       limite:(c.repor || {}).limite === true, limite_cat:String((c.repor || {}).limite_cat || '').slice(0, NAME),
-      casa:(c.repor || {}).casa === true, alergia:(c.repor || {}).alergia === true, generico:(c.repor || {}).generico === true, fotos:(c.repor || {}).fotos === true,
+      casa:(c.repor || {}).casa === true, alergia:(c.repor || {}).alergia === true, sem_alergia:(c.repor || {}).sem_alergia === true, generico:(c.repor || {}).generico === true, fotos:(c.repor || {}).fotos === true,
       icms:/^\d{1,2}(\.\d)?$/.test(String((c.repor || {}).icms || '')) ? String(c.repor.icms) : undefined},  // o do remédio, no lugar do da tabela
     // A escolha do Comparar pelo sentido (gravada pelo servidor, em Integrações) vai junto no Salvar (só Pelo CorrerIA ou desligado; a chave própria
     // saiu)

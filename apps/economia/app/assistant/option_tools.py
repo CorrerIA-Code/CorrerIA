@@ -11,7 +11,7 @@ from helpers import money, text_economia as text
 from integrations import postal_code
 from services.number_options import NUMBERS
 from shared import house_numbers
-from services import ethanol, fuel, generics, offers, options, restock
+from services import ethanol, food_rules, fuel, generics, offers, options, restock
 from stores import benefits, names, region, routine
 from assistant import schema
 
@@ -38,7 +38,7 @@ def _tool_options(a, cfg, of):
         "reposicao_entra_sozinha": restock.restock_enabled(cfg, "entra"),
         "receitas_do_memoria": (cfg.get("repor") or {}).get("memoria") is True, "limite_do_mercado": restock.restock_enabled(cfg, "limite"),
         "ja_tem_em_casa": restock.restock_enabled(cfg, "casa"),
-        "alergias_da_familia": restock.restock_enabled(cfg, "alergia"),
+        "alergias_da_familia": food_rules.switched(cfg),
         "remedio_mais_barato": restock.restock_enabled(cfg, "generico"),
         "icms_do_remedio": (cfg.get("repor") or {}).get("icms") or "o da tabela",
         "foto_do_que_compram": restock.restock_enabled(cfg, "fotos"),
@@ -137,6 +137,8 @@ def _tool_change_options(a, cfg, of):
             if not isinstance(a[k], bool):
                 raise schema.ToolError(f"{k}: true ou false.")
             cfg.setdefault("repor", {})[key] = a[k]
+            if key == "alergia":  # o desligado à mão não liga de novo sozinho
+                cfg["repor"]["sem_alergia"] = not a[k]
             mud.append(f"{k.replace('_', ' ')} {'ligado' if a[k] else 'desligado'}")
     if a.get("icms_do_remedio") is not None:
         rate, columns = str(a["icms_do_remedio"]).strip().rstrip("% ").replace(",", "."), generics.rate_columns()

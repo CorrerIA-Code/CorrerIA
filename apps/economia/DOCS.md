@@ -113,18 +113,18 @@ Em **Mais › Configurações › Integrações › Lista do Home Assistant**, e
 
 Ligue em **Mais › Configurações › Opções › Lista de compras** (desligado de início). O item que já existe no InventarIA diz quantos há e em que cômodo («Tem 2, no Escritório»), com o **Tirar da lista** ao lado. O nome tem de começar pela mesma palavra: «Café» não acha o «Moedor de café». Dos consumíveis, contam os que duram mais de uma semana. Se acabou e ninguém tirou do InventarIA, a linha aparece do mesmo jeito.
 
-### Alergias da família
+### O que cada um não pode comer
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/alergias.webp" width="260" alt="O aviso de alergia, no item"></p>
 
-Ligue em **Mais › Configurações › Opções › Lista de compras** (desligado de início). O item que alguém não pode comer ganha um aviso. O que cada pessoa não pode comer fica no CronologIA, na janela dela, em Família.
+Em **Mais › Configurações › Casa › O que cada um não pode comer**, diga, por pessoa, o que ela **Não pode** e o que só **Evita**: leite, glúten, amendoim, carne, açúcar, sal e outros. **Outras** aceita qualquer palavra. Sem um nome, vale para a casa toda.
 
-- Em vermelho, «Tem leite: Beto não pode»: o nome já diz, ou o produto do código de barras tem o alimento no [Open Food Facts](https://world.openfoodfacts.org).
-- «Pode ter traços de amendoim»: é o que a embalagem declara.
-- «Costuma ter leite e glúten. Leia o rótulo por causa de Beto»: um produto que varia de uma marca para outra.
-- «Leia o rótulo por causa de Beto»: o código não está na base ou está sem os ingredientes.
-
-A base é feita por voluntários e tem falhas. **Sem aviso não quer dizer que pode: leia sempre o rótulo.** Para a internet vai só o número do código de barras.
+- A lista, as Ofertas e o **Escolher a marca** avisam: «Tem leite: Beto não pode». O que a casa toda não pode some das Ofertas e não entra na busca. O que é só de uma pessoa avisa e continua à vista.
+- Em vermelho, «Tem leite: Beto não pode»: o nome já diz, ou o produto do código de barras tem. «Pode ter traços de amendoim»: é o que a embalagem declara. «Costuma ter leite e glúten»: varia de uma marca para outra. «Leia o rótulo por causa de Beto»: a base não sabe.
+- O açúcar, o sal e a gordura vêm da tabela da embalagem, só nos itens com código de barras: «Tem muito sal: Carla evita».
+- Com o CronologIA, as **Alergias** de cada pessoa aparecem aqui sozinhas e se mudam lá.
+- Os avisos ligam sozinhos quando alguém tem algo marcado. Para não ver, desligue **Avisar o que alguém não pode comer**, em **Mais › Configurações › Opções › Lista de compras**.
+- Quem diz o que há no produto é o nome do item e o [Open Food Facts](https://world.openfoodfacts.org), uma base aberta feita por voluntários. Para a internet vai só o número do código. Sem a informação, o aviso é «Leia o rótulo». Não é conselho de saúde: sem aviso não quer dizer que pode.
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/camera.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Foto do que vocês compram
 

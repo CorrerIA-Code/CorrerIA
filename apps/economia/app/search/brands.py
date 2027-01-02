@@ -12,7 +12,7 @@ from helpers import dates, text_economia as text
 from integrations import inventory, web
 from matching import barcodes, item_name, loose, match, sections, suggestions, vocabulary
 from search import direct as search_direct, merge, queue, results, silent_stores
-from services import options, restock, tastes
+from services import allergy, options, restock, tastes
 import settings
 import state
 from stores import direct as stores_direct, house_stores
@@ -250,8 +250,12 @@ def item_brands(name, cfg=None, taste_list=None):
     if not isinstance(was_saved, dict):
         return out
     rows = []
+    known = [(l["nome"], str(l.get("ean") or ""), "") for l in was_saved.get("linhas") or []]
+    cannot_eat = allergy.allergies(known, cfg)["itens"]
     for l in was_saved.get("linhas") or []:
         x = {k: v for k, v in l.items() if k not in ("lojas", "ean")}
+        if notice := cannot_eat.get(l["nome"]):
+            x["alergia"] = notice
         x["lojas"] = len(l.get("lojas") or [])
         txt = f'{l["nome"]} {l.get("marca") or ""}'
         a = tastes._loved_in(txt, g.get("amados"), name)

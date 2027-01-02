@@ -1,4 +1,5 @@
 /* As Ofertas. */
+import { offerAllergy } from "./settings-extras.js";
 import { followSearch, showSearch, reloads } from "../api/search.js";
 import { noHA, toast } from "../api/server.js";
 import { markTabs } from "../components/folds.js";
@@ -240,6 +241,7 @@ function offerRow(o, oc){
   cond = doMerge(cond, o.vendedor ? html`<span>${o.oficial ? 'Loja oficial' : 'Vendido por ' + asText(o.vendedor)}</span>` : '');
   cond = doMerge(cond, o.importado ? html`<span class="chip warn">Importado</span>` : '');
   if (o.site_novo) cond = chunks([newChip(o.site_novo), cond]);
+  cond = doMerge(offerAllergy(o), cond);
   var badge = kind === 'clube' ? (state.clubes.indexOf(o.rede) >= 0 ? html`<span class="chip seal">Seu clube</span>` : html`<span class="chip">Preço de clube</span>`) : kind === 'atacado' ? html`<span class="chip seal">Atacado</span>` : '';
   var unit = o.unidade ? html`<span class="unit">/${o.unidade}</span>` : '';
   var why = oc ? html`<p class="why off-why">${oc.txt}</p>` : (whyIs(o) ? html`<p class="why">${whyIs(o)}</p>` : '');

@@ -4,7 +4,7 @@ from ai import requests_economia as requests
 from data import config, files as data_files
 from helpers import dates, text_economia as text
 from integrations import aliexpress, postal_code, serpapi, shopee
-from services import tastes
+from services import food_rules, tastes
 import settings
 from stores import find, names, region, store_list
 
@@ -26,7 +26,7 @@ def describe_home(cfg):
         exclude.append("produtos para animais")
     exclude += [f"etiqueta {t}" for t in (p.get("nunca") or [])]
     exclude += tastes.search_disliked(cfg)  # As marcas e os produtos odiados (o InventarIA)
-    restr = p.get("restricoes") or []
+    restr = [food_rules.spoken(k) for k in food_rules.whole_house(cfg)]
     return "; ".join(parts), exclude, restr, p.get("interesses") or []
 
 
@@ -201,7 +201,7 @@ Assinaturas do morador: {', '.join(subscr) or 'nenhuma'}. Quando a assinatura de
 {already_have_txt(cfg, "online")}
 Casa: {home}.
 Não traga: {', '.join(exclude) or 'nada a excluir'}.
-Restrições: {', '.join(restr) or 'nenhuma'}. Interesses, que devem vir primeiro: {', '.join(interests) or 'nenhum'}.
+O que ninguém da casa come: {', '.join(restr) or 'nada a evitar'}. Interesses, que devem vir primeiro: {', '.join(interests) or 'nenhum'}.
 Lista de compras: {'; '.join(item_list) or 'vazia'}.
 {SIZES_TXT} Em "tamanhos", informe também o frete e o prazo de cada opção.
 
@@ -245,7 +245,7 @@ Use a busca na web agora. Use só o que encontrar nas páginas: não invente loj
 
 Casa: {home}.
 Não traga: {', '.join(exclude) or 'nada a excluir'}.
-Restrições: {', '.join(restr) or 'nenhuma'}. Interesses, que devem vir primeiro: {', '.join(interests) or 'nenhum'}.
+O que ninguém da casa come: {', '.join(restr) or 'nada a evitar'}. Interesses, que devem vir primeiro: {', '.join(interests) or 'nenhum'}.
 Lista de compras (procure o preço atual de cada item nestas lojas): {'; '.join(item_list) or 'vazia'}.
 {SIZES_TXT}
 Lojas para ignorar: {', '.join(stores.get('ignorar') or []) or 'nenhuma'}. Lojas para incluir mesmo mais longe: {', '.join(stores.get('manter') or []) or 'nenhuma'}. Lojas indicadas pelo morador: {', '.join(added) or 'nenhuma'}.

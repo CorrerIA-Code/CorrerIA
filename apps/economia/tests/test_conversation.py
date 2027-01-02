@@ -103,7 +103,7 @@ class Conversation(Scenario):
         self.assertIn("Hoje é segunda, 02/11/2026.", t)
         self.assertIn("Tela aberta no EconomIA: Agora.", t)
         self.assertIn("Preços da última busca, de 01/11/2026.", t)
-        self.assertIn("Casa: 2 adulto(s); 1 criança(s) e 0 bebê(s); pets: 1 gato; restrições: lactose.", t)
+        self.assertIn("Casa: 2 adulto(s); 1 criança(s) e 0 bebê(s); pets: 1 gato; ninguém da casa come: lactose.", t)
         self.assertIn("Participa dos clubes de desconto: Mercado Lua.", t)
         self.assertIn("Lista de compras (3 itens):", t)
         self.assertNotIn("Reposição", t, "sem nada na Reposição, nada sobre ela")

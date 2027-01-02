@@ -64,7 +64,7 @@ function brandRow(l, tastes){
   var tag = am ? html`<span class="brand-tag">${ICO_LOVED}Vocês amam</span>` : od ? html`<span class="brand-tag hated">Vocês não gostam</span>` : '';
   return html`<li class="brand-l${am ? ' loved' : od ? ' hated' : ''}" data-marca-q="${foldTxt([l.nome, l.marca, l.loja, sub].filter(Boolean).join(' '))}"><button type="button" class="brand-choice" data-marca-esc="${l.chave}" aria-label="${
     'Escolher ' + l.nome + ', ' + brl.format(l.preco) + ' no ' + l.loja + (am ? '. Vocês amam' : od ? '. Vocês não gostam' : '')}">${photo}<span
-    class="brand-txt"><b>${l.nome}</b><small>${sub}</small>${tag}</span><span
+    class="brand-txt"><b>${l.nome}</b><small>${sub}</small>${tag}${l.alergia ? html`<span class="brand-tag allergy${l.alergia.tipo === 'tem' ? ' has' : ''}">${l.alergia.txt}</span>` : ''}</span><span
     class="brand-price num"><b>${brl.format(l.preco)}</b>${puBrand(l) ? html`<small>${puBrand(l)}</small>` : ''}${contra ? html`<small class="brand-against">${contra}</small>` : ''}</span></button>${
     tastes ? html`<span class="brand-tastes">${tasteButton(l, 'amei')}${tasteButton(l, 'odiei')}</span>` : ''}</li>`;
 }

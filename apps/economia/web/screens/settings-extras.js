@@ -1,4 +1,6 @@
 /* Configurações › Opções: as receitas, o limite, as fotos, a alergia e os genéricos. */
+import { renderScreenOffers } from "./offers.js";
+import { renderFoodPeople } from "./food-people.js";
 import * as icms from "../../app/tables/medicine-icms.json";
 import { searchPrice } from "../api/search.js";
 import { errorMsg, noHA, toast, toastAlone } from "../api/server.js";
@@ -194,31 +196,34 @@ export function renderNewPhoto(){
 $('new-photo-view').addEventListener('click', function(e){ if (e.target.closest('.photo-rm')){ NEW_PHOTO = ''; renderNewPhoto(); } });
 /* =====: cada item que alguém da casa não pode comer, pelas Alergias da pessoa no CronologIA. O nome diz o que é («Leite»), e o código de barras, o
    que a base aberta sabe (allergy_rules.py). Sem saber: «Leia o rótulo». ===== */
+// Ligam sozinhos quando há alguém com algo marcado, aqui ou no CronologIA; o desligado à mão fica desligado
+function allergyOn(){ return !state.repor.sem_alergia && (MODE !== 'addon' ? state.repor.alergia : !ALLERG || ALLERG.ligado); }
 export var ALLERG = null, ALLERG_T = 0, ALLERG_ASKING = false, ALLERG_K = '', ALLERG_WAIT = false, ALLERG_SAID = {};
 function allergyOf(name){
-  if (!state.repor.alergia) return null;
+  if (!allergyOn()) return null;
   if (MODE !== 'addon') return /^(leite|iogurte|queijo)/.test(norm(name)) ? {txt:'Tem leite: Davi não pode.', curto:'Tem leite', tipo:'tem'} : null;  // o exemplo
   return ALLERG && ALLERG.itens[name] || null;
 }
 function allergyItems(){ return state.lista.map(function(i){ return {produto:i.produto, ean:i.ean, setor:i.setor}; }); }
 export function asksAllergy(already){
-  if (MODE !== 'addon' || !state.repor.alergia || ALLERG_ASKING) return;
+  if (MODE !== 'addon' || state.repor.sem_alergia || ALLERG_ASKING) return;
   var items = allergyItems(), k = JSON.stringify(items);
   if (!already && ALLERG && k === ALLERG_K && Date.now() - ALLERG_T < 300000) return;
   ALLERG_ASKING = true;
   fetch('api/alergias', {method:'POST', headers:{'Content-Type':'application/json'}, body:k.length > 2 ? '{"itens":' + k + '}' : '{"itens":[]}'}).then(function(r){ return r.json(); }).then(function(j){
     var before = ALLERG && ALLERG.itens, staleList = ALLERG_K ? JSON.parse(ALLERG_K).map(function(i){ return i.produto; }) : [];
     ALLERG_ASKING = false; ALLERG_T = Date.now(); ALLERG_K = k;
-    ALLERG = {aviso:j && j.aviso || '', pessoas:arr(j && j.pessoas), itens:j && j.itens && typeof j.itens === 'object' ? j.itens : {}};
-    renderAllergyOp();
+    ALLERG = {ligado:!!(j && j.ligado), de_la:arr(j && j.de_la), ofertas:j && j.ofertas || {}, aviso:j && j.aviso || '', pessoas:arr(j && j.pessoas), itens:j && j.itens && typeof j.itens === 'object' ? j.itens : {}};
+    renderAllergyOp(); renderFoodPeople();
     if (JSON.stringify(before) !== JSON.stringify(ALLERG.itens)) renderList();
+    if (Object.keys(ALLERG.ofertas).length) renderScreenOffers();
     // o que acabou de entrar na lista: dito na hora, uma vez só
     var names = items.map(function(i){ return i.produto; });
     var newItem = before && names.filter(function(n){ return staleList.indexOf(n) < 0 && ALLERG.itens[n] && ALLERG.itens[n].tipo !== 'rotulo' && !ALLERG_SAID[n]; });
     names.forEach(function(n){ ALLERG_SAID[n] = true; });
     if (newItem && newItem.length === 1){ var spoken = ALLERG.itens[newItem[0]].txt; afterWrite(function(){ toastAlone(newItem[0] + ': ' + spoken.charAt(0).toLowerCase() + spoken.slice(1)); }); }
     if (j && j.falta > 0 || JSON.stringify(allergyItems()) !== k) asksAllergy(true);
-  }).catch(function(){ ALLERG_ASKING = false; ALLERG_T = Date.now(); ALLERG_K = k; ALLERG = ALLERG || {aviso:'', pessoas:[], itens:{}}; });
+  }).catch(function(){ ALLERG_ASKING = false; ALLERG_T = Date.now(); ALLERG_K = k; ALLERG = ALLERG || {ligado:false, de_la:[], ofertas:{}, aviso:'', pessoas:[], itens:{}}; });
 }
 export function allergyRow(x){
   var a = allergyOf(x.it.produto);
@@ -228,15 +233,17 @@ export function allergyChip(name){
   var a = allergyOf(name);
   return a ? html` <span class="chip allergy${a.tipo === 'tem' ? ' has' : ''}">${a.curto}</span>` : '';
 }
+/* O aviso de uma oferta, pelo nome do produto */
+export function offerAllergy(o){ var a = allergyOn() && ALLERG && ALLERG.ofertas[o.produto]; return a ? html`<span class="chip allergy${a.tipo === 'tem' ? ' has' : ''}" title="${a.txt}">${a.txt}</span>` : ''; }
 export function renderAllergyOp(){
-  var on = state.repor.alergia, c = MODE !== 'addon' ? {aviso:'', pessoas:['Davi']} : ALLERG, st = $('option-allergy-st');
+  var on = allergyOn(), c = MODE !== 'addon' ? {aviso:'', pessoas:['Davi']} : ALLERG, st = $('option-allergy-st');
   $('option-allergy').checked = on;
   st.textContent = !on ? 'A lista avisa quando alguém não pode comer o produto.' : !c ? '' : c.aviso || (c.pessoas.length ? 'De ' + joinWithAnd(c.pessoas) + '. Sem aviso não quer dizer que pode: leia o rótulo.' : '');
   st.className = 'ai-st' + (on && c ? (c.aviso ? ' error' : c.pessoas.length ? ' ok' : '') : '');
 }
 $('option-allergy').addEventListener('change', function(){
-  state.repor.alergia = this.checked; ALLERG = null; ALLERG_K = ''; ALLERG_WAIT = this.checked;  // a pergunta, só depois de gravar a chave
-  var p = save('Alergias da família' + (this.checked ? ': ligado' : ': desligado'));
+  state.repor.alergia = this.checked; state.repor.sem_alergia = !this.checked; ALLERG = null; ALLERG_K = ''; ALLERG_WAIT = this.checked;  // a pergunta, só depois de gravar a chave
+  var p = save('Avisos do que não pode comer' + (this.checked ? ': ligado' : ': desligado'));
   renderAllergyOp(); renderList();
   if (this.checked && p && p.then) p.then(function(){ ALLERG_WAIT = false; asksAllergy(true); });
 });

@@ -6,6 +6,7 @@ from shared import house_numbers
 from services import ethanol
 from stores import region
 from assistant import schema
+from services import food_rules
 
 CORRERIA_TOOLS = [
     {"nome": "lista", "titulo": "Lista de compras", "grava": False, "apaga": False,
@@ -271,6 +272,15 @@ CORRERIA_TOOLS = [
      "descricao": "Nenhuma oferta com esta palavra aparece mais (o Nunca mostrar da tela, como «cerveja» ou «refrigerante»); com "
                   "tirar true, volta a aparecer. Sem palavra, lista as de agora.",
      "entrada": schema._obj({"palavra": {"type": "string"}, "tirar": {"type": "boolean"}})},
+    {"nome": "nao_pode_comer", "titulo": "O que cada um não pode comer", "grava": True, "apaga": False,
+     "descricao": "O que cada pessoa da casa não pode comer e o que ela evita. Sem pessoa, diz o que está marcado. Com ela, guarda: a lista de compras e as ofertas passam a "
+                  "avisar. As alergias que vêm do CronologIA se mudam lá. Não é conselho de saúde.",
+     "entrada": schema._obj({"pessoa": {"type": "string", "description": "O nome, ou «A casa toda»: o que ninguém come some das ofertas."},
+                      "nao_pode": {"type": "array", "items": {"type": "string", "enum": list(food_rules.known_ids())}, "description": "O que não pode; fica no lugar do que estava marcado. mar: frutos do mar; "
+                                   "vegetariano: carne e peixe."},
+                      "evita": {"type": "array", "items": {"type": "string", "enum": list(food_rules.known_ids())}, "description": "O que só evita. Açúcar, sal e gordura, pela tabela da embalagem, nos itens com código."},
+                      "outras": {"type": "array", "items": {"type": "string"}, "description": "Outras coisas que não pode, em palavras, como kiwi."},
+                      "apagar": {"type": "boolean", "description": "true: tira a pessoa daqui."}})},
     {"nome": "clube", "titulo": "Preço de clube", "grava": True, "apaga": False,
      "descricao": "Diz se a casa é do clube de uma loja (o preço de clube conta no mais barato): ligado true ou false.",
      "entrada": schema._obj({"loja": {"type": "string"}, "ligado": {"type": "boolean"}}, ["loja", "ligado"])},

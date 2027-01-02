@@ -55,7 +55,18 @@ OUT_MARK = re.compile(r"\b(?:rac(?:ao|oes)|gatos?|caes|cachorros?|shampoo|xampu|
                   r"desodorante|esmalte|creme dental|pasta de dente|escova|fio dental|absorventes?|fraldas?|lencos?|algodao(?! doce)|detergente|sabao|amaciante|alvejante|desinfetante|"
                   r"limpador|multiuso|lustra|esponjas?|guardanapos?|inseticida|repelente|agua sanitaria|comprimidos?|pomada|massinha|massa de modelar)\b"
                   r"|^(?:areia|panos?|papel|papeis|sacos?|sacolas?|filme|velas?|fosforos?|pilhas?|baterias?|lampadas?|alcool|copos?|pratos?|talheres|potes?|panelas?|formas?|vasos?|adubo)\b")
-ORDER = ("tem", "tracos", "costuma", "rotulo")
+ORDER = ("tem", "muito", "tracos", "costuma", "rotulo", "evita")
+STARTS = {"tem": "Tem", "muito": "Tem muito", "tracos": "Pode ter traços de"}
+SHORT_STARTS = {"tem": "Tem", "muito": "Muito", "tracos": "Traços de"}
+
+
+# O que não é alergia: {id: (como se diz, o que a base diz do rótulo)}. Sal, gordura e açúcar, só pela tabela nutricional da embalagem
+DIETS = {"vegetariano": "carne", "acucar": "açúcar", "sal": "sal", "gordura": "gordura"}
+HIGH_LEVELS = {"acucar": ("en:sugars-in-high-quantity",), "sal": ("en:salt-in-high-quantity",), "gordura": ("en:fat-in-high-quantity", "en:saturated-fat-in-high-quantity")}
+MEAT = (r"carnes?|bifes?|picanha|alcatra|patinho|acem|maminha|fraldinha|costelas?|file mignon|hamburguer(?! de (?:soja|grao|lentilha))|almondegas?(?! de soja)|frangos?|peru|chester|coxinhas?|"
+        r"sobrecoxas?|linguicas?|salsichas?|presunto|mortadela|salame|bacon|toucinho|copa|lombo|pernil|peixes?|atum|sardinhas?|salmao|tilapias?|bacalhau|merluza|camarao|camaroes|figado|"
+        r"charque|carne seca|strogonoff de (?:carne|frango)")
+WITHOUT_MEAT = r"vegan[oa]|vegetarian[oa]|vegetal|de soja|sabor|racao"
 
 
 def _has(rx, text):
@@ -80,7 +91,9 @@ def info_card(p):
     return {"tem": tags("allergens_tags"), "tracos": tags("traces_tags"),
             "txt": fold_words(p.get("ingredients_text_pt") or p.get("ingredients_text"))[:1500],
             "sem": [k for k, label_text in (("gluten", "en:no-gluten"), ("lactose", "en:no-lactose")) if label_text in labels],
-            "comida": str(p.get("product_type") or "food") == "food"}
+            "comida": str(p.get("product_type") or "food") == "food",
+            "altos": [k for k, marks in HIGH_LEVELS.items() if set(marks) & set(tags("nutrient_levels_tags"))],
+            "carne": "en:non-vegetarian" in tags("ingredients_analysis_tags")}
 
 
 def _e(parts, merge="e"):
@@ -88,8 +101,11 @@ def _e(parts, merge="e"):
     return parts[0] if len(parts) == 1 else ", ".join(parts[:-1]) + f" {merge} " + parts[-1]
 
 
-def _who(names):
-    return _e(names) + (" não pode" if len(names) == 1 else " não podem")
+HOUSE = "a casa"  # a linha sem nome vale para a casa toda
+
+
+def _who(names, verbs=("não pode", "não podem")):
+    return f"{_e(n or HOUSE for n in names)} {verbs[0 if len(names) == 1 else 1]}"
 
 
 def of_person(name, product, avoids, other_ones=()):
@@ -125,30 +141,56 @@ def of_person(name, product, avoids, other_ones=()):
     return out
 
 
+def diet_match(key, name, product):
+    """O item tem o que a dieta não quer: «tem» pelo nome ou pela base, «muito» pela tabela nutricional, ou None. Sem saber, nada: não é conselho de saúde."""
+    folded = fold_words(name)
+    if OUT_MARK.search(folded) or product and not product.get("comida", True):
+        return None
+    if key == "vegetariano":
+        said = _has(MEAT, folded) and not _has(WITHOUT_MEAT, folded)
+        return "tem" if said or product and product.get("carne") is True else None
+    return "muito" if product and key in (product.get("altos") or []) else None
+
+
 def notifies(name, product, people_list):
-    """O aviso do item: {"txt": «Tem leite: Davi não pode.», "curto": «Tem leite», "tipo"} ou None. O que só o rótulo diz fica numa frase
-    só, com quem não entrou nas outras: «Costuma ter glúten. Leia o rótulo por causa de Davi.»"""
-    groups, label, usually = {}, [], []
+    """O aviso do item: {"txt": «Tem leite: Davi não pode.», "curto": «Tem leite», "tipo"} ou None. people_list: [{nome, nao_pode, evita, outras}]. O que
+    só o rótulo diz fica numa frase só, com quem não entrou nas outras: «Costuma ter glúten. Leia o rótulo por causa de Davi.» O que a pessoa só evita
+    diz «evita», e não pede para ler o rótulo."""
+    groups, label, usually, softer = {}, [], [], {}
     for x in people_list:
-        d = of_person(name, product, x["evita"], x["outras"])
+        d = of_person(name, product, x["nao_pode"], x["outras"])
         for kind in ("tem", "tracos"):
             if d.get(kind):
                 groups.setdefault((kind, tuple(d[kind])), []).append(x["nome"])
         if d.get("costuma") or d.get("rotulo") and not (d.get("tem") or d.get("tracos")):
             label.append(x["nome"])
             usually += [q for q in d.get("costuma") or [] if q not in usually]
-    if not groups and not label:
+        for avoided, target in ((False, x["nao_pode"]), (True, x["evita"])):
+            _diet_groups(name, product, target, x["nome"], softer if avoided else groups)
+        for spoken in of_person(name, product, x["evita"]).get("tem") or []:
+            softer.setdefault(("tem", (spoken,)), []).append(x["nome"])
+    if not groups and not label and not softer:
         return None
     sentences, short = [], ""
     for (kind, que), who in sorted(groups.items(), key=lambda g: ORDER.index(g[0][0])):
-        sentences.append(f"{'Tem' if kind == 'tem' else 'Pode ter traços de'} {_e(que)}: {_who(who)}.")
-        short = short or f"{'Tem' if kind == 'tem' else 'Traços de'} {que[0]}"
+        sentences.append(f"{STARTS[kind]} {_e(que)}: {_who(who)}.")
+        short = short or f"{SHORT_STARTS[kind]} {que[0]}"
     if usually:
         sentences.append(f"Costuma ter {_e(q for q in usually if q != 'lactose' or 'leite' not in usually)}.")
     if label:
-        sentences.append(f"Leia o rótulo por causa de {_e(label)}.")
-    kinds = {g[0] for g in groups} | ({"costuma"} if usually else set()) | ({"rotulo"} if label else set())
+        sentences.append(f"Leia o rótulo por causa de {_e(n or HOUSE for n in label)}.")
+    for (kind, que), who in softer.items():
+        sentences.append(f"{STARTS[kind]} {_e(que)}: {_who(who, ('evita', 'evitam'))}.")
+        short = short or ("" if label else f"{SHORT_STARTS[kind]} {que[0]}")
+    kinds = {g[0] for g in groups} | ({"costuma"} if usually else set()) | ({"rotulo"} if label else set()) or {"evita"}
     return {"txt": " ".join(sentences), "curto": short or "Leia o rótulo", "tipo": min(kinds, key=ORDER.index)}
+
+
+def _diet_groups(name, product, keys, who, groups):
+    for key in keys:
+        kind = diet_match(key, name, product) if key in DIETS else None
+        if kind:
+            groups.setdefault((kind, (DIETS[key],)), []).append(who)
 
 
 def people_list(item_list):

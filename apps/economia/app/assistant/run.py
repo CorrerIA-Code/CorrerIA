@@ -2,7 +2,7 @@
 import threading
 
 from ai import usage
-from assistant import definitions_economia as definitions, files as assistant_files, list_tools, option_tools, price_tools, restock_tools, store_tools
+from assistant import definitions_economia as definitions, files as assistant_files, food_tools, list_tools, option_tools, price_tools, restock_tools, store_tools
 from data import backup, config, files as data_files, versions
 from integrations import inventory
 from services import at_home, list_sync, restock, tastes
@@ -23,7 +23,7 @@ TOOL_IMPL = {"cep": store_tools._tool_cep, "carrinho": price_tools._tool_cart, "
              "ler_arquivo": None,  # Recebe o arquivo; roda pelo read_correria_file
              "como_usar": after(option_tools, "_tool_how_to_use"),
              "opcoes": after(option_tools, "_tool_options"), "mudar_opcoes": after(option_tools, "_tool_change_options"),
-             "esconder_oferta": after(option_tools, "_tool_hide"), "nunca_mostrar": after(price_tools, "_tool_never"),
+             "esconder_oferta": after(option_tools, "_tool_hide"), "nunca_mostrar": after(price_tools, "_tool_never"), "nao_pode_comer": after(food_tools, "_tool_food"),
              "clube": after(store_tools, "_tool_club"), "desconto_loja": after(store_tools, "_tool_discount"),
              "escolher_loja": after(list_tools, "_tool_choose"),
              "apagar_cupom": after(store_tools, "_tool_delete_coupon"), "tirar_da_reposicao": after(restock_tools, "_tool_remove_restock"),

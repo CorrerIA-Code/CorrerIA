@@ -20,8 +20,13 @@ BETO = {"nome": "Beto", "evita": ["amendoim", "mar"], "outras": []}
 HOME = [DAVI, ANA, BETO]
 
 
+def notifies(name, product, people):
+    """As pessoas vêm no formato do CronologIA (evita); aqui, o que ela não pode é o nao_pode (94)."""
+    return allergy_rules.notifies(name, product, [{"nome": p["nome"], "nao_pode": p["evita"], "evita": [], "outras": p["outras"]} for p in people])
+
+
 def txt(name, product=None, people_list=HOME):
-    x = allergy_rules.notifies(name, product, people_list)
+    x = notifies(name, product, people_list)
     return x and x["txt"]
 
 
@@ -35,7 +40,7 @@ class TestTable(unittest.TestCase):
         new = {"id": "tremoco", "nome": "Tremoço", "icone": "bean", "frase": "tremoço", "etiquetas": ["en:lupin"], "tem": "tremocos?", "costuma": "mix de sementes", "sem": "sem tremocos?"}
         allergy_rules.check_table({"alergias": [*self.rows, new]})
         allergy_rules.use_table({"alergias": [*self.rows, new]})
-        self.assertEqual(allergy_rules.notifies("Tremoço em conserva", None, [{"nome": "Ana", "evita": ["tremoco"], "outras": []}])["txt"], "Tem tremoço: Ana não pode.")
+        self.assertEqual(notifies("Tremoço em conserva", None, [{"nome": "Ana", "evita": ["tremoco"], "outras": []}])["txt"], "Tem tremoço: Ana não pode.")
 
     def test_a_wrong_table(self):
         first, *rest = self.rows
@@ -46,7 +51,7 @@ class TestTable(unittest.TestCase):
 
 class Rules(unittest.TestCase):
     def test_o_que_o_nome_ja_diz(self):
-        self.assertEqual(allergy_rules.notifies("Leite integral 1L", None, [DAVI]), {"txt": "Tem leite: Davi não pode.", "curto": "Tem leite", "tipo": "tem"})
+        self.assertEqual(notifies("Leite integral 1L", None, [DAVI]), {"txt": "Tem leite: Davi não pode.", "curto": "Tem leite", "tipo": "tem"})
         self.assertEqual(txt("Leite integral 1L"), "Tem leite: Davi não pode. Tem lactose: Ana não pode.")
         self.assertEqual(txt("Leite zero lactose"), "Tem leite: Davi não pode.")
         self.assertEqual(txt("Pão francês"), "Tem glúten: Davi não pode.")
@@ -64,17 +69,17 @@ class Rules(unittest.TestCase):
         self.assertIsNone(txt("Ovo de Páscoa", None, [{"nome": "Ana", "evita": ["ovo"], "outras": []}]))
 
     def test_o_que_costuma_ter_manda_ler_o_rotulo(self):
-        self.assertEqual(allergy_rules.notifies("Bolo de laranja", None, HOME), {"txt": "Costuma ter leite e glúten. Leia o rótulo por causa de Davi e Ana.", "curto": "Leia o rótulo", "tipo": "costuma"})
+        self.assertEqual(notifies("Bolo de laranja", None, HOME), {"txt": "Costuma ter leite e glúten. Leia o rótulo por causa de Davi e Ana.", "curto": "Leia o rótulo", "tipo": "costuma"})
         self.assertEqual(txt("Bolo sem lactose", None, [ANA]), None)
 
     def test_o_codigo_de_barras(self):
         f = allergy_rules.info_card({"allergens_tags": ["en:gluten"], "traces_tags": ["en:peanuts", 3], "product_type": "food"})
-        self.assertEqual(f, {"tem": ["en:gluten"], "tracos": ["en:peanuts"], "txt": "", "sem": [], "comida": True})
-        self.assertEqual(allergy_rules.notifies("Biscoito Lume", f, HOME), {"txt": "Tem glúten: Davi não pode. Pode ter traços de amendoim: Beto não pode.", "curto": "Tem glúten", "tipo": "tem"})
-        self.assertEqual(allergy_rules.notifies("Barra Lume", allergy_rules.info_card({"traces_tags": ["en:peanuts"]}), [BETO])["curto"], "Traços de amendoim")
+        self.assertEqual(f, {"tem": ["en:gluten"], "tracos": ["en:peanuts"], "txt": "", "sem": [], "comida": True, "altos": [], "carne": False})
+        self.assertEqual(notifies("Biscoito Lume", f, HOME), {"txt": "Tem glúten: Davi não pode. Pode ter traços de amendoim: Beto não pode.", "curto": "Tem glúten", "tipo": "tem"})
+        self.assertEqual(notifies("Barra Lume", allergy_rules.info_card({"traces_tags": ["en:peanuts"]}), [BETO])["curto"], "Traços de amendoim")
         # a base não sabe, ou não tem o código: nunca liberado
         for blank in ({}, allergy_rules.info_card({})):
-            self.assertEqual(allergy_rules.notifies("Tempero Lume", blank, [BETO]), {"txt": "Leia o rótulo por causa de Beto.", "curto": "Leia o rótulo", "tipo": "rotulo"})
+            self.assertEqual(notifies("Tempero Lume", blank, [BETO]), {"txt": "Leia o rótulo por causa de Beto.", "curto": "Leia o rótulo", "tipo": "rotulo"})
         self.assertEqual(txt("Tempero Lume", allergy_rules.info_card({"ingredients_text_pt": "Sal, extrato de levedura, LEITE em pó, kiwi"}), [DAVI]), "Tem leite e kiwi: Davi não pode.")
         self.assertIsNone(txt("Tempero Lume", allergy_rules.info_card({"ingredients_text_pt": "Sal, salsa"})))
         self.assertEqual(txt("Bebida Lume", allergy_rules.info_card({"allergens_tags": ["en:milk"], "labels_tags": ["en:no-lactose"]}), [ANA]), None)
@@ -122,15 +127,17 @@ class InList(RouteList):
 
     def test_desligado_sem_o_cronologia_e_sem_alergia(self):
         self.turns_on([{"produto": "Leite"}], alergia=False)
+        self.assertTrue(self.S.allergies([("Leite", "", "")])["ligado"], "liga sozinho quando há o que mostrar (a letra G)")
+        self.turns_on([{"produto": "Leite"}], alergia=False, sem_alergia=True)
         d = self.S.allergies([("Leite", "", "")])
-        self.assertEqual((d["ligado"], d["itens"]), (False, {}))
+        self.assertEqual((d["ligado"], d["itens"]), (False, {}), "o desligado à mão fica desligado")
         self.turns_on([{"produto": "Leite"}])
         self.home(alergias=[])
-        self.assertIn("Marque as alergias", self.S.allergies([])["aviso"])
+        self.assertIn("Diga o que cada um não pode comer", self.S.allergies([])["aviso"])
         self.home()
         self.assertIn("Atualize o CronologIA", self.S.allergies([])["aviso"])
         os.remove(os.path.join(self.folder, "integracao.json"))
-        self.assertIn("não está", self.S.allergies([])["aviso"])
+        self.assertIn("Ninguém marcou nada", self.S.allergies([])["aviso"], "sem o CronologIA, a casa diz aqui")
 
     def test_todas_as_outras_alergias_do_cronologia_valem(self):
         other_ones = ["kiwi", "corante", "mel", "coco", "milho", "pimenta", "corante amarelo tartrazina das balas"]

@@ -17,8 +17,8 @@ import { renderScreenOffers } from "./offers.js";
 import { renderProfile } from "./settings-look.js";
 import { readyKms } from "./settings-options.js";
 
-var TARGET = {pRestr:function(){ return state.perfil.restricoes; }, pInt:function(){ return state.perfil.interesses; },
-  pNunca:function(){ return state.perfil.nunca; }, dMercado:function(){ return state.cotidiano.mercado; }, dFarmacia:function(){ return state.cotidiano.farmacia; }};
+var TARGET = {'household-int':function(){ return state.perfil.interesses; },
+  'household-never':function(){ return state.perfil.nunca; }, 'd-market':function(){ return state.cotidiano.mercado; }, 'd-pharmacy':function(){ return state.cotidiano.farmacia; }};
 $('household-never-prod').addEventListener('click', function(e){
   var b = e.target.closest('[data-termo]'); if (!b) return;
   removeNever(b.dataset.termo); save('“' + b.dataset.termo + '” volta a aparecer'); renderProfile(); renderScreenOffers();

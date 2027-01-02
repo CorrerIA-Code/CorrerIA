@@ -41,7 +41,7 @@ def chat_context(screen, cfg=None, of=None):
         stale = any(p.get("visto") for i in items for p in i["precos"])
         rows.append(f"Preços da última busca, de {dates.br_date(searched)}" + ("; os com «visto em» são de antes dela" if stale else "") + ".")
     home, _, restr, interests = search_prompts.describe_home(cfg)
-    rows.append("Casa: " + home + (f"; restrições: {', '.join(restr)}" if restr else "")
+    rows.append("Casa: " + home + (f"; ninguém da casa come: {', '.join(restr)}" if restr else "")
                   + (f"; interesses: {', '.join(interests)}" if interests else "") + ".")
     clubs = [info[r]["nome"] for r in cfg.get("clubes") or [] if r in info]
     if clubs:
