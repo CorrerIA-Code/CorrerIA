@@ -1,19 +1,17 @@
 /* Pedir e acompanhar a busca de preços. */
 import { renderUsage, setUSAGE } from "../components/ai-usage.js";
 import { drawIcon } from "../components/icons.js";
-import { SEARCHING, SEARCH_IT, searchT, itSearch, itSearching, renderSide, setSEARCHING, setSEARCHIT, setSearchT, setSIMILAR, setSEARCHED } from "../components/nav.js";
+import { SEARCHING, SEARCH_IT, searchT, itSearch, itSearching, renderSide, setSEARCHING, setSEARCHIT, setSearchT } from "../components/nav.js";
 import { $, arr } from "../core/boot.js";
 import { openMore, everything } from "../core/navigation.js";
-import { D, MODE, state, indexes, setD, setSample, ui, useFlyers, useStores } from "../core/state.js";
+import { storeAnswers } from "../core/server-data.js";
+import { D, MODE, state, indexes, setD, setSample, ui } from "../core/state.js";
 import { norm } from "../helpers/format.js";
 import { validityError } from "../helpers/offers.js";
-import { storeFree, setLOVED, setSITESEARCHES, setCLUBES, setBENCLUBS, setSAVEDYES } from "../screens/benefits.js";
-import { setLOWS, setDAYPRICES } from "../screens/list-item.js";
 import { renderList } from "../screens/list.js";
-import { COMPARING, renderDeals, setCOMP, setCOMPARING, setRECLAMEON } from "../screens/offers.js";
+import { COMPARING, renderDeals, setCOMPARING } from "../screens/offers.js";
 import { loadsRoutes } from "../screens/route.js";
 import { renderSync } from "../screens/settings-house.js";
-import { setVIAAPI, setNOANSWER } from "../screens/stores.js";
 import * as icons from "../shared/icon-set.js";
 import { draw, html, live, nothing } from "../shared/lit.js";
 import { toast, toastAlone, errorMsg, getJson, sendJson } from "./server.js";
@@ -124,8 +122,7 @@ export function followSearch(initial){
 export function reloads(comp, silenced, stopped){  // calado: só os amados e os odiados do InventarIA, que chegaram depois
   getJson('api/estado').then(function(api){
     if (api.uso_ia){ setUSAGE(api.uso_ia); renderUsage(); }
-    useStores(api.lojas_online); useFlyers(api.folhetos);
-    setCOMP(api.comparacoes || {}); setBENCLUBS(api.clubes || {}); setCLUBES(api.nomes_dos_clubes); setSITESEARCHES(api.buscas || {}); setSAVEDYES(api.similares || {}); setSIMILAR(api.parecidos || {}); setSEARCHED(api.procurados || {}); setDAYPRICES(api.precos_dia || {}); setLOWS(api.baixas || {}); setLOVED(api.amados || {}); storeFree(api.farmacia_popular); setRECLAMEON(!!api.reclame_aqui); setNOANSWER(api.sem_resposta || {}); setVIAAPI(arr(api.pela_api));
+    storeAnswers(api);
     if (api.ofertas && api.ofertas.categorias){ setD(api.ofertas); setSample(false); indexes(); renderSync(); everything(); loadsRoutes(); if (!comp && !silenced && !stopped && !arr((api.busca || {}).avisos).length) toastAlone('Ofertas atualizadas'); }
     else if (comp) renderDeals();
     if (silenced) renderList();

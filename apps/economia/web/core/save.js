@@ -5,7 +5,6 @@ import { byName, positionOf } from "../helpers/find-item.js";
 import { norm, todayISO } from "../helpers/format.js";
 import { radiusOf } from "../helpers/offers.js";
 import { dataAs, renderBackups } from "../screens/backups.js";
-import { FP } from "../screens/benefits.js";
 import { renderList } from "../screens/list.js";
 import { regional } from "../screens/offers.js";
 import { storeKey, simDelivery, mktOf } from "../screens/stores.js";
@@ -16,6 +15,7 @@ import { draw, desenhoSvg, html } from "../shared/lit.js";
 import { $, NEW, arr } from "./boot.js";
 import { asksFromList, everything } from "./navigation.js";
 import { newSaved } from "./new-from-correria.js";
+import { FP } from "./server-data.js";
 import { G, TWIN_ONE, KEY, STORE, MODE, PAGE, state, writeLocal, normalizes, setState } from "./state.js";
 
 // cada chave: mudada só por um, fica a dele; tirada por um e intacta no outro, sai; mudada pelos dois, junta (e, no valor, fica o meu)

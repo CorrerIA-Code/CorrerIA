@@ -1,8 +1,8 @@
 /* A tela Agora. */
 import { drawIcon } from "../components/icons.js";
+import { SEARCHED_ONES } from "../core/server-data.js";
 import { isRunningOut } from "../helpers/running-out.js";
 import { appliesFolds } from "../components/folds.js";
-import { SEARCHED_ONES } from "../components/nav.js";
 import { openAdd } from "../components/window.js";
 import { $, arr, brl } from "../core/boot.js";
 import { openMore, goTo, whyIs } from "../core/navigation.js";

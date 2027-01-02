@@ -1,8 +1,7 @@
 /* O roteiro das compras. */
+import { CART_STORES, SAVED_YES, SIMILAR_ONES } from "../core/server-data.js";
 import { togglesChoice } from "./list-events.js";
 import { packOffer, packTaken } from "../components/pack-offer.js";
-import { SAVED_YES } from "./benefits.js";
-import { SIMILAR } from "../shared/icon-set.js";
 import { takeOf, plansOf, recommended } from "../helpers/shopping-account.js";
 import { isRunningOut } from "../helpers/running-out.js";
 import { errorMsg, toast, sendJson, getJson } from "../api/server.js";
@@ -81,7 +80,7 @@ export function economiaPlan(pl){
 var ROUTES_KEPT = {}, KEPT_OF = [];
 export function computeRoute(main, everything, without){
   if (state.roteiro.escopo === 'acabando') return countsRoute(main, everything, without);  // quem está acabando muda também com o InventarIA
-  var of = [D, D && D.lista, state, state.lista, SIMILAR, SAVED_YES, ROUTE_LIST, todayISO(), currentList(), JSON.stringify(state)], k = JSON.stringify([!!main, !!everything, arr(without)]);
+  var of = [D, D && D.lista, state, state.lista, SIMILAR_ONES, SAVED_YES, ROUTE_LIST, todayISO(), currentList(), JSON.stringify(state)], k = JSON.stringify([!!main, !!everything, arr(without)]);
   if (of.some(function(v, i){ return v !== KEPT_OF[i]; })){ KEPT_OF = of; ROUTES_KEPT = {}; }
   return ROUTES_KEPT[k] = ROUTES_KEPT[k] || countsRoute(main, everything, without);
 }
@@ -122,8 +121,6 @@ function renderRouteCtrl(){
 var CART = {}, simulating = {};  // id da parada -> [{produto, quantidade}]; e as que esperam a resposta do site
 var IC_CART = drawIcon(icons.SHOPPING_CART);
 var IC_MAP = drawIcon(icons.MAP);
-export var CART_STORES = [];
-export function setCARTSTORES(v) { return (CART_STORES = v); }  // os nomes que o servidor manda (as lojas com o carrinho no site)
 function storeCart(id){
   if (MODE !== 'addon' || !state.cep || !G[id]) return false;
   var n = norm(G[id].nome || '');

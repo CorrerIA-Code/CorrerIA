@@ -2,12 +2,11 @@
 import { toast, getJson } from "../api/server.js";
 import { DUE_DATE_MAX } from "../components/custom-field.js";
 import { IC_PICK, drawIcon } from "../components/icons.js";
-import { SIMILAR, SEARCHED_ONES } from "../components/nav.js";
 import { arr, brl } from "../core/boot.js";
 import { newChip, everything } from "../core/navigation.js";
 import { isTracking, save } from "../core/save.js";
+import { SAVED_YES, SEARCHED_ONES, SIMILAR_ONES } from "../core/server-data.js";
 import { D, G, MKT, MODE, DEPARTMENTS, state, example, petsTotal } from "../core/state.js";
-import { SAVED_YES } from "../screens/benefits.js";
 import { sizeOptions } from "../screens/compare.js";
 import { renderHist, goesToHistory } from "../screens/history.js";
 import { DET_OPEN } from "../screens/list-item.js";
@@ -200,7 +199,7 @@ function countsPrices(product, n){
   if (!item || !item.precos) return [];
   // O preço à parte (sem tamanho, ou fora do comum: um kit) não entra; o parecido (a busca solta) vem depois dos achados pelo nome e nunca é o mais
   // barato deles. Tudo o que o cartão diz (o mais barato, a economia, o por litro do item nos Similares e no Comparar tamanhos) sai desta lista
-  var links = item.links || {}, seenItems = item.vistos || {}, ap = item.a_parte || {}, pair = arr(SIMILAR[norm(product)]);
+  var links = item.links || {}, seenItems = item.vistos || {}, ap = item.a_parte || {}, pair = arr(SIMILAR_ONES[norm(product)]);
   return byCost(Object.keys(item.precos).filter(function(id){ return activeCategory(id) && isTracking(id) && !ap[id]; })
     .map(function(id){
       var x = priceOf(id, item.precos[id]);

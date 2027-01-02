@@ -1,4 +1,5 @@
 /* As Ofertas. */
+import { COMP, RECLAME_ON } from "../core/server-data.js";
 import { offerAllergy } from "./settings-extras.js";
 import { followSearch, showSearch, reloads } from "../api/search.js";
 import { noHA, toast, sendJson, errorMsg } from "../api/server.js";
@@ -283,9 +284,8 @@ function offerRow(o, oc){
 // Comparar preço: o mesmo produto nas outras lojas (o servidor procura como no Buscar item, sem pôr na lista). O preço de cada loja vale no tamanho
 // da oferta ("equivale"); outro tamanho aparece com o tamanho dela. O Comparar de cada oferta tem o seu estado (id -> 'fila' ou 'buscando'), do
 // /api/busca; antes, um comparando só
-export var COMP = {}, COMPARING = {};
+export var COMPARING = {};
 export function setCOMPARING(v) { return (COMPARING = v); }
-export function setCOMP(v) { return (COMP = v); }
 function offerPrice(o){ return Number(o.preco_oferta) + (typeof o.frete === 'number' ? o.frete : 0); }
 function compareBlock(o, id){
   var c = COMP[id];
@@ -333,8 +333,7 @@ function compare(id){
 }
 // A loja da internet do Comparar preço abre a janela dela: o preço, a nota no Reclame Aqui (o servidor pergunta ao SerpApi e guarda por 30 dias) e o
 // Abrir na loja. E, primeiro, desde quando o site existe, que não pede chave: sem a do SerpApi, só ele
-export var RECLAME_ON = false, RA = null, RA_COLOR = {ra1000:'seal', great:'seal', good:'seal', bad:'warn', not_recommended:'warn', suspended:'warn'};
-export function setRECLAMEON(v) { return (RECLAME_ON = v); }
+export var RA = null, RA_COLOR = {ra1000:'seal', great:'seal', good:'seal', bad:'warn', not_recommended:'warn', suspended:'warn'};
 var ICO_SHIELD = drawIcon(icons.SHIELD_CHECK);
 function reclameOn(){ return INTEG && INTEG.serpapi ? !!INTEG.serpapi.tem_chave : RECLAME_ON; }  // a chave que entrou ou saiu agora já vale
 function openComplaint(id, store){

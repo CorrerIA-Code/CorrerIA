@@ -45,6 +45,15 @@ class PageRequests(unittest.TestCase):
         self.assertEqual(asks("openJson('api/x')", answer(500, {"erro": "detalhe"}))[1], "falha: Não consegui abrir agora.")
         self.assertEqual(asks("openJson('api/x')", answer(503, {"erro": "Espere a tabela."}))[1], "falha: Espere a tabela.")
 
+    def test_what_the_server_knows_is_kept_in_one_place(self):
+        """Ao abrir, no fim de uma busca e no teste de uma loja: a mesma função, e o que não vem volta ao começo."""
+        knows = {"comparacoes": {"a": 1}, "clubes": {"b": 1}, "buscas": {"c": 1}, "amados": {"d": 1}, "similares": {"e": 1}, "parecidos": {"f": 1}, "procurados": {"g": 1},
+                 "precos_dia": {"h": 1}, "baixas": {"i": 1}, "sem_resposta": {"j": 1}, "pela_api": ["k"], "reclame_aqui": True, "carrinho": ["l"], "farmacia_popular": {"itens": {"m": 1}}}
+        seen = "[COMP, BEN_CLUBS, SITE_SEARCHES, LOVED, SAVED_YES, SIMILAR_ONES, SEARCHED_ONES, DAY_PRICES, WRITE_OFFS, NO_ANSWER, VIA_THE_API, RECLAME_ON, CART_STORES, FP]"
+        full, empty = on_screen({"cfg": CFG, "run": f"(() => {{ storeAnswers({json.dumps(knows)}); const full = {seen}; storeAnswers({{}}); return [full, {seen}]; }})()"})[0]
+        self.assertEqual(full, list(knows.values()))
+        self.assertEqual(empty, [{}] * 10 + [[], False, [], {"itens": {}, "ofertas": {}}])
+
 
 if __name__ == "__main__":
     unittest.main()

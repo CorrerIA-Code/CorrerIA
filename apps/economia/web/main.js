@@ -28,6 +28,7 @@ import "./helpers/find-item.js";
 import "./helpers/refuels.js";
 import "./helpers/same-item.js";
 import "./core/state.js";
+import "./core/server-data.js";
 import "./shared/lit.js";
 import "./core/theme.js";
 import "./core/offline-queue.js";

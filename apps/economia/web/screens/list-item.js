@@ -1,5 +1,6 @@
 /* Lista: os detalhes de um item. */
 import { drawIcon } from "../components/icons.js";
+import { DAY_PRICES, WRITE_OFFS } from "../core/server-data.js";
 import { isRunningOut } from "../helpers/running-out.js";
 import { shortWhen } from "../components/ai-usage.js";
 import { onOpen } from "../components/title-icons.js";
@@ -32,14 +33,8 @@ export function whenPrices(p){
 }
 // online ou na loja e os tamanhos: recolhidos, como o Comparar tamanhos; o dia a dia é a Melhor compra, acima
 export var DET_OPEN = {};
-// O menor preço de cada dia (o servidor guarda a cada busca,), num gráfico pequeno dentro do item, que fecha e abre como os outros
-// blocos dele; fechado, o título diz o de hoje contra a média.
-export var DAY_PRICES = {};
-export function setDAYPRICES(v) { return (DAY_PRICES = v); }
 /* A conta das baixas vem pronta do servidor (price_rhythm.py), só do item com três ou mais no histórico. O Dá para esperar é daqui (a compra e a Reposição
    mudam na tela): o que há em casa dura até a próxima baixa. */
-export var WRITE_OFFS = {};
-export function setLOWS(v) { return (WRITE_OFFS = v); }
 // até quando dura o que há em casa: o Dura até do InventarIA ou a última compra mais o A cada (o _hasUntil do servidor)
 function hasUntil(it){
   var r = repFromName(it.produto, consOf(it.produto)), c = r && r.origem === 'inventario' ? consOf(r.nome) : null, day = /^\d{4}-\d{2}-\d{2}$/;

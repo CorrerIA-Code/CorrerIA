@@ -1,4 +1,5 @@
 /* A Lista. */
+import { LOVED } from "../core/server-data.js";
 import { byName } from "../helpers/find-item.js";
 import { takeOf, takeTxt } from "../helpers/shopping-account.js";
 import { packOffer } from "../components/pack-offer.js";
@@ -18,7 +19,7 @@ import { todayISO, norm } from "../helpers/format.js";
 import { chosenTimes, noteTaken, takenOn, openLink, separateBlock, searchedBlock, chooseButton, isChoice, choiceOf, purchaseLink, pctTxt, pricesOf, pace, linkArrow, departmentOf, watchedHtml, onlyHated, costOf, storeMeasure, unitLine, oneDraw, signHtml, pricesAge, expiredOf } from "../helpers/price-math.js";
 import * as icons from "../shared/icon-set.js";
 import { attrs, draw, desenhoSvg, asText, html, keyed, keyedRow, keyedRows, live, nothing, chunks } from "../shared/lit.js";
-import { LOVED, ICO_LOVED, lovedBlock, freeChip, freeOf, freeRow } from "./benefits.js";
+import { ICO_LOVED, lovedBlock, freeChip, freeOf, freeRow } from "./benefits.js";
 import { onComputer } from "./chat.js";
 import { CMP, baseOf, similarBlock, cmpAttr, clubHint, bestSize, renderCmp, renderSectorAdd, plural, q0Of, qtyOf, leaveCompare, qtySelector, departmentSelector, setCMP_REG, enabledDepartments, timesOf } from "./compare.js";
 import { renderHero } from "./home.js";

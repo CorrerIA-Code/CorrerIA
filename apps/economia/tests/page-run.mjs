@@ -2,8 +2,8 @@
    page_functions.py. */
 import { openPage } from "./_page.mjs";
 
-const inside = openPage(["DEPARTMENTS", "MKT", "NORMS", "SIMILAR", "STORE_GENERICS", "DISCOUNT_NAME"]);
-const open = inside("(h) => { setD(h.of || {versao: 2, categorias: [], lista: []}); indexes(); setState(normalizes(h.cfg)); setSIMILAR(h.similar || {}); }");
+const inside = openPage(["DEPARTMENTS", "MKT", "NORMS", "SIMILAR_ONES", "STORE_GENERICS", "DISCOUNT_NAME"]);
+const open = inside("(h) => { setD(h.of || {versao: 2, categorias: [], lista: []}); indexes(); setState(normalizes(h.cfg)); storeAnswers({parecidos: h.similar}); }");
 
 let text = "";
 for await (const part of process.stdin) text += part;

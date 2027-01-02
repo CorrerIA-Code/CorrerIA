@@ -150,9 +150,7 @@ $('sidebar').addEventListener('keydown', function(e){ if (e.target.id === 'side-
 // Agora cada item tem o seu estado (SEARCH_IT, do /api/busca: fila, buscando, pronto ou erro, com a mensagem): o servidor põe na fila o que não
 // começa agora, o card diz «Na fila» ou «Buscando…», o preço chega no card dele (pelo nome, mesmo com a lista redesenhada) e o erro fica só nele. O
 // toque no item que já está buscando só diz o andamento
-export var searchT = null, SEARCH_IT = {}, SIMILAR = {}, SEARCHED_ONES = {};
-export function setSEARCHED(v) { return (SEARCHED_ONES = v); }
-export function setSIMILAR(v) { return (SIMILAR = v); }
+export var searchT = null, SEARCH_IT = {};
 export function setSearchT(v) { return (searchT = v); }
 export function setSEARCHIT(v) { return (SEARCH_IT = v); }
 export function itSearch(name){ var e = SEARCH_IT[norm(name)]; return e ? e.estado : ''; }

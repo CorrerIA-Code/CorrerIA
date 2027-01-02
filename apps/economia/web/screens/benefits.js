@@ -1,11 +1,11 @@
 /* Os benefícios. */
-import suggestedNames from "../../app/tables/suggested-names.json";
 import { toast, errorMsg, sendJson } from "../api/server.js";
 import { shortWhen } from "../components/ai-usage.js";
 import { drawIcon } from "../components/icons.js";
 import { openDialog } from "../components/window.js";
 import { $, arr, brl } from "../core/boot.js";
 import { isTracking } from "../core/save.js";
+import { BEN_CLUBS, CLUBS, FP, LOVED } from "../core/server-data.js";
 import { SUBS, D, G, STORE, MKT, MODE, state } from "../core/state.js";
 import { norm } from "../helpers/format.js";
 import { ICO_OPEN, IC_TAKE, IC_MEDICINE, openLink } from "../helpers/price-math.js";
@@ -15,8 +15,6 @@ import { storeKey, host, renderStores } from "./stores.js";
 
 // O clube de cada rede, com o preço de membro na loja ou no app: da tabela do servidor (o official_tables.py) ou, sem ele, da que veio com o módulo. Os outros vêm
 // marcados pela busca com IA ("Clube" nas fontes). Sem nome: clube só de pontos ou cartão, que não muda o preço da prateleira
-var CLUBS = suggestedNames.data.clubes;
-export function setCLUBES(v) { return (CLUBS = arr(v).length ? v : suggestedNames.data.clubes); }
 function clubOf(c, l){
   var n = ' ' + norm(G[l.rede].nome) + ' ';
   var club = CLUBS.filter(function(x){ return x.redes.some(function(network){ return n.indexOf(' ' + network + ' ') >= 0; }); })[0];
@@ -46,18 +44,11 @@ export function subscriptionHtml(name){
     smallBox(on)}Sou do clube</button>`;
 }
 // Benefícios do clube: a IA procura o que o clube da loja dá (guardado no servidor, por loja); com a IA ligada
-export var BEN_CLUBS = {}, CLUB_SEARCH = null, CLUB_OPEN = {};
-export function setBENCLUBS(v) { return (BEN_CLUBS = v); }
-export var SITE_SEARCHES = {};
-export function setSITESEARCHES(v) { return (SITE_SEARCHES = v); }  // {loja: a busca do site, com {} no lugar das palavras}, das lojas em que ela funcionou no teste
-export var LOVED = {};
-export function setLOVED(v) { return (LOVED = v); }  // {produto: {nome, porque?, redes}}, os amados do InventarIA (o servidor diz quais lojas têm o amado)
+export var CLUB_SEARCH = null, CLUB_OPEN = {};
 export var ICO_LOVED = drawIcon(icons.HEART);
 // o coração com o porquê e, com preço, a conta do amado contra o mais barato do item (os preços do mesmo tamanho): o que está na lista oficial do
 // programa (o farmacia_popular.py: pelo código de barras ou pelo nome com a dose). A etiqueta vai no item, na Reposição e na oferta; a janela diz o
 // que levar
-export var FP = {itens:{}, ofertas:{}};
-export function storeFree(fp){ FP = fp && fp.itens ? fp : {itens:{}, ofertas:{}}; }
 export function freeOf(name){ return FP.itens[norm(name)] || null; }
 var FREE_CHIP = html`<span class="chip seal" title="Na Farmácia Popular">De graça</span>`;
 export function freeChip(g){ return g ? html` ${FREE_CHIP}` : ''; }
@@ -88,8 +79,6 @@ export function lovedBlock(x, p){
   return html`${h}<p class="i-loved num"><span>O que vocês amam sai <b>${brl.format(a.v)}</b> (${G[a.id].nome}), ${pct}% a mais que o mais barato: ${
     brl.format(best.v)}${best.obs ? ', ' + asText(best.obs) : ''}.</span></p>`;
 }
-export var SAVED_YES = {};
-export function setSAVEDYES(v) { return (SAVED_YES = v); }  // {item: {em, itens}}, os similares que uma busca de antes achou (o servidor guarda)
 // O nome que cada similar vira na lista (o itemName), para o Pôr na lista dele dizer Tirar da lista quando ele já está nela
 export var YES_NAME = {};
 // O nome da loja também das online que a busca ainda não trouxe (mkt:amazon), para os benefícios (Prime, Meli+)

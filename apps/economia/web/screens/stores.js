@@ -9,6 +9,7 @@ import { DLG, openDialog, closeDialog, photoJn } from "../components/window.js";
 import { $, toggles, arr, strip } from "../core/boot.js";
 import { everything } from "../core/navigation.js";
 import { isTracking, save } from "../core/save.js";
+import { NO_ANSWER, VIA_THE_API, storeAnswers } from "../core/server-data.js";
 import { SUBS, D, FLYERS, G, MKT, MODE, state, indexes, setD, setSample, ui } from "../core/state.js";
 import { saveUI } from "../core/theme.js";
 import { cuts, brDate, km, norm } from "../helpers/format.js";
@@ -17,7 +18,7 @@ import { DISCOUNT_NAME, discountKey, discountOf, discountName, pctTxt } from "..
 import * as icons from "../shared/icon-set.js";
 import { draw, asText, html, doMerge, keyedRow, keyedRows, live, chunks, valorVivo } from "../shared/lit.js";
 import { hasAll } from "./ai-memory.js";
-import { BEN_BATCH, CLUB_OPEN, CLUB_SEARCH, SVG_CLUB, subscriptionHtml, benefitsHtml, searchBenefits, clubHtml, scheduleOf, storeName, setLOVED } from "./benefits.js";
+import { BEN_BATCH, CLUB_OPEN, CLUB_SEARCH, SVG_CLUB, subscriptionHtml, benefitsHtml, searchBenefits, clubHtml, scheduleOf, storeName } from "./benefits.js";
 import { choicesHtml } from "./compare.js";
 import { INTEG } from "./integrations.js";
 import { closedTop, setSELLUNDO, toastUndo } from "./list.js";
@@ -93,8 +94,7 @@ export function storeKey(name){
 // Quem tem o preço pela API: a Shopee e o AliExpress, pela de afiliados; a Amazon e o Mercado Livre, pelo SerpApi. Pela chave
 // ligada (o servidor diz), e não pelo que a última busca achou: sem achado, a loja dizia «Sem fonte de preço». A chave
 // que entrou ou saiu agora já vale
-export var VIA_THE_API = [], MKT_API = {shopee:'shopee', aliexpress:'aliexpress', amazon:'amazon', 'mercado livre':'mercadolivre', mercadolivre:'mercadolivre'};
-export function setVIAAPI(v) { return (VIA_THE_API = v); }
+export var MKT_API = {shopee:'shopee', aliexpress:'aliexpress', amazon:'amazon', 'mercado livre':'mercadolivre', mercadolivre:'mercadolivre'};
 export function viaApi(name){
   var id = MKT_API[norm(name)], serp = id === 'amazon' || id === 'mercadolivre', j = (INTEG || {})[serp ? 'serpapi' : id];
   return !!id && (!j ? VIA_THE_API.indexOf(id) >= 0 : serp ? !!(j.tem_chave && j[id === 'amazon' ? 'amazon' : 'ml']) : !!j.tem_senha);
@@ -343,7 +343,7 @@ function testaLoja(cid, rid){
   var end = function(msg){
     TESTING = null;
     getJson('api/estado').then(function(api){
-      setLOVED(api.amados || {}); NO_ANSWER = api.sem_resposta || {}; VIA_THE_API = arr(api.pela_api);
+      storeAnswers(api);
       if (api.ofertas && api.ofertas.categorias){ setD(api.ofertas); setSample(false); indexes(); everything(); }
       else renderStores();
       if (msg) toast(msg);
@@ -407,8 +407,6 @@ function deliveryButton(l){
 }
 // A que não respondeu nas duas últimas buscas ou mais (o servidor conta: anota_mudas); os preços que aparecem são os de antes, cada um com o dia
 // dele
-export var NO_ANSWER = {};
-export function setNOANSWER(v) { return (NO_ANSWER = v); }
 function changeChip(name){ var d = NO_ANSWER[norm(name)]; return d ? html`<span class="chip warn">Sem resposta desde ${brDate(d)}</span>` : ''; }
 /* O folheto que ficou por saber na última busca: o site ou a IA que não respondeu, e não «não há». */
 function flyerNotice(name){

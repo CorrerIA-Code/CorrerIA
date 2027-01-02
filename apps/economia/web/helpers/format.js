@@ -1,6 +1,6 @@
 /* Escrever dinheiro, datas, nomes e plurais. */
+import { SITE_SEARCHES } from "../core/server-data.js";
 import { G } from "../core/state.js";
-import { SITE_SEARCHES } from "../screens/benefits.js";
 import { storeKey } from "../screens/stores.js";
 import { purchaseLink, marketLink } from "./price-math.js";
 
