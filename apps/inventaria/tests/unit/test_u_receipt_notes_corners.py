@@ -5,6 +5,7 @@ from unittest import mock
 
 from _boot import UnitBase
 
+from integrations import receipt_mail
 from services import receipts
 import settings
 from shared import safe_files
@@ -96,6 +97,31 @@ class Expense(Base):
     def test_what_the_gerencia_said(self):
         """A frase do GerencIA chega à tela; sem frase, nada no lugar."""
         self.assertEqual([self.post(a)["gerencia_texto"] for a in ({"texto": "Lançado em Mercado."}, {}, None)], ["Lançado em Mercado.", "", ""])
+
+
+class Xml(unittest.TestCase):
+    """O que a nota em XML do e-mail diz do item."""
+
+    def read(self, rows, it, units=1, store="Loja Lua"):
+        with mock.patch.object(receipt_mail.nfce, "parse_xml", lambda t: {"data": "01/11/2026", "emitente": store, "itens": rows}):
+            return receipt_mail.do_xml(b"<x/>", it, units)
+
+    def test_the_store(self):
+        """O nome da loja, menos quando a nota não diz qual é."""
+        self.assertEqual([self.read([{}], {}, store=s).get("loja") for s in ("Loja Lua", "Estabelecimento", "", None)], ["Loja Lua", None, None, None])
+
+    def test_the_row_of_the_item(self):
+        """A linha que tem mais palavras do item, no nome, na marca ou no modelo; palavras de até duas letras não contam."""
+        rows = [{"nome": "TV Sol", "preco_unit": 10}, {"nome": "Cabo Lua", "preco_unit": 20}, {"nome": "x", "nome_original": "RACK ZX100", "preco_unit": 30}]
+        value = lambda **it: self.read(rows, it).get("valor")  # noqa: E731
+        self.assertEqual([value(name="TV Lua"), value(name="Cabo"), value(name="TV", brand="Lua"), value(name="Móvel", model="ZX100"), value(name="Rack"), value(name="Mesa")], [20, 20, 20, 30, 30, None])
+
+    def test_the_value_of_one_and_of_many(self):
+        """O preço de uma unidade, ou o total dividido pelas unidades; vezes quantas o item tem, até as que a nota traz."""
+        value = lambda units=1, **row: self.read([row], {"name": "TV"}, units).get("valor")  # noqa: E731
+        self.assertEqual([value(preco_unit=50, preco_total=300, qtd=3), value(preco_total=300, qtd=3), value(preco_total=300), value(preco_total=300, qtd=3, units=2), value(preco_total=300, qtd=3, units=5)],
+                         [50, 100, 300, 200, 300])
+        self.assertEqual([value(preco_unit=0), value(), value(preco_unit=1), value(preco_unit=0.5)], [None, None, 1, 0.5])
 
 
 if __name__ == "__main__":
