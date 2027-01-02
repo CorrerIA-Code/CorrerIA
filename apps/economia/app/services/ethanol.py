@@ -8,6 +8,15 @@ def ethanol_limit(cfg):
     return v if type(v) is int and ETHANOL_RANGE[0] <= v <= ETHANOL_RANGE[1] else ETHANOL_LIMIT
 
 
-def fuel_to_buy(ratio, limit):
-    """«etanol» ou «gasolina», pela razão entre os dois preços; None sem ela."""
-    return ("etanol" if round(ratio * 100) <= limit else "gasolina") if ratio else None
+def ethanol_share(ethanol_price, gasoline_price):
+    """Quantos % da gasolina o etanol custa, com uma casa; None sem os dois preços."""
+    return round(ethanol_price / gasoline_price * 100, 1) if ethanol_price and gasoline_price else None
+
+
+def share_txt(share):
+    return f"{share:.1f}".replace(".", ",").removesuffix(",0") + "%"
+
+
+def fuel_to_buy(share, limit):
+    """«etanol» ou «gasolina», pelo que o etanol custa da gasolina, em %; None sem os dois preços."""
+    return ("etanol" if share <= limit else "gasolina") if share else None

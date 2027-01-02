@@ -166,8 +166,9 @@ class Asking(Base):
 
     def test_ethanol_or_gasoline(self):
         fuels = [{"produto": p, "nome": p, "media": m, "n": 1, "data": TODAY, "postos": []} for p, m in (("gasolina", 6.0), ("etanol", 4.2))]
-        self.swap(self.P.fuel, "fuel_state", lambda **k: {"cidade": "Exemplópolis", "produtos": fuels, "buscando": False, "erro": "", "velho": "", "raio_km": 0})
-        self.assertIn("o etanol custa 70% da gasolina", self.P._tool_fuel({}, {}, {}))
+        tools = importlib.import_module("assistant.fuel_tools")
+        self.swap(tools.fuel, "fuel_state", lambda **k: {"cidade": "Exemplópolis", "produtos": fuels, "buscando": False, "erro": "", "velho": "", "raio_km": 0})
+        self.assertIn("o etanol custa 70% da gasolina", tools._tool_fuel({}, {}, {}).lower())
 
 
 class Following(Base):

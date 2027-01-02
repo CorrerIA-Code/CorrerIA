@@ -64,11 +64,11 @@ class Options(Scenario):
         self.assertEqual(names(cfg), every_one)
         S.write_secrets({"serpapi": {}})
         without = names(self.config(postos=False, usar_ia=False))
-        self.assertNotIn("combustivel", without)
+        self.assertFalse({"combustivel", "abastecimentos", "abasteci", "apagar_abastecimento"} & set(without), "sem os Postos")
         self.assertNotIn("ler_arquivo", without)
         self.assertNotIn("avaliar_produto", without, "1.111.0: o Avaliar é da IA")
         self.assertNotIn("preco_bom", without, "1.118.0: só com o Esse preço está bom? ligado (1.125.0: o Usar IA)")
-        self.assertEqual(len(without), len(every_one) - 7)
+        self.assertEqual(len(without), len(every_one) - 10)
         self.assertFalse({"nova_lista", "editar_lista"} & set(without), "sem as Listas prontas, nem criar nem mudar")
         desc = next(f for f in S.enabled_tools(self.config(postos=False)) if f["nome"] == "mudar_opcoes")["descricao"]
         self.assertNotIn("economia_combustivel", desc)

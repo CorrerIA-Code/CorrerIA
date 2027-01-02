@@ -16,12 +16,16 @@ LIMIT = 40 * 1024 * 1024  # o arquivo tem uns 4 MB; bem mais que isso não é el
 MAX_PAGE = 4 * 1024 * 1024
 RECENT = re.compile(r"(?i)(?:quatro|4)\s+últimas\s+semanas")
 KINDS = ("gasolina", "diesel")  # os dois arquivos: o da gasolina leva o etanol, e o do diesel, o GNV
+GAS_KIND = "glp"  # o do botijão de gás; sem ele na página, os outros valem
 NEAR = 8  # quantos links depois do título ainda são da lista dele
+GAS = "gas de cozinha"  # o botijão de 13 kg, que o arquivo chama de GLP
 # como a pessoa fala → o nome do produto no arquivo (sem acento, minúsculo)
 PRODUCTS_LIST = (("gasolina", "Gasolina"), ("gasolina aditivada", "Gasolina aditivada"), ("etanol", "Etanol"), ("diesel", "Diesel"),
-            ("diesel s10", "Diesel S10"), ("gnv", "GNV"))
+            ("diesel s10", "Diesel S10"), ("gnv", "GNV"), (GAS, "Gás de cozinha"))
+CAR_FUELS = tuple(p for p in PRODUCTS_LIST if p[0] != GAS)
 NICKNAMES = {"alcool": "etanol", "aditivada": "gasolina aditivada", "gasolina comum": "gasolina", "comum": "gasolina", "s10": "diesel s10",
-            "diesel s-10": "diesel s10", "oleo diesel": "diesel", "gas": "gnv", "gas natural": "gnv"}
+            "diesel s-10": "diesel s10", "oleo diesel": "diesel", "gas natural": "gnv", "gas natural veicular": "gnv", "gas veicular": "gnv", "gas do carro": "gnv",
+            **dict.fromkeys(("gas", "glp", "glp p13", "gas glp", "p13", "botijao", "botijao de gas", "gas de botijao", "botijao de gas de cozinha", "bujao", "bujao de gas"), GAS)}
 
 
 def key(s):
@@ -41,15 +45,16 @@ def product_name(k):
 
 
 def files_in_page(text, page):
-    """[os endereços dos arquivos das quatro últimas semanas], pelos links que a página põe embaixo do título. ValueError se falta um."""
+    """[os endereços dos arquivos das quatro últimas semanas], pelos links que a página põe embaixo do título: o da gasolina, o do diesel e, quando a
+    página o tem, o do botijão. ValueError sem um dos dois primeiros."""
     text = html.unescape(text)
     out = []
     for title in RECENT.finditer(text):
         links = re.findall(r"""(?is)<a\b[^>]*?\bhref\s*=\s*["']([^"'<>]{1,500})["'][^>]*>(.*?)</a>""", text[title.end():title.end() + 20000])[:NEAR]
         urls = [(urllib.parse.urljoin(page, url.strip()), key(re.sub(r"<[^>]*>", " ", name) + " " + url.rsplit("/", 1)[-1])) for url, name in links]
-        out = [next((url for url, name in urls if kind in name and _is_file(url, page)), "") for kind in KINDS]
+        *out, gas = [next((url for url, name in urls if kind in name and _is_file(url, page)), "") for kind in (*KINDS, GAS_KIND)]
         if all(out):
-            return out
+            return [*out, gas] if gas else out
     raise ValueError("não achei os arquivos das quatro últimas semanas na página da ANP")
 
 
@@ -81,12 +86,14 @@ def _data(v):
         return ""
 
 
-def _price(v):
+def _price(v, kind=""):
+    """O preço do litro ou, no botijão, o dele inteiro; 0 fora do que faz sentido."""
     try:
         n = float(str(v or "").strip().replace(".", "").replace(",", ".")) if "," in str(v) else float(str(v).strip())
     except ValueError:
         return 0.0
-    return round(n, 3) if 0.5 <= n <= 50 else 0.0
+    lowest, highest = (30, 500) if kind == GAS else (0.5, 50)
+    return round(n, 3) if lowest <= n <= highest else 0.0
 
 
 def read(rows, city, uf, other_ones=()):
@@ -106,7 +113,8 @@ def read(rows, city, uf, other_ones=()):
         c = key(grab("cidade"))
         if (c != cid and c not in neighbors) or (est and key(grab("uf")) != est):
             continue
-        p, dt, pr = product(grab("produto")) or key(grab("produto")), _data(grab("data")), _price(grab("preco"))
+        p, dt = product(grab("produto")) or key(grab("produto")), _data(grab("data"))
+        pr = _price(grab("preco"), p)
         if not p or not dt or not pr:
             continue
         street = " ".join(x for x in (grab("rua").title(), grab("numero")) if x)

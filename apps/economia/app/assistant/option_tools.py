@@ -11,7 +11,7 @@ from helpers import money, text_economia as text
 from integrations import postal_code
 from services.number_options import NUMBERS
 from shared import house_numbers
-from services import ethanol, food_rules, fuel, generics, offers, options, restock
+from services import ethanol, food_rules, fuel, generics, offers, options, refuels, restock
 from stores import benefits, names, region, routine
 from assistant import schema
 
@@ -46,7 +46,7 @@ def _tool_options(a, cfg, of):
         "descontos": {(info.get(r) or {}).get("nome") or str(r).removeprefix("nome:"): d for r, d in (cfg.get("descontos") or {}).items() if money.discount_pct(cfg, r)} if isinstance(cfg.get("descontos"), dict) else {},
         "combustiveis": [anp.product_name(k) for k in fuel.fuels_cfg(cfg)],
         "postos": fuel.gas_stations_on(cfg), "distancia_postos_km": fuel.comb_radius(cfg), "buscar_preco_a_cada_dias": fuel.comb_each(cfg),
-        "etanol_compensa_ate_pct": ethanol.ethanol_limit(cfg),
+        "etanol_compensa_ate_pct": ethanol.ethanol_limit(cfg), "etanol_pelos_abastecimentos_pct": refuels.measured_limit(cfg), "carros": refuels.car_names(cfg),
         "encontrar_lojas_a_cada_dias": routine.each_store(cfg), "avisar_lojas_novas": cfg.get("lojas_aviso") is True,
         "beneficios_a_cada_dias": benefits.ben_each(cfg), "avisar_beneficios_novos": cfg.get("ben_aviso") is True,
         "usar_ia": cfg.get("usar_ia") is not False,
@@ -159,9 +159,12 @@ def _tool_change_options(a, cfg, of):
         item_list = a["combustiveis"] if isinstance(a["combustiveis"], list) else []
         ks = [anp.product(x) for x in item_list if isinstance(x, str)]
         if not item_list or not all(ks):
-            raise schema.ToolError("combustiveis: pelo menos um de gasolina, gasolina aditivada, etanol, diesel, diesel s10 e gnv.")
+            raise schema.ToolError("combustiveis: pelo menos um de gasolina, gasolina aditivada, etanol, diesel, diesel s10, gnv e gás de cozinha.")
         cfg["combustiveis"] = [k for k, _ in anp.PRODUCTS_LIST if k in ks]
         mud.append("combustíveis: " + ", ".join(anp.product_name(k) for k in cfg["combustiveis"]))
+    if a.get("carros") is not None:
+        cfg["carros"] = refuels.car_names({"carros": a["carros"] if isinstance(a["carros"], list) else []})
+        mud.append("carros da casa: " + (", ".join(cfg["carros"]) or "nenhum"))
     if a.get("etanol_compensa_ate_pct") is not None:
         v = a["etanol_compensa_ate_pct"]
         if type(v) is not int or not ethanol.ETHANOL_RANGE[0] <= v <= ethanol.ETHANOL_RANGE[1]:

@@ -34,6 +34,9 @@ PAGE = """<h3>Dezembro</h3><p><a href="/11-gasolina-etanol.csv">Novembro de 2026
 <li><a href="{base}/ultimas-4-semanas-glp.csv">GLP P13</a></li></ul>"""
 
 
+GLP = "https://www.gov.br/anp/arquivos/ultimas-4-semanas-glp.csv"
+
+
 class FakeAnp:
     def __init__(self):
         self.files = {"/ultimas-4-semanas-gasolina-etanol.csv": GAS.encode("utf-8"), "/ultimas-4-semanas-diesel-gnv.csv": DIESEL.encode("latin-1")}
@@ -100,9 +103,10 @@ class Module(Base):
     def test_the_files_the_page_points_to(self):
         A, page = self.S.anp, "https://www.gov.br/anp/precos"
         text = PAGE.format(base="https://www.gov.br/anp/arquivos")
-        self.assertEqual(A.files_in_page(text, page), ["https://www.gov.br/anp/ultimas-4-semanas-gasolina-etanol.csv", "https://www.gov.br/anp/arquivos/ultimas-4-semanas-diesel-gnv.csv"], "nunca o do mês nem o do gás de cozinha")
+        self.assertEqual(A.files_in_page(text, page), ["https://www.gov.br/anp/ultimas-4-semanas-gasolina-etanol.csv", "https://www.gov.br/anp/arquivos/ultimas-4-semanas-diesel-gnv.csv", GLP], "nunca o do mês; por último, o do botijão")
+        self.assertEqual(len(A.files_in_page(text.replace("GLP P13", "").replace("-glp", "-x"), page)), 2, "sem o do botijão, os outros valem")
         new = text.replace("ultimas-4-semanas-gasolina-etanol.csv", "novo/semanas_A.csv").replace("ultimas-4-semanas-diesel-gnv.csv", "novo/semanas_B.csv")
-        self.assertEqual(A.files_in_page(new, page), ["https://www.gov.br/anp/novo/semanas_A.csv", "https://www.gov.br/anp/arquivos/novo/semanas_B.csv"], "o nome novo, pelo que o link diz")
+        self.assertEqual(A.files_in_page(new, page), ["https://www.gov.br/anp/novo/semanas_A.csv", "https://www.gov.br/anp/arquivos/novo/semanas_B.csv", GLP], "o nome novo, pelo que o link diz")
         for wrong in ("", "<html></html>", text.replace("ltimas semanas", "x"), text.replace("ultimas-4-semanas-gasolina-etanol.csv", "pagina.html"),
                       text.replace("https://www.gov.br/anp/arquivos/ultimas-4-semanas-diesel", "https://outro.exemplo.org/diesel")):
             with self.subTest(wrong[:40]), self.assertRaises(ValueError):
@@ -234,7 +238,7 @@ class Server(Base):
                                   "- R$ 6,19: Posto Do Beto Ltda (Rua Do Sol 10, Estação)"])
         t = S.use_tool("combustivel", {"produto": "álcool"}, "Claude").split("\n")
         self.assertEqual(t[1:], ["Etanol: média R$ 4,19 em 1 posto (coleta de 23/11). Os mais baratos:", "- R$ 4,19: Posto Da Ana Ltda (Rua Das Flores 10, Centro)",
-                                 "Na média, o etanol custa 69% da gasolina. No carro desta casa, compensa até 70%: abasteça com etanol."])
+                                 "Na média, o etanol custa 68,8% da gasolina. No carro desta casa, compensa até 70%: abasteça com etanol."])
         S.write_config(dict(S.load_config(), etanol_ate=65))
         self.assertTrue(S.use_tool("combustivel", {}, "Claude").endswith("No carro desta casa, compensa até 65%: abasteça com gasolina."))
         self.assertNotIn("compensa", S.use_tool("combustivel", {"produto": "diesel s10"}, "Claude"), "só para quem pergunta de gasolina ou etanol")

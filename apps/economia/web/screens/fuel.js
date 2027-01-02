@@ -3,11 +3,16 @@ import { noHA, toast } from "../api/server.js";
 import { comma } from "../components/custom-field.js";
 import { appliesFolds } from "../components/folds.js";
 import { T_IC, bIc } from "../components/title-icons.js";
-import { $, arr, brl } from "../core/boot.js";
-import { COMB_KINDS, MODE, state, ui } from "../core/state.js";
+import { $, arr } from "../core/boot.js";
+import { inFuel } from "../core/navigation.js";
+import { COMB_KINDS, MODE, state } from "../core/state.js";
+import { brDate, fmtDayISO } from "../helpers/format.js";
+import { GAS } from "../helpers/refuels.js";
 import * as icons from "../shared/icon-set.js";
-import { draw, desenhoSvg, asText, html, doMerge, nothing, renderAfter } from "../shared/lit.js";
+import { draw, desenhoSvg, asText, html, nothing, renderAfter, repeat } from "../shared/lit.js";
 import { foldTxt, hasAll } from "./ai-memory.js";
+import { answerCard, gasCard, refuelsCard, stationCard } from "./fuel-cards.js";
+import { openRefuel } from "./refuel-form.js";
 import { renderStoresOp } from "./settings-options.js";
 
 // Mais › Combustíveis: os preços dos postos da cidade pela pesquisa semanal da ANP. O servidor só baixa o arquivo quando alguém pede (o botão) e
@@ -15,20 +20,19 @@ import { renderStoresOp } from "./settings-options.js";
 export var COMB = null, COMB_T = null, COMB_ERROR = '';
 export function setCOMB(v) { return (COMB = v); }
 export function setCOMBERROR(v) { return (COMB_ERROR = v); }
-var COMB_EX = {cidade:'Exemplópolis', uf:'EX', buscado_em:'2026-11-24T09:00:00+00:00', buscando:false, erro:'', fonte:'https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/serie-historica-de-precos-de-combustiveis', produtos:[
-  {produto:'gasolina', nome:'Gasolina', data:'2026-11-23', media:6.09, n:2, postos:[{posto:'Posto Da Ana', bairro:'Centro', rua:'Rua Das Flores 10', preco:5.99, data:'2026-11-23', km:1.2}, {posto:'Posto Do Beto', bairro:'Jardim', rua:'Rua Do Sol 20', preco:6.19, data:'2026-11-23', km:4.6}]},
-  {produto:'etanol', nome:'Etanol', data:'2026-11-23', media:4.19, n:1, postos:[{posto:'Posto Da Ana', bairro:'Centro', rua:'Rua Das Flores 10', preco:4.19, data:'2026-11-23', km:1.2}]}]};
-// o exemplo com a Distância (a do Onde): só os postos no raio, com o km
+var ANA = {posto:'Posto Da Ana', rua:'Rua Das Flores 10', nome:'Posto da Ana', endereco:'Rua das Flores, 10', bairro:'Centro', cidade:'', km:1.2, data:'2026-11-23', compensa:true, precos:[
+  {produto:'etanol', nome:'Etanol', preco:4.19, data:'2026-11-23'}, {produto:'gasolina', nome:'Gasolina', preco:5.99, data:'2026-11-23'}]};
+var BETO = {posto:'Posto Do Beto', rua:'Rua Do Sol 20', nome:'Posto do Beto', endereco:'Rua do Sol, 20', bairro:'Jardim', cidade:'', km:4.6, data:'2026-11-23', compensa:false,
+  ida:'Em 40 litros, economiza R$ 2 e gasta uns R$ 3 a mais para ir e voltar, a 10 km por litro. Não compensa.', precos:[{produto:'etanol', nome:'Etanol', preco:4.14, data:'2026-11-23'}, {produto:'gasolina', nome:'Gasolina', preco:6.19, data:'2026-11-23'}]};
+var COMB_EX = {cidade:'Exemplópolis', uf:'EX', buscado_em:'2026-11-24T09:00:00+00:00', buscando:false, erro:'', fonte:'https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/serie-historica-de-precos-de-combustiveis',
+  gas:{data:'2026-11-23', media:108.5, n:2, postos:[{posto:'Gás Da Aurora', bairro:'Centro', rua:'Rua Da Praia 7', preco:105, data:'2026-11-23'}, {posto:'Gás Do Davi', bairro:'Jardim', rua:'Rua Do Sol 90', preco:112, data:'2026-11-23'}]}};
+// o exemplo com a Distância (a do Onde): só os postos no raio
 function combEx(){
-  var r = state.raio_km || 2, ps = [];
-  COMB_EX.produtos.forEach(function(p){
-    var xs = p.postos.filter(function(x){ return x.km <= r; });
-    if (xs.length) ps.push({produto:p.produto, nome:p.nome, data:p.data, media:p.media, n:xs.length, postos:xs});
-  });
-  return {cidade:COMB_EX.cidade, uf:COMB_EX.uf, buscado_em:COMB_EX.buscado_em, buscando:false, erro:'', raio_km:r, produtos:ps};
+  var r = state.raio_km || 2, near = [ANA, BETO].filter(function(s){ return s.km <= r; });
+  return {...COMB_EX, raio_km:r, postos:near, carros:[], resposta:{abasteca:'etanol', pct:near.length > 1 ? 68.4 : 69.9, limite:70, onde:'dos postos a até ' + comma(r) + ' km de casa'}};
 }
 export function loadsFuel(fetchData){
-  if (MODE !== 'addon'){ COMB = fetchData ? combEx() : (COMB || {cidade:'Exemplópolis', produtos:[], buscando:false, erro:''}); renderFuel(); return; }
+  if (MODE !== 'addon'){ COMB = fetchData ? combEx() : (COMB || {cidade:'Exemplópolis', postos:[], buscando:false, erro:''}); renderFuel(); return; }
   clearTimeout(COMB_T);
   if (!COMB && !COMB_ERROR) renderFuel();
   fetch('api/combustivel' + (fetchData ? '?buscar=1' : ''), {cache:'no-store'}).then(jsonResponse).then(function(j){
@@ -43,7 +47,6 @@ export function loadsFuel(fetchData){
 }
 // A espera, a frase da família com o botão e, com a conexão de volta, os preços sozinhos. Com os preços já na tela, eles ficam, e ela tenta de novo
 // por trás
-function inFuel(){ return ui.view === 'mais' && ui.maisTela === 'combustivel'; }
 function tryFuel(){ if (COMB_ERROR && inFuel()) loadsFuel(false); }
 window.addEventListener('online', tryFuel);
 // o que não veio: a frase do servidor (503: os dados que não abriram), «Não consegui abrir agora.» num erro dele e, com uma página no lugar da resposta, a do noHA
@@ -57,47 +60,45 @@ export function noResponse(txt, which){ return html`<div class="panel"><p class=
 export function tryHere(el, which){
   renderAfter(which ? html`<div class="row-form" data-tenta-em><button type="button" class="ghost big" data-tenta="${which}">${bIc('refresh')}Tentar de novo</button></div>` : nothing, el.closest('.set-row') || el);
 }
-// Mais › Combustíveis, um cartão por combustível escolhido em Opções (combSel), com os postos mais baratos; o Procurar acha um posto ou um bairro
-var COMB_Q = '';
+// Mais › Combustíveis: a resposta, cada posto uma vez só, com os preços dos combustíveis escolhidos em Opções (combSel), o botijão e os abastecimentos. Só os
+// primeiros aparecem; o Procurar acha em todos
+var COMB_Q = '', FIRST = 5, EVERY_STATION = false, EVERY_REFUEL = false;
 export function combSel(){
   var v = arr(state.combustiveis), ks = COMB_KINDS.map(function(t){ return t[0]; });
   var sel = ks.filter(function(k){ return v.indexOf(k) >= 0; });
   return sel.length ? sel : ks;
 }
-// O Mapa de um posto, pelo nome e o endereço da ANP (a cidade da casa quando o posto é dela), no Google Maps
-function stationMap(x, c){
-  var q = [x.posto, x.rua, x.bairro, x.cidade || c.cidade, c.uf].filter(Boolean).join(', ');
-  return html`<a class="src map-a" href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(q)}" target="_blank" rel="noopener" aria-label="Abrir ${x.posto} no mapa"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.MAP_PIN)}</svg>Mapa</a>`;
+function stationsFound(c, q){
+  var sel = combSel();
+  return arr(c.postos).map(function(s){ return {...s, precos:s.precos.filter(function(p){ return sel.indexOf(p.produto) >= 0; })}; })
+    .filter(function(s){ return s.precos.length && (!q || hasAll(foldTxt([s.nome, s.bairro, s.endereco, s.cidade].concat(s.precos.map(function(p){ return p.nome; })).join(' ')), q)); });
+}
+function shopsFound(c, q){
+  if (combSel().indexOf(GAS) < 0 || !c.gas) return [];
+  return c.gas.postos.filter(function(x){ return !q || hasAll(foldTxt(['Gás de cozinha', x.posto, x.bairro, x.rua].join(' ')), q); });
+}
+function surveyCard(c, has){
+  var anpLink = html`<a class="site" href="${c.fonte || COMB_EX.fonte}" target="_blank" rel="noopener noreferrer">ANP</a>`;
+  return html`<section class="panel" id="combustivel" aria-labelledby="h-comb"><div class="sec-head"><h2 id="h-comb"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true">${T_IC.refresh}</svg></span>Pesquisa da ANP</h2></div>${c.erro && has && !c.buscando
+    ? html`<p class="hint err" id="fuel-error" role="status">${c.erro}${c.buscado_em ? ' Os preços são da última leitura, de ' + brDate(fmtDayISO.format(new Date(c.buscado_em))) + '.' : ''}</p>` : nothing}<p
+    class="sec-meta" id="fuel-hint">${c.buscando ? 'Buscando os preços…' : has ? html`${c.raio_km ? 'Postos a até ' + comma(c.raio_km) + ' km de casa' : 'Postos de ' + asText(c.cidade)} na pesquisa semanal da ${anpLink}. Nem todo posto entra toda semana.${c.aviso ? ' ' + asText(c.aviso) : ''}`
+      : c.erro || html`Os preços dos postos da cidade, pela pesquisa semanal da ${anpLink}.`}</p><div
+    class="row-form"><button type="button" class="ghost big" id="fuel-search-button" @click=${searchFuel} ?disabled=${c.buscando}>${bIc('refresh')}${c.buscando ? 'Buscando…' : has ? 'Atualizar' : 'Ver preços dos postos'}</button></div></section>`;
 }
 export function renderFuel(){
   var el = $('fuel-body'); if (!el) return;
   if (!COMB){ $('fuel-line').hidden = $('fuel-nothing').hidden = true; draw(COMB_ERROR ? noResponse(COMB_ERROR, 'comb') : html`<p class="hint g-waiting">Carregando…</p>`, el); return; }
-  var c = COMB, dm = function(iso){ return iso ? iso.slice(8, 10) + '/' + iso.slice(5, 7) : ''; }, h = '', sel = combSel(), q = foldTxt(COMB_Q), didFind = false;
-  var anpLink = html`<a class="site" href="${c.fonte || COMB_EX.fonte}" target="_blank" rel="noopener noreferrer">ANP</a>`;
-  var fuel = html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.FUEL)}</svg>`;
-  var ps = arr(c.produtos).filter(function(p){ return sel.indexOf(p.produto) >= 0; });
-  ps.forEach(function(p){
-    var gasStations = arr(p.postos).filter(function(x){ return !q || hasAll(foldTxt([p.nome, x.posto, x.bairro, x.rua].join(' ')), q); });
-    if (!gasStations.length) return;
-    didFind = true;
-    var id = 'h-fuel-' + p.produto.replace(/\W+/g, '-');
-    h = doMerge(h, html`<section class="panel fuel-card" data-produto="${p.produto}" aria-labelledby="${id}"><div class="sec-head"><h2 id="${id}"><span class="h-ic" aria-hidden="true">${fuel}</span>${p.nome}</h2></div><p
-      class="sec-meta">Média de ${brl.format(p.media)} em ${p.n} posto${p.n === 1 ? '' : 's'}, coleta de ${dm(p.data)}.</p><ul
-      class="fuel-stations">${gasStations.map(function(x){
-        var km = x.km != null ? String(x.km).replace('.', ',') + ' km' : '';
-        return html`<li><span class="fuel-p"><b>${x.posto}</b><span>${[km, x.bairro, x.rua, x.cidade].filter(Boolean).join(' · ')}</span>${stationMap(x, c)}</span><b class="fuel-v">${brl.format(x.preco)}</b></li>`;
-      })}</ul></section>`);
-  });
-  var has = ps.length > 0;
-  h = doMerge(h, html`<section class="panel" id="combustivel" aria-labelledby="h-comb"><div class="sec-head"><h2 id="h-comb"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true">${T_IC.refresh}</svg></span>Pesquisa da ANP</h2></div><p
-    class="sec-meta" id="fuel-hint">${c.buscando ? 'Buscando os preços…' : has ? html`${c.raio_km ? 'Postos a até ' + comma(c.raio_km) + ' km de casa' : 'Postos de ' + asText(c.cidade)} na pesquisa semanal da ${anpLink}. Nem todo posto entra toda semana.${c.aviso ? ' ' + asText(c.aviso) : ''}`
-      : c.erro || '' || html`Os preços dos postos da cidade, pela pesquisa semanal da ${anpLink}.`}</p><div
-    class="row-form"><button type="button" class="ghost big" id="fuel-search-button" @click=${searchFuel} ?disabled=${c.buscando}>${bIc('refresh')}${c.buscando ? 'Buscando…' : has ? 'Atualizar' : 'Ver preços dos postos'}</button></div></section>`);
-  draw(h, el);
-  $('fuel-nothing').hidden = !q || didFind;
+  var c = COMB, q = foldTxt(COMB_Q), all = stationsFound(c, ''), found = stationsFound(c, q), shops = shopsFound(c, q), has = all.length > 0 || shopsFound(c, '').length > 0;
+  var shown = q || EVERY_STATION ? found : found.slice(0, FIRST), left = found.length - shown.length;
+  draw(html`${has ? nothing : surveyCard(c, has)}${q ? nothing : answerCard(c.resposta)}${repeat(shown, function(s){ return s.posto + s.rua + s.cidade; }, function(s){ return stationCard(s, c); })}${left ? html`<div class="row-form fuel-more"><button
+    type="button" class="ghost big" id="fuel-more" @click=${function(){ EVERY_STATION = true; renderFuel(); }}>${left === 1 ? 'Ver o outro posto' : 'Ver os outros ' + left + ' postos'}</button></div>` : nothing}${shops.length ? gasCard(c, shops.slice(0, FIRST)) : nothing}${q || !hasCarFuel() ? nothing
+    : refuelsCard(c, EVERY_REFUEL, function(){ openRefuel(); }, function(){ EVERY_REFUEL = true; renderFuel(); })}${has ? surveyCard(c, has) : nothing}`, el);
+  $('fuel-nothing').hidden = !q || found.length + shops.length > 0;
   $('fuel-line').hidden = !has;
   appliesFolds();
 }
+function hasCarFuel(){ return combSel().some(function(k){ return k !== GAS; }); }
+$('fuel-body').addEventListener('click', function(e){ var b = e.target.closest('[data-refuel]'); if (b) openRefuel(b.dataset.refuel); });
 function searchFuel(){ if (COMB) COMB.buscando = MODE === 'addon'; renderFuel(); loadsFuel(true); }
 $('fuel-search').addEventListener('input', function(){ COMB_Q = this.value; renderFuel(); });
 // Opções › Lojas, o Encontrar lojas a cada e o Procurar os benefícios a cada (o servidor faz sozinho), cada um com o Avisar no celular e, ligado, o

@@ -1,4 +1,5 @@
 """As contas dos Gráficos no limite: o que é caro, o que é economia, a inflação da casa, a Reposição e o combustível. Hoje é 20/06/2026; itens e lojas inventados."""
+import importlib
 import unittest
 
 from support import OneServer
@@ -131,20 +132,24 @@ class Basket(Base):
 
 
 class Fuel(Base):
+    @staticmethod
+    def chart():
+        return importlib.import_module("services.fuel_chart")
+
     def fuel(self, **gas):
-        return self.C.fuel({"cidade": "Exemplópolis", "meses": {"2026-" + m[1:]: {"gasolina": [v, 9]} for m, v in gas.items()}}, TODAY)
+        return self.chart().by_month({"cidade": "Exemplópolis", "meses": {"2026-" + m[1:]: {"gasolina": [v, 9]} for m, v in gas.items()}}, TODAY)
 
     def test_against_three_months_ago(self):
         c = self.fuel(m02=4, m03=5, m04=5.5, m05=5.8, m06=6)
         self.assertEqual((c["ref"], c["pct"], c["cidade"]), ("2026-03", 20.0, "Exemplópolis"))
-        self.assertEqual(self.C.fuel(None, TODAY)["cidade"], "")
+        self.assertEqual(self.chart().by_month(None, TODAY)["cidade"], "")
 
     def test_the_signal_of_fuel(self):
         """Até 2% para cima ou para baixo é «quase o mesmo»."""
         for now, signal, said in ((10.2, "neutro", ", quase o mesmo de maio"), (10.3, "ruim", ", 3% mais cara que em maio"), (10.25, "ruim", ", 2,5% mais cara que em maio"), (9.8, "neutro", ", quase o mesmo de maio"), (9.75, "bom", ", 2,5% mais barata que em maio")):
             c = self.fuel(m05=10, m06=now)
             self.assertEqual(c["sinal"], signal, now)
-            self.assertTrue(self.C.fuel_text(c).endswith(said), self.C.fuel_text(c))
+            self.assertTrue(self.chart().phrase(c).endswith(said), self.chart().phrase(c))
 
 
 class Cards(Base):

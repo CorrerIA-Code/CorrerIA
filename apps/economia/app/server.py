@@ -88,7 +88,7 @@ from integrations import (
 from matching import barcodes, item_name, loose, suggestions, vocabulary
 from search import brands, compare, focused, queue, results, run as search_run, silent_stores
 from services import (
-    allergy, at_home, fair_price, fuel, generics, list_sync, month_limit, notices,
+    allergy, at_home, fair_price, fuel, fuel_choice, generics, list_sync, month_limit, notices,
     numbers, offers, official_tables, options, popular_pharmacy, price_history, restock, reviews, shopping_list,
     spending, tastes, what_changed,
 )
@@ -359,7 +359,7 @@ class Panel(Request):
                                        card_list=charts.cards_to_show(config.load_config(), "relatorio"))
             self.submit(200, body, "application/pdf", extra={"Content-Disposition": f'attachment; filename="{charts.file_name(d)}"'})
         elif route == "/api/combustivel":  # Os preços dos postos da cidade (ANP); ?buscar=1 atualiza se está velho
-            self.submit(200, fuel.fuel_state(fetch="buscar=1" in urllib.parse.urlsplit(self.path).query))
+            self.submit(200, fuel_choice.screen_state(fetch="buscar=1" in urllib.parse.urlsplit(self.path).query))
         elif route == "/api/memoria-ia":  # A Memória da IA, de todos os apps
             self.submit(200, memory.memory_state())
         elif route == "/api/avisos/pessoas":  # O Quem recebe

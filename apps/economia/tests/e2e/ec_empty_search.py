@@ -13,7 +13,8 @@ SENTENCE = "Nada com esse nome. Tente outra palavra."
 MEMORIA_DATA = {"lista": [{"id": "m1", "texto": "O café é sempre o da marca azul", "em": "2026-11-02T09:30:00-0300", "app": "EconomIA", "quem": "Ana"},
                      {"id": "m2", "texto": "Leite sem lactose para o Beto", "em": "2026-11-03T09:30:00-0300", "app": "EconomIA", "quem": "Beto"}], "max": 60}
 GAS_STATIONS = {"cidade": "Exemplópolis", "uf": "EX", "buscado_em": "2026-11-24T09:00:00+00:00", "buscando": False, "erro": "", "produtos": [
-    {"produto": "gasolina", "nome": "Gasolina", "media": 6.09, "n": 1, "data": "2026-11-23", "postos": [{"posto": "Posto da Ana", "bairro": "Centro", "rua": "Rua das Flores 10", "preco": 5.99}]}]}
+    {"produto": "gasolina", "nome": "Gasolina", "media": 6.09, "n": 1, "data": "2026-11-23", "postos": []}],
+    "postos": [{"posto": "Posto da Ana", "bairro": "Centro", "rua": "Rua das Flores 10", "nome": "Posto da Ana", "endereco": "Rua das Flores, 10", "km": None, "data": "2026-11-23", "precos": [{"produto": "gasolina", "nome": "Gasolina", "preco": 5.99}]}]}
 BRANDS = {"item": "Leite", "estado": "pronto", "msg": "", "gostos": False, "em": "2026-12-13T10:00:00-03:00", "parecido": False, "lojas": ["Mercado Azul"], "linhas": [
     {"chave": "a", "nome": "Leite Integral Vaca Feliz 1 L", "marca": "Vaca Feliz", "preco": 4.59, "loja": "Mercado Azul", "lojas": 1, "quantidade": 1, "unidade": "L", "por_unidade": 4.59, "contra": 0},
     {"chave": "b", "nome": "Leite Integral Serra Azul 1 L", "marca": "Serra Azul", "preco": 4.79, "loja": "Mercado Azul", "lojas": 1, "quantidade": 1, "unidade": "L", "por_unidade": 4.79, "contra": 4}]}

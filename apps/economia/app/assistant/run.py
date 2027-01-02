@@ -2,10 +2,10 @@
 import threading
 
 from ai import usage
-from assistant import definitions_economia as definitions, files as assistant_files, food_tools, list_tools, option_tools, price_tools, restock_tools, store_tools
+from assistant import definitions_economia as definitions, files as assistant_files, food_tools, fuel_tools, list_tools, option_tools, price_tools, restock_tools, store_tools
 from data import backup, config, files as data_files, versions
 from integrations import inventory
-from services import at_home, list_sync, restock, tastes
+from services import at_home, fuel, list_sync, restock, tastes
 import settings
 import state
 from stores import find
@@ -15,7 +15,8 @@ from shared.late_call import after
 TOOL_IMPL = {"cep": store_tools._tool_cep, "carrinho": price_tools._tool_cart, "roteiro": store_tools._tool_itinerary, "lista": list_tools._tool_list, "agora": after(restock_tools, "_tool_now"), "preco": price_tools._tool_price,
              "indicadores": after(price_tools, "_tool_indices"),
              "cotas": after(price_tools, "_tool_quotas"),
-             "escolher_marca": after(price_tools, "_tool_brands"), "avaliar_produto": after(price_tools, "_tool_rate"), "historico_precos": price_tools._tool_price_history, "preco_bom": price_tools._tool_good_price, "combustivel": price_tools._tool_fuel, "ofertas": price_tools._tool_offers, "promocoes": price_tools._tool_promotions, "cupons": store_tools._tool_coupons,
+             "escolher_marca": after(price_tools, "_tool_brands"), "avaliar_produto": after(price_tools, "_tool_rate"), "historico_precos": price_tools._tool_price_history, "preco_bom": price_tools._tool_good_price, "combustivel": fuel_tools._tool_fuel, "abastecimentos": fuel_tools._tool_refuels, "abasteci": fuel_tools._tool_refuel,
+             "apagar_abastecimento": fuel_tools._tool_delete_refuel, "ofertas": price_tools._tool_offers, "promocoes": price_tools._tool_promotions, "cupons": store_tools._tool_coupons,
              "por_na_lista": list_tools._tool_put_asking, "por_acabando": list_tools._tool_put_running_low, "tirar_da_lista": list_tools._tool_remove, "comprei": list_tools._tool_i_bought,
              "reposicao": restock_tools._tool_restocking, "repor": restock_tools._tool_restock, "repor_dias": restock_tools._tool_restock_days, "reposto": restock_tools._tool_restocked,
              "mudar_item": list_tools._tool_change, "nova_lista": list_tools._tool_new_list, "guardar_cupom": store_tools._tool_store_coupon,
@@ -70,6 +71,8 @@ def use_tool(name, arguments, client="CorrerIA", attachment=None, attachments=No
         outside = {"cons": list_sync._outside_consumables(a), "notify": []}
     if name == "por_acabando":  # os consumíveis do InventarIA lidos fora da cfg_lock
         outside = {"cons": inventory.consumiveis_inventaria()["itens"] if restock.restock_enabled(config.load_config(), "inventario") and a.get("de") not in ("reposicao",) else []}
+    if name == "abasteci" and a.get("posto"):
+        outside = {"prices": fuel.fuel_state()}
     with state.cfg_lock:
         cfg = config.load_config()
         list_before = list_sync._list_ha_sees(cfg)

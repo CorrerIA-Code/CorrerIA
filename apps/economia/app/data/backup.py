@@ -94,8 +94,8 @@ def _create_backup():
 
 # O Criar backup sozinho (Configurações › Dados; ligado de início: só o desligado fica guardado, em opcoes.backup_auto)
 def empty_home(cfg):
-    """Uma casa nova, ou depois do Começar do zero: sem o CEP, a lista, as compras, a Reposição e os cupons."""
-    return not any(cfg.get(k) for k in ("cep", "lista", "historico", "reposicao", "cupons_meus"))
+    """Uma casa nova, ou depois do Começar do zero: sem o CEP, a lista, as compras, a Reposição, os cupons e os abastecimentos."""
+    return not any(cfg.get(k) for k in ("cep", "lista", "historico", "reposicao", "cupons_meus", "abastecimentos"))
 
 
 def missing_backup(when=None):

@@ -82,6 +82,7 @@ export function note(o){ return (inList(o) ? 1000 : 0) + (interest(o) ? 500 : 0)
 // Mais é um menu, como no GerencIA e no InventarIA: Casa e Lojas (as funções do app), Configurações (em abas) e, por
 // último, Sobre, cada um na sua tela. tela: uma de MORE_IDS abre a tela; sem ela, Mais abre no menu, e qualquer outro
 // caminho (abas de baixo, barra lateral, arrastar, ‹ Mais) sai da tela.
+export function inFuel(){ return ui.view === 'mais' && ui.maisTela === 'combustivel'; }
 export function inRestock(){ return ui.view === 'mais' && ui.maisTela === 'reposicao'; }
 export function inStores(){ return ui.view === 'mais' && ui.maisTela === 'lojas'; }
 export function inOffers(){ return ui.view === 'ofertas'; }
@@ -121,7 +122,7 @@ export function goTo(v, screen){
   // Em Mais › Reposição, o Adicionar do alto (e o F2) é a Nova reposição; o botão do fim fica só no celular, que não tem o Adicionar do alto: o
   // laranja do alto e o + da barra dizem sempre Adicionar, com a ação da tela; como o addButton do CorrerIA, o aria-label diz «Adicionar: <a
   // coisa>» e o title, a coisa (a janela que abre)
-  var thing = t === 'reposicao' ? 'Nova reposição' : t === 'lojas' ? 'Nova loja' : (v === 'ofertas' && iaOn()) ? 'Encarte ou print de preços' : 'Novo item';
+  var thing = t === 'reposicao' ? 'Nova reposição' : t === 'lojas' ? 'Nova loja' : t === 'combustivel' ? 'Abasteci' : (v === 'ofertas' && iaOn()) ? 'Encarte ou print de preços' : 'Novo item';
   [$('add-top'), $('tabAdd')].forEach(function(b){ b.setAttribute('aria-label', 'Adicionar: ' + thing.toLowerCase()); b.title = thing; });
   $('more-footer').hidden = !!t;  // Só embaixo do menu Mais
   markScreen();

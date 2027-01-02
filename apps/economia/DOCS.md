@@ -544,15 +544,25 @@ Só para quem já tem a chave de desenvolvedor: o Mercado Livre recusa os cadast
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/fuel.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Combustível
 
-<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/combustiveis.webp" width="260" alt="Os Combustíveis"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/combustiveis-opcoes.webp" width="260" alt="As opções dos Combustíveis"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/combustiveis.webp" width="260" alt="Os Combustíveis"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/combustiveis-abasteci.webp" width="260" alt="Anotar um abastecimento"> <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/combustiveis-opcoes.webp" width="260" alt="As opções dos Combustíveis"></p>
 
-**Mais › Combustíveis** mostra a média e os postos mais baratos perto de casa, na distância da **Casa**. O **Mapa** abre o endereço no Google Maps. **Procurar** acha um posto ou um bairro.
+**Mais › Combustíveis** diz no alto com o que abastecer e, embaixo, mostra cada posto uma vez, com os preços dele. Os postos são os da distância da **Casa**. Aparecem os cinco primeiros; **Ver os outros postos** mostra o resto, e **Procurar** acha em todos, por posto, bairro ou combustível. O **Mapa** abre o endereço no Google Maps.
 
-- Os preços vêm da pesquisa semanal da ANP, que visita uma amostra: nem todo posto aparece, e o preço pode ter mudado. O cartão diz de quando é, e avisa quando a ANP para de mandar preço novo.
+- Os preços vêm da pesquisa semanal da ANP, que visita uma amostra: nem todo posto aparece, e o preço pode ter mudado. Cada posto diz o dia da coleta. Quando a ANP não responde ou para de mandar preço novo, a tela avisa.
 - O EconomIA busca quando você toca em **Ver preços dos postos** ou pergunta pelo CorrerIA. **Buscar o preço a cada**, em **Mais › Configurações › Opções › Combustíveis**, faz sozinho: Nunca (de início), 7, 15, 30 dias ou **Outro**, até 365. Ali você escolhe também quais combustíveis aparecem.
-- **Etanol vale até quantos % da gasolina**, no mesmo cartão, é o número do seu carro: divida os km com um litro de etanol pelos km com um de gasolina. Um carro que faz 7,4 km no etanol e 10 km na gasolina põe 74. Sem um número, vale 70%, que serve para a maioria dos carros. Esse número decide o «abasteça com etanol» dos **Gráficos**, do **Relatório**, do sensor da gasolina e da resposta da IA.
+- **Vale a pena ir até lá?** Em cada posto mais barato que o mais perto de casa, a conta: quanto 40 litros economizam e quanto a viagem gasta a mais, ida e volta. O posto que não compensa fica no fim. Sem os abastecimentos anotados, a conta supõe que o carro faz 10 km por litro.
+- **Etanol vale até quantos % da gasolina**, nas Opções, é o número do seu carro: divida os km com um litro de etanol pelos km com um de gasolina. Um carro que faz 7,4 km no etanol e 10 km na gasolina põe 74. Sem um número, vale 70%, que serve para a maioria dos carros. Com os abastecimentos anotados, vale o que o seu carro faz. A mesma resposta aparece nos **Gráficos**, no **Relatório**, no sensor da gasolina e na IA.
 - Um posto que o mapa não tem fica de fora. Quando o mapa não responde, aparecem os postos da última leitura, com o aviso. Sem nenhuma leitura, aparecem os da cidade toda.
 - **Postos de combustível**, em **Configurações › Casa › Onde** (ligados de início): desligados, o Combustíveis some.
+
+**Abasteci**, no cartão **Abastecimentos** ou pelo **+**, anota o combustível, os litros, quanto custou e os quilômetros do painel. Depois de dois tanques de cada combustível, o cartão diz quantos quilômetros o carro faz por litro, quanto custa cada quilômetro e até quantos % o etanol compensa.
+
+- A conta vai de um tanque cheio a outro. Quando não encher, desligue **Enchi o tanque**: os litros contam no próximo tanque cheio.
+- Com o posto escolhido, o preço que você pagou passa a valer nele, com a data, até a ANP trazer um mais novo.
+- Com mais de um carro, escreva os nomes em **Carros da casa**, nas Opções, e a janela pergunta qual.
+- Toque num abastecimento para corrigir ou apagar. Pela IA: «abasteci 40 litros de etanol por 167 reais, com 45.230 km».
+
+**Gás de cozinha** mostra a média do botijão de 13 kg na sua cidade e as revendas mais baratas, da mesma pesquisa. O preço é o de quem busca na revenda: a entrega custa mais. Com o botijão na **Reposição**, o cartão diz quantos dias faltam para trocar. Uma cidade pequena pode não ter revenda na pesquisa. Quem não tem carro deixa só o **Gás de cozinha** nas Opções.
 
 ## <img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/icons/chart-column.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Gráficos
 
@@ -565,7 +575,7 @@ Em **Mais › Gráficos**. Cada um responde uma pergunta, com uma frase em verde
 - **Gasto por mês e por loja**: as 3 lojas onde você mais gasta e as **Outras**, contra a média dos 3 meses antes. A compra que você anotou e a nota dela contam uma vez, mesmo com a loja escrita de dois jeitos: a nota com o mesmo total ou os mesmos itens no mesmo dia. Dali em diante, o EconomIA já sabe qual loja é aquela razão social.
 - **A inflação da sua casa**: o preço dos mesmos itens no último ano e o que mais puxou. O que você compra mais pesa mais. Aparece com 3 itens com preço em 2 meses.
 - **Reposição: real × planejada**: os itens com 2 compras ou mais. O que acaba antes fica em vermelho: diminua o intervalo.
-- **Combustível** (com os **Postos**): a gasolina e o etanol na sua cidade. Embaixo, qual dos dois abastecer no seu carro (o número fica em **Mais › Configurações › Opções › Combustíveis**).
+- **Combustível** (com os **Postos**): a gasolina e o etanol na sua cidade, mês a mês. Embaixo, o preço nos postos perto de casa e qual dos dois abastecer, com a mesma conta de **Mais › Combustíveis**. Sem preço deste mês, a frase diz de que mês é o último.
 
 Sem histórico, o cartão diz o que falta. O EconomIA guarda para sempre o total das compras e o preço da ANP de cada mês. Para apagar os mais velhos, escolha o prazo em **Dados › Onde ficam os dados › Mais opções**. A nota lida pelo CorrerIA vale pelo dia na loja. Tudo sai no **Começar do zero**.
 
@@ -767,6 +777,7 @@ O **CorrerIA** junta os módulos na Conversa dele, no WhatsApp, no Telegram e em
 - Pôr e tirar itens, mudar a quantidade e onde comprar, escolher a loja de um item e começar a busca de preços. O item tirado fica no histórico.
 - Anotar uma compra, também de vários itens com o total («comprei o café, o leite e o arroz no Mercado Solaris, deu 70 reais»), e desfazer («desfaz a compra do café»).
 - A Reposição: ver, pôr, mudar o intervalo, tirar e dizer que já foi reposto.
+- O preço dos combustíveis e do botijão de gás, com o que abastecer e se vale ir até um posto mais longe. Anotar, corrigir e apagar um abastecimento, e quanto o carro faz por litro.
 - Criar, renomear, recomeçar e apagar uma lista pronta. Guardar ou apagar um cupom. Ver as lojas, deixar de acompanhar uma, ligar o preço de clube e pôr um desconto fixo.
 - Esconder uma oferta, mexer no **Nunca mostrar** e perguntar de um remédio, dos genéricos e da Farmácia Popular.
 - A nota de uma loja no Reclame Aqui e desde quando o site dela existe.
@@ -826,7 +837,7 @@ Quando o Home Assistant reinicia, ele esquece os sensores: o EconomIA confere a 
 - `sensor.economia_melhor_loja`: a loja onde a lista toda sai mais barata, entre as que têm preço de mais itens, com a quantidade e o clube, com `total`, `itens` (com preço lá), `faltam`, `economia` (contra a média das lojas), `distancia_km`, `segunda` e `atualizado`; as online ficam de fora;
 - `binary_sensor.economia_oferta`: ligado quando uma oferta das lojas acompanhadas bate com um item da lista, com `itens`, `maior_desconto` e `ofertas` (o item, a oferta, a loja, o preço, o normal, o desconto e a validade);
 - `sensor.economia_hora_de_repor`: quantos itens da **Reposição** estão na hora e não estão na lista, com `itens` (o nome e `desde`) e `proximos_7_dias` (o nome e `quando` volta);
-- `sensor.economia_gasolina` (com os **Postos de combustível** ligados): o preço médio da gasolina do mês na sua cidade, em R$/L, com `etanol`, `abasteca_com` (`etanol` quando compensa no seu carro, pelo número de **Mais › Configurações › Opções › Combustíveis**; senão `gasolina`) e `variacao_mes` (em %); sem preço, fica desconhecido.
+- `sensor.economia_gasolina` (com os **Postos de combustível** ligados): o preço médio da gasolina nos postos perto de casa (ou da cidade, sem a distância deles), em R$/L, com `etanol`, `abasteca_com` (`etanol` ou `gasolina`, o mesmo de **Mais › Combustíveis**), `media` (de que postos é) e `variacao_mes` (em %, na cidade); sem preço deste mês, fica desconhecido.
 
 Exemplos de automação:
 

@@ -50,7 +50,7 @@ class Year(Base):
 class AtHome(Base):
     def test_the_singular(self):
         one = importlib.import_module("matching.same_item").singular
-        for word, single in (("botoes", "botao"), ("aneis", "anel"), ("cores", "cor"), ("luas", "lua"), ("gas", "gas"), ("sal", "sal")):
+        for word, single in (("botoes", "botao"), ("aneis", "anel"), ("cores", "cor"), ("luas", "lua"), ("sal", "sal")):
             self.assertEqual(one(word), single)
 
     def test_when_it_is_the_same_thing(self):

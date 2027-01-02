@@ -78,9 +78,28 @@ CORRERIA_TOOLS = [
                   "de uma loja. O CEP e o endereço da casa não saem do EconomIA: sem cep, pergunte qual é.",
      "entrada": schema._obj({"cep": {"type": "string", "description": "Os 8 números, como 01000-000."}}, ["cep"])},
     {"nome": "combustivel", "titulo": "Preço dos combustíveis", "grava": False, "apaga": False,
-     "descricao": "O preço da gasolina, do etanol, do diesel e do GNV nos postos da cidade da casa, pela pesquisa semanal da ANP, e se o etanol compensa no carro da casa: "
-                  "a média e os postos mais baratos. Com produto, só ele (com mais postos).",
-     "entrada": schema._obj({"produto": {"type": "string", "description": "gasolina, gasolina aditivada, etanol, diesel, diesel s10 ou gnv. Vazio: todos."}})},
+     "descricao": "O preço da gasolina, do etanol, do diesel e do GNV nos postos perto de casa (ou da cidade) e o do gás de cozinha, o botijão de 13 kg, nas revendas da cidade, pela pesquisa "
+                  "semanal da ANP: a média, os mais baratos, se o etanol compensa no carro da casa e se vale a pena ir até um posto mais longe. Com produto, só ele (com mais postos).",
+     "entrada": schema._obj({"produto": {"type": "string", "description": "gasolina, gasolina aditivada, etanol, diesel, diesel s10, gnv ou gás de cozinha (o «gás» sozinho é o de cozinha). Vazio: todos."}})},
+    {"nome": "abastecimentos", "titulo": "Abastecimentos do carro", "grava": False, "apaga": False,
+     "descricao": "Os abastecimentos que a casa anotou e o que eles dizem de cada carro: quantos km faz por litro, quanto custa o quilômetro e até quantos % da gasolina o etanol compensa.",
+     "entrada": schema._obj({})},
+    {"nome": "abasteci", "titulo": "Anotar um abastecimento", "grava": True, "apaga": False,
+     "descricao": "Anota um abastecimento do carro: o combustível, os litros, o total pago e os quilômetros do painel. Com dois tanques de cada combustível, o EconomIA sabe quanto o carro faz. "
+                  "O preço pago passa a valer para o posto. Com id, corrige um já anotado, só nos campos dados. O gasto não vai para o GerencIA nem os quilômetros para o CronologIA: "
+                  "se a pessoa usa esses módulos, ofereça anotar lá também.",
+     "entrada": schema._obj({"combustivel": {"type": "string", "description": "gasolina, gasolina aditivada, etanol, diesel, diesel s10 ou gnv."},
+                      "litros": {"type": "number", "exclusiveMinimum": 0, "description": "Quantos litros entraram (m³, no gnv)."},
+                      "valor": {"type": "number", "exclusiveMinimum": 0, "description": "O total pago, em reais."},
+                      "km": {"type": "number", "exclusiveMinimum": 0, "description": "Os quilômetros do painel. Sem eles, o consumo não sai."},
+                      "encheu": {"type": "boolean", "description": "Se encheu o tanque (de início, sim). A conta do consumo só vale de tanque cheio a tanque cheio."},
+                      "posto": {"type": "string", "description": "O nome do posto, como no economia_combustivel."},
+                      "carro": {"type": "string", "description": "Qual carro, quando a casa tem mais de um (carros, no economia_opcoes)."},
+                      "dia": {"type": "string", "description": "O dia, AAAA-MM-DD. Vazio: hoje."},
+                      "id": {"type": "string", "description": "Só para corrigir: o id do economia_abastecimentos."}})},
+    {"nome": "apagar_abastecimento", "titulo": "Apagar um abastecimento", "grava": True, "apaga": True,
+     "descricao": "Apaga um abastecimento anotado por engano.",
+     "entrada": schema._obj({"id": {"type": "string", "description": "O id, do economia_abastecimentos."}}, ["id"])},
     {"nome": "carrinho", "titulo": "Simular o carrinho no site", "grava": False, "apaga": False,
      "descricao": "Põe itens da lista no carrinho do site de uma loja que o economia_lojas mostra com preço direto, pelo CEP da casa, "
                   "sem comprar: o preço de agora, o que está fora do estoque, o frete de entregar e de retirar, o frete grátis e as "
@@ -246,7 +265,8 @@ CORRERIA_TOOLS = [
                   "do MemorIA vão para a lista), limite_do_mercado (o Roteiro diz se a compra cabe no Limite por mês do GerencIA), ja_tem_em_casa (a lista diz o que a casa já tem, pelo InventarIA), alergias_da_familia (a lista avisa o que alguém não pode comer, pelo CronologIA), remedio_mais_barato (a lista diz os genéricos do remédio e o preço máximo por lei, pela tabela da Anvisa), icms_do_remedio (o ICMS do remédio no estado da casa, em %, no lugar do da tabela; vazio, o da tabela), foto_do_que_compram (a lista e o Comprar agora mostram a foto e o preço da última compra), backup_sozinho (um backup por semana na pasta "
                   "share) e sensores; combustiveis: os que aparecem na tela "
                   "Combustíveis e no economia_combustivel; postos: liga ou desliga os Postos de combustível (os postos ficam a até raio_km de casa); "
-                  "etanol_compensa_ate_pct: até quantos % do preço da gasolina o etanol compensa no carro da casa (os km por litro no etanol divididos pelos da gasolina); "
+                  "etanol_compensa_ate_pct: até quantos % do preço da gasolina o etanol compensa no carro da casa (os km por litro no etanol divididos pelos da gasolina; com os abastecimentos anotados, vale o que eles dizem); "
+                  "carros: o nome de cada carro da casa, para o abastecimento dizer qual (vazio: um só); "
                   "buscar_preco_a_cada_dias (o preço dos postos), encontrar_lojas_a_cada_dias e beneficios_a_cada_dias: de quantos em quantos "
                   "dias o EconomIA faz sozinho, de 1 a 365, ou 0 (nunca); avisar_lojas_novas e avisar_beneficios_novos, o aviso no celular de "
                   "quem foi escolhido na tela; mercados_que_entregam: liga ou desliga os mercados da região que entregam no CEP, e "
@@ -260,7 +280,7 @@ CORRERIA_TOOLS = [
                       **{k: {"type": "boolean"} for k in ("listas_prontas", "itens_sem_preco", "encartes", "lojas_diretas", "folhetos", "remedios_do_cronologia",
                                                           "consumiveis_do_inventario", "reposicao_entra_sozinha", "receitas_do_memoria", "limite_do_mercado", "ja_tem_em_casa", "alergias_da_familia", "remedio_mais_barato", "foto_do_que_compram", "hora_de_sair_do_cronologia", "backup_sozinho", "sensores")},
                       **{k: {"type": "integer", "minimum": 0, "maximum": money.COUNT_LIMIT} for k in ("paginas_por_folheto", "folhetos_por_busca", "encartes_por_busca")}, **house_numbers.tool_fields(NUMBERS),
-                      "combustiveis": {"type": "array", "items": {"type": "string"}},
+                      "combustiveis": {"type": "array", "items": {"type": "string"}}, "carros": {"type": "array", "items": {"type": "string"}},
                       "postos": {"type": "boolean"}, "buscar_preco_a_cada_dias": {"type": "integer", "minimum": 0, "maximum": money.EVERY_LIMIT},
                       "etanol_compensa_ate_pct": {"type": "integer", "minimum": ethanol.ETHANOL_RANGE[0], "maximum": ethanol.ETHANOL_RANGE[1]},
                       "encontrar_lojas_a_cada_dias": {"type": "integer", "minimum": 0, "maximum": money.EVERY_LIMIT},

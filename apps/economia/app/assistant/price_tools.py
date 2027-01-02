@@ -2,7 +2,6 @@
 import json
 
 from services import year_economia as year
-from integrations import anp
 from integrations import cmed
 from services import charts_economia as charts
 from ai import meaning, search_prompts
@@ -12,9 +11,9 @@ from helpers import dates, money, text_economia as text
 from integrations import google_quota, quotas, serpapi, tomtom
 from matching import same_item, size, vocabulary
 from search import brands, compare, focused, queue, run as search_run
-from services import allergy, cheapest, ethanol, fair_price, fuel, generics, numbers, offers, options, popular_pharmacy, price_history, reviews, shopping_list, spending, tastes
+from services import allergy, cheapest, fair_price, generics, numbers, offers, options, popular_pharmacy, price_history, reviews, shopping_list, spending, tastes
 import settings
-from stores import cart, direct as stores_direct, map as map_mod, names, sites
+from stores import cart, direct as stores_direct, map as map_mod, sites
 from assistant import schema
 from shared.text_sizes import NAME
 
@@ -362,39 +361,6 @@ def _tool_rate(a, cfg, of):
         return reviews.REVIEW_NOT_FOUND
     return json.dumps({k: d[k] for k in ("produto", "atual", "media", "total", "fontes", "pros", "contras", "alertas", "veredito", "em") if d.get(k) not in (None, [], "")},
                       ensure_ascii=False)
-
-
-def _tool_fuel(a, cfg, of):
-    prod = anp.product(a.get("produto")) if a.get("produto") not in (None, "") else ""
-    if a.get("produto") not in (None, "") and not prod:
-        raise schema.ToolError("produto: gasolina, gasolina aditivada, etanol, diesel, diesel s10 ou gnv.")
-    e = fuel.fuel_state(fetch=True, map_data=False)  # O mapa que não abriu, só no Atualizar da tela
-    if not e["cidade"]:
-        raise schema.ToolError(e["erro"])
-    sel = fuel.fuels_cfg(cfg)
-    ps = [p for p in e["produtos"] if (p["produto"] == prod) if prod] or [p for p in e["produtos"] if not prod and p["produto"] in sel]
-    if not ps:
-        if e["buscando"]:
-            return "Estou buscando os preços dos postos na ANP (o arquivo é grande): pergunte de novo daqui a um minuto."
-        return e["erro"] or (f"A ANP não tem {anp.product_name(prod).lower()} pesquisado em {e['cidade']} nas últimas semanas." if prod
-                             else f"A ANP não tem postos pesquisados em {e['cidade']} nas últimas semanas.")
-    dm = lambda iso: f"{iso[8:10]}/{iso[5:7]}"  # noqa: E731
-    near = f"a até {names._km_txt(e['raio_km'])} km de casa" if e.get("raio_km") else f"em {e['cidade']}"
-    out = [f"Preços dos postos {near} pela pesquisa semanal da ANP (nem todo posto entra toda semana):"]
-    for p in ps:
-        out.append(f"{p['nome']}: média {money._brl3(p['media'])} em {p['n']} posto{'s' if p['n'] != 1 else ''} (coleta de {dm(p['data'])}). Os mais baratos:")
-        for x in p["postos"][:5 if prod else 3]:
-            where = ", ".join(v for v in (x["rua"], x["bairro"], x.get("cidade"), f"a {str(x['km']).replace('.', ',')} km" if x.get("km") is not None else "") if v)
-            out.append(f"- {money._brl3(x['preco'])}: {x['posto']}" + (f" ({where})" if where else "") + (f", {dm(x['data'])}" if x["data"] != p["data"] else ""))
-    average = {p["produto"]: p["media"] for p in e["produtos"]}
-    if prod in ("", "gasolina", "etanol") and average.get("gasolina") and average.get("etanol"):
-        ratio, limit = average["etanol"] / average["gasolina"], ethanol.ethanol_limit(cfg)
-        out.append(f"Na média, o etanol custa {round(ratio * 100)}% da gasolina. No carro desta casa, compensa até {limit}%: abasteça com {ethanol.fuel_to_buy(ratio, limit)}.")
-    if e["velho"]:
-        out.append(e["velho"])
-    if e["buscando"]:
-        out.append("Estou atualizando com o arquivo desta semana: daqui a um minuto pode ter mudado.")
-    return "\n".join(out)
 
 
 def _tool_never(a, cfg, of):

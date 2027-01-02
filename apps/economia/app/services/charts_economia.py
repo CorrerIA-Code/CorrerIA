@@ -10,7 +10,7 @@ from datetime import date, timedelta
 
 from helpers.text_economia import norm as item_key
 from matching import same_item
-from services import ethanol
+from services import ethanol, fuel_chart
 from services.chart_drawing import PDF_COLOR, no_pdf, rgb, spoken, svg
 from shared import pdf, pdf_parts
 from shared.card_order import visible_cards
@@ -370,38 +370,6 @@ def basket_text(c):
     return t + (f". O que mais {'puxou' if c['pct'] > 0 else 'baixou'}: {_merge_all(c['puxou'])}" if c["puxou"] else "")
 
 
-def fuel(series, today, ethanol_limit=ethanol.ETHANOL_LIMIT):
-    """O preço médio da gasolina e do etanol por mês, na cidade da casa (a ANP, guardada a cada leitura em
-    `/data/combustivel_mes.json`: {meses: {AAAA-MM: {produto: [média, postos]}}}). abasteca: o que sai mais barato no carro da casa."""
-    months = months_until(today)
-    ms = (series or {}).get("meses") or {}
-    rows = [{"mes": m, **{p: (num((ms.get(m) or {}).get(p, [None])[0]) if isinstance((ms.get(m) or {}).get(p), list) else None)
-                            for p, _, _ in COMB_PRODUCTS}} for m in months]
-    with_ = [x for x in rows if x["gasolina"]]
-    pct, signal, ref = None, "neutro", ""
-    if len(with_) >= 2:
-        last = with_[-1]
-        before = [x for x in with_ if x["mes"] <= months[max(0, months.index(last["mes"]) - 3)]] or with_[:1]
-        pct, ref = round((last["gasolina"] / before[-1]["gasolina"] - 1) * 100, 1), before[-1]["mes"]
-        signal = "ruim" if pct > 2 else "bom" if pct < -2 else "neutro"
-    last = with_[-1] if with_ else {}
-    ratio = round(last["etanol"] / last["gasolina"], 2) if last and last.get("etanol") else None
-    return {"meses": rows, "n": len(with_), "pct": pct, "ref": ref, "sinal": signal, "gasolina": last.get("gasolina"), "etanol": last.get("etanol"),
-            "razao": ratio, "abasteca": ethanol.fuel_to_buy(ratio, ethanol_limit), "cidade": (series or {}).get("cidade") or ""}
-
-
-def fuel_text(c):
-    if not c["gasolina"]:
-        return ""
-    t = f"A gasolina está {brl(c['gasolina'])}"
-    if c["pct"] is not None:
-        t += (f", quase o mesmo de {month_name(c['ref'])}" if abs(c["pct"]) <= 2
-              else f", {fmt_num(abs(c['pct']), 1).replace(',0', '')}% {'mais cara' if c['pct'] > 0 else 'mais barata'} que em {month_name(c['ref'])}")
-    if c["razao"]:
-        t += f". O etanol custa {round(c['razao'] * 100)}% dela: abasteça com {c['abasteca']}"
-    return t
-
-
 # O desenho. Cada gráfico vira uma lista de formas; a página as escreve em SVG, e o PDF, com o pdf.py. As cores pelo nome: a (a do app, nas
 # barras), traco (a da letra, nas linhas finas), ruim, bom, mut, linha, txt e as fixas das lojas. Na página, o desenho tem a largura do
 # cartão, e a letra é sempre de 12 px; no PDF, a largura da folha e as medidas do papel (letra=0). A margem é a do número mais largo da
@@ -639,7 +607,7 @@ def blocks(d, wid=W, letter=0):
         ms = c["meses"]
         out.append({
             "id": "combustivel", "titulo": "Combustível", "ic": "bomba", "pergunta": "O combustível está subindo? Etanol ou gasolina?",
-            "sinal": c["sinal"], "texto": fuel_text(c) if c["n"] >= 2 else "",
+            "sinal": c["sinal"], "texto": fuel_chart.phrase(c) if c["n"] >= 2 else "",
             "vazio": "" if c["n"] >= 2 else "O gráfico aparece com 2 meses de preços da ANP.",
             "desenho": rows([month_label(x["mes"]) for x in ms], [([x[p] for x in ms], color) for p, _, color in COMB_PRODUCTS], **screen),
             "numbers": _by_month(ms, lambda x: ", ".join(f"{name} {brl(x[p])}" for p, name, _ in COMB_PRODUCTS if x[p])),
@@ -648,14 +616,14 @@ def blocks(d, wid=W, letter=0):
     return out
 
 
-def data(paid_items, day_prices, expenses, rep_items, purchases, today, comb=None, item_list=None, restock_time=0, store_kind=None, to_restock=0, ethanol_limit=ethanol.ETHANOL_LIMIT):
+def data(paid_items, day_prices, expenses, rep_items, purchases, today, comb=None, item_list=None, restock_time=0, store_kind=None, to_restock=0, ethanol_limit=ethanol.ETHANOL_LIMIT, fuel_now=None):
     """Tudo o que a tela, o relatório, o PDF e o CorrerIA mostram. comb: None com os Postos desligados (o gráfico some); lista: os itens da
     lista com o mais barato (o Mostrar itens); store_kind: o tipo de cada loja dos gastos; para_repor: quantos o Para repor do Agora
     mostra; hora_de_repor: os que já estão na hora e fora da lista (o sensor e o indicador do CorrerIA)."""
     comps = comparisons(paid_items, day_prices)
     d = {"em": today, "pago": paid_above(comps, today), "economia": economia(comps, today), "gasto": expense(expenses, today, store_kind),
          "cesta": basket_br(day_prices, rep_items, purchases, today),
-         "reposicao": restock(rep_items, purchases), "combustivel": fuel(comb, today, ethanol_limit) if comb is not None else None,
+         "reposicao": restock(rep_items, purchases), "combustivel": fuel_chart.by_month(comb, today, ethanol_limit, fuel_now) if comb is not None else None,
          "lista": item_list or [], "hora_de_repor": restock_time, "para_repor": to_restock}
     d["blocos"] = blocks(d)
     d["resumo"] = summary(d)
@@ -672,7 +640,8 @@ def summary(d):
            ("Economia", brl(e["v90"]) if e["n90"] else "—", e["sinal"], "porco", "em 3 meses"),
            ("Para repor", f"{d['para_repor']} {'item' if d['para_repor'] == 1 else 'itens'}", "neutro", "repor", "")]
     if d.get("combustivel") and d["combustivel"]["gasolina"]:
-        out.append(("Gasolina", brl(d["combustivel"]["gasolina"]), d["combustivel"]["sinal"], "bomba", ""))
+        c = d["combustivel"]
+        out.append(("Gasolina", brl(c["gasolina"]), c["sinal"], "bomba", "" if c["atual"] else f"em {month_name(c['mes'])}"))
     return out
 
 
@@ -730,8 +699,8 @@ def indicators(d, with_charts=False):
         items.append({"id": "inflacao_casa_pct", "titulo": f"A inflação da sua casa (em {_basket_time(x)})", "valor": x["pct"], "unidade": "%",
                       "sinal": x["sinal"], "detalhe": basket_text(x)})
     if c is not None and c["gasolina"]:
-        items.append({"id": "gasolina", "titulo": "Gasolina", "valor": round(c["gasolina"], 2), "unidade": "R$/L", "sinal": c["sinal"],
-                      "detalhe": fuel_text(c)})
+        items.append({"id": "gasolina", "titulo": "Gasolina" if c["atual"] else f"Gasolina em {month_name(c['mes'])}", "valor": round(c["gasolina"], 2), "unidade": "R$/L", "sinal": c["sinal"],
+                      "detalhe": fuel_chart.phrase(c)})
     monthly = []
     for k, m in enumerate(g["meses"]):
         x = {"mes": m["mes"]}

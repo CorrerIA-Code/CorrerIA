@@ -29,7 +29,7 @@ class Fuel(unittest.TestCase):
 
     def setUp(self):
         self.swap("datetime", Stopped)
-        self.swap("COMB", {"rodando": False, "erro": "", "erro_mapa": "", "falhou": None})
+        self.swap("COMB", {"rodando": False, "erro": "", "erro_mapa": "", "falhou": None, "de": ("Exemplópolis", "EX")})
         self.swap("fuel_city", lambda cfg=None: ("Exemplópolis", "EX"))
         self.S.write_config({"cep": CEP, "raio_km": 2, "comb_cada": "7"})
         for file in (self.F.FUEL, self.F.MAP_GAS_STATIONS):
