@@ -255,6 +255,13 @@ test("a IA de fotos: um nome de entidade que não é de IA não fica", () => {
   assert.equal(store.data.app.ai_photos, undefined);
 });
 
+test("importar: um bloco simples volta só com o que ele tinha, sem nenhuma opção ligada", () => {
+  const block = { id: "simples0001", name: "Recados", color: "azul", paper: "liso", periods: [], times: [], order: 0, created: 1000, updated: 2000 };
+  assert.deepEqual(normalize({ blocks: [block], pages: [] }).blocks, [block]);
+  const whole = { ...block, nb: true, nb_auto: true, cardapio: true, archived: 1500, parado: 90 };
+  assert.deepEqual(normalize({ blocks: [whole], pages: [] }).blocks, [whole]);
+});
+
 test("importar: um arquivo que não é backup; um backup com lixo, ids repetidos, nomes que não são texto e blocos demais", () => {
   refusal(() => normalize(null), "Esse arquivo não parece um backup do MemorIA.");
   refusal(() => normalize({ blocks: [] }), /não parece um backup/);
@@ -450,9 +457,11 @@ test("o bloco apagado com várias folhas volta com as marcas de cada uma", () =>
   const at = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}T00:00`;
   store.saveMarks(pages[0], at, ["Meias"]);
   store.saveMarks(pages[2], at, ["Hotel"]);
+  store.saveMarks("pg000000002", at, ["Carvão"]); // de outro bloco
   store.deleteBlock(block);
   const marks = { [pages[0]]: { at, lines: ["Meias"] }, [pages[2]]: { at, lines: ["Hotel"] } };
   assert.deepEqual([store.restaurar(block).marks, Object.fromEntries(Object.entries(store.data.marks).filter(([id]) => pages.includes(id)))], [marks, marks]);
+  assert.deepEqual(store.data.marks.pg000000002, { at, lines: ["Carvão"] }, "a do outro bloco continua marcada");
 });
 
 test("a casa nova guarda o exemplo já: aberta de novo, sem ninguém ter mexido, são os mesmos blocos e as mesmas opções de início", (t) => {
