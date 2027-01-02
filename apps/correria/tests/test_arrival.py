@@ -198,6 +198,15 @@ class TheReturn(unittest.TestCase):
         self.is_accepted = True
         self.assertEqual(self.goes("13:12"), [], "meia hora depois, desiste")
 
+    def test_a_chegada_que_nao_foi_dita_tenta_por_meia_hora(self):
+        for back, said in (("12:50", 1), ("12:52", 0)):  # chegou às 12:21: até 12:50, ainda vale; às 12:51, desiste
+            self.mem, self.home, self.is_accepted = {}, home(), True
+            self.goes("12:20")
+            self.home, self.is_accepted = home("home", "12:21"), False
+            self.assertEqual(self.goes("12:22", "12:49", *(["12:51"] if not said else [])), [])
+            self.is_accepted = True
+            self.assertEqual(self.goes(back), [("🏠 Davi chegou", "Em casa, às 12:21.")] * said, back)
+
     def test_o_descanso(self):
         self.leeway = None
         self.goes("12:00", "12:01", "12:04")
@@ -269,10 +278,17 @@ class InServer(Base):
         self.assertEqual(self.sent_posts, [], "salvar sem mudar não avisa de novo")
         self.change("salvar", {**stored, "ate": "13:00"})
         self.assertIn("até 13:00", self.sent_posts.pop()[2])
+        self.change("salvar", {**stored, "ate": "13:00", "para": ["person.ana", "person.carla"]})
+        self.assertIn("Ana e Carla recebem um aviso quando você chegar", self.sent_posts.pop()[2], "quem é acompanhado sabe quem vê")
         self.assertEqual(self.j("/api/chegadas")[1]["lista"][0]["ate"], "13:00")
         self.assertEqual(self.j("/api/chegadas/salvar", {**DAVI, "dias": []}), (400, {"erro": "Escolha ao menos um dia."}))
         self.assertEqual(self.j("/api/chegadas/apagar", {"id": x["id"]})[1]["lista"], [])
         self.assertEqual(self.j("/api/chegadas/nada", {})[0], 404)
+        S.write_config(dict(S.load_config(), chegadas=[{**DAVI, "id": f"{n:08x}"} for n in range(4)]))
+        self.change("salvar", {**DAVI, "id": "00000001", "ate": "14:00"})
+        self.assertEqual([(x["id"][-1], x["ate"]) for x in S.load_config()["chegadas"]], [("0", "12:40"), ("1", "14:00"), ("2", "12:40"), ("3", "12:40")], "mudar uma não mexe nas outras")
+        self.change("apagar", {"id": "00000002"})
+        self.assertEqual([x["id"][-1] for x in S.load_config()["chegadas"]], ["0", "1", "3"])
         S.write_config(dict(S.load_config(), chegadas=[{**DAVI, "id": f"{n:08x}"} for n in range(25)]))
         self.assertEqual(len(S.load_config()["chegadas"]), 25)
         self.assertEqual(len(self.j("/api/chegadas/salvar", {**DAVI, "id": ""})[1]["lista"]), 26, "quantas a casa quiser")
@@ -342,8 +358,10 @@ class InServer(Base):
             self.assertIsNone(says())
             datum["agenda"] = {"eventos": [{"titulo": "Recesso da escola", "dia_todo": True, "de": "Davi"}]}
             self.assertIs(says(), True)
-            datum["resumo"] = {"ferias": {"de": "2026-10-30", "ate": "2026-11-05"}}
-            self.assertIs(says(), True)
+            datum.update(agenda={"eventos": []}, feriados="Nenhum feriado nacional nesse período.")
+            for src, until, rests in (("2026-10-30", "2026-11-05", True), ("2026-11-02", "2026-11-02", True), ("2026-11-03", "2026-11-05", False), ("2026-10-20", "2026-11-01", False), ("2026-10-30", None, False)):
+                datum["resumo"] = {"ferias": {"de": src, "ate": until}}
+                self.assertIs(says(), rests, (src, until))
             datum["resumo"] = OSError("fora")
             self.assertIsNone(says())
 

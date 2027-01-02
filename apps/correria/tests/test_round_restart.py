@@ -135,6 +135,7 @@ class Restarting(Base):
         self.assertEqual(go_back(["saiu", *stages], 2), (stages[1], stages), "uma de antes saiu")
         self.assertEqual(go_back([stages[0], "saiu", *stages[1:]], 1), (stages[1], stages), "saiu a de agora")
         self.assertEqual(go_back([stages[0], "saiu"], 1), (stages[0], stages[:1]), "saiu a última")
+        self.assertEqual(go_back(stages, len(stages) - 1), (stages[-1], stages), "a que estava na última continua nela")
         self.assertIsNone(go_back(["saiu"], 0))
         d["u-ana"]["id"] = "ronda-que-nao-existe"
         self.assertIsNone(go_back(stages, 0))

@@ -162,6 +162,53 @@ describe("o evento recriado e a mudança de calendário", () => {
     assert.deepEqual(file.lista("calendar.casa|novo2"), [], "outro calendário: não");
     assert.equal(file.ler().itens[b.hash].ultimo_dia, "2027-06-01");
   });
+  it("os anexos nunca vão para outro compromisso: nem o de outro nome, nem o de outro tipo, nem o que já tem os dele", () => {
+    const now = Date.parse("2026-12-13T12:00:00Z");
+    const filter = (uid, more = {}) => ({ [`calendar.google|${uid}`]: { dia: "2027-06-01", tipo: "manutencao", titulo: "Trocar o filtro", ...more } });
+    file.adicionar("calendar.google|velho", { tipo: "manutencao", titulo: "Trocar o filtro", buf: PDF });
+    file.adicionar("calendar.google|velho2", { tipo: "manutencao", titulo: "Trocar o filtro", buf: JPG });
+    file.adicionar("calendar.google|com-os-dele", { tipo: "manutencao", titulo: "Trocar o filtro", buf: PNG });
+    const others = { ...filter("nome", { titulo: "Limpar o filtro" }), ...filter("tipo", { tipo: "conta" }), ...filter("com-os-dele") };
+    const sweep = (sights) => file.varrer({ vistas: sights, lidos: () => true, desde: "2026-05-27", now });
+    sweep(others);
+    assert.deepEqual(Object.keys(file.contagens()).sort(), ["calendar.google|com-os-dele", "calendar.google|velho", "calendar.google|velho2"]);
+    // um só voltou: leva os de um, e os do outro continuam esperando
+    sweep({ ...others, ...filter("novo") });
+    assert.deepEqual(file.contagens(), { "calendar.google|novo": 1, "calendar.google|com-os-dele": 1, "calendar.google|velho2": 1 });
+    const { itens } = new Files({ dir: path.join(dir, "anexos") }).ler();
+    assert.deepEqual([itens[hashOf("calendar.google|novo")].sumiu_em, !!itens[hashOf("calendar.google|velho2")].sumiu_em], [undefined, true], "e ficou gravado");
+  });
+  it("a faxina grava o último dia e o nome que mudaram, também quando é só um deles", () => {
+    const now = Date.parse("2026-12-13T12:00:00Z");
+    const kept = () => {
+      const it = new Files({ dir: path.join(dir, "anexos") }).ler().itens[hashOf(ACCOUNT)];
+      return [it.ultimo_dia, it.titulo, !!it.sumiu_em];
+    };
+    file.adicionar(ACCOUNT, { tipo: "conta", titulo: "Conta de luz", dia: "2026-12-10", buf: PDF });
+    file.adicionar(ACCOUNT, { tipo: "conta", dia: "2026-11-10", buf: PDF });
+    assert.deepEqual(kept(), ["2026-12-10", "Conta de luz", false], "um comprovante de um mês antigo não volta o dia");
+    for (const [seen, after] of [
+      [{ dia: "2027-01-10", titulo: "Conta de luz" }, ["2027-01-10", "Conta de luz", false]],
+      [{ dia: "2027-01-10", titulo: "Luz da casa" }, ["2027-01-10", "Luz da casa", false]],
+      [null, ["2027-01-10", "Luz da casa", true]],
+      [{ dia: "2027-01-10", titulo: "Luz da casa" }, ["2027-01-10", "Luz da casa", false]],
+    ]) {
+      file.varrer({ vistas: seen ? { [ACCOUNT]: { tipo: "conta", ...seen } } : {}, lidos: () => true, desde: "2026-05-27", now });
+      assert.deepEqual(kept(), after);
+    }
+  });
+  it("a foto de um documento apagado sai um dia depois; a do que voltou, fica; e as dos compromissos não entram nisso", () => {
+    const now = Date.parse("2026-12-13T12:00:00Z");
+    for (const key of ["documento|dabcd1", "documento|dabcd2"]) file.adicionar(key, { tipo: "documento", buf: JPG });
+    file.adicionar(ACCOUNT, { tipo: "conta", buf: PDF });
+    const left = (ids, when) => (file.scanDocuments(new Set(ids), when), Object.keys(file.contagens()).sort());
+    const everyOne = [ACCOUNT, "documento|dabcd1", "documento|dabcd2"];
+    assert.deepEqual(left(["dabcd1"], now), everyOne);
+    assert.deepEqual(left(["dabcd1"], now + DAY - 1), everyOne, "ainda dá para desfazer");
+    assert.deepEqual(left(["dabcd1", "dabcd2"], now + DAY + 1), everyOne, "voltou");
+    assert.deepEqual(left(["dabcd1"], now + 5 * DAY), everyOne, "apagado de novo: a conta recomeça");
+    assert.deepEqual(left(["dabcd1"], now + 6 * DAY + 1), [ACCOUNT, "documento|dabcd1"]);
+  });
   it("mover: o item foi para outro calendário, e nenhum arquivo fica pelo caminho", () => {
     const src = "calendar.casa|a";
     const to = "calendar.ana|b";

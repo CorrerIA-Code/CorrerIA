@@ -102,6 +102,59 @@ class TheJoin(unittest.TestCase):
         self.assertEqual(E.tidy(L, date(2027, 1, 15))[0]["chegou"], "2027-01-12", "ninguém tocou em Chegou")
 
 
+class TheLimits(unittest.TestCase):
+    """Os dias, as contas e a ordem, nos dois lados de cada limite. O e-mail chegou numa terça, 29/12/2026."""
+    DAY = date(2026, 12, 29)
+
+    def parcel(self, **more):
+        return {"id": "e1", "de": "Loja Sol", "site": "loja.exemplo", "produto": "", "numero": "", "data": "", "ate": "", "hora": "", "situacao": "a_caminho", "saiu": "", "entregue": "", "chegou": "",
+                "tirada": False, "avisou": "", "desde": "2026-12-20", "dia": "2026-12-20", **more}
+
+    def test_o_dia_da_semana(self):
+        for word, days in (("segunda", ["2027-01-04"]), ("terça-feira", ["2026-12-29", "2027-01-05"]), ("quarta", ["2026-12-30"]), ("quinta-feira", ["2026-12-31"]), ("sexta", ["2027-01-01"]),
+                           ("sábado", ["2027-01-02"]), ("domingo", ["2027-01-03"]), ("hoje", ["2026-12-29"]), ("amanhã", ["2026-12-30"]), ("tomorrow", ["2026-12-30"])):
+            self.assertEqual(sorted(d.isoformat() for d in E.written_days(f"Chega {word}.", self.DAY)), days, word)
+
+    def test_quantos_e_mails_a_ia_le_por_dia(self):
+        counts = {}
+        self.assertEqual([E.may_ask(counts, "a", "2026-12-29") for _ in range(4)], [True, True, True, False], "três de cada loja")
+        self.assertEqual([E.may_ask(counts, f"loja{n}", "2026-12-29") for n in range(8)], [True] * 7 + [False], "e dez ao todo")
+        self.assertTrue(E.may_ask(counts, "a", "2026-12-30"), "no outro dia, recomeça")
+        self.assertEqual(counts, {"dia": "2026-12-30", "lojas": {"a": 1}})
+        self.assertEqual(E.silent_stores({"muda": 5, "quase": 4, "antiga": 9}), ["antiga", "muda"])
+
+    def test_a_mesma_compra(self):
+        new = lambda **k: self.parcel(**k)  # noqa: E731
+        for a, b, same in ((new(rastreio="BR1", numero="11111"), new(rastreio="BR1", numero="22222"), True), (new(numero="A1234"), new(numero="A1234", site="outra.exemplo"), True), (new(numero="A1234"), new(numero="B9999"), False),
+                           (new(produto="Ração para gatos"), new(produto="Ração gatos adultos 10kg"), True), (new(produto="Tênis azul"), new(produto="Ração"), False),
+                           (new(produto="Tênis"), new(produto="Tênis", site="outra.exemplo"), False), (new(produto="Caneca azul grande lisa"), new(produto="Caneca verde pequena fosca"), False)):
+            self.assertIs(E.identical(a, b), same, (a["produto"], b["produto"], a["numero"], b["numero"]))
+
+    def test_o_e_mail_de_antes_nao_volta_a_entrega(self):
+        xs = [self.parcel(situacao="saiu", saiu="2026-12-29", dia="2026-12-29", numero="A1234")]
+        E.do_merge(xs, self.parcel(situacao="comprada", dia="2026-12-27", numero="A1234", produto="Tênis", data="2027-01-09"), 1)
+        self.assertEqual((xs[0]["situacao"], xs[0]["produto"], xs[0]["data"], xs[0]["dia"]), ("saiu", "Tênis", "", "2026-12-29"), "só completa o que falta")
+        E.do_merge(xs, self.parcel(situacao="a_caminho", dia="2026-12-30", numero="A1234"), 2)
+        self.assertEqual(xs[0]["situacao"], "saiu", "a propaganda «a caminho» do dia seguinte não a tira da entrega")
+        E.do_merge(xs, self.parcel(situacao="falhou", dia="2026-12-30", numero="A1234"), 3)
+        self.assertEqual((xs[0]["situacao"], len(xs)), ("falhou", 1))
+        E.do_merge(xs, self.parcel(situacao="entregue", dia="2026-12-31", data="2026-12-30", numero="A1234"), 4)
+        self.assertEqual((xs[0]["situacao"], xs[0]["entregue"]), ("entregue", "2026-12-30"))
+
+    def test_quando_sai_da_lista(self):
+        out = lambda *xs: [(e["id"], e["chegou"]) for e in E.tidy(list(xs), self.DAY)]  # noqa: E731
+        self.assertEqual(out(self.parcel(entregue="2026-12-26"), self.parcel(id="e2", entregue="2026-12-27")), [("e1", "2026-12-26"), ("e2", "")], "três dias depois, chegou sozinha")
+        self.assertEqual(out(self.parcel(chegou="2026-11-29"), self.parcel(id="e2", chegou="2026-11-28")), [("e1", "2026-11-29")], "trinta dias")
+        self.assertEqual(out(self.parcel(dia="2026-10-01", ate="2026-11-29"), self.parcel(id="e2", dia="2026-10-01", data="2026-11-28")), [("e1", "")], "a sem notícia conta do último dia que a loja disse")
+
+    def test_a_ordem_e_quantas_cabem(self):
+        xs = [self.parcel(id="sem", produto="Sem dia"), self.parcel(id="amanha", data="2026-12-30"), self.parcel(id="tarde", data="2026-12-29", hora="18:00"), self.parcel(id="cedo", data="2026-12-29", hora="09:00"),
+              self.parcel(id="atrasada", data="2026-12-28"), self.parcel(id="chegou", chegou="2026-12-28"), self.parcel(id="tirada", tirada=True)]
+        self.assertEqual([e["id"] for e in E.visible(xs, self.DAY)], ["cedo", "tarde", "atrasada", "amanha", "sem", "chegou"])
+        many = [self.parcel(id=str(n), produto=f"Caixa {n}") for n in range(1, 10)]
+        self.assertEqual([(len(E.rows(many[:n], self.DAY)), E.rows(many[:n], self.DAY)[-1]["nome"]) for n in (8, 9)], [(8, "Caixa 8"), (8, "E mais 2")])
+
+
 class TheSentences(unittest.TestCase):
     def test_cada_uma(self):
         for k, group, sentence in (

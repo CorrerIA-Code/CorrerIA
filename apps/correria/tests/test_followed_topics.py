@@ -166,6 +166,51 @@ class TheRules(unittest.TestCase):
             self.assertEqual(W.notice(topic, news, "2026-12-14"), ("📰 Mods novos de Half-Life 2: 5 novidades desde 14/12", "• Mod 0 · É bom.\n• Mod 1 · É bom.\n• Mod 2 · É bom.\nE mais 2. Toque para ver."))
 
 
+class WhenAndWhatItSays(unittest.TestCase):
+    """Desde quando a busca vale, quando o erro aparece e as frases da tela, sem busca nenhuma."""
+    DAY = 86400
+    NOW = datetime(2026, 12, 29, 9, 0).timestamp()
+
+    def topic(self, **more):
+        return {**W.new_topic("a", "2026-12-20"), "assunto": "jogos", "cada": 7, **more}
+
+    def test_since_when(self):
+        last = datetime(2026, 12, 22, 23, 59).timestamp()
+        self.assertEqual(W.since(self.topic(), self.NOW), date(2026, 12, 13), "a primeira olha um intervalo inteiro antes do dia do pedido")
+        self.assertEqual(W.since(self.topic(desde=""), self.NOW), date(2026, 12, 22))
+        self.assertEqual((W.since(self.topic(buscado=last), self.NOW), W.since(self.topic(buscado=last, devendo="2026-12-10"), self.NOW)), (date(2026, 12, 22), date(2026, 12, 10)),
+                         "a que ficou pela metade recomeça de onde começou")
+
+    def test_what_came_out_on_the_day_of_the_last_search_still_counts(self):
+        pages = [f"https://site.exemplo/{n}" for n in range(3)]
+        items = [{"nome": f"Jogo {n}", "porque": "", "link": p, "quando": day} for n, (p, day) in enumerate(zip(pages, ("2026-12-21", "2026-12-22", "")))]
+        self.assertEqual([x["nome"] for x in W.accept(items, pages, [], date(2026, 12, 22))], ["Jogo 1", "Jogo 2"])
+
+    def test_the_sites_that_gave_nothing(self):
+        sites = [{"endereco": "a.exemplo", "calado": 2}, {"endereco": "b.exemplo"}, {"endereco": "c.exemplo", "calado": 1}]
+        self.assertEqual([s["calado"] for s in W.count_quiet(sites, ["https://www.a.exemplo/x", "https://outro.exemplo"])], [0, 1, 2])
+
+    def test_how_often(self):
+        self.assertEqual([W.every_says(self.topic(cada=n, dia=d, hora="09:30")) for n, d in ((1, 5), (6, 5), (7, 5), (7, None), (15, 0), (30, None))],
+                         ["todo dia, às 09:30", "a cada 6 dias, às 09:30", "toda semana, sábado às 09:30", "toda semana, às 09:30", "a cada 15 dias, segunda às 09:30", "todo mês, às 09:30"])
+
+    def test_the_failure_shows_after_three_days_or_when_someone_asked(self):
+        fails = lambda days, **more: self.topic(falta="A busca não respondeu.", falhou_desde=self.NOW - days * self.DAY, buscado=1, contou_desde="2026-12-20", **more)  # noqa: E731
+        again = "A última busca não deu certo. O CorrerIA tenta de novo."
+        self.assertEqual([W.phrase(t, self.NOW) for t in (fails(2.99), fails(3), fails(0, na_mao=True), fails(9, amanha=True))], [again, "A busca não respondeu.", "A busca não respondeu.", "A busca não respondeu."])
+        self.assertEqual([W.group(t, self.NOW) for t in (fails(2.99), fails(3), fails(9, amanha=True), fails(9, pausado=True), fails(9, espera="Gemini"))], ["nada", "erro", "nada", "pausado", "espera"])
+
+    def test_the_sentence_of_each_one(self):
+        with mock.patch.object(W, "date", mock.Mock(wraps=date, today=lambda: date(2026, 12, 29), fromisoformat=date.fromisoformat)):
+            says = lambda **more: W.phrase(self.topic(**more), self.NOW)  # noqa: E731
+            self.assertEqual([says(), says(buscado=1, trouxe=1, contou_desde="2026-12-22"), says(buscado=1, trouxe=12, contou_desde="2025-12-22"), says(buscado=1, contou_desde="2026-12-22")],
+                             ["Nenhuma busca feita.", "1 novidade desde 22/12.", "12 novidades desde 22/12/2025.", "Nada de novo desde 22/12."])
+            news = [{"nome": f"Jogo {n}", "porque": "é novo" if n == 1 else ""} for n in range(1, 6)]
+            texts = {n: W.notice(self.topic(), news[:n], "2026-12-22") for n in (1, 3, 4, 5)}
+            self.assertEqual(texts[1], ("📰 Jogos: 1 novidade desde 22/12", "Jogo 1\né novo"))
+            self.assertEqual([texts[n][1].split("\n")[-1] for n in (3, 4, 5)], ["• Jogo 3", "E mais 1. Toque para ver.", "E mais 2. Toque para ver."])
+
+
 class TheSearch(Base):
     def test_the_first_and_the_second_without_repeating(self):
         topic = self.add(cada=15, dia=5)

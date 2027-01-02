@@ -435,6 +435,24 @@ class TestCorruptFile(Base):
         self.assertEqual((S.load_config()["cor"], [m["texto"] for m in S.conversation_screen("ana")]), ("verde", ["a receita da avó", "e o bolo?"]))
         self.assertIn("e o bolo?", D.read_zip(S.export_zip())[0]["conversas_da_tela.json"], "o backup leva tudo")
 
+    def test_restaurar_um_backup_inteiro_troca_tambem_as_conversas(self):
+        """O que veio depois do backup sai: as conversas da tela, as do WhatsApp e as últimas mensagens voltam ao que eram."""
+        S.save_config({"cor": "verde"})
+        S._write_screen("ana", [{"papel": "eu", "texto": "a receita da avó"}])
+        S.store_conversation("5511999990000", "bom dia", "bom dia!")
+        S.record("recebida", "Ana", "bom dia")
+        name = S.make_backup()
+        S._append_screen("ana", S.opened_conversation("ana"), [{"papel": "eu", "texto": "e o bolo?"}])
+        S._write_screen("beto", [{"papel": "eu", "texto": "conversa nova"}])
+        S.store_conversation("5511999990000", "e agora?", "nada")
+        S.record("recebida", "Ana", "e agora?")
+        S.restore_data("backup", name)
+        self.assertEqual(([m["texto"] for m in S.conversation_screen("ana")], S.conversation_screen("beto")), (["a receita da avó"], []))
+        self.assertEqual(([m["texto"] for m in S.history_log("5511999990000")], [x["texto"] for x in T.whole_log()]), (["bom dia", "bom dia!"], ["bom dia"]))
+        before = next(v["nome"] for v in S.backups.list_items(S.VERSIONS_DIR) if "restaurar" in v["nome"])
+        S.restore_data("versao", before)
+        self.assertEqual([m["texto"] for m in S.conversation_screen("beto")], ["conversa nova"], "a versão de antes do Restaurar desfaz tudo")
+
     def test_comecar_do_zero_com_as_configuracoes_estragadas(self):
         S.save_config({"cor": "verde"})
         self.spoil("config.json")
