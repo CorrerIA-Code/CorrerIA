@@ -1,11 +1,12 @@
 """Perguntar o preço às lojas com busca direta."""
 
 from ai import meaning
+from data import config
 from helpers import money, text_economia as text
 from integrations import mercado_livre
 from matching import another_product, barcodes, loose, match, sections, size, vocabulary
 from search import brands, focused, results, silent_stores
-from services import shopping_list, tastes
+from services import not_this, shopping_list, tastes
 import settings
 import state
 from stores import direct as stores_direct
@@ -200,6 +201,8 @@ def build_item(name, by_network, shipping=None, similar=None):
     hated = tastes.home_tastes().get("odiados")
     by_network = {r: tastes.not_hated(cs, hated, name) for r, cs in ((r, mercado_livre.filter_ml(name, [c for c in cs if c["preco"] >= money.MIN_PRICE]))
                                                                      for r, cs in by_network.items()) if cs}
+    refused = not_this.refused_of(next((i for i in config.raw_config().get("lista") or [] if isinstance(i, dict) and text.norm(config.name_of_item(i)) == text.norm(name)), None))
+    by_network = {r: not_this.kept_ones(cs, refused, r) for r, cs in by_network.items()} if refused else by_network
     by_network, base, of_store = _usual_size(size.read(name), by_network)
     extra = {"frete": shipping} if shipping is not None else {}
 

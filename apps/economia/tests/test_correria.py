@@ -849,7 +849,7 @@ class Tools(Scenario):
             self.uses("nova_lista", nome="churrasco")
         self.assertEqual(self.uses("por_na_lista", produto="Picanha", lista="Churrasco"), "Pus Picanha na lista Churrasco. O preço vem na próxima busca do EconomIA.")
         t = self.uses("guardar_cupom", loja="sol", beneficio="15% em carnes", codigo="CARNE15", valido_ate="2099-11-20")
-        self.assertEqual(t, "Cupom guardado: Mercado Sol, 15% em carnes (código CARNE15), até 20/11/2099.")
+        self.assertEqual(t, "Cupom guardado: Mercado Sol, 15% em carnes (código CARNE15), até 20/11/2099. Entra na conta do mais barato: carnes.")
         self.assertIn("15% em carnes", self.uses("cupons"))
         with self.assertRaisesRegex(S.ToolError, "já está guardado"):
             self.uses("guardar_cupom", loja="Mercado Sol", beneficio="15% em carnes", codigo="CARNE15")

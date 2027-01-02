@@ -9,15 +9,16 @@ import { $, arr, brl } from "../core/boot.js";
 import { G, state, ui } from "../core/state.js";
 import { saveUI } from "../core/theme.js";
 import { todayISO, norm } from "../helpers/format.js";
-import { inSector, departmentOf, watchedAt, pricesOf, priceSign } from "../helpers/price-math.js";
+import { inSector, departmentOf, watchedAt, pricesOf, priceSign, priceEach } from "../helpers/price-math.js";
 import { attrs, draw, html, live, chunks, repeat } from "../shared/lit.js";
 import { freeChip, freeOf } from "./benefits.js";
 import { onCellphone } from "./chat.js";
 import { CHECK, purchaseToday, boughtTxt, setSELLTOGETHER } from "./list.js";
 import { asList, itemIcon, currentList, listObj, listsOn, listName } from "./lists.js";
 import { paidStores, morePaid, itemPaid } from "./paid-price.js";
-import { PURCHASE, IC_BASKET, ITINERARY, purchaseButton, computeRoute, purchaseT, startedPurchases, stoppedHint, storePurchase, purchaseList, renderItinerary, setPURCHASE, setPurchaseT } from "./route.js";
+import { PURCHASE, IC_BASKET, ITINERARY, purchaseButton, computeRoute, purchaseT, startedPurchases, stoppedHint, stopSum, storePurchase, purchaseList, renderItinerary, setPURCHASE, setPurchaseT } from "./route.js";
 import { photoOf, viewPhoto } from "./settings-extras.js";
+import { openTierNote, tierNoteButton } from "./own-price.js";
 
 // a compra começada numa loja que saiu das paradas (os preços mudaram, outra busca)
 export function loosePurchases(ids){
@@ -30,11 +31,11 @@ export function loosePurchases(ids){
 // o item que o Roteiro não pôs aqui (a escolha da pessoa é outra loja) pode ter preço nesta
 function priceHere(x, id){
   var n = priceTimes(x.it), y = pricesOf(x.it.produto, n).filter(function(z){ return z.id === id; })[0], other = x.es && x.es.y.id !== id ? G[x.es.y.id] : null;
-  return {k:norm(x.it.produto), n:x.it.produto, q:n, a:x.it.quanto || '', o:x.it.recado || '', v:y ? y.v : 0, g:priceSign(y), d:y && other ? 'Sua escolha é no ' + other.nome : ''};
+  return {k:norm(x.it.produto), n:x.it.produto, q:n, a:x.it.quanto || '', o:x.it.recado || '', v:y ? priceEach(y, n) : 0, g:priceSign(y), d:y && other ? 'Sua escolha é no ' + other.nome : ''};
 }
 // os itens da compra nesta loja: os do Roteiro e, depois deles, os que ele não pôs em nenhuma
 export function purchaseItems(id){
-  var fromHere = arr(ITINERARY && ITINERARY.pl.lojas[id]).map(function(z){ return {k:norm(z.x.it.produto), n:z.x.it.produto, q:z.x.n, a:z.x.it.quanto || '', o:z.x.it.recado || '', v:z.y.v, g:priceSign(z.y), d:stoppedHint(z, id), s:watchedAt(z.x.it.produto, id)}; });
+  var fromHere = arr(ITINERARY && ITINERARY.pl.lojas[id]).map(function(z){ return {k:norm(z.x.it.produto), n:z.x.it.produto, q:z.x.n, a:z.x.it.quanto || '', o:z.x.it.recado || '', v:priceEach(z.y, z.x.n), g:priceSign(z.y), d:stoppedHint(z, id), s:watchedAt(z.x.it.produto, id)}; });
   // e os sem preço aqui, que a loja pode ter: os do tipo dela (um remédio não aparece no mercado)
   if (fromHere.length) fromHere = fromHere.concat(ITINERARY.pl.fora.concat(ITINERARY.sem).filter(function(x){ return inSector(departmentOf(x.it.produto))(id); }).map(function(x){ return priceHere(x, id); }));
   return fromHere;
@@ -50,7 +51,7 @@ export function openPurchase(id){
   c.fotos = {};
   items.forEach(function(x){ var f = photoOf(stillMissing[x.k]); if (f) c.fotos[x.k] = f; });
   c.hasPhotos = Object.keys(c.fotos).length > 0;
-  openDialog('Compra em ' + c.nome, '', html`<div class="purchase-list${c.hasPhotos ? ' with-photo' : ''}" id="purchase-list" role="group" aria-label="Itens da compra"></div><div
+  openDialog('Compra em ' + c.nome, '', html`<div class="purchase-list${c.hasPhotos ? ' with-photo' : ''}" id="purchase-list" role="group" aria-label="Itens da compra"></div>${tierNoteButton()}<div
     class="row-form window-actions purchase-footer"><p class="purchase-tot num" id="purchase-tot" aria-live="polite"></p><button type="button" class="btn" id="purchase-end">${bIc('check')}Terminar</button></div>`, purchaseClick);
   document.querySelector('#window .window').classList.add('purchase');
   draw(html`<svg viewBox="0 0 24 24" aria-hidden="true">${IC_BASKET}</svg>`, $('window-ic'));
@@ -68,6 +69,7 @@ function purchaseClick(e){
   if (!PURCHASE) return;
   if (e.target.closest('#purchase-end')){ finishPurchase(); return; }
   var vf = e.target.closest('[data-ver-foto]'); if (vf){ openPhotoLb(vf.dataset.verFoto, vf.dataset.verTit, vf.dataset.verSub); return; }
+  if (e.target.closest('#purchase-tier')){ var store = PURCHASE.loja; openTierNote(PURCHASE.itens.map(function(x){ return x.k; }), store, function(){ openPurchase(store); }); return; }
   var b = e.target.closest('[data-cp]'); if (!b) return;
   var k = b.dataset.cp, i = PURCHASE.ok.indexOf(k);
   if (i < 0) PURCHASE.ok.push(k); else PURCHASE.ok.splice(i, 1);
@@ -162,15 +164,15 @@ function listText(){
   var name = 'Lista de compras' + (listObj(opened) ? ': ' + listName(opened) : ''), item = function(x){ return '- ' + amountBefore(x.it, x.n) + x.it.produto + (x.it.recado ? ' (' + x.it.recado + ')' : ''); };
   if (!pl || !pl.cobre) return name + '\n\n' + c.itens.map(item).join('\n');
   pl.online.forEach(function(z){ (byNet[z.y.id] = byNet[z.y.id] || []).push(z); });
-  var groups = pl.ids.map(function(id){ return {nome:G[id].nome, its:pl.lojas[id]}; })
-    .concat(Object.keys(byNet).map(function(id){ return {nome:G[id].nome + ' (online)', its:byNet[id]}; }));
+  var groups = pl.ids.map(function(id){ return {id:id, nome:G[id].nome, its:pl.lojas[id]}; })
+    .concat(Object.keys(byNet).map(function(id){ return {id:id, nome:G[id].nome + ' (online)', its:byNet[id]}; }));
   var without = pl.fora.concat(c.semPreco);
   return [name].concat(groups.map(function(g){
-    var total = g.its.reduce(function(s, z){ return s + z.v; }, 0);
+    var total = stopSum(pl, g.id, g.its), off = pl.cupons[g.id];
     return g.nome + (groups.length > 1 ? ': ' + brl.format(total) + moreShipping(g.its) : '') + '\n' + g.its.map(function(z){
       var e = z.x.it.escolha, obs = [z.y.clube ? 'clube' : '', z.y.carrinho ? '' : z.noFrete ? 'no mesmo frete' : z.y.frete ? 'com frete' : '', watchedAt(z.x.it.produto, z.y.id), !z.x.es ? '' : e.sim ? 'similar: ' + e.obs : e.q ? z.x.es.emb : ''].filter(Boolean).join(', ');
       return item(z.x) + ': ' + brl.format(z.v) + moreShipping([z]) + (obs ? ' (' + obs + ')' : '');
-    }).join('\n');
+    }).concat(off && off.vale ? ['- Cupom' + (off.cupom.codigo ? ' ' + off.cupom.codigo : '') + ': ' + brl.format(off.vale) + ' a menos'] : []).join('\n');
   }), without.length ? [(pl.fora.length ? 'Sem preço nestas lojas' : 'Sem preço') + '\n' + without.map(item).join('\n')] : [], ['Total: ' + brl.format(pl.total) + moreShipping(pl.online)]).join('\n\n').replace(/\u00a0/g, ' ');
 }
 export function sendList(){

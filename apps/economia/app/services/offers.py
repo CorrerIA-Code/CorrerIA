@@ -7,7 +7,7 @@ from data import export
 from helpers import dates, money, text_economia as text
 from matching import match, same_item, size, vocabulary
 from search import compare
-from services import cheapest, popular_pharmacy, shopping_account, shopping_list
+from services import cheapest, price_tiers, popular_pharmacy, shopping_account, shopping_list
 from stores import direct as stores_direct, known_stores, site_age
 from assistant import schema
 from shared.text_sizes import NAME
@@ -104,7 +104,7 @@ def _live_offers(cfg, of):
                     and (not dates.data_ok(k.get("valido_ate")) or k["valido_ate"] >= today):
                 coupons.append(dict(k, _loja=info[k["rede"]]["nome"]))
     for k in cfg.get("cupons_meus") or []:
-        if isinstance(k, dict) and k.get("beneficio") and (not dates.data_ok(k.get("valido_ate")) or k["valido_ate"] >= today):
+        if isinstance(k, dict) and k.get("beneficio") and not k.get("usado") and (not dates.data_ok(k.get("valido_ate")) or k["valido_ate"] >= today):
             coupons.append(dict(k, _loja=(info.get(k.get("rede")) or {}).get("nome") or known_stores.name_of_id(k.get("rede")), _meu=True))
     offers.sort(key=lambda o: (-money._pct(o), money.number(o["preco_oferta"])))
     return offers, coupons
@@ -209,7 +209,7 @@ def _list_bases(of):
 
 
 SEPARATE_TXT = {"tamanho": "sem tamanho no nome, à parte", "kit": "parece caixa ou kit, à parte", "baixo": "baixo demais, à parte",
-               "confira": "muito diferente do outro preço, à parte", "novo": "site novo, fora do mais barato"}
+               "confira": "muito diferente do outro preço, à parte", "nao_compro": "a casa não compra isto ali", "novo": "site novo, fora do mais barato"}
 SIMILAR_TXT = "é um parecido, não o produto da lista"
 
 
@@ -235,7 +235,7 @@ def _prices_row(data, of, extent):
     for p in data["precos"][:8]:
         d, one = day.get(text.norm(p["loja"])) or "", money.unit_price(p, n)
         extra = [SEPARATE_TXT.get(p["a_parte"], "à parte") if p.get("a_parte") else by_measure_txt(one, extent),
-                 SIMILAR_TXT if p.get("parecido") else None, f"de {dates.br_date(d)[:5]}" if dates.data_ok(d) and d != general else None, sign.get(text.norm(p["loja"]))]
+                 SIMILAR_TXT if p.get("parecido") else None, f'com o seu {p["meu"]}' if p.get("meu") else None, price_tiers.hint_txt(p["mais"]) if p.get("mais") else None, f"de {dates.br_date(d)[:5]}" if dates.data_ok(d) and d != general else None, sign.get(text.norm(p["loja"]))]
         extra = [x for x in extra if x]
         parts.append(f'{p["loja"]} {money.br_price(one)}' + (f" cada, {money.qty_price(p, n)}" if p.get("total") else "") + (f" ({', '.join(extra)})" if extra else ""))
     when = dates._when_search(of) or "da última busca"

@@ -317,8 +317,7 @@ class FullSearch:
             report["sem_resposta"] = self.who_is_silent()
             report["chamadas_ia"] = state.SEARCH["chamadas_ia"] = usage._local_usage.calls
             sites_mod.mark_sources(self.new_list)
-            usual = results.usual_prices()
-            offer_items = [results.item_offers(p, v, usual) for p, v in item_list.items()]
+            offer_items = merge.list_items(item_list, self.new_list)
             results.save_similar_items(offer_items)
             data_files.write_json(settings.OFFERS, {"versao": 2, "gerado_em": dates.now(), "origem": "ia_home_assistant", "lista": offer_items, "categorias": self.new_list, "relatorio": report,
                                                   home_mark.MARK: home_mark.mark_of(self.cfg)})

@@ -3,11 +3,11 @@ import re
 import secrets
 
 from integrations import cmed
-from assistant import common, restock_tools
+from assistant import common, own_price_tools, restock_tools
 from data import config, export
 from helpers import dates, money, text_economia as text
 from integrations import inventory, purchases
-from services import allergy, at_home, cheapest, generics, item_fields, item_record, item_wait, offers, popular_pharmacy, price_history, purchase_record, restock, running_out, same_question, shopping_account, shopping_list, spending, tastes
+from services import allergy, at_home, cheapest, generics, item_fields, item_record, item_wait, offers, popular_pharmacy, price_history, purchase_record, restock, running_out, same_question, shopping_account, shopping_list, spending, tastes, price_tiers
 from stores import site_age
 from assistant import schema
 from shared.text_sizes import NAME
@@ -54,10 +54,15 @@ def _tool_list(a, cfg, of):
                 parts.append(f'a loja vende de outro jeito: o preço é {offers.store_measure(book.entry(i["produto"]).get("base"))}')
             if n > 1:
                 parts.append(f"esse é o preço de cada uma, e as {n} unidades dão {money.br_price(mb['total'])}")
+            if mb.get("meu"):
+                parts.append(f"já {own_price_tools.own_txt(mb)}")
+            if mb.get("mais"):
+                parts.append(price_tiers.hint_txt(mb["mais"]))
             if mb.get("parecido"):
                 parts.append("é um parecido: nenhuma loja tem o produto certo")
         elif not site_age.new_sites_txt(i):
             parts.append(tastes.no_price_txt(i))
+        parts += [f'{p["loja"]} {money.br_price(money.unit_price(p, i["quantidade"]))} fora da conta: a casa não compra {p["parte"]} ali' for p in i["precos"] if p.get("parte")][:2]
         if choices.get(text.norm(i["produto"])):
             parts.append(choices[text.norm(i["produto"])])
         if site_age.new_sites_txt(i):
@@ -307,14 +312,15 @@ def _tool_change(a, cfg, of):
         fields["listas"] = [target["id"]]
         mud.append(f'na lista {target["nome"]}')
     extra, said = item_fields.from_tool(a, schema.ToolError)
-    fields.update(extra)
-    mud += said
+    own, own_said = own_price_tools.price_fields(a, cfg, of, item)
+    fields.update(extra | own)
+    mud += said + own_said
     if a.get("acabou") is True and item_wait.why_waits(cfg, item):
         item_wait.wants_now(item)
         fields.update({"falta": item.get("falta"), "pedido": None, "calma": None, "a_partir": None})
         mud.append("é para comprar agora")
     if a.get("novo_nome") is None and a.get("volta_a_cada") is None and not fields and not mud:
-        raise schema.ToolError("Diga o que muda: quantidade, quanto, recado, setor, lista, novo_nome, volta_a_cada, a_partir, sem_pressa ou acabou.")
+        raise schema.ToolError("Diga o que muda: quantidade, quanto, recado, setor, lista, novo_nome, volta_a_cada, a_partir, sem_pressa ou acabou. Do preço: nao_e, volta_a_contar ou faixa.")
     common._apply_fields(item, fields)
     stale = item["produto"]
     if a.get("novo_nome") is not None:

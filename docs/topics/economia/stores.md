@@ -25,7 +25,9 @@ Troque o CEP em **Mais › Configurações › Casa** e confira o lugar da casa,
 - **Sou do clube**: marque nas lojas em que você é cadastrado. O preço de clube passa a valer na lista, no roteiro e nas ofertas. Nas online, marca a assinatura com frete grátis (Prime, Meli+, Clube iFood). Clube só de pontos não muda o preço. O preço de clube chega pela IA.
 - **Benefícios** (com a IA): o que o clube dá, quanto custa e como entrar, com a fonte. **Benefícios de todas** procura em todas, menos as vistas nos últimos 60 dias.
 - **Desconto**, nas Ações: o que vale sempre naquela loja, como o do cartão ou um cashback, de 0,5% a 50%. Nas online, vale no produto, não no frete.
-- **Cupons do app**: tire ou escolha prints da carteira de cupons da loja e toque em **Digitalizar com IA**. Eles aparecem nas Ofertas como **Seu cupom**. O EconomIA não entra na sua conta das lojas.
+- **Aqui eu não compro**, nas Ações: a carne, o hortifrúti, a padaria, o remédio ou o que você escrever. Esses itens passam para a próxima loja, e a linha deles diz por quê. O que o EconomIA não sabe de que parte é continua valendo ali.
+- **Cupons do app**: em **Novo cupom**, escreva a loja, o que ele dá, o código, até quando vale e para qual produto. Ou tire ou escolha prints da carteira de cupons da loja e toque em **Digitalizar com IA**: os campos já vêm preenchidos. Eles aparecem nas Ofertas como **Seu cupom**. O EconomIA não entra na sua conta das lojas.
+- **O cupom entra na conta**: «20% em protetor solar» muda o preço do protetor da lista («com o seu cupom») e a loja mais barata. No que tem valor mínimo, a parada do Roteiro diz se a compra alcança ou quanto falta. O que não dá para calcular («leve 3 pague 2») só é lembrado na parada. Usou? Toque em **Já usei**, e ele sai da conta.
 
 ### Mercadinhos e encartes
 

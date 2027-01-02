@@ -135,7 +135,7 @@ def store_value(cfg, network, v, partner=False, name=None):
 def cost_of(total, v, n=1):
     """Quanto dão n unidades nesta loja, a conta do costOf da tela: online, o frete é um só por pedido, e não um por unidade (o total é o de uma,
     com o frete dela)."""
-    return round(total * n - ((shipping_ok(v.get("frete")) or 0) if isinstance(v, dict) else 0) * (n - 1), 2)
+    return half_up((total * n - ((shipping_ok(v.get("frete")) or 0) if isinstance(v, dict) else 0) * (n - 1)) * 100) / 100
 
 
 def qty_price(p, n=0):

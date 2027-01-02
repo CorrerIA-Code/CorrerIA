@@ -56,6 +56,10 @@
 .i-others .choice-btn::before{inset:-6px -4px}
 .src.map-a::before{inset:-11px -8px}
 .copy::before{inset:-8px -6px}
+.i-best-wrap > .not-this{right:40px}
+.i-best-wrap > .i-clear-price::before{inset:-10px -6px}
+.i-best-wrap:has(> .not-this) .via{margin-right:34px}
+.i-refused-one{white-space:normal}
 .i-clear-price svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round}
 .i-best{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;background:var(--accent-soft);border-radius:9px;padding:8px 10px}
 .i-best .lbl{font-size:13px;font-weight:600;color:var(--accent-text)}

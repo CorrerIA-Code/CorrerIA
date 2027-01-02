@@ -66,9 +66,9 @@ class OneWay(Scenario):
     def test_the_sensor_asks_once(self):
         """A conta das ofertas que são itens da lista só é refeita quando a lista, as ofertas ou o dia mudam."""
         S, asked = self.S, []
-        real = S.offers.list_offers
-        self.addCleanup(setattr, S.offers, "list_offers", real)
-        S.offers.list_offers = lambda cfg, of: asked.append(1) or real(cfg, of)
+        real = S.offers.offers_for_item
+        self.addCleanup(setattr, S.offers, "offers_for_item", real)
+        S.offers.offers_for_item = lambda *a: asked.append(1) or real(*a)
         offer = {"id": "o1", "rede": "merc-sol", "produto": COFFEE, "preco_oferta": 12, "preco_normal": 20, "tipo": "promo"}
         store = {"id": "mercados", "nome": "Mercados", "redes": [{"id": "merc-sol", "nome": "Mercado Sol"}], "lojas": [{"rede": "merc-sol", "distancia_km": 1}], "cupons": [], "ofertas": [offer]}
         S.write_json(S.OFFERS, {"categorias": [store], "lista": []})
@@ -81,9 +81,9 @@ class OneWay(Scenario):
         self.config(lista=[{"produto": COFFEE, "compras": ["2026-08-01"]}], categorias=["mercados"])
         self.assertEqual((state(), len(asked)), (40, 1), "marcar a compra não muda quais ofertas são itens da lista")
         S.write_json(S.OFFERS, {"categorias": [dict(store, ofertas=[dict(offer, preco_oferta=10)])], "lista": []})
-        self.assertEqual((state(), len(asked)), (50, 2), "a oferta mudou")
+        self.assertEqual((state(), len(asked)), (50, 1), "o preço novo aparece, e o produto é o mesmo")
         self.config(lista=[{"produto": "Leite"}], categorias=["mercados"])
-        self.assertEqual((state(), len(asked)), (None, 3), "a lista mudou")
+        self.assertEqual((state(), len(asked)), (None, 2), "a lista mudou")
 
 
 if __name__ == "__main__":

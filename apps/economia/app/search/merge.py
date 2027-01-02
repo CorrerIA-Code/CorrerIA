@@ -3,10 +3,10 @@ import copy
 import threading
 
 from data import files as data_files
-from helpers import dates, text_economia as text
+from helpers import dates, money, text_economia as text
 from matching import vocabulary
-from search import flyer_prices, focused, results, silent_stores
-from services import shopping_list
+from search import compare, flyer_prices, focused, results, silent_stores
+from services import offers, price_tiers, shopping_list
 import settings
 import state
 from stores import find, home_mark, names as store_names, region, sites
@@ -64,6 +64,20 @@ def _what_stays(previous, old, cats, without_ai, names):
     return base, stale_items
 
 
+def list_items(item_list, categories):
+    """Os itens da lista como ficam no documento, com a faixa de quantidade que a oferta de atacado de cada loja diz."""
+    usual, wholesale = results.usual_prices(), [o for c in categories if isinstance(c, dict) for o in c.get("ofertas") or [] if isinstance(o, dict) and o.get("tipo") == "atacado"]
+    items = [results.item_offers(p, v, usual) for p, v in item_list.items()]
+    for i in items if wholesale else ():
+        base = (i.get("base") or {}).get("quantidade")
+
+        def same_size(o, base=base):
+            extent = compare.offer_size(o)
+            return not base or not extent or money.same_size(extent[0], base)
+        price_tiers.note_from_offers(i, offers.offers_for_item(i["produto"], wholesale)[0], same_size)
+    return items
+
+
 def blend_result(result, cfg, extra=None, map_data=None, full=False, new_stores=False, out_of_search=False):
     """Junta [(categoria, parcial)] ao ofertas.json atual, sem apagar o resto. Devolve a lista de preços juntada.
     fora_da_busca: veio de fora da busca (o encarte por foto); com uma busca rodando, ela junta isso de novo no fim."""
@@ -108,8 +122,7 @@ def blend_result(result, cfg, extra=None, map_data=None, full=False, new_stores=
                 report.pop(k, None)
         if full:
             report["sem_resposta"] = silent_stores.who_is_silent()
-        usual = results.usual_prices()
-        offer_items = [results.item_offers(p, v, usual) for p, v in item_list.items()]
+        offer_items = list_items(item_list, new_list)
         results.save_similar_items(offer_items)
         data_files.write_json(settings.OFFERS, dict(previous, versao=2, origem="ia_home_assistant", gerado_em=dates.now() if full else previous.get("gerado_em") or dates.now(),
                                   atualizado_em=dates.now(), lista=offer_items, **{home_mark.MARK: home_mark.mark_of(cfg)},

@@ -87,6 +87,7 @@
 .window-body > .window-actions.purchase-footer{grid-template-columns:minmax(0,1fr) auto;align-items:center;margin-top:auto}
 .purchase-tot{margin:0;display:flex;flex-direction:column;gap:1px;font-size:14px;line-height:1.3;color:var(--muted)}
 .purchase-tot b{font-size:23px;font-weight:700;line-height:1.15;color:var(--ink)}
+#purchase-tier{flex:none;align-self:flex-start;margin:18px 0 24px}
 .purchase-footer .btn{min-width:132px}
 .purchase-footer .btn:disabled{opacity:.45;cursor:default}
 .copy-outside{position:fixed;left:0;top:0;width:1px;height:1px;opacity:0}

@@ -7,7 +7,7 @@ import * as icons from "../shared/icon-set.js";
 import { desenhoSvg, html, live, nothing } from "../shared/lit.js";
 
 var WHEN = [['', 'Já', icons.ZAP], ['calma', 'Sem pressa', icons.CLOCK], ['dia', 'Num certo dia', icons.CALENDAR], ['ano', 'Todo ano', icons.ROTATE_CW]];
-var ico = function(k){ return html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(k)}</svg>`; };
+export var fieldIcon = function(k){ return html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(k)}</svg>`; };
 
 // o que os campos mostram: {much, note, when, day, month, secret}, de um item ou em branco
 export function fieldsOf(it){
@@ -46,7 +46,7 @@ export function amountField(v, name){
     aria-label="Quantidade, ou quanto, como 1,5 kg" title="Um número ou uma medida, como 1,5 kg" .value=${live(v.much)}><button type="button" class="ghost quantity-b" data-much="1" aria-label="Mais">+</button></span>`;
 }
 function fold(k, icon, title, value, open, inside){
-  return html`<div class="window-field foldable${open ? '' : ' is-closed'}" data-item-field="${k}"><div class="window-heading" role="button" tabindex="-1" aria-expanded="${String(open)}" data-item-fold="${k}">${ico(icon)}${title}<span class="fl-val">${'· ' + value}</span><svg
+  return html`<div class="window-field foldable${open ? '' : ' is-closed'}" data-item-field="${k}"><div class="window-heading" role="button" tabindex="-1" aria-expanded="${String(open)}" data-item-fold="${k}">${fieldIcon(icon)}${title}<span class="fl-val">${'· ' + value}</span><svg
     class="arrow" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.CHEVRON_DOWN)}</svg></div>${inside}</div>`;
 }
 function dayInput(k, v, label){ return html`<input class="field num" data-item-in="${k}" type="text" inputmode="numeric" maxlength="10" placeholder="dd/mm" autocomplete="off" aria-label="${label}" .value=${live(v)}>`; }

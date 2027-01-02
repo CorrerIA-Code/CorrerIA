@@ -58,6 +58,22 @@ Marque **Similares** num item: o EconomIA procura parecidos da mesma seção da 
 
 Nada se compara entre setores: o álcool de 30 ml da farmácia e o galão de 5 L do atacado são compras diferentes. **Automático** usa o setor em que o item mais aparece; **Mercado**, **Farmácia** e **Pet shop** fixam. As lojas online valem com qualquer setor.
 
+### Não é este produto
+
+A busca trouxe o molho no lugar do tomate? Toque no círculo cortado ao lado do preço: **Não é este produto**. Ele sai da conta desse item para sempre, também nas próximas buscas, e vale o próximo. No fim do item, a linha **Não é este** mostra o que foi tirado, com o **Voltar**. Vale só na sua casa.
+
+### O desconto de um produto só
+
+Para o desconto do laboratório, o do plano de saúde ou o de quem assina a ração: em **Mais ações › Tenho desconto neste**, diga quanto (em % ou em reais em cada unidade), em qual loja ou em todas, e como se consegue. O preço aparece **com o seu desconto**, e o mais barato e o Roteiro contam com ele. O certo se vê no caixa: se mudar, acerte ali.
+
+O desconto do item e o cupom não se somam: vale o que dá menos.
+
+### O preço que muda com a quantidade
+
+Quando a loja publica o preço de atacado («a partir de 12 unidades»), ele fica guardado com o outro: ao passar da quantidade, o valor de cada um muda na hora, e a loja mais barata pode ser outra. Quando levar mais não aumenta o gasto, o item avisa: «com mais 1, cada um sai R$ 5,99».
+
+Viu na prateleira? Anote em **Comprar agora › Preço por quantidade**. O anotado vale por 30 dias.
+
 ### Histórico de preços
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/historico-precos.webp" width="260" alt="O Histórico de preços de um café"></p>

@@ -3,7 +3,7 @@ import secrets
 
 from services import spending_limit
 from ai import search_prompts
-from assistant import common
+from assistant import common, own_price_tools
 from data import config, export
 from helpers import dates, money, text_economia as text
 from integrations import google_routes, postal_code, serpapi, store_rating, tomtom
@@ -58,8 +58,8 @@ def _tool_change_store(a, cfg, of):
     name = " ".join(str(a.get("loja") or "").split())[:NAME]
     if not name:
         raise schema.ToolError('Falta "loja": o nome da loja, como em economia_lojas.')
-    if not isinstance(a.get("acompanhar"), bool):
-        raise schema.ToolError('Falta "acompanhar": true (volta a acompanhar) ou false (deixa de acompanhar).')
+    if not isinstance(a.get("acompanhar"), bool) and a.get("nao_compro") is None:
+        raise schema.ToolError('Falta "acompanhar": true (volta a acompanhar) ou false (deixa de acompanhar), ou "nao_compro": o que a casa não compra ali.')
     info, is_tracking = export.followed_networks(cfg, of)
     outside = {}
     finds = lambda: common.stores_named(info, info, name, a.get("categoria"))  # noqa: E731
@@ -73,8 +73,10 @@ def _tool_change_store(a, cfg, of):
         raise schema.ToolError(f'Não achei a loja "{name}". Veja os nomes em economia_lojas.')
     if len(found) > 1:
         raise schema.ToolError(common.which_store(info, found) + (" Mande também a categoria." if len({text.norm(info[r]["nome"]) for r in found}) < len(found) else ""))
-    network, wants = found[0], a["acompanhar"]
+    network, wants = found[0], a.get("acompanhar")
     label = common.store_label(info, network)
+    if a.get("nao_compro") is not None:
+        return own_price_tools.not_bought_here(a, cfg, network, label)
     if is_tracking(network) == wants:
         return f'{label} já {"é acompanhada" if wants else "está inativa"}.', None
     mkt = names.mkt_id(info[network]["nome"]) if info[network]["cat"] == "online" else None
@@ -106,8 +108,8 @@ def plan_rows(plan, info):
     rows = [f'Roteiro recomendado: {money.br_price(plan["total"])}' + (f' em {len(plan["lojas"])} {"parada" if len(plan["lojas"]) == 1 else "paradas"}' if plan["lojas"] else "") + "."]
     for at, r in enumerate(stops, 1):
         here = [x for x in plan["linhas"] if x["loja"]["rede"] == r]
-        rows.append(f'{at}. {info[r]["nome"]}{" (online)" if here[0]["loja"]["online"] else ""}, {money.br_price(sum(x["valor"] for x in here))}: ' + "; ".join(
-            f'{item(x["item"])} {money.br_price(x["valor"])}' + (" (a escolha da casa" + (f', {x["loja"]["obs"]}' if x["loja"].get("obs") else "") + ")" if x["item"]["escolha"] else "") for x in here) + ".")
+        rows.append(f'{at}. {info[r]["nome"]}{" (online)" if here[0]["loja"]["online"] else ""}, {money.br_price(sum(x["valor"] for x in here) - ((plan.get("cupons") or {}).get(r) or {}).get("vale", 0))}: ' + "; ".join(
+            f'{item(x["item"])} {money.br_price(x["valor"])}' + (" (a escolha da casa" + (f', {x["loja"]["obs"]}' if x["loja"].get("obs") else "") + ")" if x["item"]["escolha"] else "") + (f" ({own_price_tools.own_txt(x['loja'])})" if x["loja"].get("meu") else "") for x in here) + "." + own_price_tools.coupon_txt((plan.get("cupons") or {}).get(r), (plan.get("lembrar") or {}).get(r)))
     left = [item(t) for t in plan["fora"] + plan["sem_preco"]]
     return rows + ([f'Sem preço neste Roteiro: {"; ".join(left)}.'] if left else [])
 
@@ -177,9 +179,9 @@ def _tool_store_coupon(a, cfg, of):
     if any(isinstance(k, dict) and k.get("rede") == network and text.norm(k.get("beneficio")) == text.norm(ben) and (k.get("codigo") or None) == code for k in mine_list):
         raise schema.ToolError("Esse cupom já está guardado.")
     k = {"id": "meu-" + secrets.token_hex(4), "rede": network, "beneficio": ben, "codigo": code, "condicao": " ".join(str(a.get("condicao") or "").split())[:NAME],
-         "valido_ate": until, "produto": " ".join(str(a.get("produto") or "").split())[:NAME], "criado": dates.today_br()}
+         "valido_ate": until, "produto": " ".join(str(a.get("produto") or "").split())[:NAME], "criado": dates.today_br(), **({"uma_vez": False} if a.get("uma_vez") is False else {})}
     mine_list.append(k)
-    return (f"Cupom guardado: {common.store_label(info, network)}, {ben}" + (f" (código {code})" if code else "") + (f", até {dates.br_date(until)}" if until else "") + "."), \
+    return (f"Cupom guardado: {common.store_label(info, network)}, {ben}" + (f" (código {code})" if code else "") + (f", até {dates.br_date(until)}" if until else "") + ". " + own_price_tools.account_txt(k)), \
         {"tipo": "cupom", "produto": ben, "cupom": k}
 
 
@@ -250,7 +252,9 @@ def _tool_club(a, cfg, of):
 
 
 def _tool_discount(a, cfg, of):
-    """O Desconto da linha da loja em Mais › Lojas: {pct, como} em cfg.descontos, pela rede."""
+    """O Desconto da linha da loja em Mais › Lojas: {pct, como} em cfg.descontos, pela rede. Com um produto, o de um item só."""
+    if a.get("produto"):
+        return own_price_tools.discount_of_item(a, cfg, of)
     if a.get("_rede"):
         network, name = a["_rede"], a.get("_nome") or a["_rede"]
     else:
@@ -296,5 +300,8 @@ def _tool_delete_coupon(a, cfg, of):
     if len(findings) > 1:
         raise schema.ToolError("Mais de um cupom: " + "; ".join(c.get("beneficio") or "" for c in findings[:8]) + ". Diga a loja ou o benefício inteiro.")
     c = findings[0]
+    if a.get("usado") is True:
+        c["usado"] = dates.today_br()
+        return f"Cupom usado: {c.get('beneficio')}. Ele sai da conta dos preços.", common._redoes("apagar_cupom", {"cupom": c["id"], "usado": True}, c.get("beneficio") or "cupom")
     cfg["cupons_meus"] = [x for x in cfg.get("cupons_meus") or [] if not (isinstance(x, dict) and x.get("id") == c["id"])]
     return f"Cupom apagado: {c.get('beneficio')}.", common._redoes("apagar_cupom", {"cupom": c["id"]}, c.get("beneficio") or "cupom")

@@ -4,11 +4,14 @@ from collections import Counter
 
 from data import config, export, files as data_files
 from helpers import dates, money, text_economia as text
-from matching import loose
+from matching import loose, store_parts
 from search import flyer_prices, results
-from services import offers, tastes
+from services import not_this, offers, own_discount, price_tiers, tastes
 import settings
 import state
+
+
+NOT_BOUGHT = "nao_compro"  # o a_parte do que a casa não compra nesta loja
 
 
 class Prices:
@@ -24,6 +27,8 @@ class Prices:
         self.departments = results.list_departments(self.cfg)
         self.fair = {text.norm(config.name_of_item(i)) for i in self.cfg.get("lista") or [] if isinstance(i, dict) and i.get("setor") == "feira"}  # sem preço nenhum
         self.since = {text.norm(config.name_of_item(i)): dates._when(i.get("desde")) for i in self.cfg.get("lista") or [] if isinstance(i, dict) and i.get("desde")}
+        self.items = {text.norm(config.name_of_item(i)): i for i in reversed(self.cfg.get("lista") or []) if config.name_of_item(i)}
+        self.own = own_discount.OwnDiscounts(self.cfg)
         self.found = {}
         for i in self.of.get("lista") or []:
             if isinstance(i, dict):
@@ -37,7 +42,7 @@ class Prices:
 
     def _raw(self, key):
         """O item da busca. O que entrou na lista depois (desde: novo ou de volta do Histórico) só fica com o preço visto depois disso."""
-        ent, since = self.found.get(key) or {}, self.since.get(key)
+        ent, since = not_this.without_refused(self.found.get(key) or {}, self.items.get(key)), self.since.get(key)
         if not since:
             return ent
         seen_items = ent.get("vistos") or {}
@@ -97,23 +102,48 @@ class Prices:
         b = self.entry(product).get("base")
         return money.measurement(b.get("quantidade"), b.get("unidade")) if isinstance(b, dict) else None
 
+    def price_here(self, product, network, value, n=1, own=True, tiered=True, there=""):
+        """O preço deste valor na loja: {preco, total, sem_frete, desconto?, meu?, mais?}, ou None sem preço. preco e sem_frete são os de uma unidade;
+        total, o das n. own: com o que é só desta casa, o que dá menos entre o desconto do item e os cupons (meu diz qual foi). tiered: com a faixa da
+        quantidade; mais, quantas unidades a mais se pagam. there: o nome do produto na loja."""
+        store, item = self.info[network], self.items.get(text.norm(product))
+        one = money.store_value(self.cfg, network, value, network in self.partners, store["nome"])
+        if not one:
+            return None
+        pct, shipping = money.discount_pct(self.cfg, network, store["nome"]), (money.shipping_ok(value.get("frete")) or 0) if isinstance(value, dict) else 0
+        net = round(one - shipping, 2)
+        tiers = [dict(t, preco=money.discounted(t["preco"], pct) if pct else t["preco"]) for t in (price_tiers.of_price(value, item, network) if tiered else [])]
+        deals = own and self.own.deals(item, product, network, there) or [{}]
+
+        def unit(k, deal):
+            return own_discount.unit_with(price_tiers.unit_at(net, tiers, k), deal)
+
+        def cost(k, deal):
+            return max(0.01, round(money.cost_of(round(unit(k, deal) + shipping, 2), value, k) - (deal.get("uma") or 0), 2))
+
+        def best(k):
+            return min(deals, key=lambda deal: cost(k, deal))
+        used, first = best(n), cost(1, best(1))
+        more = price_tiers.nearest(lambda k: cost(k, best(k)), lambda k: unit(k, best(k)), tiers, n)
+        return {"preco": first, "total": cost(n, used), "sem_frete": round(first - shipping, 2), **({"desconto": pct} if pct else {}),
+                **({"meu": used["de"]} if used else {}), **({"mais": more} if more else {})}
+
     def ranked(self, product, n=1, usual=False):
         """As lojas com preço, na ordem da tela para n unidades: da mais barata à mais cara (no empate, antes a do bairro), depois os Parecidos e, por
         último, os preços à parte. `preco` é o de uma unidade, com o frete; `total`, o das n, com um frete só. usual: só no
-        tamanho de sempre."""
+        tamanho de sempre, e sem o que é só desta casa (o desconto de um produto, o cupom, a faixa), que não é o preço da loja."""
         key, ent = text.norm(product), self.entry(product, usual)
         aside = ent["a_parte"] if isinstance(ent.get("a_parte"), dict) else {}
         before, new_sites = offers.watched_before(ent, self.of.get("gerado_em")), ent.get("sites_novos") or {}
         similar, rows = self.similar.get(key) or [], []
         for network, value in (ent.get("precos") or {}).items():
-            store = self.info.get(network)
-            one = money.store_value(self.cfg, network, value, network in self.partners, store["nome"]) if self.is_tracking(network) else None
-            if not one:
+            store, there = self.info.get(network), not_this.product_of(value)[0]
+            price = self.price_here(product, network, value, n, not usual, not usual, there) if self.is_tracking(network) else None
+            if not price:
                 continue
-            pct, shipping = money.discount_pct(self.cfg, network, store["nome"]), (money.shipping_ok(value.get("frete")) or 0) if isinstance(value, dict) else 0
-            rows.append({"rede": network, "online": store["cat"] == "online", "sem_frete": round(one - shipping, 2),
-                         "loja": store["nome"], "tipo": store["tipo"], "preco": one, "total": money.cost_of(one, value, n),
-                         **({"desconto": pct} if pct else {}), **({"a_parte": aside[network]} if aside.get(network) else {}),
+            part = "" if usual else store_parts.not_bought(self.cfg, network, product)
+            rows.append({"rede": network, "online": store["cat"] == "online", "loja": store["nome"], "tipo": store["tipo"], **price,
+                         **({"la": there} if there else {}), **({"a_parte": NOT_BOUGHT, "parte": part} if part else {"a_parte": aside[network]} if aside.get(network) else {}),
                          **({"parecido": True} if store["nome"] in similar else {}), **({"visto": before[network]} if before.get(network) else {}),
                          **({"site_novo": new_sites[network]} if new_sites.get(network) else {})})
         return sorted(rows, key=lambda r: (bool(r.get("a_parte")), bool(r.get("parecido")), r["total"], r["online"]))

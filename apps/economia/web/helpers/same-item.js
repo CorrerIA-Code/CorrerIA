@@ -27,7 +27,7 @@ var PLURALS = [['oes', 4, 'ao'], ['aes', 4, 'ao'], ['eis', 5, 'el'], ['ais', 5, 
   ['zes', 5, 'z'], ['re', 4, 'r'], ['ze', 4, 'z']];
 
 /* A palavra sem o plural, só para comparar: os dois lados passam por aqui */
-function singular(w){
+export function singular(w){
   var p = PLURALS.filter(function(x){ return w.length >= x[1] && w.endsWith(x[0]); })[0];
   if (p) return w.slice(0, -p[0].length) + p[2];
   return w.length > 2 && /s$/.test(w) && (/(?:xis|wis|quis)$/.test(w) || !/[sui]s$/.test(w)) ? w.slice(0, -1) : w;
@@ -58,7 +58,7 @@ function readName(name){
   PARSED.set(name, kept);
   return kept;
 }
-function wordsOf(name){ return Array.from(readName(name).words.keys()); }
+export function wordsOf(name){ return Array.from(readName(name).words.keys()); }
 function isInside(a, b){ return Array.from(a.keys()).every(function(w){ return b.has(w); }); }
 function isChangedBy(short, longOne){
   var head = short.keys().next().value;

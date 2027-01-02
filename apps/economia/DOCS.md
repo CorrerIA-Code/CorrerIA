@@ -275,6 +275,22 @@ Marque **Similares** num item: o EconomIA procura parecidos da mesma seção da 
 
 Nada se compara entre setores: o álcool de 30 ml da farmácia e o galão de 5 L do atacado são compras diferentes. **Automático** usa o setor em que o item mais aparece; **Mercado**, **Farmácia** e **Pet shop** fixam. As lojas online valem com qualquer setor.
 
+### Não é este produto
+
+A busca trouxe o molho no lugar do tomate? Toque no círculo cortado ao lado do preço: **Não é este produto**. Ele sai da conta desse item para sempre, também nas próximas buscas, e vale o próximo. No fim do item, a linha **Não é este** mostra o que foi tirado, com o **Voltar**. Vale só na sua casa.
+
+### O desconto de um produto só
+
+Para o desconto do laboratório, o do plano de saúde ou o de quem assina a ração: em **Mais ações › Tenho desconto neste**, diga quanto (em % ou em reais em cada unidade), em qual loja ou em todas, e como se consegue. O preço aparece **com o seu desconto**, e o mais barato e o Roteiro contam com ele. O certo se vê no caixa: se mudar, acerte ali.
+
+O desconto do item e o cupom não se somam: vale o que dá menos.
+
+### O preço que muda com a quantidade
+
+Quando a loja publica o preço de atacado («a partir de 12 unidades»), ele fica guardado com o outro: ao passar da quantidade, o valor de cada um muda na hora, e a loja mais barata pode ser outra. Quando levar mais não aumenta o gasto, o item avisa: «com mais 1, cada um sai R$ 5,99».
+
+Viu na prateleira? Anote em **Comprar agora › Preço por quantidade**. O anotado vale por 30 dias.
+
 ### Histórico de preços
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/historico-precos.webp" width="260" alt="O Histórico de preços de um café"></p>
@@ -369,6 +385,8 @@ Em cada parada, abre a lista daquela loja numa tela só, para marcar com uma mã
 
 O que você marcou fica no aparelho por 12 horas, também se o EconomIA fechar ou a internet cair: o botão vira **Continuar a compra**.
 
+**Preço por quantidade**, embaixo dos itens, anota quanto sai cada um levando mais.
+
 ### Simular carrinho
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/simular-carrinho.webp" width="260" alt="O carrinho no site da loja"></p>
@@ -410,7 +428,9 @@ Troque o CEP em **Mais › Configurações › Casa** e confira o lugar da casa,
 - **Sou do clube**: marque nas lojas em que você é cadastrado. O preço de clube passa a valer na lista, no roteiro e nas ofertas. Nas online, marca a assinatura com frete grátis (Prime, Meli+, Clube iFood). Clube só de pontos não muda o preço. O preço de clube chega pela IA.
 - **Benefícios** (com a IA): o que o clube dá, quanto custa e como entrar, com a fonte. **Benefícios de todas** procura em todas, menos as vistas nos últimos 60 dias.
 - **Desconto**, nas Ações: o que vale sempre naquela loja, como o do cartão ou um cashback, de 0,5% a 50%. Nas online, vale no produto, não no frete.
-- **Cupons do app**: tire ou escolha prints da carteira de cupons da loja e toque em **Digitalizar com IA**. Eles aparecem nas Ofertas como **Seu cupom**. O EconomIA não entra na sua conta das lojas.
+- **Aqui eu não compro**, nas Ações: a carne, o hortifrúti, a padaria, o remédio ou o que você escrever. Esses itens passam para a próxima loja, e a linha deles diz por quê. O que o EconomIA não sabe de que parte é continua valendo ali.
+- **Cupons do app**: em **Novo cupom**, escreva a loja, o que ele dá, o código, até quando vale e para qual produto. Ou tire ou escolha prints da carteira de cupons da loja e toque em **Digitalizar com IA**: os campos já vêm preenchidos. Eles aparecem nas Ofertas como **Seu cupom**. O EconomIA não entra na sua conta das lojas.
+- **O cupom entra na conta**: «20% em protetor solar» muda o preço do protetor da lista («com o seu cupom») e a loja mais barata. No que tem valor mínimo, a parada do Roteiro diz se a compra alcança ou quanto falta. O que não dá para calcular («leve 3 pague 2») só é lembrado na parada. Usou? Toque em **Já usei**, e ele sai da conta.
 
 ### Mercadinhos e encartes
 
@@ -802,7 +822,7 @@ O **CorrerIA** junta os módulos na Conversa dele, no WhatsApp, no Telegram e em
 - Anotar uma compra, também de vários itens com o total («comprei o café, o leite e o arroz no Mercado Solaris, deu 70 reais»), e desfazer («desfaz a compra do café»).
 - A Reposição: ver, pôr, mudar o intervalo, tirar e dizer que já foi reposto.
 - O preço dos combustíveis e do botijão de gás, com o que abastecer e se vale ir até um posto mais longe. Anotar, corrigir e apagar um abastecimento, e quanto o carro faz por litro.
-- Criar, renomear, recomeçar e apagar uma lista pronta. Guardar ou apagar um cupom. Ver as lojas, deixar de acompanhar uma, ligar o preço de clube e pôr um desconto fixo. Com duas lojas de mesmo nome, diga qual: a do bairro ou a online.
+- Criar, renomear, recomeçar e apagar uma lista pronta. Guardar um cupom, dizer que já usou ou apagar. Ver as lojas, deixar de acompanhar uma, dizer o que não se compra nela, ligar o preço de clube e pôr um desconto fixo, da loja ou de um produto só. Dizer que o produto achado não é o item, e anotar o preço por quantidade. Com duas lojas de mesmo nome, diga qual: a do bairro ou a online.
 - Esconder uma oferta, mexer no **Nunca mostrar** e perguntar de um remédio, dos genéricos e da Farmácia Popular.
 - A nota de uma loja no Reclame Aqui e desde quando o site dela existe.
 - Ver e mudar as **opções** e **fazer um backup**. O CEP só se troca: o número e o endereço da casa nunca saem do EconomIA.
