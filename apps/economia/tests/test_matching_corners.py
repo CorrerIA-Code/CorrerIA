@@ -92,5 +92,53 @@ class Looser(Base):
             self.assertEqual(self.L.home_loose("macarrao espaguete", ["Macarrão instantâneo espaguete"], item="Macarrão espaguete"), [yes])
 
 
+class Seen(Base):
+    """O que os nomes vistos ensinam: a conta só vale a partir de 200 deles, e cada limite é inclusive."""
+
+    def many(self, total, *names, brands=()):
+        """Os nomes dados e, até `total`, outros que não têm nada com eles."""
+        used = sum(times for _, times in names)
+        self.seen(*names, *((f"coisa{i} outra{i}", 1) for i in range(total - used)), brands=brands)
+
+    def paper(self, total=200, others=4):
+        """Três papéis macios (macia, macio, macias), todos de folha dupla, e a palavra parecida que é comprida demais para ser a mesma."""
+        soft = [(f"papel {w} dupla seda mel", 1) for w in ("macia", "macio", "macias")]
+        self.many(total, *soft, ("creme macieza", 20), ("dupla camada", 3), ("toalha dupla", others))
+        return self.I.linked("macia")
+
+    def test_words_that_go_together(self):
+        self.assertEqual(self.paper(), {"dupla", "seda"}, "«mel» tem três letras, e «papel» é o tipo")
+        self.assertEqual(self.paper(total=199), set(), "ainda são poucos nomes")
+        self.assertEqual(self.paper(others=5), {"seda"}, "«dupla» passou de 1 em cada 20 nomes")
+
+    def test_four_times_more_than_the_rest(self):
+        """«Lisa» está em 10 de 200 nomes (5%) e em 3 de 15 dos de seda (20%)."""
+        for silk, got in ((12, {"lisa"}), (13, set())):
+            self.many(200, ("pano seda lisa", 3), ("pano seda", silk), ("toalha lisa", 7))
+            self.assertEqual(self.I.linked("seda"), got)
+
+    def test_what_opens_the_name(self):
+        """«Pão» é um tipo: abre 5 nomes ou mais, e metade dos que o têm."""
+        for total, first, inside, yes in ((200, 5, 5, True), (199, 5, 5, False), (200, 4, 0, False), (200, 5, 6, False)):
+            self.many(total, ("pao sol", first), ("lua pao", inside))
+            self.assertEqual(self.I.is_kind("pao"), yes, (total, first, inside))
+        self.seen()
+        self.assertFalse(self.I.is_kind("pao"))
+
+    def test_the_word_of_the_family(self):
+        """«Pão bisnaguinha» é a bisnaguinha: três vezes ou mais, e metade das vezes em que ela aparece."""
+        for together, alone, yes in ((3, 3, True), (2, 0, False), (3, 4, False)):
+            self.seen(("pao bisnaguinha", together), ("sol bisnaguinha", alone))
+            self.assertEqual(self.I.before_of("bisnaguinha").get("pao"), together)
+            self.assertEqual(self.I._family("pao", "bisnaguinha", ["padaria"]), yes, (together, alone))
+        self.assertTrue(self.I._family("pao", "bisnaguinha", ["bisnaguinhas"]), "a seção da loja fala dela")
+
+    def test_where_the_kind_is(self):
+        self.swap(self.I, "is_kind", lambda w: w in ("pao", "leite"))
+        for item, product, more, yes in (("bisnaguinha", ["pao", "bisnaguinhas"], {"monday": True}, True), ("bisnaguinha", ["pao", "bisnaguinhas"], {"monday": None}, False), ("leite", ["pao"], {"monday": True}, False),
+                                         ("queijo", ["pao", "sol", "queijo"], {}, False), ("queijo", ["pao", "sol", "queijo"], {"items_of_kind": {"pao"}}, True)):
+            self.assertEqual(self.I.head_matches(item, product, **more), yes, (item, product, more))
+
+
 if __name__ == "__main__":
     unittest.main()
