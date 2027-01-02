@@ -1,8 +1,11 @@
 """Os quadros da casa, no limite: oito linhas em ponto, a ordem pelo cômodo, o valor bem na divisa e a resposta sem uma parte. Casa inventada (Ana, Beto)."""
 import datetime
 import unittest
+import unittest.mock as mock
 
-from board import house as Q
+from tests.base import import_server
+import_server()
+from board import house as Q, preview  # noqa: E402
 
 BRT = datetime.timezone(datetime.timedelta(hours=-3))
 NOW = datetime.datetime(2026, 11, 9, 12, 0, tzinfo=BRT)  # uma segunda-feira
@@ -177,3 +180,37 @@ class WhatTheHouseSays(unittest.TestCase):
     def test_the_sun(self):
         self.assertEqual(names(Q._sun([thing("sun.sun", "above_horizon", next_rising="2026-11-10T05:00:00-03:00")], {}, NOW)), ["Agora", "Nasce"])
         self.assertEqual(Q._sun([thing("sun.sun", "above_horizon")], {}, NOW), [])
+
+
+class TheExample(unittest.TestCase):
+    """A prévia de um quadro com a casa inventada."""
+
+    def test_when_things_happened(self):
+        """O que já foi fica para trás, e o que vem, para a frente: a campainha de há pouco não tocou amanhã."""
+        now = datetime.datetime.now().astimezone()
+        states, _, modules, _ = preview.preview_sample()
+        by = {s["entity_id"]: s for s in states}
+        at = lambda text: (datetime.datetime.fromisoformat(text) - now).total_seconds() / 60  # noqa: E731
+        self.assertAlmostEqual(at(by["event.campainha"]["state"]), -120, delta=2)
+        self.assertAlmostEqual(at(by["binary_sensor.movimento_corredor"]["last_changed"]), -5, delta=2)
+        sun = by["sun.sun"]["attributes"]
+        self.assertTrue(all(at(sun[k]) > 0 for k in ("next_rising", "next_setting")), sun)
+        days = [(now.date() + datetime.timedelta(days=d)).strftime("%d/%m") for d in (19, 20, 21)]  # a meia-noite no meio do teste
+        self.assertIn(modules["inventario"]["linhas"][1]["detalhe"].rsplit(" ", 1)[1], days)
+
+    def test_the_score_only_where_it_is(self):
+        """O placar é do quadro dele; o que não existe não vira uma página."""
+        self.assertNotIn("placar", preview.board_sample({"id": "luzes", "pronta": "luzes", "ligada": True}, "luzes"))
+        self.assertIsNone(preview.board_sample({"id": "luzes", "pronta": "luzes", "ligada": True}, "outra"))
+
+    def test_the_pictures(self):
+        """As fotos são as da pasta ou as do Google, como está no quadro; a da NASA é a de hoje."""
+        asked = []
+        with mock.patch.object(preview.config, "load_config", lambda: {"quadros_on": True}), mock.patch.object(preview.photos, "ids", lambda folder: asked.append(folder) or ["a"]):
+            for src in (preview.photos.FROM_FOLDER, "google", None):
+                self.assertEqual(preview.board_preview({"pronta": "fotos", "origem": src}, None)["pagina"]["fotos"], {"n": 1, "uma": "a"})
+            self.assertEqual(asked, [True, False, False])
+            for page, shown in (({"titulo": "Saturno"}, {"titulo": "Saturno"}), (None, {})):
+                with mock.patch.object(preview.nasa, "PHOTO", mock.Mock(page=lambda page=page: page)):
+                    r = preview.board_preview({"pronta": "nasa"}, None)
+                self.assertEqual((r["pagina"]["nasa"], r.get("exemplo")), (shown, None if page else True))
