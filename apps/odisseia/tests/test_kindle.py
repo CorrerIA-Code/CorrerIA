@@ -1,15 +1,13 @@
 """O Kindle de cada pessoa (kindle.py), com a Amazon de mentira: entrar com o endereço colado, os cookies trocados pelo código do aparelho, os livros
 recentes, a posição (nos dois formatos de livro), os erros, e o livro do Kindle casado com o título da casa."""
 import json
-import os
-import sys
 import unittest
 import unittest.mock as mock
 import urllib.parse
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "app"))
-from data import tables  # noqa: E402
-from integrations import kindle as K  # noqa: E402
+from tests import support  # noqa: F401 (vem antes: sem ele, o app abre a pasta /data da máquina)
+from data import tables
+from integrations import kindle as K
 
 END = "https://www.amazon.com/ap/maplanding?openid.mode=id_res&openid.oa2.authorization_code=ANcodigoinventado"
 HOME = "https://ler.amazon.com.br"
