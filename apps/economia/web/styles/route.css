@@ -4,7 +4,7 @@
 .mem-list li > span{flex:1;min-width:0;display:flex;flex-direction:column;overflow-wrap:anywhere}
 .mem-list b{font-weight:600}
 .mem-del{flex:none;width:44px;height:44px;padding:0;display:grid;place-items:center;border:1.5px solid color-mix(in srgb,var(--deal) 55%,transparent);color:var(--deal)}
-.mem-del svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mem-del svg{width:20px;height:20px}
 .coupon-end{display:flex;align-items:center;gap:10px}
 .instructions-box{display:flex;flex-direction:column;gap:8px}
 .instructions-box > b{font-size:14px;font-weight:600}
@@ -107,10 +107,10 @@
 .route-notice{background:var(--warn-soft);border:1px solid color-mix(in srgb,var(--warn) 32%,transparent);border-radius:12px;overflow:hidden}
 .route-notice > summary{display:flex;align-items:center;gap:8px;padding:11px 13px;cursor:pointer;list-style:none;font-size:14px;font-weight:650;color:var(--warn);-webkit-tap-highlight-color:transparent}
 .route-notice > summary::-webkit-details-marker{display:none}
-.route-notice > summary .ra-ic{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.route-notice > summary .ra-ic{width:18px;height:18px;flex:none}
 .route-notice > summary .ra-t{flex:1 1 auto;min-width:0}
 .route-notice > summary .ra-n{font-size:13px;font-weight:600;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--warn) 14%,transparent);color:var(--warn);white-space:nowrap}
-.route-notice > summary .ra-ch{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}
+.route-notice > summary .ra-ch{width:16px;height:16px;flex:none;stroke-width:2.2;transition:transform .15s}
 .route-notice:not([open]) > summary .ra-ch{transform:rotate(-90deg)}  /* A seta da família: fechada, para o lado; nunca para cima */
 @media (prefers-reduced-motion:reduce){.route-notice > summary .ra-ch{transition:none}}
 .route-notice-list{margin:0;padding:0 13px 10px;border-top:1px solid color-mix(in srgb,var(--warn) 18%,transparent);display:flex;flex-direction:column}
@@ -121,7 +121,7 @@
 .route-notice > .ra-line + .route-notice-actions{border-top:0;padding-top:4px;display:grid;gap:12px}
 .route-lim-t{margin:0;font-size:14px;line-height:1.45;color:var(--ink)}
 .route-notice.ra-line{display:flex;align-items:center;gap:8px;padding:11px 13px;font-size:14px;font-weight:650;color:var(--warn)}
-.route-notice.ra-line .ra-ic{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.route-notice.ra-line .ra-ic{width:18px;height:18px;flex:none}
 .route-notice.ra-line .ra-t{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
 .route-notice.ra-line .ra-n{font-size:13px;font-weight:600;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--warn) 14%,transparent);color:var(--warn);white-space:nowrap}
 .route-notice.ra-err{background:color-mix(in srgb,var(--deal) 10%,var(--surface));border-color:color-mix(in srgb,var(--deal) 35%,transparent);color:var(--deal-ink)}
@@ -175,7 +175,7 @@
 @media (max-width:359px){.seg.choices > button{padding:6px 5px}} /* «Automático» inteiro, sem diminuir a letra, também em 320 px */
 .seg.choices > button span{min-width:0} /* Sem o overflow-wrap:anywhere, que partia a palavra («Automá-tico») onde cabia noutra linha; em último caso, o no-clipping.js quebra */
 #route-scope,#route-lists{grid-template-columns:repeat(2,minmax(0,1fr))}  /* Dois por linha, o nome inteiro (uma regra de antes deixava três, com a letra de 11) */
-.seg > button .pick-ic,.seg.choices > button .pick-ic,.seg.choices > button svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.seg > button .pick-ic,.seg.choices > button .pick-ic,.seg.choices > button svg{width:17px;height:17px;flex:none}
 /* A embalagem que compensa, embaixo do item: no Roteiro e no cartão da lista */
 .pack-offer{display:flex;align-items:center;gap:10px;margin:2px 0 4px;padding:9px 12px;border-radius:12px;background:var(--accent-soft);font-size:13px;line-height:1.4;color:var(--ink)}
 .pack-offer > span{flex:1 1 auto;min-width:0}

@@ -5,7 +5,7 @@
 .fact .s{color:var(--muted)}
 .fact-btn{font:inherit;color:inherit;text-align:left;cursor:pointer;width:100%}
 .fact-btn .k{display:flex;align-items:center;justify-content:space-between;gap:6px}
-.fact-btn .k svg{flex:none;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.fact-btn .k svg{flex:none;width:16px;height:16px;stroke-width:2.2}
 .fact-btn:active{transform:scale(.98)}
 li.deal.found,li.item.found{animation:found 2.2s ease-out}
 @keyframes found{0%,35%{background:var(--accent-soft);box-shadow:inset 0 0 0 2px var(--accent-text)}100%{box-shadow:inset 0 0 0 2px transparent}}
@@ -51,7 +51,7 @@ select.field{appearance:none;-webkit-appearance:none;padding-right:42px;text-ove
 /* Uma regra só, a da família: 50 px, borda de 1,5 px, cantos de 12, letra de 15 e o ícone de 18 px a 9 px do nome. O verde, o laranja e o vermelho
    só trocam a cor, e quem põe o botão numa tela só diz a largura dele */
 .btn,.ghost.big{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:var(--height);padding:12px 18px;border:1.5px solid color-mix(in srgb,var(--surface) 81%,var(--ink));border-radius:var(--r-ctl);color:var(--ink);font-size:15px;font-weight:500;line-height:1.2;text-align:center;text-decoration:none;box-sizing:border-box;cursor:pointer}
-.btn svg,.ghost.big svg{width:18px;height:18px;flex:none;margin:0;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.btn svg,.ghost.big svg{width:18px;height:18px;flex:none;margin:0}
 .btn{border-color:transparent;background:var(--action,#1a7f37);color:#fff;font-weight:600}
 /* o Abrir tudo e o Fechar tudo (o fold-all.js), na cor do app, sem caixa, à direita */
 /* sem a busca ao lado, no fim de uma linha fina; escondido o botão, a linha some junto */
@@ -155,7 +155,7 @@ input.circle:focus-visible{outline:3px solid var(--accent-text);outline-offset:2
 /* Como os do CorrerIA e as escolhas das janelas (o .seg.choices): a borda à vista, sem o fundo preto, o ícone na cor do app, a marcada cheia na cor
    do app e sem o ✓ escrito */
 .pick{display:flex;align-items:center;justify-content:center;gap:6px;min-height:var(--height);background:none;border:1.5px solid color-mix(in srgb,var(--surface) 81%,var(--ink));color:var(--ink-2);border-radius:12px;padding:6px 10px;line-height:1.2;text-align:center;min-width:0}
-.pick > .pick-ic{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pick > .pick-ic{width:17px;height:17px;flex:none}
 .pick-emoji{flex:none;font-size:16px;line-height:1}
 .pick > .b-ic{width:17px;height:17px;margin:0;color:var(--accent-text)}
 .pick[aria-pressed="true"] > .b-ic{color:inherit}

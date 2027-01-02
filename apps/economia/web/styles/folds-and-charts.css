@@ -24,13 +24,13 @@ input.field,select.field{min-height:var(--height)}
 @media (max-width:360px){.sub-op{padding-left:10px}.sub-box{padding:10px}}
 .sub-box.sensor-list{display:grid;padding:4px 14px}
 .sensor-row code,.sec-meta code{font-size:13px;padding:1px 6px;border-radius:6px;background:var(--bg);color:var(--ink);overflow-wrap:anywhere}
-.t-ic{display:inline-block;width:18px;height:18px;vertical-align:-3px;margin-right:8px;flex:none;fill:none;stroke:var(--accent-text);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.t-ic{display:inline-block;width:18px;height:18px;vertical-align:-3px;margin-right:8px;flex:none;stroke:var(--accent-text)}
 .set-t:has(> .t-ic){display:flex;align-items:center}
 .set-t:has(> .t-ic) ~ :is(.sec-meta,.ai-st){padding-left:26px} /* Também o que vem depois da frase (o «Todas as 2 lojas com preço direto.») */
 .tab-row-wrap{position:sticky;top:0;z-index:12}
 .tab-row-wrap > .more-tab-row{position:relative;top:auto;z-index:0}
 .tab-row-end{position:absolute;top:1px;bottom:1px;z-index:1;width:48px;display:none;align-items:center;pointer-events:none;color:var(--ink)}
-.tab-row-end svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tab-row-end svg{width:18px;height:18px}
 .tab-row-end.at-right{right:1px;justify-content:flex-end;padding-right:6px;border-radius:0 13px 13px 0;background:linear-gradient(to right,transparent,color-mix(in srgb,var(--surface) 95%,var(--ink)) 62%)}
 .tab-row-end.at-left{left:1px;padding-left:6px;border-radius:13px 0 0 13px;background:linear-gradient(to left,transparent,color-mix(in srgb,var(--surface) 95%,var(--ink)) 62%)}
 .tab-row-wrap.has-right > .tab-row-end.at-right,.tab-row-wrap.has-left > .tab-row-end.at-left{display:flex}
@@ -71,7 +71,7 @@ input.field,select.field{min-height:var(--height)}
 .group > h3 label{color:inherit;font:inherit}
 /* o Salvar do CEP na largura do cartão no celular; no computador, 250 px */
 #where-msg:empty,#delivery-msg:empty{display:none}
-.b-ic{width:18px;height:18px;flex:none;margin-right:6px;vertical-align:-4px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.b-ic{width:18px;height:18px;flex:none;margin-right:6px;vertical-align:-4px}
 .lbl-t{display:flex;align-items:center}
 .row-form:not(:has(.field)):not(#mp-dados .row-form):not(.window-actions) > :is(.btn, .ghost.big){padding-left:12px;padding-right:12px} /* Salvar e testar e Testar lado a lado no celular de 390 px, com o ícone */
 /* No computador (o mouse), toda rolagem fina, sem as setas, a barra na cor do texto bem clara e o fundo transparente; no celular, a do aparelho.
@@ -146,13 +146,13 @@ input[type="checkbox"][switch]:focus-visible{outline:3px solid var(--accent-text
    (apagado na ordem de sempre) */
 #gr-body{display:flex;flex-direction:column;gap:18px}
 .order-end{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;margin:0;padding:10px 4px 14px;border:0;background:none;color:var(--muted);font-size:14px;font-weight:600;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.order-end svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.order-end svg{width:18px;height:18px;flex:none}
 .order-empty{margin:6px 6px 0;text-align:center;font-size:14px}
 .window-body > .ord-note{margin-bottom:10px}
 .ord-name{flex:1;min-width:0;font-size:16px;font-weight:600;overflow-wrap:anywhere}
 .ord-line.ord-off .ord-name{color:var(--muted)}  /* não o .off: é o selo do desconto */
 .grip{display:grid;place-items:center;flex:none;width:40px;height:40px;padding:0;border:0;background:none;color:var(--muted);cursor:grab;touch-action:none;-webkit-tap-highlight-color:transparent}
-.grip svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.grip svg{width:20px;height:20px}
 .ord-line.drag-active{position:relative;z-index:5;background:var(--surface);border-radius:12px;box-shadow:0 10px 28px rgba(0,0,0,.18)}
 .ghost.big.ord-back{width:100%}
 .ghost.big.ord-back:disabled{opacity:.45;cursor:default;pointer-events:none}
@@ -190,7 +190,7 @@ input[type="checkbox"][switch]:focus-visible{outline:3px solid var(--accent-text
 .report-brand{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 8px;margin:18px 0 6px;padding-top:12px;border-top:1px solid var(--line);font-size:13px}
 .report-brand b span{color:var(--accent-text)}
 .report-brand small{color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-size:12px}
-.report-bolt svg{width:18px;height:18px;stroke:var(--ink);fill:none;stroke-width:2;stroke-linejoin:round;display:block}
+.report-bolt svg{width:18px;height:18px;stroke:var(--ink);display:block}
 /* 40 px para o dedo (o tests/screen_ruler.py confere): a área do toque cresce em volta do que é pequeno, sem mudar o desenho */
 @media (max-width: 999.98px), (pointer: coarse) {
   :where(.brand.brand-mark, .fold-all-button, input.switch, .ml-how-to > summary, .usage-last > summary, .usage-where > summary) { position: relative; }

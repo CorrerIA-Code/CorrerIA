@@ -5,10 +5,10 @@
 .menu-row .mb,.sb-app .mb{flex:1;min-width:0;display:grid;gap:2px}
 .menu-row b{font-size:17px;font-weight:600;line-height:1.3}
 .menu-row .mb > span,.sb-app .mb > span{color:var(--muted);font-size:14px;line-height:1.35}
-.menu-row .chev{flex:none;width:18px;height:18px;fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.menu-row .chev{flex:none;width:18px;height:18px;stroke:var(--muted)}
 .menu-row:active{background:var(--surface)}
 .uplink{display:inline-flex;align-items:center;gap:4px;min-height:40px;margin:8px 0 -2px -8px;padding:6px 12px 6px 4px;border:0;border-radius:var(--r-ctl);background:none;color:var(--muted);font-size:15px;font-weight:500;-webkit-tap-highlight-color:transparent}
-.uplink svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.uplink svg{width:20px;height:20px}
 .uplink:active{background:var(--surface);color:var(--ink)}
 /* no menu de Mais e em Sobre, sem a linha da busca e o aviso de exemplo */
 .in-menu #banner,.in-about #banner{display:none!important}
@@ -26,7 +26,7 @@
 .news-l > li::marker{color:var(--accent-text)}
 .sb-app{display:flex;align-items:center;gap:14px;min-height:68px;padding:10px 0;color:inherit;text-decoration:none;border-top:1px solid var(--line);-webkit-tap-highlight-color:transparent}
 .sb-app b{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;font-family:var(--font-display);font-size:20px;font-weight:600;line-height:1.2}
-.sb-ext{flex:none;width:18px;height:18px;fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sb-ext{flex:none;width:18px;height:18px;stroke:var(--muted)}
 .sb-here{padding:2px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent-text);font-family:var(--font-body);font-size:12px;font-style:normal;font-weight:600;line-height:1.3}
 .sb-report,.sb-github{width:100%;text-decoration:none}
 .sb-report+.sb-github{margin-top:-10px}  /* 8 px entre os dois: a tela separa os cartões com 18 */
@@ -35,7 +35,7 @@
 .seg.theme-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}
 .seg.theme-list button{display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;min-height:var(--height,50px);padding:0 5px;font-size:14px;line-height:1.2}
 @media (max-width:359px){.seg.theme-list button{gap:4px}}
-.seg.theme-list svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.seg.theme-list svg{width:17px;height:17px;flex:none}
 .seg.theme-list button[aria-checked="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}
 .seg.theme-list button[aria-checked="true"] svg{color:inherit}
 /* cor do app: etiquetas com nome */
@@ -61,25 +61,25 @@
 /* Falar: o microfone no alto da tela, à direita */
 .header-top{display:flex;align-items:center;gap:10px;min-height:26px}
 .mic-top{flex:none;width:44px;height:44px;margin:-6px -2px -6px 0;border:0;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent-text);cursor:pointer}
-.mic-top svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.speech-mic svg{position:relative;width:40px;height:40px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mic-top svg{width:22px;height:22px}
+.speech-mic svg{position:relative;width:40px;height:40px}
 @keyframes breathe{50%{opacity:.6}}
 .speech-state{font-family:var(--font-display);font-weight:600;font-size:20px;line-height:1.2;margin-top:6px}
 .speech-tip{max-width:36ch;color:var(--muted);font-size:14px;line-height:1.45}
 .transcript{display:flex;align-items:flex-start;gap:8px;padding:10px 12px;border-radius:12px;background:var(--bg);font-size:15px;line-height:1.4}
-.transcript svg{flex:none;width:17px;height:17px;margin-top:2px;fill:none;stroke:var(--accent-text);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.transcript svg{flex:none;width:17px;height:17px;margin-top:2px;stroke:var(--accent-text)}
 /* Conversa com a IA: o balão ao lado do microfone. No celular sobe de baixo; no computador fica à direita */
 .chat-backdrop{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.4)}
 /* A janela da família (Backups, Versões anteriores): sobe de baixo no celular; no meio, com 560 px, no computador */
 /* O campo no alto, com a lupa dentro e o X que limpa */
 .search-quick[hidden],.search-nothing[hidden],.search-x[hidden],.search-outside{display:none!important}
-.search-quick>svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:18px;height:18px;fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round;pointer-events:none}
+.search-quick>svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:18px;height:18px;stroke:var(--muted);pointer-events:none}
 .search-quick input.field{flex:1;min-height:50px;border-radius:12px;padding-left:42px;padding-right:46px;font-size:16px}
-.search-quick .search-x svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.search-quick .search-x svg{width:18px;height:18px}
 /* A busca das ofertas e a das lojas com o visual do Procurar das Configurações (o .search-quick): o fundo dos campos, 12 px de canto, 50 px e a lupa
    dentro, à esquerda; o X é o do próprio campo */
 .search-magnifier{position:relative;display:block;min-width:0}
-.search-magnifier>svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:18px;height:18px;fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round;pointer-events:none}
+.search-magnifier>svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:18px;height:18px;stroke:var(--muted);pointer-events:none}
 .search-magnifier>input.field{display:block;width:100%;box-sizing:border-box;min-height:50px;border-radius:12px;padding-left:42px;font-size:16px}
 /* Toda busca com o fundo cinza dos outros apps (o cartão misturado com 5% do texto), não o fundo dos campos, que é o da página */
 .search-magnifier>input.field,.search-quick input.field{background:color-mix(in srgb,var(--surface) 95%,var(--ink))}

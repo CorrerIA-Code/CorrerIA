@@ -65,7 +65,7 @@ li.deal > .off{grid-column:2;justify-self:start}
 .cmp .i-chip{display:flex;align-items:baseline;justify-content:center;gap:5px;width:100%;padding:6px 9px;color:inherit;text-decoration:none;min-width:0}
 /* A loja da internet é um botão, com o escudo: o toque mostra a nota do Reclame Aqui */
 .cmp button.i-chip{width:100%;border:0;background:none;font:inherit}
-.cmp button.i-chip svg{width:14px;height:14px;flex:none;align-self:center;fill:none;stroke:var(--accent-text);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cmp button.i-chip svg{width:14px;height:14px;flex:none;align-self:center;stroke:var(--accent-text)}
 li.deal > .cmp{width:0;min-width:100%}  /* O nome comprido de uma loja não alarga a oferta (o desconto ia para cima do preço) */
 .cmp .i-others li{background:var(--surface)}
 .cmp .i-others li.cheap{border-color:var(--accent-text)}
