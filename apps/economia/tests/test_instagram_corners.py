@@ -5,6 +5,7 @@ import io
 import json
 import unittest
 import urllib.error
+from datetime import datetime
 from unittest import mock
 
 from support import category, clean, server
@@ -13,8 +14,13 @@ TODAY = "2026-06-20"
 KEY = {"instagram": {"token": "chave-de-teste", "ig_id": "77", "usuario": "casa_da_ana"}}
 
 
+def noon(day):
+    """O meio-dia de um dia, no relógio da casa, com o fuso: cai nesse dia em qualquer lugar."""
+    return datetime.fromisoformat(day + "T12:00:00").astimezone().strftime("%Y-%m-%dT%H:%M:%S%z")
+
+
 def post(number, day="2026-06-19", **more):
-    return {"id": str(number), "media_type": "IMAGE", "caption": "Oferta da semana", "media_url": "https://img.example/1.jpg", "permalink": f"https://www.instagram.com/p/{number}/", "timestamp": day + "T12:00:00+0000", **more}
+    return {"id": str(number), "media_type": "IMAGE", "caption": "Oferta da semana", "media_url": "https://img.example/1.jpg", "permalink": f"https://www.instagram.com/p/{number}/", "timestamp": noon(day), **more}
 
 
 class Base(unittest.TestCase):

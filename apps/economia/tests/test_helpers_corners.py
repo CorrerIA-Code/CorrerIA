@@ -5,9 +5,15 @@ import importlib
 import os
 import tempfile
 import unittest
+from datetime import datetime
 from unittest import mock
 
 from support import clean, server
+
+
+def noon(day):
+    """O meio-dia de um dia, no relógio da casa, com o fuso: cai nesse dia em qualquer lugar."""
+    return datetime.fromisoformat(day + "T12:00:00").astimezone().isoformat()
 
 
 class Base(unittest.TestCase):
@@ -290,9 +296,9 @@ class Texts(Base):
             self.assertEqual((text.url_ok(link), text.source_ok(link), text.source_ok(bare)), (ok, link if ok else None, "https://" + bare if ok else None), size)
 
     def test_the_day_of_a_moment(self):
-        """O que já é só um dia fica como está; o instante em UTC vira o dia da casa."""
+        """O que já é só um dia fica como está; o instante vira o dia da casa."""
         dates = importlib.import_module("helpers.dates")
-        self.assertEqual([dates.day_of(v) for v in ("2026-06-18", "2026-06-18T12:00:00+00:00", "torto", None)], ["2026-06-18", "2026-06-18", "", ""])
+        self.assertEqual([dates.day_of(v) for v in ("2026-06-18", noon("2026-06-18"), "torto", None)], ["2026-06-18", "2026-06-18", "", ""])
 
     def test_every_limit_at_once(self):
         """Os limites de todos os tipos podem vir juntos; um tipo que não existe, não."""

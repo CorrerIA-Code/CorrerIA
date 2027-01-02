@@ -2,9 +2,15 @@
 Lojas e preços inventados."""
 import importlib
 import unittest
+from datetime import datetime
 from unittest import mock
 
 from support import CEP, category, clean, server
+
+
+def noon(day):
+    """O meio-dia de um dia, no relógio da casa, com o fuso: cai nesse dia em qualquer lugar."""
+    return datetime.fromisoformat(day + "T12:00:00").astimezone().isoformat()
 
 
 class Base(unittest.TestCase):
@@ -73,8 +79,8 @@ class Offers(Base):
 
     def test_the_line_of_prices(self):
         """Duas unidades; a loja que saiu da casa não atrapalha o dia das outras."""
-        of = {"gerado_em": "2026-06-20T12:00:00+00:00", "categorias": [category("mercados", [("merc-sol", "Sol", 1)])],
-              "lista": [{"produto": "Arroz", "vistos": {"merc-sol": {"em": "2026-06-18T12:00:00+00:00"}, "merc-saiu": {"em": "2026-06-10T12:00:00+00:00"}}}]}
+        of = {"gerado_em": noon("2026-06-20"), "categorias": [category("mercados", [("merc-sol", "Sol", 1)])],
+              "lista": [{"produto": "Arroz", "vistos": {"merc-sol": {"em": noon("2026-06-18")}, "merc-saiu": {"em": noon("2026-06-10")}}}]}
         row = self.O._prices_row({"produto": "Arroz", "quantidade": 2, "precos": [{"loja": "Sol", "preco": 24, "total": 48}]}, of, (5, "kg"))
         self.assertTrue(row.startswith("Arroz (na lista, 5 kg, 2 unidades), "), row)
         self.assertIn("de 18/06", row)
