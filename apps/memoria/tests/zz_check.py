@@ -1,28 +1,39 @@
-import os, sys
+import difflib, os, subprocess, sys, tempfile
+from pathlib import Path
+R = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(R / "tools"))
+import compare_screens as C, manual_shots as M
 from playwright.sync_api import sync_playwright
-U = os.environ["MEMORIA_PREVIEW_URL"]
-Q = """(el) => { const m = el.renderRoot.querySelector('main'), end = m.getBoundingClientRect().top + m.clientHeight, out = [];
- for (const e of m.querySelectorAll('*')) { const r = e.getBoundingClientRect(); if (r.bottom > end + 0.5) out.push(e.tagName + '.' + (e.className.baseVal ?? e.className) + ' ' + [r.top, r.bottom].map((x) => x.toFixed(1))); }
- const pad = m.querySelector('.pad'); return [m.scrollHeight, m.clientHeight, pad && pad.getAttribute('style'), pad && Math.round(pad.getBoundingClientRect().height), [...m.querySelector('.page').children].map((c) => c.className + ' ' + Math.round(c.getBoundingClientRect().height)), document.fonts.status, out.slice(0, 12)]; }"""
+out = tempfile.mkdtemp()
+subprocess.run([sys.executable, str(R / "site/demo/build.py"), out], check=True, stdout=subprocess.DEVNULL)
+TEXT = """() => { const out = []; const go = (n) => { if (n.nodeType === 3) { const t = n.textContent.replace(/\\s+/g, ' ').trim(); if (t && n.parentElement && n.parentElement.getClientRects().length && !/^(STYLE|SCRIPT|OPTION|TITLE)$/.test(n.parentElement.tagName)) out.push(t); return; } for (const c of (n.shadowRoot || n).childNodes) go(c); if (n.tagName === 'SLOT') n.assignedNodes().forEach(go); }; go(document.body); return out; }"""
 with sync_playwright() as p:
-    for k in range(3):
-        b = p.chromium.launch()
-        for n in range(2):
-            ctx = b.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, color_scheme="dark", has_touch=True, is_mobile=True)
-            pg = ctx.new_page(); pg.goto(U); a = pg.locator("memoria-app"); a.locator(".page-title").first.wait_for(); pg.wait_for_timeout(500)
-            a.evaluate("async (el) => { const b = el._blocks()[0]; el._openPage(b.id); await el.updateComplete; }")
-            for t in (30, 200, 700, 900):
-                pg.wait_for_timeout(t); print(k, n, t, a.evaluate(Q))
-            ctx.close()
-        b.close()
-    b = p.chromium.launch()
-    pg = b.new_page(viewport={"width": 1150, "height": 800}); pg.goto(U); pg.wait_for_timeout(1000)
-    a = pg.locator("memoria-app"); a.evaluate("(el) => el._go('/graficos')"); pg.wait_for_timeout(900)
-    HE = "(el) => [...el.renderRoot.querySelectorAll('main .panel')].map((x) => [x.id || x.className, +x.getBoundingClientRect().height.toFixed(2)])"
-    print("antes", a.evaluate(HE))
-    heads = a.locator("main .more-head")
-    print(heads.count())
-    for i in range(heads.count()):
-        heads.nth(i).click(); pg.wait_for_timeout(600); heads.nth(i).click(); pg.wait_for_timeout(600)
-    print("depois", a.evaluate(HE))
+    b, base = M.browser(p), M.serve(out)
+    for app in C.APPS:
+        page = M.open_app(b, base, app, now=C.NOW)
+        ways = [w for w in dict.fromkeys(page.evaluate(C.WAYS)) if w != "Mais"]
+        page.context.close()
+        other = {w: next((x for x in ways if x != w), None) for w in ways}
+        for w in ways[:9]:
+            page = None
+            try:
+                c = M.open_app
+                # relógio que anda, instalado antes da página
+                new = b.new_context
+                page = M.open_app(b, base, app)
+                page.clock.install(time="2026-12-29T23:57:30-03:00"); page.reload(); page.wait_for_timeout(800)
+                page.evaluate("() => window.__house()"); page.clock.run_for(1500); page.wait_for_timeout(300)
+                M.clean(page); M.step(page, w); page.clock.run_for(1500); page.wait_for_timeout(400)
+                a = page.evaluate(TEXT)
+                for _ in range(8): page.clock.run_for(30000); page.wait_for_timeout(60)
+                page.evaluate("() => { dispatchEvent(new Event('focus')); document.dispatchEvent(new Event('visibilitychange')); }"); page.clock.run_for(1000); page.wait_for_timeout(300)
+                t1 = page.evaluate(TEXT); h = page.evaluate("() => new Date().toString()")
+                for x in (other[w], w): M.step(page, x); page.clock.run_for(1500); page.wait_for_timeout(300)
+                t2 = page.evaluate(TEXT)
+                d = [l for l in difflib.unified_diff(t1, t2, lineterm="", n=0) if l[:1] in "+-" and l[:3] not in ("+++", "---")]
+                print(f"{app} › {w} [{h[:24]}] virou sozinha: {a != t1}; parada até tocar: {len(d)}", d[:14])
+            except Exception as e:
+                print(f"{app} › {w} erro {str(e)[:160]!r}")
+            finally:
+                if page: page.context.close()
     b.close()
