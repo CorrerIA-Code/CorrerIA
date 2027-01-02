@@ -36,7 +36,7 @@ class Publishing(unittest.TestCase):
     def setUp(self):
         self.git, self.asked, self.missing = Git(), [], []
         self.parts = [[("Tests / InventarIA", None)], [("Tests / InventarIA", "success"), ("One image", "success")]]  # a cada pergunta, a seguinte; a última fica
-        self.silent = 0
+        self.silent, self.attempt, self.notes = 0, 1, []
         for name, value in (("git", lambda *a: self.git(*a)), ("api", self.api)):
             p = mock.patch.object(P, name, value)
             p.start()
@@ -58,12 +58,17 @@ class Publishing(unittest.TestCase):
         if self.silent and "runs/5" in path:
             self.silent -= 1
             return None
+        if path.endswith("/annotations"):
+            return [{"message": m} for m in self.notes]
+        if path.endswith("/rerun-failed-jobs"):
+            self.attempt, self.parts = 2, self.second
+            return {}
         now = self.parts[0]
         if "/jobs" in path:
             self.parts = self.parts[1:] or self.parts
-            return {"total_count": len(now), "jobs": [{"name": n, "conclusion": c} for n, c in now]}
+            return {"total_count": len(now), "jobs": [{"id": i, "name": n, "conclusion": c} for i, (n, c) in enumerate(now)]}
         done = all(c for _, c in now)
-        return {"status": "completed" if done else "in_progress", "conclusion": "success" if done else None}
+        return {"status": "completed" if done else "in_progress", "conclusion": "success" if done else None, "run_attempt": self.attempt}
 
     def run_it(self, *args):
         out = io.StringIO()
@@ -108,6 +113,25 @@ class Publishing(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("falhou: Tests / GerencIA, part 2. O motivo: python3 tools/ci_failures.py 5", line)
         self.assertNotIn("rerun", str(self.asked), "ele nunca repete sozinho")
+
+    def test_a_machine_that_froze_gets_one_more_try(self):
+        stuck = [("Tests / InventarIA, part 3, screens", "cancelled"), ("Tests / MemorIA", "success")]
+        self.notes = ["The job has exceeded the maximum execution time of 42m0s"]
+        self.parts = [[stuck[0], ("Tests / MemorIA", None)], stuck]
+        self.second = [[("Tests / InventarIA, part 3, screens", None)], [("Tests / InventarIA, part 3, screens", "success")]]
+        self.assertEqual(self.run_it()[0], 0)
+        self.assertEqual(str(self.asked).count("rerun-failed-jobs"), 1, "só depois que a rodada acabou, e uma vez")
+        self.attempt, self.asked, self.parts, self.second = 1, [], [stuck], [stuck]
+        code, line = self.run_it()
+        self.assertEqual((code, str(self.asked).count("rerun-failed-jobs")), (1, 1), "travou duas vezes: não é a máquina")
+        self.assertIn("falhou: Tests / InventarIA, part 3, screens", line)
+
+    def test_what_a_person_stopped_or_a_test_broke_is_not_tried_again(self):
+        self.parts = [[("Tests / InventarIA", "cancelled")]]
+        self.assertEqual(self.run_it()[0], 1, "alguém cancelou")
+        self.notes, self.parts = ["The job has exceeded the maximum execution time of 42m0s"], [[("Tests / InventarIA", "cancelled"), ("Tests / GerencIA", "failure")]]
+        self.assertEqual(self.run_it()[0], 1)
+        self.assertNotIn("rerun", str(self.asked))
 
     def test_a_silence_is_waited_out_but_not_forever(self):
         self.silent = 8

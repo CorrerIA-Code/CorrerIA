@@ -27,6 +27,7 @@ registro à mão nem procure com `grep` antes disso.
 | A tela ou o servidor fez outra coisa | defeito | consertar o programa; o teste fica |
 | O texto, a cor ou a ordem mudou de propósito | teste velho | comparar com a variável ou com a tabela, nunca com o número novo escrito à mão |
 | Tempo esgotado, conexão recusada, passou na outra parte | máquina lenta | esperar o que o teste precisa (o elemento, o arquivo), nunca um `sleep` maior |
+| «maximum execution time», e a parte sem registro | a máquina do GitHub travou | nada: o `tools/publish.py` manda a parte de novo, uma vez. Se travar outra vez, é o teste |
 | Só no Firefox ou no WebKit | defeito daquele navegador | a skill `ui-standards`, `reference/browsers.md` |
 | Uma lista ganhou um item | teste que conta tudo | pôr o item; se já é a terceira vez, conferir só o que interessa |
 | Muitas partes, a mesma causa | uma mudança em `shared/` | consertar uma vez, na fonte |
