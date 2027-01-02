@@ -38,7 +38,7 @@ function drawSwaps(){
   var l = SWAPS.trocas, ok = markedSwaps(), total = totalWith(ok), less = Math.round((SWAPS.total - total) * 100) / 100, missing = SWAPS.faltam.length;
   draw(html`${l.length ? html`<p class="hint">Marque o que aceita trocar. Cada troca vira a sua escolha no item, e dá para desfazer.</p><div class="purchase-list">${l.map(swapRow)}</div>`
     : html`<p class="empty">Nenhuma troca por um similar deixa a lista mais barata agora.</p>`}${
-    missing ? html`<p class="hint">${missing === 1 ? 'Ninguém procurou similares de 1 item.' : 'Ninguém procurou similares de ' + missing + ' itens.'} A busca leva alguns minutos.</p><button type="button" class="ghost big ic-btn" id="swap-search">${bIc('search')}Procurar similares</button>` : ''}`, $('swap-rows'));
+    missing ? html`<p class="hint swap-missing">${missing === 1 ? 'Ninguém procurou similares de 1 item.' : 'Ninguém procurou similares de ' + missing + ' itens.'} A busca leva alguns minutos.</p><button type="button" class="ghost big ic-btn" id="swap-search">${bIc('search')}Procurar similares</button>` : ''}`, $('swap-rows'));
   draw(html`<b>${brl.format(total)}</b><span>${less >= 0.01 ? brl.format(less) + ' a menos no total' : 'o total de agora'}</span>`, $('swap-total'));
   $('swap-go').disabled = !ok.length;
 }

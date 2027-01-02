@@ -483,7 +483,7 @@ export function itemName(name){
 }
 // O item leva as compras que o histórico tem com o nome dele, e elas saem de lá. Antes, no nome trocado, elas se perdiam. No servidor: do_historico
 /* O que o item leva para o Histórico e traz de volta (o KEPT_FIELDS do item_record.py) */
-export var KEPT_FIELDS = ['ean', 'foto', 'similares', 'setor', 'qtd', 'escolha', 'recusados', 'desconto', 'faixas', 'trocas_nao'];
+export var KEPT_FIELDS = ['ean', 'foto', 'similares', 'setor', 'qtd', 'escolha', 'recusados', 'desconto', 'faixas', 'trocas_nao', 'congela', 'estragou'];
 /* Um item novo da lista, venha de onde vier (o new_item do servidor): com as compras e as escolhas que o Histórico tem dele, que sai de lá, e com o desde,
    que deixa de fora o preço visto antes. more: o que quem chama já sabe dele, e vale primeiro */
 export function newItem(name, more){
@@ -510,7 +510,7 @@ export function swapForSimilar(it, nt){
   goesToHistory([Object.assign({}, it, {produto:stale})]);
   ofHistory(it, nt);
   state.listas.forEach(function(l){ l.comprados = arr(l.comprados).map(function(k){ return k === norm(stale) ? norm(nt) : k; }); });
-  it.produto = nt; it.desde = markSince(); delete it.escolha; delete it.similares; delete it.ean; delete it.foto; delete it.recusados; delete it.desconto; delete it.faixas;
+  it.produto = nt; it.desde = markSince(); delete it.escolha; delete it.similares; delete it.ean; delete it.foto; delete it.recusados; delete it.desconto; delete it.faixas; delete it.trocas_nao; delete it.congela; delete it.estragou;
   save('"' + stale + '" trocado por "' + nt + '"'); everything(); renderHist();
 }
 export function isYes(it, s){ var e = it.escolha; return !!(e && e.sim && e.rede === s.rede && norm(e.obs) === norm(s.nome)); }

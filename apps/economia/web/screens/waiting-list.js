@@ -1,4 +1,5 @@
 /* Lista: o que está nela e não é para comprar agora, em grupos que abrem: Pedidos (no alto), Em casa, Para mais tarde e Sem pressa. */
+import { seasonLine, seasonSmall } from "./care.js";
 import { openItemDetails } from "./item-back.js";
 import { qtyOf } from "./compare.js";
 import { amountBefore } from "../helpers/how-much.js";
@@ -36,8 +37,8 @@ function group(why, title, xs){
 }
 // o que se compra na feira: sem preço, num grupo só dele, que no dia dela sobe para o alto
 function fairGroup(xs, today){
-  return !xs.length ? nothing : html`<details class="inactive" data-wait="feira" ?open=${live(OPEN.feira == null ? true : OPEN.feira)}><summary>${today ? 'Hoje tem feira' : 'Feira'} (${xs.length})</summary><ul class="rows">${xs.map(function(x){
-    return html`<li class="row wait-row">${itemIcon(x.it.produto)}<button type="button" class="r-name link-name" data-open-item="${x.i}">${amountBefore(x.it, qtyOf(x.it))}${x.it.produto}${x.it.recado ? html`<small>${x.it.recado}</small>` : ''}</button><span class="wait-acts"><button type="button" class="ghost big" data-comprei="${x.i}">${bIc('check')}Comprei</button></span></li>`; })}</ul></details>`;
+  return !xs.length ? nothing : html`<details class="inactive" data-wait="feira" ?open=${live(OPEN.feira == null ? true : OPEN.feira)}><summary>${today ? 'Hoje tem feira' : 'Feira'} (${xs.length})</summary>${seasonLine()}<ul class="rows">${xs.map(function(x){
+    return html`<li class="row wait-row">${itemIcon(x.it.produto)}<button type="button" class="r-name link-name" data-open-item="${x.i}">${amountBefore(x.it, qtyOf(x.it))}${x.it.produto}${x.it.recado ? html`<small>${x.it.recado}</small>` : ''}${seasonSmall(x.it.produto)}</button><span class="wait-acts"><button type="button" class="ghost big" data-comprei="${x.i}">${bIc('check')}Comprei</button></span></li>`; })}</ul></details>`;
 }
 export function fairToday(){ return arr(state.cotidiano.feira).indexOf(DAYS[new Date().getDay()].id) >= 0; }
 export function renderWaiting(items, fair){

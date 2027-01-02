@@ -1,4 +1,5 @@
 /* Abrir o app: o endereço de entrada, a primeira carga e a ligação com os arquivos comuns. */
+import { loadsCare } from "../helpers/care-tables.js";
 import { setScreens } from "../components/other-app.js";
 import { setLastPaid } from "../helpers/last-paid.js";
 import { followSearch, reloads } from "../api/search.js";
@@ -98,7 +99,7 @@ function loads(){
 function arrived(api){
     setMODE('addon'); setUser(api.usuario || null); setCOMP(api.comparacoes || {}); setLastPaid(api.pago_antes); setScreens(api.telas); setCARTSTORES(arr(api.carrinho)); setBENCLUBS(api.clubes || {}); setCLUBES(api.nomes_dos_clubes); setSITESEARCHES(api.buscas || {}); setSAVEDYES(api.similares || {}); setSIMILAR(api.parecidos || {}); setSEARCHED(api.procurados || {}); setDAYPRICES(api.precos_dia || {}); setLOWS(api.baixas || {}); setLOVED(api.amados || {}); storeFree(api.farmacia_popular); setCORRERIAST(api.correria || null); setRECLAMEON(!!api.reclame_aqui); setNOANSWER(api.sem_resposta || {}); setVIAAPI(arr(api.pela_api));
     renderShortcut(api.atalho);
-    useStores(api.lojas_online); useFlyers(api.folhetos);
+    useStores(api.lojas_online); useFlyers(api.folhetos); loadsCare(everything);
     // Sem uma busca ainda, as ofertas do Exemplo são só para ver; a casa nova começa vazia (o Exemplo virava a lista dela no 1º Salvar)
     setD(api.ofertas && api.ofertas.categorias ? api.ofertas : EX); setSample(D === EX); indexes();
     setNOBANK(!!api.sem_banco); renderData(api.dados); renderTables(arr(api.tabelas));

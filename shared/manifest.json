@@ -1981,6 +1981,15 @@
    "flyer-sites.json": [
     "economia"
    ],
+   "produce-season.json": [
+    "economia"
+   ],
+   "food-storage.json": [
+    "economia"
+   ],
+   "dog-food.json": [
+    "economia"
+   ],
    "stores.json": [
     "economia"
    ],

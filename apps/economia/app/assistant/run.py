@@ -14,7 +14,7 @@ from stores import find
 from assistant import schema
 from shared.late_call import after
 
-TOOL_IMPL = {"cep": store_tools._tool_cep, "carrinho": price_tools._tool_cart, "roteiro": store_tools._tool_itinerary, "lista": list_tools._tool_list, "agora": after(restock_tools, "_tool_now"), "preco": price_tools._tool_price, "qual_compensa": house_tools._tool_which_cheaper, "trocas": house_tools._tool_swaps, "trocar": house_tools._tool_swap,
+TOOL_IMPL = {"cep": store_tools._tool_cep, "carrinho": price_tools._tool_cart, "roteiro": store_tools._tool_itinerary, "lista": list_tools._tool_list, "agora": after(restock_tools, "_tool_now"), "preco": price_tools._tool_price, "qual_compensa": house_tools._tool_which_cheaper, "trocas": house_tools._tool_swaps, "trocar": house_tools._tool_swap, "na_epoca": house_tools._tool_in_season,
              "indicadores": after(price_tools, "_tool_indices"),
              "cotas": after(price_tools, "_tool_quotas"),
              "escolher_marca": after(price_tools, "_tool_brands"), "avaliar_produto": after(price_tools, "_tool_rate"), "historico_precos": price_tools._tool_price_history, "preco_bom": price_tools._tool_good_price, "combustivel": fuel_tools._tool_fuel, "abastecimentos": fuel_tools._tool_refuels, "abasteci": fuel_tools._tool_refuel,

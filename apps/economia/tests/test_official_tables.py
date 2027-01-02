@@ -134,7 +134,7 @@ class Refresh(RouteList):
         S.TABLES.clock = lambda real=S.TABLES.clock: real() + 5 * 86400  # as datas de daqui a uns dias não são do futuro
         shown = self.asks("GET", "/api/estado")[1]["tabelas"]
         self.assertIn({"redes": ["pague menos"], "nome": "Cliente Ouro"}, self.asks("GET", "/api/estado")[1]["nomes_dos_clubes"])
-        self.assertEqual([t["nome"] for t in shown], ["ICMS dos remédios por estado", "Lista da Farmácia Popular", "Alimentos das alergias", "Limites do Google", "Lojas da internet", "Sites de folhetos", "Clubes das lojas", "Códigos de erro das lojas", "Limites do TomTom"])
+        self.assertEqual([t["nome"] for t in shown], ["ICMS dos remédios por estado", "Lista da Farmácia Popular", "Alimentos das alergias", "Limites do Google", "Lojas da internet", "Sites de folhetos", "Clubes das lojas", "Códigos de erro das lojas", "Fruta e verdura da época", "Quanto dura o que estraga", "Quanto come um cachorro", "Limites do TomTom"])
         self.assertTrue(all(t["fonte"].startswith("https://www.gov.br/") for t in shown[:3]))
         self.assertEqual(self.asks("POST", "/api/tabelas", {}), (200, {"changed": [], "failed": len(S.TABLES.valid), "de": len(S.TABLES.valid), "tables": shown}), "sem internet, fica a que estava")
         self.assertTrue(S.checks("Losartana 50 mg"))

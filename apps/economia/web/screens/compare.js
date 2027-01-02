@@ -12,6 +12,8 @@ import { D, G, DEPARTMENTS, state, FAIR } from "../core/state.js";
 import { brDate, norm } from "../helpers/format.js";
 import { activeCategory } from "../helpers/offers.js";
 import { notBoughtAt } from "../helpers/store-parts.js";
+import { gramsADay, isDogFood } from "../helpers/dog-food.js";
+import { keepKindOf, keepsFor, spoiledSize } from "../helpers/keeping.js";
 import { byYield, inYields, yieldUnit } from "../helpers/yield-price.js";
 import { ICON_SIMILAR, SVG_ESC, openLink, chooseButton, costOf, ownPrice, withDiscount, isChoice, isYes, stockOf, stockDays, shippingTxt, sameQ, itemOf, purchaseLink, measurementTxt, unitName, perUnit, whoConsumes, yesSavedAt, similarTo, timeTxt, watchedHtml } from "../helpers/price-math.js";
 import * as icons from "../shared/icon-set.js";
@@ -201,16 +203,20 @@ export function bestSize(it, r, p){
   if (js.length < 2 && !all) return null;
   // referência: o tamanho de sempre (a base); sem preço nele, o menor acima dela
   var ref = all ? js[0] : js.filter(function(j){ return sameQ(j.Q, q0); })[0] || js.filter(function(j){ return j.Q >= q0 * 0.99; })[0] || js[0];
-  var limit = stockDays(state.cotidiano.estoque);
+  // o que estraga tem o prazo dele, quando é menor que o estoque da casa; depois do Estragou, só vale menos do que aquilo
+  var stock = stockDays(state.cotidiano.estoque), keeps = keepsFor(it), spoils = !!keeps && keeps < stock, limit = spoils ? keeps : stock, gone = spoiledSize(it, real.unidade);
+  var realQ = function(j){ return (j.o.qr || j.o.q) * j.n; }, small = gone ? js.filter(function(j){ return j.n === 1 && realQ(j) < gone * 0.99; }).sort(function(x, y){ return realQ(y) - realQ(x); })[0] : null;
+  var tooLong = gone ? 'e da última vez estragou' : spoils ? 'mais do que ' + (keepKindOf(it.produto).nome.toLowerCase()) + ' dura em casa' : 'mais do que você costuma guardar';
   // cada compra leva N do de sempre. Sem o ritmo de compra do item (ainda não aprendido), quanto dura vem do tamanho da casa: por semana, o de
   // sempre por pessoa (bebê conta meia; num item de pet shop, por pet). Basta para não sugerir 18 kg de frango a 2 pessoas que compram para o mês; o
   // ritmo, quando há, continua valendo
-  var N = qtyOf(it), who = whoConsumes(it), estimated = !r.media;
-  var lasts = function(Q){ return r.media ? Math.round(Q / (q0 * N) * r.media) : Math.round(Q / (q0 * Math.max(N, who.n)) * 7); };
+  var N = qtyOf(it), estimated = !r.media, dogGrams = estimated && real.unidade === 'kg' && !all && isDogFood(it.produto) ? gramsADay() : 0, count = state.perfil.pets.cachorro;
+  var who = dogGrams ? {txt:count > 1 ? count + ' cachorros' : '1 cachorro'} : whoConsumes(it);
+  var lasts = function(Q){ return dogGrams ? Math.max(1, Math.round(Q * 1000 / dogGrams)) : r.media ? Math.round(Q / (q0 * N) * r.media) : Math.round(Q / (q0 * Math.max(N, who.n)) * 7); };
   var durationTxt = function(Q){ return (estimated ? 'Para ' + who.txt + ', dura ' : 'No seu ritmo, dura ') + timeTxt(lasts(Q)); };
   var pu = function(j){ return j.total / j.Q; };
   var byPu = function(x, y){ return pu(x) - pu(y); };
-  var best = js.filter(function(j){ var d = lasts(j.Q); return j === ref || d == null || d <= limit; }).sort(byPu)[0];
+  var best = js.filter(function(j){ var d = lasts(j.Q); return j === ref || ((d == null || d <= limit) && !(gone && realQ(j) >= gone * 0.99)); }).sort(byPu)[0];
   var bestAll = js.toSorted(byPu)[0];
   // quanto custaria a mesma quantidade comprando no tamanho de sempre
   var noRef = function(Q){
@@ -235,7 +241,7 @@ export function bestSize(it, r, p){
   var nextTip = function(j){ var px = nextOf(j); return px ? {porUn:Math.round(px.pu * 100) / 100, rot:px.rot, total:px.o.total, id:px.o.id, link:px.o.link, obs:px.o.obs || ''} : null; };
   // O que duraria mais que o estoque sai do Comparar tamanhos e fica em Desconsiderados (n), recolhido logo abaixo: dá para ver e até escolher (deu
   // vontade de levar a caixa), sem estar em evidência
-  var outsideOf = function(o){ return !sameQ(o.q, q0) && lasts(o.q) > limit && !isChoice(it, o.id, o.qr || o.q, o.obs || o.emb); };
+  var outsideOf = function(o){ return !sameQ(o.q, q0) && (lasts(o.q) > limit || gone && (o.qr || o.q) >= gone * 0.99) && !isChoice(it, o.id, o.qr || o.q, o.obs || o.emb); };
   var order = ops.toSorted(function(x, y){ return x.total / x.q - y.total / y.q; });
   var theyFit = order.filter(function(o){ return !outsideOf(o); }), outside = order.filter(outsideOf);
   var sizeRow = function(o, i){
@@ -263,19 +269,19 @@ export function bestSize(it, r, p){
   if (guess){
     hintOf(best, {comum:Math.round(common * 100) / 100, n:ops.length});
     chip = html`<span class="dchip on">Mais barato por ${unitName(b)}</span>`;
-    if (bestAll !== best && pu(bestAll) < pu(best)) note.push(howTxt(bestAll, b) + ' sai mais barato, mas duraria ' + timeTxt(lasts(bestAll.Q)) + (estimated ? ' para ' + who.txt : '') + ', mais do que você costuma guardar.');
+    if (bestAll !== best && pu(bestAll) < pu(best)) note.push(howTxt(bestAll, b) + ' sai mais barato, mas duraria ' + timeTxt(lasts(bestAll.Q)) + (estimated ? ' para ' + who.txt : '') + ', ' + tooLong + '.');
     if (!main) note.push('Chega em ' + best.o.prazo + (best.o.prazo > 1 ? ' dias' : ' dia') + ', depois de acabar.');
   } else if (best !== ref && isValid(best)){
     hintOf(best);
     var smaller = best.Q < ref.Q;
-    chip = html`<span class="dchip on">${smaller ? 'Compensa o menor' : 'Compensa o maior'}</span>`;
+    chip = html`<span class="dchip on">${all ? 'Mais barato por ' + unitName(b) : smaller ? 'Compensa o menor' : 'Compensa o maior'}</span>`;
     if (!main) note.push('Chega em ' + best.o.prazo + (best.o.prazo > 1 ? ' dias' : ' dia') + ', depois de acabar: compre o de sempre agora e peça este para a próxima.');
-    if (bestAll !== best && isValid(bestAll)) note.push(howTxt(bestAll, b) + ' sai mais barato, mas duraria ' + timeTxt(lasts(bestAll.Q)) + (estimated ? ' para ' + who.txt : '') + ', mais do que você costuma guardar.');
+    if (bestAll !== best && isValid(bestAll)) note.push(howTxt(bestAll, b) + ' sai mais barato, mas duraria ' + timeTxt(lasts(bestAll.Q)) + (estimated ? ' para ' + who.txt : '') + ', ' + tooLong + '.');
   } else if (bestAll !== ref && isValid(bestAll)){
     chip = html`<span class="dchip warn">${bestAll.Q < ref.Q ? 'Compensa o menor' : 'Compensa, mas dura muito'}</span>`;
     row = howTxt(bestAll, b) + ' por ' + brl.format(bestAll.total) + ' (' + whereText(bestAll.o) + ') · ' + perUnit(bestAll.total, bestAll.Q, b);
     note.push('Sai ' + perUnit(bestAll.total, bestAll.Q, b) + contra(bestAll) + (bestAll.Q < ref.Q ? '.'
-      : ', mas ' + durationTxt(bestAll.Q).replace(/^P/, 'p').replace(/^N/, 'n') + ', mais do que você costuma guardar. Fique no de ' + measurementTxt(ref.Q, b) + ' ou mude o espaço para estoque em Configurações › Casa.'));
+      : ', mas ' + durationTxt(bestAll.Q).replace(/^P/, 'p').replace(/^N/, 'n') + ', ' + tooLong + '. Fique no de ' + measurementTxt(ref.Q, b) + (spoils ? '.' : ' ou mude o espaço para estoque em Configurações › Casa.')));
   } else {
     chip = html`<span class="dchip">Tamanho de sempre</span>`;
     row = measurementTxt(ref.Q, b) + ' sai ' + perUnit(ref.total, ref.Q, b) + ' (' + whereText(ref.o) + ')';
@@ -290,7 +296,8 @@ export function bestSize(it, r, p){
     }
   }
   return {economia:echo, dica:hint, principal:main, n:theyFit.length, lista:det, mais:moreOf(key, theyFit, 8), foraMais:moreOf(key + '|fora', outside, 8), un:unitName(b), fora:detOutside, nFora:outside.length,
-    foraTxt:'Duram mais que o seu estoque (até ' + dueDateTxt(stockOf(state.cotidiano.estoque).n, stockOf(state.cotidiano.estoque).un) + (estimated ? ', para ' + who.txt : ', no seu ritmo') + ').',
+    menor:small && {como:howTxt(small, b), id:small.o.id, total:small.total, q:small.o.qr || small.o.q, obs:small.o.obs || small.o.emb},
+    foraTxt:spoils || gone ? 'Estragam antes de acabar: ' + (gone ? 'da última vez estragou.' : 'em casa, ' + keepKindOf(it.produto).nome.toLowerCase() + ' dura uns ' + keeps + ' dias.') : 'Duram mais que o seu estoque (até ' + dueDateTxt(stockOf(state.cotidiano.estoque).n, stockOf(state.cotidiano.estoque).un) + (estimated ? ', para ' + who.txt : ', no seu ritmo') + ').',
     html:html`<div class="i-size">${chip}${main ? '' : html`<p>${row}</p>`}${note.length ? html`<p class="i-note">${note.join(' ')}</p>` : ''}${all ? html`<p class="i-note">Por ${b.rotulo}, segundo a embalagem.</p>` : yieldRows(rendered)}</div>`};
 }
 function median(xs){

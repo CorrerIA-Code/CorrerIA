@@ -54,6 +54,9 @@ CORRERIA_TOOLS = [
     {"nome": "trocar", "titulo": "Trocar por um similar", "grava": True, "apaga": False,
      "descricao": "Faz uma troca do economia_trocas, depois que a pessoa aceitou: o similar vira a escolha do item. Com recusar, ela não volta a ser oferecida. Uma por vez.",
      "entrada": schema._obj({"produto": schema.DO_ITEM, "recusar": {"type": "boolean", "description": "true: a pessoa não quer esta troca."}}, ["produto"])},
+    {"nome": "na_epoca", "titulo": "Fruta e verdura da época", "grava": False, "apaga": False,
+     "descricao": "As frutas, os legumes e as verduras que estão na época no estado da casa, neste mês ou em outro. Para «que fruta está boa agora?» e para montar a lista da feira.",
+     "entrada": schema._obj({"mes": {"type": "integer", "minimum": 1, "maximum": 12, "description": "O mês, de 1 a 12. Vazio: o de agora."}})},
     {"nome": "escolher_marca", "titulo": "Escolher a marca", "grava": False, "apaga": False,
      "descricao": "As marcas de um produto sem marca (\"leite\", \"sabão em pó\") nas lojas com busca no site, como o Escolher a marca "
                   "da tela: cada produto com o menor preço, a loja e o preço por litro, quilo ou unidade; primeiro o que a casa ama "
@@ -269,6 +272,8 @@ CORRERIA_TOOLS = [
                       "quanto": {"type": "string", "description": "Quanto comprar, com a medida: «1,5 kg», «600 g», «2 dúzias». Em unidades inteiras, a quantidade."},
                       "recado": {"type": "string", "maxLength": 200, "description": "Um recado para quem vai comprar: «o da tampa azul», «bem maduro»."},
                       "a_partir": {"type": "string", "description": "Só entra na lista neste dia (AAAA-MM-DD) ou, todo ano, neste mês («dezembro»); vazio, entra já."},
+                      "estragou": {"type": "boolean", "description": "true: da última vez estragou antes de acabar; na próxima, a sugestão é de um pacote menor. false tira a marca."},
+                      "congela": {"type": "boolean", "description": "true: vai para o congelador, e o prazo do que estraga não vale."},
                       "sem_pressa": {"type": "boolean", "description": "true: a casa quer comprar um dia, sem pressa; fica fora do total e do Roteiro."},
                       "acabou": {"type": "boolean", "description": "true: o item que estava em casa acabou (ou o que esperava é para já), e volta para comprar."},
                       "nao_e": {"type": "string", "description": "O nome da loja onde a busca trouxe o produto errado para o item: ele sai da conta para sempre, e vale o próximo (o Não é este da tela)."},
@@ -346,6 +351,8 @@ CORRERIA_TOOLS = [
                       "mercados_que_entregam": {"type": "boolean"}, "distancia_entrega_km": {"type": "number", "minimum": 1, "maximum": region.DELIVERY_MAX},
                       "dias_de_mercado": {"type": "array", "items": {"type": "string"}, "description": "Os dias da semana em que a casa vai ao mercado, como sábado."},
                       "dias_de_feira": {"type": "array", "items": {"type": "string"}, "description": "Os dias da feira: nela, o que se compra na feira sobe para o alto da lista."},
+                      "quanto_dura": {"type": "object", "description": "Quantos dias dura em casa o que estraga, por tipo (os tipos e os dias de agora estão em economia_opcoes): {\"Iogurte\": 10}; 0 volta ao de início. A embalagem maior só é sugerida se acabar antes."},
+                      "racao_dos_cachorros": {"type": "array", "items": {"type": "string"}, "description": "De cada cachorro, o porte (mini, pequeno, medio, grande ou gigante) ou os gramas de ração seca por dia, como \"300\". Serve para dizer quanto dura o saco."},
                       "quem_so_pede": {"type": "array", "items": {"type": "string"}, "description": "Os nomes de quem só pede: o que põem na lista espera o sim de outra pessoa."},
                       "avisar_item_que_baixou": {"type": "boolean"}, "avisar_quando_baixar_pct": {"type": "integer", "minimum": 1, "maximum": 90, "description": "Quanto abaixo da média o item precisa estar."}, "icms_do_remedio": {"type": "string", "description": "Como «20,5». Vazio: o da tabela."}})},
     {"nome": "esconder_oferta", "titulo": "Esconder uma oferta", "grava": True, "apaga": False,

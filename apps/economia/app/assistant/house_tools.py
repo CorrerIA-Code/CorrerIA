@@ -1,8 +1,9 @@
-"""As ferramentas das contas de casa: qual da prateleira sai mais em conta e as trocas que deixam a lista mais barata."""
+"""As ferramentas das contas de casa: qual da prateleira sai mais em conta, as trocas que deixam a lista mais barata, a fruta da época, o que estraga e a ração."""
 from assistant import common, schema
 from data import config
-from helpers import money
-from services import shelf_price, shopping_list, swaps
+from helpers import dates, money, text_economia as text
+from matching import size
+from services import dog_food, generics, item_record, keeping, season, shelf_price, shopping_list, swaps
 
 
 def _tool_which_cheaper(a, cfg, of):
@@ -50,3 +51,69 @@ def _tool_swap(a, cfg, of):
         return f'{swap["por"]} não volta a ser oferecido no lugar de {name}.', common._redoes("trocar", {"produto": name, "recusar": True}, name)
     item["escolha"] = swaps.swap_choice(swap)
     return f"Trocado: {swaps.swap_txt(swap)}. Para voltar, economia_escolher_loja com automatico true.", common._redoes("trocar", {"produto": name}, name)
+
+
+def _tool_in_season(a, cfg, of):
+    """O que está na época no estado da casa, neste mês ou no pedido."""
+    uf, month = generics.home_state_code(cfg), a.get("mes") or int(dates.today_br()[5:7])
+    if isinstance(month, bool) or not isinstance(month, int) or not 1 <= month <= 12:
+        raise schema.ToolError("mes: de 1 a 12.")
+    names = season.in_season(uf, f"{month:02d}") if uf else []
+    if not names:
+        return "Falta o CEP da casa: a época muda de um estado para outro." if not uf else f"O EconomIA não tem a época das frutas e verduras de {uf}."
+    return f"Na época em {uf}, no mês {month}: {', '.join(names)}. Não diz quanto custa em cada loja."
+
+
+def care_fields(a, cfg, of, item):
+    """(os campos, o que dizer) do estragou e do congela do mudar_item, como os botões da tela."""
+    fields, said, name = {}, [], config.name_of_item(item)
+    if a.get("estragou") is not None:
+        if a["estragou"] is True:
+            base, bought = size.name_size(name), sorted(d for d in item.get("compras") or [] if dates.data_ok(d))
+            found = (next((i for i in of.get("lista") or [] if isinstance(i, dict) and text.norm(i.get("produto")) == text.norm(name)), None) or {}).get("base") or {}
+            keeping.note_spoiled(item, money.measurement(found.get("quantidade"), found.get("unidade")) or base, item_record.taken(item, bought[-1]) if bought else 1)
+            fields["estragou"] = item["estragou"]
+            said.append("estragou: na próxima, a sugestão é de um pacote menor")
+        else:
+            fields["estragou"] = None
+            said.append("sem a marca de que estragou")
+    if a.get("congela") is not None:
+        fields["congela"] = True if a["congela"] is True else None
+        said.append("vai para o congelador: vale o estoque da casa" if fields["congela"] else "não vai para o congelador")
+    return fields, said
+
+
+def change_keep_days(value, cfg):
+    """O Quanto dura o que estraga: {tipo ou nome: dias}; 0 volta ao da tabela."""
+    rows, own = {text.norm(k): row["id"] for row in keeping.KEEPING["tipos"] for k in (row["id"], row["nome"])}, keeping.own_days(cfg)
+    said = []
+    for name, days in value.items() if isinstance(value, dict) else []:
+        key = rows.get(text.norm(name))
+        if not key or type(days) is not int or not 0 <= days <= keeping.MOST_DAYS:
+            raise schema.ToolError(f"quanto_dura: os dias, de 1 a {keeping.MOST_DAYS} (0 volta ao de início), de um destes: {', '.join(row['nome'] for row in keeping.KEEPING['tipos'])}.")
+        own.pop(key, None)
+        if days:
+            own[key] = days
+        said.append(f"{name}: {days} dias" if days else f"{name}: o de início")
+    if not said:
+        raise schema.ToolError("quanto_dura: {tipo: dias}.")
+    cfg["cotidiano"] = {**(cfg.get("cotidiano") if isinstance(cfg.get("cotidiano"), dict) else {}), "dura": own}
+    return "quanto dura: " + ", ".join(said)
+
+
+def change_dogs(value, cfg):
+    """O porte ou os gramas por dia de cada cachorro, na ordem."""
+    sizes, dogs = {text.norm(k): s["id"] for s in dog_food.DOGS["portes"] for k in (s["id"], s["nome"])}, []
+    for said in value if isinstance(value, list) else [value]:
+        if text.norm(said) in sizes:
+            dogs.append({"porte": sizes[text.norm(said)]})
+        elif str(said).strip().isdigit() and dog_food.DOG_GRAMS[0] <= int(said) <= dog_food.DOG_GRAMS[1]:
+            dogs.append({"gramas": int(said)})
+        else:
+            raise schema.ToolError(f"racao_dos_cachorros: para cada cachorro, o porte ({', '.join(s['nome'].lower() for s in dog_food.DOGS['portes'])}) ou os gramas de ração por dia.")
+    profile = cfg["perfil"] = dict(cfg.get("perfil") if isinstance(cfg.get("perfil"), dict) else {})
+    pets = profile["pets"] = dict(profile.get("pets") if isinstance(profile.get("pets"), dict) else {})
+    pets["cachorro"] = max(len(dogs), pets.get("cachorro") or 0)
+    profile["caes"] = dogs
+    grams = dog_food.grams_a_day(cfg)
+    return "ração: " + (f"uns {grams} g por dia" if grams else "falta dizer o porte de algum cachorro")

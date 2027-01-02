@@ -263,6 +263,23 @@ Pode escrever só o produto. O EconomIA compara as embalagens pelo **preço por 
 
 Quanto dura vem do seu ritmo ou, antes disso, de quem mora na casa. O que passa do estoque fica em **Desconsiderados (n)**: dá para escolher mesmo assim. Quando as lojas só têm embalagens pequenas, a busca procura também a de 5 L ou 5 kg.
 
+### O que estraga antes de acabar
+
+Três meses de estoque servem para o detergente, não para o balde de iogurte. Cada tipo que estraga tem o prazo dele, e a embalagem maior só é sugerida se acabar antes. Veja e mude em **Mais › Configurações › Casa › Rotina de compras › Quanto dura o que estraga**; no que não tem um número, como a fralda do bebê, que muda de tamanho, ponha o seu. O que o EconomIA não conhece segue o **Espaço para estoque**.
+
+Em **Mais ações** de cada item:
+
+- **Estragou**: na próxima, o item sugere o pacote menor que houver, com o **Levar**. Toque de novo para tirar a marca.
+- **Vai para o congelador**: volta a valer o seu estoque.
+
+### Quanto dura a ração
+
+Em **Mais › Configurações › Casa**, diga o **Porte do cachorro** ou quantos gramas de ração seca ele come por dia. O saco de 15 kg passa a durar o certo desde a primeira compra: um cachorro mini leva meses, e um grande, semanas. Com duas compras do mesmo item, vale o ritmo da casa.
+
+### Fruta e verdura da época
+
+A fruta e a verdura da lista dizem **Na época** ou **Fora da época: costuma custar mais**, e a lista da **Feira** traz uma linha com o que está bom agora: «Na época: manga, abacaxi e goiaba». Vale pelo estado do seu CEP, sem IA, e não diz quanto custa no mercado da esquina. Os estados que têm a lista aparecem na tabela **Fruta e verdura da época**; nos outros, nada aparece.
+
 ### Quanto rende
 
 O amaciante concentrado de 500 ml, que rende 20 lavagens, parece mais caro que o comum de 2 litros, que rende as mesmas 20. Quando o nome do produto diz quanto rende, o item mostra «R$ 0,64 por lavagem, segundo a embalagem»: lavagens, doses, xícaras ou, no papel contado em rolos, metros.
@@ -369,7 +386,7 @@ O preço máximo muda com o ICMS de cada estado, que o EconomIA tira de outra ta
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/tabelas.webp" width="260" alt="O cartão Tabelas"></p>
 
-Algumas listas mudam de vez em quando. O governo muda o ICMS dos remédios em cada estado, a Farmácia Popular e os alimentos das **Alergias**. O Google e o TomTom mudam os próprios limites. As **Lojas da internet** mudam quando uma loja refaz o site, e os **Clubes das lojas**, quando uma rede troca o nome do clube. O EconomIA busca a versão nova uma vez por dia, sem você atualizar o módulo. Em **Mais › Configurações › Dados › Tabelas**, cada linha diz quando a tabela foi conferida e abre a fonte. **Atualizar agora** busca na hora. Sem internet, continua valendo a que está no EconomIA.
+Algumas listas mudam de vez em quando. O governo muda o ICMS dos remédios em cada estado, a Farmácia Popular e os alimentos das **Alergias**. O Google e o TomTom mudam os próprios limites. As **Lojas da internet** mudam quando uma loja refaz o site, e os **Clubes das lojas**, quando uma rede troca o nome do clube. A época das frutas, quanto dura o que estraga e quanto come um cachorro também vêm de tabelas. O EconomIA busca a versão nova uma vez por dia, sem você atualizar o módulo. Em **Mais › Configurações › Dados › Tabelas**, cada linha diz quando a tabela foi conferida e abre a fonte. **Atualizar agora** busca na hora. Sem internet, continua valendo a que está no EconomIA.
 
 ### Como o EconomIA reconhece o produto
 

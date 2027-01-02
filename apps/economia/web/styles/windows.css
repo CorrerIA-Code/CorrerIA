@@ -346,3 +346,12 @@ html:not(.no-ai) .only-no-ai{display:none!important}
 /* Onde dá para economizar: o Não quero embaixo do nome, alinhado a ele */
 .swap-no{margin:-6px 0 10px 40px;font-size:13px}
 .route-save:empty{display:none}
+#swap-rows > .swap-missing{margin:12px 0 8px}
+.shelf-row > legend{margin-bottom:8px;padding:0}
+/* O porte de cada cachorro e quanto dura o que estraga, em Configurações › Casa */
+.dog-size{margin-top:18px}
+.dog-size small{display:block;font-size:12px;font-weight:400}
+.dog-grams{display:block;margin-top:8px}
+.dog-grams .lbl-t{font-size:14px;margin-bottom:7px;color:var(--muted)}
+#dogs-size > .hint{margin-top:8px}
+.keep-days .people{align-items:end;margin-top:14px}

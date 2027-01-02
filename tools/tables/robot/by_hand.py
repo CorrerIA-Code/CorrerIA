@@ -96,6 +96,24 @@ STEPS = {
         ("Os nomes",
          ["Procure cada um no site da empresa e veja se ainda existe com esse nome.", "Veja também se falta um programa conhecido."],
          [("Os programas de milhas", "milhas"), ("Os níveis de conta e de cartão", "niveis")], ("clubes", "nome", "")) ]),
+    "produce-season": ("a fruta e a verdura da época", [
+        ("São Paulo, mês a mês",
+         ["Abra [as notícias da Secretaria Municipal da Saúde de São Paulo](https://prefeitura.sp.gov.br/web/saude) e procure por «safra de janeiro», «safra de fevereiro» e assim por diante: cada mês tem uma matéria das frutas e outra dos legumes e das verduras.",
+          "Em cada mês, compare a lista dela com a da tabela. O que some de três meses seguidos passa a dizer «Fora da época»."],
+         [("Os meses de São Paulo", "estados.SP.meses")], None),
+        ("Os outros estados",
+         ["Veja se a Ceasa ou a secretaria de outro estado publica a mesma lista, mês a mês. A [Conab](https://www.gov.br/conab) diz o site de cada Ceasa.",
+          "Ponha o estado só com os doze meses e a fonte dele. O estado que não está na tabela fica sem aviso."], [], None)]),
+    "food-storage": ("quanto dura o que estraga", [
+        ("O prazo de cada tipo",
+         ["Abra [o FoodKeeper](https://www.foodsafety.gov/keep-food-safe/foodkeeper-app), do governo dos Estados Unidos, e procure cada tipo.",
+          "Compare o maior prazo: na geladeira ou no armário e, no que se abre, depois de aberto. O tipo sem número não tem fonte: deixe vazio."],
+         [("Os tipos", "tipos")], None)]),
+    "dog-food": ("quanto come um cachorro", [
+        ("A conta da ração",
+         ["Abra [as diretrizes da FEDIAF](https://europeanpetfood.org/self-regulation/nutritional-guidelines/) e baixe o PDF mais novo. Procure por «daily energy requirements».",
+          "Compare as kcal do cachorro de atividade moderada, de 1 a 3 horas por dia, e a energia de cada grama de ração seca."],
+         [("Kcal por quilo elevado a 0,75", "kcal"), ("Kcal em cada grama de ração", "densidade")], None)]),
     "streamings": ("os streamings do Brasil", [
         ("Os que existem", ["Veja se algum fechou, mudou de nome ou se juntou a outro, e se falta um conhecido."], [], ("servicos", "nome", "")),
         ("A página do histórico de cada um", ["Abra cada uma, com a sua conta, nos que você assina. Ela tem de mostrar o que já foi visto."], [], ("historicos", "nome", "site"))]),

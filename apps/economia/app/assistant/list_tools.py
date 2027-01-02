@@ -3,11 +3,11 @@ import re
 import secrets
 
 from integrations import cmed
-from assistant import common, own_price_tools, restock_tools
+from assistant import common, house_tools, own_price_tools, restock_tools
 from data import config, export
 from helpers import dates, money, text_economia as text
 from integrations import inventory, purchases
-from services import forgotten, allergy, at_home, cheapest, generics, item_fields, item_record, item_wait, offers, popular_pharmacy, price_history, purchase_record, restock, running_out, same_question, shopping_account, shopping_list, spending, tastes, price_tiers, usual_store
+from services import forgotten, allergy, at_home, cheapest, generics, item_fields, item_record, item_wait, keeping, offers, popular_pharmacy, price_history, purchase_record, restock, running_out, same_question, season, shopping_account, shopping_list, spending, tastes, price_tiers, usual_store
 from stores import site_age
 from assistant import schema
 from shared.text_sizes import NAME
@@ -36,6 +36,7 @@ def _tool_list(a, cfg, of):
         rows.append("Listas prontas: " + (", ".join(names_p) + "." if names_p else "nenhuma. Crie uma com economia_nova_lista."))
     if not items:
         return "\n".join(rows)
+    uf = generics.home_state_code(cfg) if any(season.produce_of(i["produto"]) for i in items) else ""
     for i in items:
         parts = []
         if ready is not None:
@@ -91,6 +92,7 @@ def _tool_list(a, cfg, of):
         if loved:
             parts.append(f"vocês amam {loved['nome']}" + (f" ({loved['porque']})" if loved.get("porque") else "") + (f", {money.br_price(loved['preco'])} no {loved['loja']}" if loved.get("loja") else ""))
         raw = raws.get(text.norm(i["produto"]))
+        parts += [s for s in (season.season_txt(i["produto"], uf),) if s] + keeping.keeping_fields(raw if isinstance(raw, dict) else {"produto": i["produto"]}, cfg)
         parts += item_fields.tell_fields(i, raw if isinstance(raw, dict) else {})
         rows.append(f'- {i["quantidade"]} × {i["produto"]}: ' if i["quantidade"] > 1 else f'- {i["produto"]}: ')
         rows[-1] += "; ".join(parts) + common._due_date(raws.get(text.norm(i["produto"])))
@@ -328,8 +330,9 @@ def _tool_change(a, cfg, of):
         mud.append(f'na lista {target["nome"]}')
     extra, said = item_fields.from_tool(a, schema.ToolError)
     own, own_said = own_price_tools.price_fields(a, cfg, of, item)
-    fields.update(extra | own)
-    mud += said + own_said
+    care, care_said = house_tools.care_fields(a, cfg, of, item)
+    fields.update(extra | own | care)
+    mud += said + own_said + care_said
     if a.get("acabou") is True and item_wait.why_waits(cfg, item):
         item_wait.wants_now(item)
         fields.update({"falta": item.get("falta"), "pedido": None, "calma": None, "a_partir": None})

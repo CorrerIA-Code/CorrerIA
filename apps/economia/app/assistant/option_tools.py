@@ -6,7 +6,7 @@ from typing import Callable, NamedTuple
 
 from integrations import anp
 from ai import search_prompts
-from assistant import common
+from assistant import common, house_tools
 from data import config, export
 from flyers import weekly
 from helpers import money, text_economia as text
@@ -14,7 +14,7 @@ from integrations import postal_code
 from services.number_options import NUMBERS
 from shared import house_numbers
 from shared.text_sizes import NAME
-from services import ethanol, food_rules, fuel, generics, offers, options, refuels
+from services import dog_food, ethanol, food_rules, fuel, generics, keeping, offers, options, refuels
 from stores import benefits, names, region, routine
 from assistant import schema
 
@@ -124,7 +124,7 @@ def _tool_options(a, cfg, of):
         "etanol_pelos_abastecimentos_pct": refuels.measured_limit(cfg), "carros": refuels.car_names(cfg),
         **{o.name: o.read(cfg) for o in OUTSIDE}, "usar_ia": options.is_ai_enabled(cfg), "distancia_entrega_km": region.delivery_km(cfg),
         **{f"dias_de_{key}": [WEEK[d] for d in (cfg.get("cotidiano") or {}).get(key) or [] if d in WEEK] for key in ("mercado", "feira")},
-        "listas_prontas": config.default_list(cfg) is not None, "quem_so_pede": [n for n in cfg.get("so_pedem") or [] if isinstance(n, str)]}, ensure_ascii=False)
+        "listas_prontas": config.default_list(cfg) is not None, "quanto_dura": {k["nome"]: k["dias"] for k in keeping.kinds_now(cfg)}, "racao_dos_cachorros": [d.get("gramas") or d.get("porte") for d in dog_food.dogs_of(cfg)[0]], "quem_so_pede": [n for n in cfg.get("so_pedem") or [] if isinstance(n, str)]}, ensure_ascii=False)
 
 
 def _tool_how_to_use(a, cfg, of):
@@ -245,7 +245,7 @@ CHANGES = {"cep": _change_cep, "raio_km": _change_radius, "tipos": _change_kinds
            **_changes(RESTOCKING), "alergias_da_familia": partial(_change_allergies, next(o for o in RESTOCKING if o.name == "alergias_da_familia")),
            "icms_do_remedio": _change_medicine_tax, **_changes(OUTSIDE[:1]), "combustiveis": _change_fuels, "carros": _change_cars, **_changes(OUTSIDE[1:]),
            "distancia_entrega_km": _change_delivery_distance, "dias_de_mercado": partial(_change_days, "mercado"), "dias_de_feira": partial(_change_days, "feira"),
-           "quem_so_pede": _change_who_asks, "listas_prontas": _change_ready_lists}
+           "quem_so_pede": _change_who_asks, "quanto_dura": house_tools.change_keep_days, "racao_dos_cachorros": house_tools.change_dogs, "listas_prontas": _change_ready_lists}
 
 
 def _tool_change_options(a, cfg, of):
