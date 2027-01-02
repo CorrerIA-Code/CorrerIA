@@ -19,6 +19,8 @@ MAKE_TOUCH = """(() => { try { new Touch({ identifier: 1, target: document.docum
   window.Touch = function (o) { Object.assign(this, o); };
   window.TouchEvent = class extends UIEvent { constructor(name, { touches = [], targetTouches = [], changedTouches = [], ...o } = {}) { super(name, o); for (const [k, v] of Object.entries({ touches, targetTouches, changedTouches })) Object.defineProperty(this, k, { value: v }); } };
 } })()"""
+# o Firefox ignora os arquivos de um colar de mentira (new ClipboardEvent), com que os visuais colam uma foto; no de verdade, eles vêm
+MAKE_PASTE = """(() => { const Real = window.ClipboardEvent; window.ClipboardEvent = class extends Real { constructor(name, o = {}) { super(name, o); if (o.clipboardData) Object.defineProperty(this, 'clipboardData', { value: o.clipboardData }); } }; })()"""
 
 
 def swap(api):
@@ -27,9 +29,9 @@ def swap(api):
         original = getattr(cls, method)
         setattr(cls, method, lambda self, *args, **options: then(original(self, *args, **clean(options))))
 
-    def with_touch(made):  # na sync_api, a resposta já é o contexto ou a página
-        if NAME == "webkit" and hasattr(made, "add_init_script"):
-            made.add_init_script(MAKE_TOUCH)
+    def with_gestures(made):  # na sync_api, a resposta já é o contexto ou a página
+        if hasattr(made, "add_init_script"):
+            made.add_init_script(MAKE_TOUCH if NAME == "webkit" else MAKE_PASTE)
         return made
 
     def launch(options):
@@ -45,8 +47,8 @@ def swap(api):
 
     api.Playwright.chromium = property(lambda self: getattr(self, NAME))
     without(api.BrowserType, "launch", launch)
-    without(api.Browser, "new_context", context, with_touch)
-    without(api.Browser, "new_page", context, with_touch)
+    without(api.Browser, "new_context", context, with_gestures)
+    without(api.Browser, "new_page", context, with_gestures)
     grant = api.BrowserContext.grant_permissions
     api.BrowserContext.grant_permissions = lambda self, permissions, **options: grant(self, [p for p in permissions if p in PERMISSIONS], **options)
 

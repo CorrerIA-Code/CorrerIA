@@ -27,7 +27,8 @@ def read(path):
 class Browsers(unittest.TestCase):
     def test_todo_app_roda_nos_outros_navegadores(self):
         self.assertEqual(set(ci_plan.BROWSERS), set(ci_plan.NAMES))
-        jobs = ci_plan.tests(list(ci_plan.NAMES))["browsers"]
+        with mock.patch.dict(os.environ, {"TIME": ""}):
+            jobs = ci_plan.tests(list(ci_plan.NAMES))["browsers"]
         self.assertEqual(len(jobs), 2 * len(ci_plan.NAMES))
         self.assertEqual({j["browser"] for j in jobs}, {"firefox", "webkit"})
 
