@@ -2,6 +2,7 @@
 inventadas."""
 import importlib
 import unittest
+from unittest import mock
 
 from support import clean, server
 
@@ -12,6 +13,11 @@ class Base(unittest.TestCase):
         cls.S, folder, cls.log = server()
         cls.addClassCleanup(clean, folder)
         cls.R = importlib.import_module("search.results")
+
+    def swap(self, thing, name, new):
+        p = mock.patch.object(thing, name, new)
+        p.start()
+        self.addCleanup(p.stop)
 
 
 class OneSearch(Base):
@@ -51,6 +57,23 @@ class OneSearch(Base):
         self.assertIn("2 loja(s), 0 oferta(s), 0 cupom(ns), 3 preço(s) da lista", self.log[-1])
         self.assertEqual(list(self.get(raw, **known)[1]["Café"]["precos"].values()), [21])
 
+    def test_half_the_name_of_a_store_of_the_house(self):
+        stores = [{"rede": n} for n in ("Sol", "Mercado Lua Centro", "Outro")]
+        self.assertEqual(self.names(stores, lojas={"manter": ["Mercado Sol", "Mercado Lua"]}), ["Sol", "Mercado Lua Centro"])
+
+    def test_the_coupon_and_what_is_thrown_away(self):
+        """O cupom guarda a condição dele; o sem link ou sem código sai, e o Registro diz quantos."""
+        good = {"rede": "Sol", "codigo": "SOL10", "fonte": "https://sol.example/cupons", "condicao": "acima de R$ 50"}
+        cat, _ = self.get({"_via": "site", "lojas": [{"rede": "Sol", "distancia_km": 1}], "cupons": [good, dict(good, fonte=None), dict(good, codigo="")]})
+        self.assertEqual([(c["codigo"], c["condicao"]) for c in cat["cupons"]], [("SOL10", "acima de R$ 50")])
+        self.assertIn("descartados: 2 cupom sem link ou sem código", self.log[-1])
+
+    def test_an_offer_as_it_is(self):
+        """O preço de antes igual ao de agora não é desconto; e a caixa online diz quantas unidades traz, de duas em diante."""
+        rows = [{"rede": "Mar", "produto": f"Café {n}", "preco_normal": was, "preco_oferta": 10, "frete": 0, "unidades": units, "fonte": "https://mar.example/x"} for n, was, units in (("A", 10, 1), ("B", 12, 2))]
+        cat, _ = self.get({"_via": "api", "lojas": [{"rede": "Mar"}], "ofertas": rows}, cat="online")
+        self.assertEqual([(o["preco_normal"], o.get("unidades")) for o in cat["ofertas"]], [(None, None), (12, 2)])
+
 
 def found(prices, size=1, **more):
     return {"precos": prices, "base": {"quantidade": size, "unidade": "L"}, "tamanhos": [], "links": {}, "vistos": {}, **more}
@@ -83,6 +106,28 @@ class NotRight(Base):
         self.assertEqual(self.odd(big, merc_sol=1.6), {"merc-sol": "baixo"})
         self.assertEqual(self.odd(big, merc_sol=1.7), {})
 
+    def test_thirty_times_to_the_cent(self):
+        """Trinta vezes certinho ainda passa; trinta e meia, não."""
+        for other, out in ((30, {}), (30.5, {"merc-sol": "baixo"})):
+            self.assertEqual(self.odd([{"rede": "merc-lua", "preco": other, "quantidade": 1}], merc_sol=1), out)
+
+    def test_a_third_of_the_usual(self):
+        """De costume R$ 30: a R$ 10, um terço certinho, ainda passa."""
+        for price, out in ((10, {}), (9.9, {"merc-a": "baixo"})):
+            self.assertEqual(self.odd(usual=30, merc_a=price, merc_b=40, merc_c=41), out)
+
+    def test_when_two_stores_agree(self):
+        """Uma até três vezes a outra concorda com ela; mais que isso, não dá para saber qual está errada, e a mais cara é que parece um kit."""
+        self.assertEqual(self.odd(merc_a=1, merc_b=4, merc_c=12), {"merc-a": "baixo"})
+        self.assertEqual(self.odd(merc_a=1, merc_b=4, merc_c=14), {"merc-c": "kit"})
+
+    def test_the_usual_price(self):
+        """O do meio dos dias guardados, sem o de hoje; com dois dias só, nenhum."""
+        self.swap(self.R.dates, "today_br", lambda: "2026-06-20")
+        days = {f"2026-06-{d:02}": [p, "Sol"] for d, p in ((1, 50), (2, 10), (3, 40), (4, 20), (5, 30), (20, 1))}
+        self.S.write_json(self.R.price_history.DAY_PRICES, {"cafe": {"dias": days}, "sal": {"dias": {d: days[d] for d in list(days)[:2]}}})
+        self.assertEqual(self.R.usual_prices(), {"cafe": 30})
+
     def test_less_than_a_third_of_two_that_agree(self):
         self.assertEqual(self.odd(merc_a=3.9, merc_b=12, merc_c=13), {"merc-a": "baixo"})
         self.assertEqual(self.odd(merc_a=4, merc_b=12, merc_c=13), {}, "um terço certinho ainda passa")
@@ -97,6 +142,18 @@ class NotRight(Base):
 
 
 class Written(Base):
+    def test_only_the_stores_of_the_kind(self):
+        ent = found({"merc-a": 10, "farm-b": 9, "onli-c": 8}, links={"merc-a": "https://a.example", "farm-b": "https://b.example"}, vistos={"merc-a": {"via": "site"}, "farm-b": {"via": "site"}},
+                    tamanhos=["torto", {"rede": "merc-a"}, {"rede": "farm-b"}])
+        got = self.R.department_only(ent, "mercados")
+        self.assertEqual((got["precos"], got["tamanhos"], got["links"], got["vistos"]), ({"merc-a": 10, "onli-c": 8}, [{"rede": "merc-a"}], {"merc-a": "https://a.example"}, {"merc-a": {"via": "site"}}))
+
+    def test_the_likes_of_one_store(self):
+        """Dois produtos da mesma loja ficam os dois; do mesmo produto, o mais recente."""
+        row = lambda n, price: {"rede": "merc-a", "nome": n, "preco": price, "quantidade": 1}  # noqa: E731
+        got = self.R.item_offers("Café", found({"merc-a": 10}, similares=[row("Café Sol", 9), row("Café Lua", 8), row("Café Sol", 7)]))
+        self.assertEqual([(x["nome"], x["preco"]) for x in got["similares"]], [("Café Sol", 7), ("Café Lua", 8)])
+
     def test_what_is_apart(self):
         ent = found({"merc-a": 10, "merc-b": 11}, a_parte={"merc-a": "tamanho", "merc-saiu": "tamanho", "merc-b": "outro"})
         self.assertEqual(self.R.item_offers("Café", ent)["a_parte"], {"merc-a": "tamanho"})

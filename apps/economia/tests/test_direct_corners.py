@@ -2,6 +2,7 @@
 inventadas."""
 import importlib
 import unittest
+from datetime import datetime, timezone
 from unittest import mock
 
 from support import CEP, clean, server
@@ -60,11 +61,18 @@ class Direct(Base):
         self.assertEqual(self.who("sol", "Sol")[0]["Price"], 10)
         self.assertEqual(self.who("sol", "Sol", left=0), (None, ""))
 
+    def test_the_short_name_with_who_sells(self):
+        """Sessenta letras ao todo: o nome do produto é que encolhe."""
+        seller = [{"sellerId": "x9y", "sellerName": "Doces do Beto", "commertialOffer": {"Price": 10, "AvailableQuantity": 1}}]
+        long, = self.search(("Bombom " + "b" * 70, {"items": [{"sellers": seller}]}))
+        self.assertEqual(long["curto"], "Bombom " + "b" * 26 + ", vendido por Doces do Beto")
+        self.assertEqual(len(long["curto"]), 60)
+
     def test_the_region_for_six_hours(self):
         asked, now = [], [1000.0]
         self.swap(self.D.web, "http_json", lambda url: asked.append(url) or [{"id": "r1", "sellers": [{"id": "s1", "name": "Sol Centro"}]}])
         self.swap(self.D.time, "time", lambda: now[0])
-        for hours, times in ((0, 1), (5.9, 1), (6.1, 2)):
+        for hours, times in ((0, 1), (5.9, 1), (6, 2)):
             now[0] = 1000.0 + hours * 3600
             self.assertEqual(self.D.direct_region("sol", CEP), ("r1", "Sol Centro"))
             self.assertEqual(len(asked), times)
@@ -96,6 +104,16 @@ class Testing(Base):
         self.assertEqual(len(self.tested), 6)
         self.refresh({}, stores, most=0)
         self.assertEqual(self.tested, [])
+
+    def test_a_week_to_the_second(self):
+        """O teste de sete dias redondos ainda vale; o de um segundo antes disso, não."""
+        class Clock(datetime):
+            @classmethod
+            def now(cls, tz=None):
+                return datetime(2026, 6, 20, 12, 0, 0, tzinfo=timezone.utc)
+        self.swap(self.D, "datetime", Clock)
+        self.refresh({f"https://{n}.example": {"nome": n, "vtex": False, "permite": True, "em": at} for n, at in (("sol", "2026-06-13T12:00:00+00:00"), ("lua", "2026-06-13T11:59:59+00:00"))}, [("Sol", "mercados"), ("Lua", "mercados")])
+        self.assertEqual(self.tested, ["Lua"])
 
     def test_the_name_the_house_knows(self):
         """A loja que a casa já usava fica com o nome de antes; as outras, com o de agora."""
