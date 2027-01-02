@@ -237,6 +237,16 @@ class Words(Base):
         self.assertEqual(self.V.fix_text("Pano para masa"), "Pano para mesa")
 
 
+class NameSize(Base):
+    """O tamanho escrito no nome: o Leve só multiplica o que ainda não foi multiplicado, e a conta de um não é conta."""
+
+    def test_the_size_in_the_name(self):
+        size = importlib.import_module("matching.size").name_size
+        for name, total in (("Café 500g Leve 2 Pague 1", (1, "kg")), ("Caixa com 1 un 500g Leve 3 Pague 2", (1.5, "kg")), ("Café 1x500g Leve 3 Pague 2", (1.5, "kg")), ("Café 500g c/ 1 Leve 3 Pague 2", (1.5, "kg")),
+                            ("Caixa com 2 un 500g Leve 3 Pague 2", (1, "kg")), ("Papel 30m 1 rolo Leve 3 Pague 2", (90, "m")), ("Papel 30m 2 rolos", (60, "m")), ("Caixa de Leite Integral 1 L Tampa 12 Unidades", (12, "L")), ("Café 0 g", None)):
+            self.assertEqual(size(name), total, name)
+
+
 class Sections(Base):
     """A seção onde a loja põe o produto: a do item, a de bicho e a que mais se repete."""
 
