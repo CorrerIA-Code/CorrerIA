@@ -521,7 +521,7 @@ class Panel(Request):
                 threading.Thread(target=usage.publishes_usage_sensor, daemon=True).start()
             elif options.enabled_sensors(new_item) and fuel.gas_stations_on(new_item) != fuel.gas_stations_on(current):  # O sensor da gasolina, na hora
                 threading.Thread(target=sensors.publishes_list_sensors, kwargs={"force": True}, daemon=True).start()
-            notices.tell_answers(new_item, person_view.answers(current, new_item))
+            notices.tell_answers(new_item, person_view.answers_to_asks(current, new_item))
             self.submit(200, {"ok": True, "config": person_view.hidden(new_item, self.who_uses()), "de_graca": popular_pharmacy.home_free_stuff(new_item)})  # O item novo já com a etiqueta
         elif route == "/api/integracoes":
             datum = self._body()

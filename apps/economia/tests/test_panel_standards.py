@@ -94,7 +94,7 @@ class ListTop(unittest.TestCase):
         body = _function(t, "renderGroupBy")
         self.assertIn("$('list-upper').hidden = !ok", body, "sem o Agrupar por (selecionando, lista vazia), sem o cartão")
         item_list = _function(t, "renderList")
-        self.assertLess(item_list.index("renderGroupBy(items)"), item_list.index("if (!items.length && alreadyBought.length)"),
+        self.assertLess(item_list.index("renderGroupBy(items)"), item_list.index("if (!items.length && allItems.length)"),
                         "com a lista vazia também (antes ficava o da última vez)")
 
 
@@ -123,7 +123,7 @@ class TestWideDialogs196(unittest.TestCase):
         self.assertIn("function openDialog(tit, icOf, content, onClick, broad){", opens)
         self.assertIn("document.querySelector('#window .window').classList.toggle('is-wide', !!broad);", opens)
         self.assertIn("openDialog('Novo item', 'h-lista', $('addArea'), null, true);", t)
-        self.assertIn("openDialog(r ? 'Editar reposição' : 'Nova reposição', 'menu-restock', RESTOCK_FORM, null, true);", t)
+        self.assertIn("openDialog(name ? 'Volta a cada' : r ? 'Editar reposição' : 'Nova reposição', 'menu-restock', RESTOCK_FORM, null, true);", t)
         desc = t[t.index("openDialog('Desconto fixo'"):]
         self.assertIn("}, true);", desc[:desc.index("DLG.foto = photoJn();")])
         for tit in ("Backups", "Versões anteriores"):

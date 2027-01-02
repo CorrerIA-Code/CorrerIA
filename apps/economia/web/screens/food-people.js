@@ -41,12 +41,12 @@ export function summaryOf(p){
 function keepOldField(){ var h = state.comida.filter(function(p){ return !p.nome; })[0]; state.perfil.restricoes = h ? h.nao_pode.filter(function(k){ return ['lactose', 'gluten', 'vegetariano', 'acucar'].indexOf(k) >= 0; }) : []; }
 function fromCronologia(){ return MODE === 'addon' ? arr(ALLERG && ALLERG.de_la) : []; }
 var IC_TRASH = html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.TRASH)}</svg>`;
-var ARROW = html`<svg class="restock-go" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.CHEVRON_RIGHT)}</svg>`;
+var PEOPLE_ARROW = html`<svg class="restock-go" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.CHEVRON_RIGHT)}</svg>`;
 export function renderFoodPeople(){
   var el = $('food-people'); if (!el || !state) return;
   var theirs = fromCronologia(), mine = state.comida;
   draw(chunks([mine.length || theirs.length ? html`<ul class="restock-rows">${mine.map(function(p, i){
-    return html`<li class="restock-row"><button type="button" class="hist-add" data-food="${i}"><b>${p.nome || HOUSE}</b><small>${summaryOf(p)}</small></button>${ARROW}</li>`; })}${theirs.map(function(p){
+    return html`<li class="restock-row"><button type="button" class="hist-add" data-food="${i}"><b>${p.nome || HOUSE}</b><small>${summaryOf(p)}</small></button>${PEOPLE_ARROW}</li>`; })}${theirs.map(function(p){
     return html`<li class="restock-row"><span class="hist-add"><b>${p.nome}<span class="restock-from">CronologIA</span></b><small>${summaryOf({nao_pode:arr(p.nao_pode), evita:[], outras:arr(p.outras)})} Para mudar, abra a pessoa no CronologIA.</small></span></li>`; })}</ul>` : '',
   html`<button type="button" class="ghost big" id="food-new">${bIc('plus')}Adicionar pessoa</button>`]), el);
 }

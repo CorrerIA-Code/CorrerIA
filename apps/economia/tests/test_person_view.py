@@ -49,8 +49,8 @@ class View(Scenario):
         self.assertEqual(again["lista"][0]["pedido"]["por"], "Davi", "não aceita o próprio pedido")
         put = S.from_page({"lista": [{k: v for k, v in got["lista"][0].items() if k != "pedido"}], "so_pedem": ["Davi"]}, got, "Ana")
         self.assertNotIn("pedido", put["lista"][0])
-        self.assertEqual(S.answers(got, put), [("Davi", "Chocolate", True)])
-        self.assertEqual(S.answers(got, {"lista": []}), [("Davi", "Chocolate", False)])
+        self.assertEqual(S.answers_to_asks(got, put), [("Davi", "Chocolate", True)])
+        self.assertEqual(S.answers_to_asks(got, {"lista": []}), [("Davi", "Chocolate", False)])
 
     def test_who_put_it(self):
         got = self.S.from_page({"lista": [{"produto": "Pilha", "compras": []}, {"produto": "Leite", "compras": []}]}, {"lista": ["Leite"]}, "Aurora")

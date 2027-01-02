@@ -91,7 +91,7 @@ def signed(cfg, current, who=""):
     return cfg
 
 
-def answers(before, after):
+def answers_to_asks(before, after):
     """[(quem pediu, o item, entrou?)]: os pedidos que alguém respondeu entre uma gravação e a outra."""
     now = {text.norm(config.name_of_item(i)): i for i in after.get("lista") or [] if isinstance(i, dict)}
     out = []

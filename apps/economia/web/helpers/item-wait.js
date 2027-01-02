@@ -9,22 +9,22 @@ import { isEnding, itemEnd } from "./running-out.js";
 
 export var WAITS = [['pedido', 'Pedidos'], ['casa', 'Em casa'], ['depois', 'Para mais tarde'], ['calma', 'Sem pressa']];
 export var MONTH_NAMES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
-var DAY = /^\d{4}-\d{2}-\d{2}$/, MONTH = /^(0[1-9]|1[0-2])$/;
+var ISO_DAY = /^\d{4}-\d{2}-\d{2}$/, MONTH = /^(0[1-9]|1[0-2])$/;
 export function everyYear(it){ return MONTH.test(String(it.a_partir || '')); }
 
 // o dia em que o item entra na lista: o escolhido ou, para o de todo ano, o primeiro do mês dele
 export function startsOn(it, today){
   var w = String(it.a_partir || ''), year = Number(today.slice(0, 4)), month = today.slice(5, 7);
   if (MONTH.test(w)) return w === month ? today.slice(0, 7) + '-01' : (year + (w < month ? 1 : 0)) + '-' + w + '-01';
-  return DAY.test(w) ? w : '';
+  return ISO_DAY.test(w) ? w : '';
 }
 export function startsTxt(it){
   var w = String(it.a_partir || '');
-  return MONTH.test(w) ? 'Entra em ' + MONTH_NAMES[Number(w) - 1] + ', todo ano' : DAY.test(w) ? 'Entra em ' + brDate(w) : '';
+  return MONTH.test(w) ? 'Entra em ' + MONTH_NAMES[Number(w) - 1] + ', todo ano' : ISO_DAY.test(w) ? 'Entra em ' + brDate(w) : '';
 }
 // a última compra que ainda vale: nada depois dela disse que falta
 function lastBought(it){
-  var last = arr(it.compras).filter(function(d){ return DAY.test(d); }).sort().pop() || '';
+  var last = arr(it.compras).filter(function(d){ return ISO_DAY.test(d); }).sort().pop() || '';
   var put = it.desde ? fmtDayISO.format(new Date(it.desde)) : '';
   return !last || String(it.falta || '') >= last || put > last ? '' : last;
 }
