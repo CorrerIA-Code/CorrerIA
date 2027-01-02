@@ -4,14 +4,14 @@ import { shortWhen } from "../components/ai-usage.js";
 import { drawIcon } from "../components/icons.js";
 import { openDialog } from "../components/window.js";
 import { $, arr, brl } from "../core/boot.js";
-import { isTracking } from "../core/save.js";
 import { BEN_CLUBS, CLUBS, FP, LOVED } from "../core/server-data.js";
 import { SUBS, D, G, STORE, MKT, MODE, state } from "../core/state.js";
-import { norm } from "../helpers/format.js";
+import { norm, storeKey } from "../helpers/format.js";
 import { ICO_OPEN, IC_TAKE, IC_MEDICINE, openLink } from "../helpers/price-math.js";
+import { isTracking } from "../helpers/stores.js";
 import * as icons from "../shared/icon-set.js";
 import { draw, asText, html, live, nothing, chunks } from "../shared/lit.js";
-import { storeKey, host, renderStores } from "./stores.js";
+import { host, renderStores } from "./stores.js";
 
 // O clube de cada rede, com o preço de membro na loja ou no app: da tabela do servidor (o official_tables.py) ou, sem ele, da que veio com o módulo. Os outros vêm
 // marcados pela busca com IA ("Clube" nas fontes). Sem nome: clube só de pontos ou cartão, que não muda o preço da prateleira

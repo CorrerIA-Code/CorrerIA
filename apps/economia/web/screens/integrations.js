@@ -6,8 +6,10 @@ import { CFG_Q, applySearchCfg } from "../components/search-box.js";
 import { $, arr } from "../core/boot.js";
 import { everything } from "../core/navigation.js";
 import { save } from "../core/save.js";
-import { D, MODE, state } from "../core/state.js";
+import { D, MODE, state, iaOn } from "../core/state.js";
+import { joinWithAnd } from "../helpers/format.js";
 import { marketBrand } from "../helpers/offers.js";
+import { DELIVERY_MAX, deliveryKm } from "../helpers/stores.js";
 import { manages } from "../shared/home-assistant.js";
 import * as icons from "../shared/icon-set.js";
 import { draw, html, nothing } from "../shared/lit.js";
@@ -15,11 +17,10 @@ import { renderSemantic } from "./ai-settings.js";
 import { GR, renderCharts } from "./charts.js";
 import { tryHere } from "./fuel.js";
 import { renderDayCap, renderGoogleLimits, renderTomTomLimits } from "./google-limits.js";
-import { joinWithAnd } from "./lists.js";
 import { renderDeals } from "./offers.js";
 import { PRICE_SOURCES, secretField } from "./price-sources.js";
 import { loadsRoutes } from "./route.js";
-import { DELIVERY_MAX, refreshesRegion, iaOn, deliveryKm } from "./settings-options.js";
+import { refreshesRegion } from "./settings-options.js";
 import { MKT_API, viaApi, renderStores } from "./stores.js";
 
 enableDueDate('delivery-km', {prontos:[], un:['km'], ex:25, rot:'Distância em km', faixa:function(){ return [Math.floor(state.raio_km) + 1, DELIVERY_MAX]; }, valor:function(){ return {n:deliveryKm(), un:'km'}; },

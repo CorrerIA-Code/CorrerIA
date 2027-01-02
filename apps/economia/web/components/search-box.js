@@ -2,7 +2,7 @@
 import { $ } from "../core/boot.js";
 import { configTab } from "../core/navigation.js";
 import { CONFIG_TABS, ui } from "../core/state.js";
-import { foldTxt, hasAll } from "../screens/ai-memory.js";
+import { foldTxt, hasAll } from "../helpers/format.js";
 import { loadsBackups } from "../screens/backups.js";
 import { openSource, loadsShopee } from "../screens/integrations.js";
 import { loadsRepeatSources } from "../screens/restock.js";

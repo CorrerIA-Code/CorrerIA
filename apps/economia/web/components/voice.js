@@ -1,18 +1,15 @@
 /* Gravar a voz e o Falar. */
 import { $, arr } from "../core/boot.js";
-import { state } from "../core/state.js";
+import { state, iaOn } from "../core/state.js";
 import { renderSending } from "../screens/chat.js";
-import { iaOn } from "../screens/settings-options.js";
 import { CHAT } from "../screens/speak.js";
 import { ofHome } from "../shared/house.js";
 import { draw, asText, html } from "../shared/lit.js";
 import { renderTalkTime } from "../screens/backups.js";
 
 // ===== Falar: o add-on manda o áudio para o assistente de voz preferido; o texto passa pela mesma leitura por IA de uma mensagem colada.
-export var VOICE_ST = null, REC = null, recT = null, recLevel = 0, voiceRec = 'off';
-export function setRecT(v) { return (recT = v); }
+export var VOICE_ST = null, REC = null, voiceRec = 'off';
 export function setREC(v) { return (REC = v); }
-export function setRecLevel(v) { return (recLevel = v); }
 export function setVOICEST(v) { return (VOICE_ST = v); }
 export function setVoiceRec(v) { return (voiceRec = v); }
 export function readyVoice(){ return iaOn() && !!(VOICE_ST && VOICE_ST.pronta); }

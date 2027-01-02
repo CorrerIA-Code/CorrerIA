@@ -1,7 +1,7 @@
 /* Pedir e acompanhar a busca de preços. */
 import { renderUsage, setUSAGE } from "../components/ai-usage.js";
 import { drawIcon } from "../components/icons.js";
-import { SEARCHING, SEARCH_IT, searchT, itSearch, itSearching, renderSide, setSEARCHING, setSEARCHIT, setSearchT } from "../components/nav.js";
+import { SEARCH_IT, itSearch, itSearching, renderSide, setSEARCHIT } from "../components/nav.js";
 import { $, arr } from "../core/boot.js";
 import { openMore, everything } from "../core/navigation.js";
 import { storeAnswers } from "../core/server-data.js";
@@ -15,6 +15,7 @@ import { renderSync } from "../screens/settings-house.js";
 import * as icons from "../shared/icon-set.js";
 import { draw, html, live, nothing } from "../shared/lit.js";
 import { toast, toastAlone, errorMsg, getJson, sendJson } from "./server.js";
+var SEARCHING = false, searchT = null;
 
 export function searchPrice(name){
   if (MODE !== 'addon'){ toast('No Home Assistant, este botão procura o preço só deste item.'); return; }
@@ -63,7 +64,7 @@ function searchButton(isRunning, txt){
   var t = $('fetch-top'); t.disabled = isRunning; t.classList.toggle('spinning', isRunning);
   t.querySelector('.ic-search').toggleAttribute('hidden', isRunning); t.querySelector('.ic-rotate').toggleAttribute('hidden', !isRunning);
   $('fetch-top-txt').textContent = isRunning ? (txt === 'Na fila' ? 'Na fila…' : 'Buscando…') : 'Buscar ofertas';
-  if (SEARCHING !== isRunning){ setSEARCHING(isRunning); renderSide(); if (D && state) renderSync(); }
+  if (SEARCHING !== isRunning){ SEARCHING = isRunning; renderSide(); if (D && state) renderSync(); }
 }
 export function showSearch(st, initial){
   var m = $('search-msg');
@@ -110,14 +111,14 @@ export function followSearch(initial){
     var finished = searchItems(st), comp = searchComparisons(st);
     var advances = st.rodando || st.fila > 0 || Object.keys(SEARCH_IT).some(function(k){ return itSearching(SEARCH_IT[k].nome); });
     if (advances){
-      setSearchT(setTimeout(function(){ followSearch(false); }, 3000));
+      searchT = setTimeout(function(){ followSearch(false); }, 3000);
       // O item ou a oferta que terminou mostra o resultado sem esperar os da fila
       if ((finished || comp) && !initial) reloads(comp);
     } else {
       if (!initial) reloads(comp, false, !!st.erro);  // com um erro no meio, o que já tinha vindo aparece
       else if (comp) renderDeals();
     }
-  }).catch(function(){ setSearchT(setTimeout(function(){ followSearch(initial); }, 5000)); });
+  }).catch(function(){ searchT = setTimeout(function(){ followSearch(initial); }, 5000); });
 }
 export function reloads(comp, silenced, stopped){  // calado: só os amados e os odiados do InventarIA, que chegaram depois
   getJson('api/estado').then(function(api){

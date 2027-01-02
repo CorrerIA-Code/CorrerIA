@@ -1,39 +1,24 @@
 /* O que cada um não pode comer, num lugar só: Não pode e Evita, por pessoa ou para a casa toda. As alergias do CronologIA aparecem aqui e se mudam lá. */
 import { toast } from "../api/server.js";
-import { drawIcon } from "../components/icons.js";
+import { drawIcon, ARROW } from "../components/icons.js";
 import { bIc } from "../components/title-icons.js";
 import { closeDialog, openDialog } from "../components/window.js";
 import { $, arr } from "../core/boot.js";
 import { save } from "../core/save.js";
 import { MODE, state } from "../core/state.js";
-import { cuts, norm } from "../helpers/format.js";
+import { FOODS } from "../helpers/food.js";
+import { cuts, norm, joinWithAnd } from "../helpers/format.js";
 import * as icons from "../shared/icon-set.js";
 import { chunks, draw, html } from "../shared/lit.js";
 import { refuse } from "../shared/refuse-field.js";
-import { joinWithAnd } from "./lists.js";
 import { renderList } from "./list.js";
 import { renderScreenOffers } from "./offers.js";
 import { asksAllergy, ALLERGIES } from "./settings-extras.js";
 
-// Os ids são os do food_rules.py e da tabela de alergias, que o CronologIA também lê
-export var FOODS = [['leite', 'Leite'], ['lactose', 'Lactose'], ['gluten', 'Glúten'], ['ovo', 'Ovo'], ['amendoim', 'Amendoim'], ['castanhas', 'Castanhas'], ['soja', 'Soja'], ['peixe', 'Peixe'], ['mar', 'Frutos do mar'],
-  ['gergelim', 'Gergelim'], ['vegetariano', 'Carne'], ['acucar', 'Açúcar'], ['sal', 'Sal'], ['gordura', 'Gordura']];
 export var HOUSE = 'A casa toda';
 function foodName(id){ return (FOODS.filter(function(f){ return f[0] === id; })[0] || ['', id])[1]; }
 function lower(t){ return t.charAt(0).toLowerCase() + t.slice(1); }
 /* As pessoas limpas; sem o `comida`, as Restrições de antes viram a linha da casa toda. A mesma leitura do own_people do servidor */
-export function readPeople(c){
-  var ids = FOODS.map(function(f){ return f[0]; }), only = function(l){ return ids.filter(function(k){ return arr(l).indexOf(k) >= 0; }); };
-  if (!Array.isArray(c.comida)){
-    var old = only(arr((c.perfil || {}).restricoes).filter(function(k){ return ['lactose', 'gluten', 'vegetariano', 'acucar'].indexOf(k) >= 0; }));
-    return old.length ? [{nome:'', nao_pode:old, evita:[], outras:[]}] : [];
-  }
-  return c.comida.filter(function(p){ return p && typeof p === 'object'; }).map(function(p){
-    var cannot = only(p.nao_pode);
-    return {nome:cuts(String(p.nome || '').trim(), 40), nao_pode:cannot, evita:only(p.evita).filter(function(k){ return cannot.indexOf(k) < 0; }),
-      outras:arr(p.outras).filter(function(o){ return typeof o === 'string' && o.trim().length > 2; }).map(function(o){ return o.trim(); })};
-  }).filter(function(p){ return p.nao_pode.length || p.evita.length || p.outras.length; });
-}
 export function summaryOf(p){
   var cannot = p.nao_pode.map(function(k){ return lower(foodName(k)); }).concat(p.outras), soft = p.evita.map(function(k){ return lower(foodName(k)); });
   return [cannot.length ? 'Não pode ' + joinWithAnd(cannot) : '', soft.length ? 'evita ' + joinWithAnd(soft) : ''].filter(Boolean).join('; ') + '.';
@@ -42,7 +27,6 @@ export function summaryOf(p){
 function keepOldField(){ var h = state.comida.filter(function(p){ return !p.nome; })[0]; state.perfil.restricoes = h ? h.nao_pode.filter(function(k){ return ['lactose', 'gluten', 'vegetariano', 'acucar'].indexOf(k) >= 0; }) : []; }
 function fromCronologia(){ return MODE === 'addon' ? arr((ALLERGIES.data || {}).de_la) : []; }
 var IC_TRASH = drawIcon(icons.TRASH);
-var ARROW = drawIcon(icons.CHEVRON_RIGHT, 'restock-go');
 export function renderFoodPeople(){
   var el = $('food-people'); if (!el || !state) return;
   var theirs = fromCronologia(), mine = state.comida;

@@ -1,20 +1,22 @@
 /* A tela Agora. */
 import { drawIcon } from "../components/icons.js";
 import { SEARCHED_ONES } from "../core/server-data.js";
+import { qtyOf } from "../helpers/quantity.js";
 import { isRunningOut } from "../helpers/running-out.js";
 import { appliesFolds } from "../components/folds.js";
 import { openAdd } from "../components/window.js";
 import { $, arr, brl } from "../core/boot.js";
 import { openMore, goTo, whyIs } from "../core/navigation.js";
-import { DATA, isTracking } from "../core/save.js";
+import { DATA } from "../core/save.js";
 import { D, G, LABEL_TAG, state, example, setFilter, ui } from "../core/state.js";
 import { saveUI } from "../core/theme.js";
 import { brDate, daysUntil, todayISO, norm } from "../helpers/format.js";
 import { hidden } from "../helpers/offers.js";
 import { itemOf, pricesOf, pace, oneDraw } from "../helpers/price-math.js";
+import { isTracking } from "../helpers/stores.js";
 import * as icons from "../shared/icon-set.js";
 import { draw, desenhoSvg, html, nothing } from "../shared/lit.js";
-import { bestSize, shortName, qtyOf } from "./compare.js";
+import { bestSize, shortName } from "./compare.js";
 import { myCoupons } from "./coupons.js";
 import { toBuy } from "./lists.js";
 import { renderScreenOffers } from "./offers.js";

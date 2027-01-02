@@ -1,5 +1,6 @@
 /* O roteiro das compras. */
 import { CART_STORES, SAVED_YES, SIMILAR_ONES } from "../core/server-data.js";
+import { asList, bought, currentList, hasNone, listName, listObj, listsOn } from "../helpers/lists.js";
 import { togglesChoice } from "./list-events.js";
 import { packOffer, packTaken } from "../components/pack-offer.js";
 import { takeOf, plansOf, recommended } from "../helpers/shopping-account.js";
@@ -18,7 +19,7 @@ import * as icons from "../shared/icon-set.js";
 import { draw, desenhoSvg, html, doMerge, live, chunks } from "../shared/lit.js";
 import { bestSize } from "./compare.js";
 import { renderHero } from "./home.js";
-import { bought, asList, icList, currentList, listObj, listsOn, listName, toBuy, hasNone } from "./lists.js";
+import { icList, toBuy } from "./lists.js";
 import { renderDeals } from "./offers.js";
 import { openLater } from "./restock.js";
 import { limitOf, asksLimit } from "./settings-extras.js";
@@ -268,8 +269,7 @@ $('route-result').addEventListener('click', function(e){ var esc = e.target.clos
    loja e lista, até 12 horas depois do último toque: a tela pode fechar e a conexão cair. O Terminar é o Comprei hoje dos marcados, com o Desfazer
    (que devolve a compra como estava) e o Quanto pagou?. */
 export var IC_BASKET = desenhoSvg(icons.SHOPPING_BASKET);
-export var ITINERARY = null, PURCHASE = null, PURCHASE_MS = 12 * 3600000, purchaseT = null;
-export function setPurchaseT(v) { return (purchaseT = v); }
+export var ITINERARY = null, PURCHASE = null, PURCHASE_MS = 12 * 3600000;
 export function setPURCHASE(v) { return (PURCHASE = v); }  // ROT: o que o Roteiro mostra, {pl, sem: os itens sem preço}
 export function purchaseList(){ return listsOn() && state.listas.length ? routeList() : ''; }
 // {'<loja>|<lista>': {loja, nome, lista, em, itens:[{k, n (o nome), q, v (o preço de cada um; 0: sem), d (a dica)}], ok:[k, na ordem dos toques]}}

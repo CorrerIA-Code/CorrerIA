@@ -1,6 +1,9 @@
 /* A reposição. */
 import { offlineQueue } from "../core/offline-queue.js";
+import { restockDays } from "../helpers/due-dates.js";
 import { itemFromList } from "../helpers/find-item.js";
+import { asList, bought, byBlocked, currentList, listName, listObj, listsOn } from "../helpers/lists.js";
+import { isTracking } from "../helpers/stores.js";
 import { houseRhythm, everyOf } from "./restock-rhythm.js";
 import { renderRestockList } from "./restock-list.js";
 import { toast, getJson } from "../api/server.js";
@@ -11,16 +14,16 @@ import { enterSel, changeList, removeFromList } from "../components/selection.js
 import { bIc } from "../components/title-icons.js";
 import { openDialog, afterWindow, closeDialog } from "../components/window.js";
 import { $, arr, brl } from "../core/boot.js";
-import { isTracking, save } from "../core/save.js";
+import { save } from "../core/save.js";
 import { D, G, MODE, NONE_OF_THEM, state } from "../core/state.js";
-import { brDate, daysUntil, todayISO, norm, utc } from "../helpers/format.js";
+import { brDate, daysUntil, todayISO, norm, utc, joinWithAnd } from "../helpers/format.js";
 import { closestName } from "../helpers/same-item.js";
 import { isEnding, restockEnd } from "../helpers/running-out.js";
 import { draw, asText, html, doMerge, nothing } from "../shared/lit.js";
 import { CMP } from "./compare.js";
 import { goesOnList, goesToHistory } from "./history.js";
 import { CHECK, INV_BEFORE, SELL, renderList } from "./list.js";
-import { bought, asList, currentList, listObj, listsOn, listName, canPut, byBlocked, joinWithAnd } from "./lists.js";
+import { canPut } from "./lists.js";
 import { renderToRestock } from "./to-restock.js";
 import { ITINERARY, limitWithout, purchaseList, renderItinerary } from "./route.js";
 import { asksLimit, renderAllergyOp, renderHomeOp, renderPhotosOp, renderGenericOp, renderLimitOp, asksAboutList } from "./settings-extras.js";
@@ -31,8 +34,7 @@ import { asksLimit, renderAllergyOp, renderHomeOp, renderPhotosOp, renderGeneric
 // (api/reposicao/fontes): fica guardado só o nome e de qual app veio.
 export var RESTOCK_APP = {cronologia:'CronologIA', inventario:'InventarIA'}, RESTOCK_GROUP = {cronologia:'Remédios e limpeza do CronologIA', inventario:'Consumíveis do InventarIA'};
 var RESTOCK_EX = {cronologia:[{nome:'Vitamina C', detalhe:'1 comprimido'}, {nome:'Vitamina D', detalhe:'1 comprimido'}], inventario:[{nome:'Pilhas AA', detalhe:'Pilhas e eletrônicos', dias:180, dura_ate:'2020-01-01'}, {nome:'Filtro de café', detalhe:'Cozinha e despensa'}]};
-export var RESTOCK_F = null, RESTOCK_F_ASKING = false, RESTOCK_F_T = 0, RESTOCK_EDIT = null, RESTOCK_SOURCE = '';
-export function setREPSOURCE(v) { return (RESTOCK_SOURCE = v); }
+export var RESTOCK_F = null, RESTOCK_F_ASKING = false, RESTOCK_F_T = 0, RESTOCK_EDIT = null;
 export function setREPEDIT(v) { return (RESTOCK_EDIT = v); }
 export function restockEveryTxt(r){ return 'A cada ' + everyOf(r) + (r.ritmo && r.medido ? ', pelas últimas compras' : ''); }
 // O consumível do InventarIA que é o item deste nome: o de nome igual; o que já teve esse nome ou foi juntado com quem tinha (tambem); ou o
@@ -285,7 +287,6 @@ var RESTOCK_DUR = [[1, 'semana'], [15, 'dia'], [1, 'mes'], [2, 'mes'], [3, 'mes'
 export var RESTOCK_COMP = null, RESTOCK_NEXT = [];  // o que se pergunta agora e, com vários comprados de uma vez, os que vêm depois
 export function setREPCOMP(v) { RESTOCK_NEXT = []; return (RESTOCK_COMP = v); }
 function nextBought(){ RESTOCK_COMP = RESTOCK_NEXT.shift() || null; if (DUE_DATES['restock-bought-op']) DUE_DATES['restock-bought-op'].aberto = false; }
-export function restockDays(r){ return r.cada * (r.unidade === 'mes' ? 30 : r.unidade === 'semana' ? 7 : 1); }
 // e o contrário, com a conta do servidor (_daysInEach): a duração de um consumível do InventarIA, em dias, no número e na
 // unidade daqui; mais de um ano, numa conta quebrada (730), os meses mais próximos
 export function restockOfDays(d){

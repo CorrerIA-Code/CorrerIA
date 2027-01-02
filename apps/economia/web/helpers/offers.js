@@ -1,14 +1,12 @@
 /* O que vale numa oferta: a distância, a loja e a validade. */
 import { $, arr, strip } from "../core/boot.js";
+import { SITE_SEARCHES } from "../core/server-data.js";
 import { G, STORE, RESTR, LABEL_TAG, state, petsTotal } from "../core/state.js";
-import { regional } from "../screens/offers.js";
-import { deliveryKm } from "../screens/settings-options.js";
-import { mktOf } from "../screens/stores.js";
-import { cuts, norm } from "./format.js";
+import { cuts, norm, storeKey } from "./format.js";
 import { NAME } from "../shared/text-sizes.js";
+import { marketLink, purchaseLink } from "./price-math.js";
+import { mktOf, regional, radiusOf } from "./stores.js";
 
-// o raio que vale para a loja: o da casa; para o mercado da região que entrega (em Online), o de entrega
-export function radiusOf(id){ return G[id] && G[id].cat === 'online' ? (deliveryKm() || state.raio_km) : state.raio_km; }
 // O porquê de não haver preço online com todas desmarcadas (o NO_ONLINE_STORE do servidor). Marcada uma, o erro da busca sai
 export var NO_ONLINE = 'Nenhuma loja online está marcada. Marque as que quiser em Mais › Lojas › Online.';
 export function validityError(e){ return e === NO_ONLINE && state.online.marketplaces.length ? '' : e || ''; }
@@ -32,7 +30,6 @@ export function setFollows(id, on){
   var l = STORE[id], auto = !l || l.distancia_km == null || l.distancia_km <= radiusOf(id);
   if (on !== auto) (on ? state.lojas.manter : state.lojas.ignorar).push(id);
 }
-export function activeCategory(id){ return G[id] && state.categorias.indexOf(G[id].cat) >= 0; }
 export function idOf(o){ return o.id || (o.rede + '|' + o.produto); }
 // As palavras que a pessoa nunca quer ver ("energético"): em qualquer loja e em qualquer tamanho, no começo de uma palavra do produto (sem acento,
 // maiúscula ou minúscula). A mesma regra do nunca_produto do servidor.
@@ -70,4 +67,26 @@ export function hidden(o){
   }
   for (var j = 0; j < RESTR.length; j++) if (p.restricoes.indexOf(RESTR[j].id) >= 0 && t.indexOf(RESTR[j].tag) >= 0) return {txt:'Você marcou ' + RESTR[j].nome.toLowerCase(), tipo:'perfil'};
   return null;
+}
+// O Abrir na loja da oferta: o link dela; do Mercado Livre, só o de um anúncio (MLB...), senão a busca do produto lá
+export function offerLink(o){
+  var u = /^https?:\/\//.test(o.fonte || '') ? o.fonte : '';
+  if (u && !marketLink(o.rede, u)) u = '';  // O link da IA para um marketplace: a busca dele
+  if (u && generalPage(u)){
+    // A página onde a oferta foi vista (o início, o encarte), não a do produto: procura o produto no site da loja. Na busca do próprio
+    // site, quando ela funcionou no teste da loja; só sem ela, no Google
+    var q = String(o.produto || '').split(' · ')[0].trim(), tpl = SITE_SEARCHES[storeKey((G[o.rede] || {}).nome || '')];
+    if (tpl) return {url:tpl.split('{}').join(encodeURIComponent(q)), achado:false};
+    var l = purchaseLink(o.rede, o.produto, '');
+    var host = ''; try { host = new URL(u).hostname.replace(/^www\./, ''); } catch {}
+    if (host && /^https:\/\/www\.google\.com\//.test(l.url)) l.url = 'https://www.google.com/search?q=' + encodeURIComponent('site:' + host + ' ' + String(o.produto || '').split(' · ')[0].trim());
+    return l;
+  }
+  return purchaseLink(o.rede, o.produto, u);
+}
+export function generalPage(u){
+  var p;
+  try { p = new URL(u).pathname.replace(/\/+$/, ''); } catch { return true; }
+  var parts = p.split('/').filter(Boolean);
+  return (parts.length <= 1 && !/\d/.test(p)) || /(^|\/)(ofertas?|encartes?|promocao|promocoes|folhetos?|tabloides?)$/i.test(p);
 }

@@ -1,6 +1,8 @@
 /* Lista: os cliques. */
 import { SAVED_YES } from "../core/server-data.js";
 import { itemFromList } from "../helpers/find-item.js";
+import { byBlocked, currentList, inCurrentList, listName, listObj, listsOn } from "../helpers/lists.js";
+import { qtyOf } from "../helpers/quantity.js";
 import { clearsPrices } from "./clear-prices.js";
 import { searchPrice } from "../api/search.js";
 import { toast } from "../api/server.js";
@@ -12,16 +14,14 @@ import { everything } from "../core/navigation.js";
 import { save } from "../core/save.js";
 import { G, DEPARTMENTS, state } from "../core/state.js";
 import { brDate, daysUntil, norm } from "../helpers/format.js";
-import { isChoice, isYes, sameQ, itemOf, inSector, itemName, departmentOf, swapForSimilar } from "../helpers/price-math.js";
+import { isChoice, isYes, sameQ, itemOf, inSector, itemName, departmentOf, DET_OPEN } from "../helpers/price-math.js";
 import { travar } from "../shared/lit.js";
 import { swapName } from "./add-item.js";
 import { YES_NAME } from "./benefits.js";
-import { CMP, CMP_RETURN, histCmp, renderCmp, qtyOf, setCMP, setCMPBACK } from "./compare.js";
-import { goesOnList, renderHist, goesToHistory } from "./history.js";
+import { CMP, CMP_RETURN, histCmp, renderCmp, setCMP, setCMPBACK } from "./compare.js";
+import { goesOnList, renderHist, goesToHistory, swapForSimilar } from "./history.js";
 import { storeVersion } from "./integrations.js";
-import { DET_OPEN } from "./list-item.js";
 import { SELL, purchaseToday, renderList, toastUndo, keepForUndo } from "./list.js";
-import { currentList, listObj, listsOn, inCurrentList, listName, byBlocked } from "./lists.js";
 import { renderScreenOffers } from "./offers.js";
 import { morePaid, itemPaid } from "./paid-price.js";
 import { openRating } from "./review.js";

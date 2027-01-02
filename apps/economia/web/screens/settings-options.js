@@ -1,4 +1,6 @@
 /* Configurações › Opções. */
+import { picks } from "../components/choices.js";
+import { ensureDefaultList } from "../helpers/lists.js";
 import { GAS, readCars } from "../helpers/refuels.js";
 import { reloads } from "../api/search.js";
 import { errorMsg, toast, getJson, sendJson, openJson, noResponseTxt } from "../api/server.js";
@@ -9,7 +11,8 @@ import { T_IC } from "../components/title-icons.js";
 import { renderSide } from "../components/nav.js";
 import { $, arr } from "../core/boot.js";
 import { save } from "../core/save.js";
-import { COMB_KINDS, DROP_PCT, ETHANOL_LIMIT, ETHANOL_RANGE, MODE, READ_LIMITS, state, ethanolLimit } from "../core/state.js";
+import { COMB_KINDS, DROP_PCT, ETHANOL_LIMIT, ETHANOL_RANGE, MODE, READ_LIMITS, state, ethanolLimit, iaOn } from "../core/state.js";
+import { deliveryKm, deliveryKms } from "../helpers/stores.js";
 import { ofHome, noSite } from "../shared/house.js";
 import * as icons from "../shared/icon-set.js";
 import { draw, desenhoSvg, html, doMerge, nothing, chunks, travar } from "../shared/lit.js";
@@ -20,10 +23,8 @@ import { closeChatPanel } from "./chat.js";
 import { AV_PEOPLE, IC_SEND, IC_PERSON, IC_USERS, combSel, noticePeople, setCOMB, tryHere } from "./fuel.js";
 import { renderIntegSt, reloadsGemini } from "./integrations.js";
 import { renderList } from "./list.js";
-import { ensureDefaultList } from "./lists.js";
 import { renderScreenOffers } from "./offers.js";
 import { renderRestockOptions } from "./restock.js";
-import { picks } from "./settings-look.js";
 import { CHAT, loadsVoice } from "./speak.js";
 import { renderStores, renderFlyers } from "./stores.js";
 
@@ -151,7 +152,6 @@ export function loadsMemory(){
 }
 
 // ----- Usar IA, Sensores no Home Assistant e Opções: valem para todos os aparelhos -----
-export function iaOn(){ return !state || state.usar_ia !== false; }
 export function renderSettings(){
   var on = iaOn();
   document.documentElement.classList.toggle('no-ai', !on);
@@ -243,11 +243,6 @@ $('on-delivery').addEventListener('change', function(){
   state.online.mercados_entrega = this.checked; save(this.checked ? 'Mercados que entregam: ligado' : 'Mercados que entregam: desligado');
   renderDeliveryKm(); if (this.checked) refreshesRegion();
 });
-// Até quantos km procurar os mercados que entregam (só as distâncias maiores que a da casa); Em botões, e pelo Outro qualquer uma maior que a da
-// casa, até o DELIVERY_MAX (o do stores/region.py)
-export var DELIVERY_MAX = 200;
-function deliveryKms(){ return [10, 15, 20, 30, 50].filter(function(k){ return k > state.raio_km; }); }
-export function deliveryKm(){ var ks = deliveryKms(), k = state.online.entrega_km; return k > state.raio_km && k <= DELIVERY_MAX ? k : ks.indexOf(15) >= 0 ? 15 : ks[0]; }
 export function readyKms(ks){ return ks.map(function(k){ return {id:String(k), n:k, un:'km'}; }); }
 function renderDeliveryKm(){
   var c = DUE_DATES['delivery-km'], ks = deliveryKms();

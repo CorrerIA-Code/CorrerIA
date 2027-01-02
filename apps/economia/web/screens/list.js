@@ -1,11 +1,14 @@
 /* A Lista. */
+import { setToastT, toastT } from "../api/server.js";
+import { backup, mergeThree } from "../core/merge.js";
 import { LOVED } from "../core/server-data.js";
 import { byName } from "../helpers/find-item.js";
+import { bought, currentList, inCurrentList, listName, listObj, listsOn } from "../helpers/lists.js";
+import { qtyOf, timesOf } from "../helpers/quantity.js";
 import { takeOf, takeTxt } from "../helpers/shopping-account.js";
 import { packOffer } from "../components/pack-offer.js";
 import { backRow } from "./item-back.js";
 import { daysLeft, isRunningOut } from "../helpers/running-out.js";
-import { backup, mergeThree } from "../api/server.js";
 import { IC_PICK, drawIcon } from "../components/icons.js";
 import { clearHighlight, itSearchTxt, itSearching, itError, itNothing } from "../components/nav.js";
 import { renderSel, leaveSel } from "../components/selection.js";
@@ -13,18 +16,18 @@ import { onOpen, bIc } from "../components/title-icons.js";
 import { $, arr, brl, paintLater } from "../core/boot.js";
 import { everything } from "../core/navigation.js";
 import { save } from "../core/save.js";
-import { D, G, MODE, DEPARTMENTS, state, setToastT, toastT, ui } from "../core/state.js";
+import { D, G, MODE, DEPARTMENTS, state, ui, iaOn } from "../core/state.js";
 import { saveUI } from "../core/theme.js";
 import { todayISO, norm } from "../helpers/format.js";
-import { chosenTimes, noteTaken, takenOn, openLink, separateBlock, searchedBlock, chooseButton, isChoice, choiceOf, purchaseLink, pctTxt, pricesOf, pace, linkArrow, departmentOf, watchedHtml, onlyHated, costOf, storeMeasure, unitLine, oneDraw, signHtml, pricesAge, expiredOf } from "../helpers/price-math.js";
+import { chosenTimes, noteTaken, takenOn, openLink, separateBlock, searchedBlock, chooseButton, isChoice, choiceOf, purchaseLink, pctTxt, pricesOf, pace, linkArrow, departmentOf, watchedHtml, onlyHated, costOf, storeMeasure, unitLine, oneDraw, signHtml, pricesAge, expiredOf, DET_OPEN } from "../helpers/price-math.js";
 import * as icons from "../shared/icon-set.js";
 import { attrs, draw, desenhoSvg, asText, html, keyed, keyedRow, keyedRows, live, nothing, chunks } from "../shared/lit.js";
 import { ICO_LOVED, lovedBlock, freeChip, freeOf, freeRow } from "./benefits.js";
 import { onComputer } from "./chat.js";
-import { CMP, baseOf, similarBlock, cmpAttr, clubHint, bestSize, renderCmp, renderSectorAdd, plural, q0Of, qtyOf, leaveCompare, qtySelector, departmentSelector, setCMP_REG, enabledDepartments, timesOf } from "./compare.js";
+import { CMP, baseOf, similarBlock, cmpAttr, clubHint, bestSize, renderCmp, renderSectorAdd, plural, q0Of, leaveCompare, qtySelector, departmentSelector, setCMP_REG, enabledDepartments } from "./compare.js";
 import { renderHero } from "./home.js";
-import { DET_OPEN, historyBlock, choiceBox, writeOffChip, purchaseDetails, lowRow, whenPrices } from "./list-item.js";
-import { bought, itemIcon, currentList, listObj, listsOn, inCurrentList, listName, renderLists, didNotReply } from "./lists.js";
+import { historyBlock, choiceBox, writeOffChip, purchaseDetails, lowRow, whenPrices } from "./list-item.js";
+import { itemIcon, renderLists, didNotReply } from "./lists.js";
 import { renderSameAsks } from "./same-question.js";
 import { IC_ACTIONS } from "./offers.js";
 import { undoPaid } from "./paid-price.js";
@@ -33,7 +36,6 @@ import { ICO_STAR } from "./review.js";
 import { renderItinerary } from "./route.js";
 import { aboveCls, photoButton, homeOf, allergyChip, photoOf, allergyRow, homeRow, genericRow, viewPhoto, asksAboutList } from "./settings-extras.js";
 import { renderSync } from "./settings-house.js";
-import { iaOn } from "./settings-options.js";
 import { hasToSend } from "./shopping.js";
 
 export function renderList(){ oneDraw(drawList); }
@@ -297,12 +299,11 @@ function briefRow(x, p, soon){
 // ----- Selecionar, como no InventarIA, no ResolvIA e no GerencIA: Selecionar (ou segurar o dedo num item), marcar vários (ou Todos) e, de uma vez,
 // Comprei hoje ou Alterar (onde comprar e, com as listas prontas, para qual lista), ou Tirar da lista; depois, o Desfazer. A seleção vale só para o
 // que está na lista aberta; o Voltar do celular sai.
-export var SELL = null, SELL_BACK = null, SELL_UNDO = null, SELL_AFTER = {}, SELL_TOGETHER = null, TOAST_MORE = null, PAID_DONE = null, SELL_INV = [], INV_BEFORE = [];
+export var SELL = null, SELL_UNDO = null, SELL_AFTER = {}, SELL_TOGETHER = null, TOAST_MORE = null, PAID_DONE = null, SELL_INV = [], INV_BEFORE = [];
 export function setSELLTOGETHER(v) { return (SELL_TOGETHER = v); }
 export function setPAIDDONE(v) { return (PAID_DONE = v); }
 export function setSELLINV(v) { return (SELL_INV = v); }
 export function setINVBEFORE(v) { return (INV_BEFORE = v); }
-export function setSELLBACK(v) { return (SELL_BACK = v); }
 // O que o Desfazer do aviso põe de volta: a lista, o histórico, as listas prontas e a Reposição como eram, ou só os campos pedidos
 export function undoCopy(fields){ var o = {}; (fields || ['lista', 'historico', 'listas', 'reposicao']).forEach(function(k){ o[k] = state[k]; }); return JSON.stringify(o); }
 export function keepForUndo(copy){ SELL_UNDO = copy || undoCopy(); }
@@ -379,8 +380,7 @@ $('toast').addEventListener('click', function(e){
 /* =====: o Quanto pagou?, do aviso do Comprei hoje e do fim do Comprar agora. O preço vai à parte da lista (POST api/pago): entra no Histórico de
    preços do item e no Gasto por mês e por loja dos Gráficos. Sem conexão, fica neste aparelho (KEY_PAID) e vai quando ela volta, como as mudanças da
    lista. */
-export var KEY_PAID = 'ofertas-bairro:pago-por-salvar', PAID = null;
-export function setPAID(v) { return (PAID = v); }
+export var KEY_PAID = 'ofertas-bairro:pago-por-salvar';
 export var IC_PAID = desenhoSvg(icons.BANKNOTE);
 export function boughtTxt(n){ return (n === 1 ? '1 item comprado' : n + ' itens comprados') + ' hoje'; }
 // «1.299,90», «12,5» e «12.50» → o número (0 sem um)

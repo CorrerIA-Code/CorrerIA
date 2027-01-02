@@ -1,33 +1,32 @@
 /* As lojas. */
 import { toast, getJson, errorMsg, sendJson } from "../api/server.js";
 import { shortWhen } from "../components/ai-usage.js";
+import { choicesHtml } from "../components/choices.js";
 import { comma } from "../components/custom-field.js";
 import { markTabs } from "../components/folds.js";
 import { IC_PICK, icPick, drawIcon } from "../components/icons.js";
-import { T_IC, onOpen, bIc, groupIcons } from "../components/title-icons.js";
+import { T_IC, onOpen, bIc, groupIcons, nothingFound } from "../components/title-icons.js";
 import { DLG, openDialog, closeDialog, photoJn } from "../components/window.js";
 import { $, toggles, arr, strip } from "../core/boot.js";
 import { everything } from "../core/navigation.js";
-import { isTracking, save } from "../core/save.js";
+import { save } from "../core/save.js";
 import { NO_ANSWER, VIA_THE_API, storeAnswers } from "../core/server-data.js";
-import { SUBS, D, FLYERS, G, MKT, MODE, state, indexes, setD, setSample, ui } from "../core/state.js";
+import { SUBS, D, FLYERS, G, MKT, MODE, state, indexes, setD, setSample, ui, iaOn } from "../core/state.js";
 import { saveUI } from "../core/theme.js";
-import { cuts, brDate, km, norm } from "../helpers/format.js";
-import { marketBrand, radiusOf, setFollows } from "../helpers/offers.js";
+import { cuts, brDate, km, norm, hasAll, storeKey } from "../helpers/format.js";
+import { marketBrand, setFollows } from "../helpers/offers.js";
 import { DISCOUNT_NAME, discountKey, discountOf, discountName, pctTxt } from "../helpers/price-math.js";
+import { mktOf, regional, simDelivery, isTracking, radiusOf } from "../helpers/stores.js";
 import * as icons from "../shared/icon-set.js";
 import { draw, asText, html, doMerge, keyedRow, keyedRows, live, chunks, valorVivo } from "../shared/lit.js";
-import { hasAll } from "./ai-memory.js";
 import { BEN_BATCH, CLUB_OPEN, CLUB_SEARCH, SVG_CLUB, subscriptionHtml, benefitsHtml, searchBenefits, clubHtml, scheduleOf, storeName } from "./benefits.js";
-import { choicesHtml } from "./compare.js";
 import { INTEG } from "./integrations.js";
 import { closedTop, toastUndo, keepForUndo, undoCopy } from "./list.js";
 import { IC_L, didNotReply } from "./lists.js";
-import { actionsButton, nothingFound, regional } from "./offers.js";
+import { actionsButton } from "./offers.js";
 import { noSearchPrices } from "./restock.js";
 import { setRouteView } from "./route.js";
 import { zipAddress, mask } from "./settings-house.js";
-import { iaOn } from "./settings-options.js";
 import { openSection } from "./speak.js";
 import { NAME } from "../shared/text-sizes.js";
 
@@ -48,12 +47,6 @@ function instaOf(l){
 function instaChip(l){
   var h = instaOf(l);
   return h ? html`<a class="src map-a" href="https://www.instagram.com/${h}/" target="_blank" rel="noopener" aria-label="Abrir o Instagram de ${G[l.rede].nome}">${drawIcon(icons.INSTAGRAM)}@${h}</a>` : '';
-}
-export function mktOf(name){
-  var n = norm(name);
-  if (/magazine luiza/.test(n)) return 'magalu';
-  for (var i = 0; i < MKT.length; i++) if (n.indexOf(norm(MKT[i].nome)) >= 0) return MKT[i].id;
-  return '';
 }
 function siteOf(l){
   var man = G[l.rede] && siteManual(G[l.rede].nome);
@@ -85,12 +78,6 @@ function mapChip(l, name){
     : '';  // Sem o «Sem localização» (ao lado do «0,6 km», confundia; o grupo das que não estão no mapa já diz)
 }
 var isSiteOpen = null, SITE_TYPED = null, INAT_OPEN = {};  // SITE_TYPED: o que se escreve no site da loja (a busca que acaba pinta as lojas de novo)
-var STORE_GENERICS = /^(farmacias?|drogarias?|droga|supermercados?|mercados?|mercearia|minimercado|hipermercado|atacadista|atacado|pet|shop|petshop|lojas?|super|hiper|de|do|da|dos|das|e|ltda|me|filial|unidade)$/;
-export function storeKey(name){
-  var base = String(name || '').split(/\s+[-–|]\s+/)[0];
-  var w = norm(base).split(' ').filter(function(x){ return x && !STORE_GENERICS.test(x); });
-  return w.join(' ') || norm(base);
-}
 // Quem tem o preço pela API: a Shopee e o AliExpress, pela de afiliados; a Amazon e o Mercado Livre, pelo SerpApi. Pela chave
 // ligada (o servidor diz), e não pelo que a última busca achou: sem achado, a loja dizia «Sem fonte de preço». A chave
 // que entrou ou saiu agora já vale
@@ -382,11 +369,6 @@ function sourceDet(l, cid, c){
     arr(f.passos).length ? html`<ul>${arr(f.passos).map(function(t){ return html`<li>${priceTogether(t)}</li>`; })}</ul>` : ''}</div></details>`;
 }
 export function priceTogether(t){ return String(t).replace(/R\$ (?=\d)/g, 'R$\u00a0'); }  // No celular, o «R$» ficava no fim da linha e o número na de baixo (o Como foi testado e as Novidades da versão)
-// Mercado da região: se entrega no CEP (pelo site, ou confirmado por você), com o Como foi testado
-export function simDelivery(id){
-  var n = G[id] ? storeKey(G[id].nome) : '';
-  return !!n && state.online.entrega_sim.some(function(x){ return storeKey(x) === n; });
-}
 function deliveryHtml(l){
   var e = l.entrega; if (!e) return '';
   var yes = simDelivery(l.rede), k = 'e:' + l.rede;

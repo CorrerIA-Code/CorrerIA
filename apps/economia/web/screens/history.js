@@ -1,22 +1,23 @@
 /* O histórico da lista. */
 import { drawIcon } from "../components/icons.js";
-import { byName } from "../helpers/find-item.js";
-import { newItem, KEPT_FIELDS } from "../helpers/price-math.js";
+import { everything } from "../core/navigation.js";
+import { byName, itemFromList } from "../helpers/find-item.js";
+import { asList, byBlocked } from "../helpers/lists.js";
+import { newItem, KEPT_FIELDS, markSince, ofHistory } from "../helpers/price-math.js";
 import { changeList } from "../components/selection.js";
 import { toast } from "../api/server.js";
 import { $, arr } from "../core/boot.js";
 import { tidiesTiles } from "../core/new-from-correria.js";
 import { save } from "../core/save.js";
 import { DEPARTMENTS, state } from "../core/state.js";
-import { brDate, todayISO, norm } from "../helpers/format.js";
+import { brDate, todayISO, norm, hasAll } from "../helpers/format.js";
+import { qtyOf } from "../helpers/quantity.js";
 import * as icons from "../shared/icon-set.js";
 import { draw, html, chunks } from "../shared/lit.js";
-import { hasAll } from "./ai-memory.js";
-import { qtyOf } from "./compare.js";
 import { addList } from "./item-window.js";
 import { closePanels } from "./list-photo.js";
 import { renderList } from "./list.js";
-import { asList, canPut, byBlocked } from "./lists.js";
+import { canPut } from "./lists.js";
 import { likeOnList } from "./same-question.js";
 import { renderScreenOffers } from "./offers.js";
 
@@ -96,3 +97,12 @@ $('hist-list').addEventListener('click', function(e){
   $('addMsg').className = 'hint ok'; $('addMsg').textContent = '"' + h.produto + '" voltou para a lista.';
   save('"' + h.produto + '" voltou para a lista'); renderList(); renderScreenOffers(); renderHist();
 });
+export function swapForSimilar(it, nt){
+  if (itemFromList(nt) >= 0){ toast('"' + nt + '" já está na lista'); return; }
+  var stale = it.produto;
+  goesToHistory([Object.assign({}, it, {produto:stale})]);
+  ofHistory(it, nt);
+  state.listas.forEach(function(l){ l.comprados = arr(l.comprados).map(function(k){ return k === norm(stale) ? norm(nt) : k; }); });
+  it.produto = nt; it.desde = markSince(); delete it.escolha; delete it.similares; delete it.ean; delete it.foto;
+  save('"' + stale + '" trocado por "' + nt + '"'); everything(); renderHist();
+}

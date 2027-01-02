@@ -1,25 +1,17 @@
 /* As contas do preço de um item: escolher a oferta, comparar a unidade e o ritmo. */
-import { toast, getJson } from "../api/server.js";
-import { DUE_DATE_MAX } from "../components/custom-field.js";
+import { getJson } from "../api/server.js";
 import { IC_PICK, drawIcon } from "../components/icons.js";
 import { arr, brl } from "../core/boot.js";
-import { newChip, everything } from "../core/navigation.js";
-import { isTracking, save } from "../core/save.js";
 import { SAVED_YES, SEARCHED_ONES, SIMILAR_ONES } from "../core/server-data.js";
-import { D, G, MKT, MODE, DEPARTMENTS, state, example, petsTotal } from "../core/state.js";
-import { sizeOptions } from "../screens/compare.js";
-import { renderHist, goesToHistory } from "../screens/history.js";
-import { DET_OPEN } from "../screens/list-item.js";
-import { joinWithAnd } from "../screens/lists.js";
-import { regional } from "../screens/offers.js";
-import { restockDays } from "../screens/restock.js";
-import { iaOn } from "../screens/settings-options.js";
-import { mktOf } from "../screens/stores.js";
+import { D, G, MKT, MODE, DEPARTMENTS, state, example, petsTotal, iaOn } from "../core/state.js";
 import * as icons from "../shared/icon-set.js";
 import { attrs, desenhoSvg, asText, html, live, chunks } from "../shared/lit.js";
-import { byName, itemFromList } from "./find-item.js";
-import { yearDate, brDate, fmtDayISO, longDay, daysUntil, todayISO, norm, total, utc } from "./format.js";
-import { activeCategory } from "./offers.js";
+import { STOCK_ID, otherStock, restockDays } from "./due-dates.js";
+import { byName } from "./find-item.js";
+import { yearDate, brDate, fmtDayISO, longDay, daysUntil, todayISO, norm, total, utc, joinWithAnd } from "./format.js";
+import { mktOf, regional, activeCategory, isTracking } from "./stores.js";
+// online ou na loja e os tamanhos: recolhidos, como o Comparar tamanhos; o dia a dia é a Melhor compra, acima
+export var DET_OPEN = {};
 
 // ===== Minha lista =====
 // Quantas vezes o de sempre a compra deste dia levou (o `levou` do item: {n: quantos, x: quantas vezes o tamanho}); a de antes de isto ser guardado vale 1
@@ -347,10 +339,6 @@ export function onlineDecision(r, prices, dc, units){
   }
   return html`<div class="i-online">${chip}<p>${row}</p>${note ? html`<p class="i-note">${note}</p>` : ''}</div>`;
 }
-// ===== Melhor tamanho: 1 L, 5 L ou 5 × 1 L? ===== 1.36.9: mes, para quem compra só para o mês. O do Outro fica como o número e a unidade («45dia»,
-// «3mes»)
-export var STOCK_ID = [{id:'mes', n:1, un:'mes'}, {id:'pouco', n:2, un:'mes'}, {id:'normal', n:6, un:'mes'}, {id:'bastante', n:12, un:'mes'}];
-export function otherStock(v){ var m = /^([1-9]\d{0,2})(dia|semana|mes)$/.exec(String(v || '')); return m && Number(m[1]) <= DUE_DATE_MAX[m[2]] ? {n:Number(m[1]), un:m[2]} : null; }
 export function stockOf(v){ return STOCK_ID.filter(function(p){ return p.id === v; })[0] || otherStock(v) || STOCK_ID[2]; }
 export function stockDays(v){ var p = stockOf(v); return p.id === 'bastante' ? 365 : restockDays({cada:p.n, unidade:p.un}); }
 function fmtQ(q){ return String(Math.round(q * 1000) / 1000).replace('.', ','); }
@@ -453,13 +441,17 @@ export function ofHistory(it, name){
   it.compras = theirOwn;
   it.levou = Object.keys(taken).length ? taken : undefined;
 }
-export function swapForSimilar(it, nt){
-  if (itemFromList(nt) >= 0){ toast('"' + nt + '" já está na lista'); return; }
-  var stale = it.produto;
-  goesToHistory([Object.assign({}, it, {produto:stale})]);
-  ofHistory(it, nt);
-  state.listas.forEach(function(l){ l.comprados = arr(l.comprados).map(function(k){ return k === norm(stale) ? norm(nt) : k; }); });
-  it.produto = nt; it.desde = markSince(); delete it.escolha; delete it.similares; delete it.ean; delete it.foto;
-  save('"' + stale + '" trocado por "' + nt + '"'); everything(); renderHist();
-}
 export function isYes(it, s){ var e = it.escolha; return !!(e && e.sim && e.rede === s.rede && norm(e.obs) === norm(s.nome)); }
+// A oferta de um site com menos de 6 meses fica na lista com a etiqueta, sempre por último, e nunca é o Destaque nem o menor preço
+export function newChip(since){ return html`<span class="chip deal" title="O site existe desde ${yearDate(since)}">Site novo</span>`; }
+export function sizeOptions(info, p, withNew){  // comNovos: os de um site novo, só para a escolha que a pessoa já fez
+  var q0 = Number(info.base.quantidade), ops = [];
+  p.forEach(function(y){ ops.push({id:y.id, q:q0, total:y.v, preco:y.online ? y.preco : y.v, frete:y.online ? y.frete : 0, carrinho:!!y.carrinho, online:!!y.online, prazo:y.prazo, emb:'', link:y.link || '', obs:y.obs || '', parecido:y.parecido}); });
+  arr(info.tamanhos).forEach(function(t){
+    var q = Number(t.quantidade), pr = withDiscount(t.rede, Number(t.preco)), fr = Number(t.frete) || 0;
+    if (!(q > 0 && pr > 0) || !G[t.rede] || !activeCategory(t.rede) || !isTracking(t.rede) || (t.site_novo && !withNew)) return;
+    ops.push({id:t.rede, q:q, total:Math.round((pr + fr) * 100) / 100, preco:pr, frete:fr, carrinho:t.frete === null || !!t.carrinho, online:'frete' in t, prazo:t.prazo_dias == null ? null : Number(t.prazo_dias), emb:t.embalagem || '', link:t.fonte || '', novo:t.site_novo});
+  });
+  var seenItems = {};  // a mesma loja, o mesmo tamanho e o mesmo preço contam uma vez só
+  return ops.filter(function(o){ var k = o.id + '|' + o.q + '|' + o.total; if (seenItems[k]) return false; seenItems[k] = 1; return true; });
+}

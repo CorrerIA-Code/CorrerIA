@@ -1,24 +1,22 @@
 /* O cartão Para repor do Agora: o que está acabando, pela Reposição e pelo InventarIA, e ainda falta pôr na lista. O que já está nela vira uma linha. */
-import { drawIcon } from "../components/icons.js";
+import { drawIcon, IC_HOME } from "../components/icons.js";
 import { bIc } from "../components/title-icons.js";
 import { renderSide } from "../components/nav.js";
 import { closeDialog, openDialog } from "../components/window.js";
 import { $, paintLater } from "../core/boot.js";
 import { save } from "../core/save.js";
 import { MODE, state } from "../core/state.js";
-import { brDate, daysUntil, todayISO, total } from "../helpers/format.js";
+import { brDate, daysUntil, todayISO, total, joinWithAnd } from "../helpers/format.js";
 import { goInHA } from "../shared/go-to-panel.js";
 import * as icons from "../shared/icon-set.js";
 import { chunks, draw, html, live } from "../shared/lit.js";
 import { freeRow } from "./benefits.js";
 import { renderHist } from "./history.js";
 import { renderList } from "./list.js";
-import { joinWithAnd } from "./lists.js";
 import { renderScreenOffers } from "./offers.js";
 import { RESTOCK_F, RESTOCK_PHOTO_FAILED, consOf, inSelList, invRunningOut, putAll, putOrRemove, renderRestock, restartRestock, restockInNowList, restockNowTxt, restockOf, restockOfDays, restockPhotoOf, restockPhotos, restockUpcoming, restockWhenTxt } from "./restock.js";
 
 var ON_LIST_OPEN = false;
-var IC_HOME = drawIcon(icons.HOUSE, 'b-ic');
 var IC_MINUS = drawIcon(icons.MINUS, 'b-ic'), IC_MORE = drawIcon(icons.CHEVRON_RIGHT, 'on-list-arrow');
 function runsOutTxt(until){
   var n = daysUntil(until);

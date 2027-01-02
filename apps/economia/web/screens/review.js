@@ -5,13 +5,12 @@ import { drawIcon } from "../components/icons.js";
 import { ICO_NOTICE } from "../components/nav.js";
 import { DLG, openDialog, dialogBody } from "../components/window.js";
 import { $, arr } from "../core/boot.js";
-import { MODE } from "../core/state.js";
+import { MODE, iaOn } from "../core/state.js";
 import { norm } from "../helpers/format.js";
 import * as icons from "../shared/icon-set.js";
 import { draw, asText, html, intercalar, doMerge, nothing } from "../shared/lit.js";
 import { ICO_LOVED } from "./benefits.js";
 import { tasteButton, brandTaste } from "./brands.js";
-import { iaOn } from "./settings-options.js";
 
 /* A janela Avaliação. A IA (com a busca na web, no servidor) procura as avaliações do produto exato; a janela acompanha sozinha (o girando da
    família), mostra a média e quantas avaliações em cada fonte, 3 prós, 3 contras, os problemas que se repetem e uma linha contra o item de agora,

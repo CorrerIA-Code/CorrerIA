@@ -1,9 +1,11 @@
 /* Os ícones dos títulos e dos botões da página. */
 import { $ } from "../core/boot.js";
-import { nothingFound } from "../screens/offers.js";
 import * as icons from "../shared/icon-set.js";
-import { draw, desenhoSvg } from "../shared/lit.js";
+import { draw, desenhoSvg, html } from "../shared/lit.js";
 import { IC_PICK, drawIcon } from "./icons.js";
+// A busca que não acha nada: a mesma frase em toda tela e o Limpar, que é o X do campo (o nosso ou o do navegador). Onde o campo está logo em cima
+// (a barra lateral), só a frase
+export var NOTHING_FOUND = 'Nada com esse nome. Tente outra palavra.';
 
 // O padrão da família: o ícone antes do título de cada opção e campo de Mais (pelas palavras dele), a seta nas abas que não cabem e toda seção fecha
 // e abre pelo cabeçalho (o aparelho lembra, economia.fechadas)
@@ -104,3 +106,4 @@ export function onOpen(root, fn){
 }
 export var CLOSED_KEY = 'economia.fechadas';
 export function closedList(){ try { return JSON.parse(localStorage.getItem(CLOSED_KEY) || '[]'); } catch { return []; } }
+export function nothingFound(field){ return html`<p>${NOTHING_FOUND}</p><button type="button" class="ghost big" data-limpa-busca="${field}">${bIc('x')}Limpar</button>`; }

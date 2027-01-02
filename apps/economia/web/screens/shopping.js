@@ -1,23 +1,26 @@
 /* Comprar agora e mandar a lista. */
-import { backup, toast } from "../api/server.js";
+import { toast } from "../api/server.js";
 import { drawIcon } from "../components/icons.js";
 import { changeList } from "../components/selection.js";
 import { bIc } from "../components/title-icons.js";
 import { DLG, openPhotoLb, openDialog, closeDialog } from "../components/window.js";
 import { $, arr, brl } from "../core/boot.js";
+import { backup } from "../core/merge.js";
 import { G, state, ui } from "../core/state.js";
 import { saveUI } from "../core/theme.js";
 import { todayISO, norm } from "../helpers/format.js";
+import { asList, currentList, listName, listObj, listsOn } from "../helpers/lists.js";
 import { inSector, departmentOf, watchedAt, pricesOf, priceSign } from "../helpers/price-math.js";
+import { qtyOf } from "../helpers/quantity.js";
 import { attrs, draw, html, live, chunks, repeat } from "../shared/lit.js";
 import { freeChip, freeOf } from "./benefits.js";
 import { onCellphone } from "./chat.js";
-import { qtyOf } from "./compare.js";
 import { CHECK, purchaseToday, boughtTxt, setSELLTOGETHER } from "./list.js";
-import { asList, itemIcon, currentList, listObj, listsOn, listName } from "./lists.js";
+import { itemIcon } from "./lists.js";
 import { paidStores, morePaid, itemPaid } from "./paid-price.js";
-import { PURCHASE, IC_BASKET, ITINERARY, purchaseButton, computeRoute, purchaseT, startedPurchases, stoppedHint, leftToBuy, storePurchase, purchaseList, renderItinerary, setPURCHASE, setPurchaseT } from "./route.js";
+import { PURCHASE, IC_BASKET, ITINERARY, purchaseButton, computeRoute, startedPurchases, stoppedHint, leftToBuy, storePurchase, purchaseList, renderItinerary, setPURCHASE } from "./route.js";
 import { photoOf, viewPhoto } from "./settings-extras.js";
+var purchaseT = null;
 
 // a compra começada numa loja que saiu das paradas (os preços mudaram, outra busca)
 export function loosePurchases(ids){
@@ -74,7 +77,7 @@ function purchaseClick(e){
   b.setAttribute('aria-checked', String(i < 0));
   storePurchase(PURCHASE); renderPurchaseFoot();
   // a linha desce um instante depois: um segundo toque no mesmo lugar não marca a de baixo
-  clearTimeout(purchaseT); setPurchaseT(setTimeout(tidyPurchase, 450));
+  clearTimeout(purchaseT); purchaseT = setTimeout(tidyPurchase, 450);
 }
 function sumPurchase(){
   return Math.round(PURCHASE.itens.reduce(function(s, x){ return PURCHASE.ok.indexOf(x.k) >= 0 ? s + x.v * x.q : s; }, 0) * 100) / 100;

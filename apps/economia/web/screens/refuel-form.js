@@ -1,5 +1,6 @@
 /* A janela Abasteci: anotar, corrigir e apagar um abastecimento. */
 import { toast } from "../api/server.js";
+import { choicesHtml } from "../components/choices.js";
 import { comma } from "../components/custom-field.js";
 import { IC_PICK, drawIcon } from "../components/icons.js";
 import { bIc } from "../components/title-icons.js";
@@ -13,7 +14,6 @@ import { GAS, LITER_RANGE, prettyName, readRefuels } from "../helpers/refuels.js
 import * as icons from "../shared/icon-set.js";
 import { html, nothing } from "../shared/lit.js";
 import { refuse } from "../shared/refuse-field.js";
-import { choicesHtml } from "./compare.js";
 import { COMB, combSel, loadsFuel } from "./fuel.js";
 import { readDate } from "./restock-form.js";
 

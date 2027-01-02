@@ -1,21 +1,22 @@
 /* As Ofertas. */
 import { COMP, RECLAME_ON } from "../core/server-data.js";
+import { regional, isTracking } from "../helpers/stores.js";
 import { offerAllergy } from "./settings-extras.js";
 import { followSearch, showSearch, reloads } from "../api/search.js";
 import { noHA, toast, sendJson, errorMsg } from "../api/server.js";
 import { markTabs } from "../components/folds.js";
 import { IC_PICK, icPick, drawIcon } from "../components/icons.js";
 import { clearHighlight, highlight } from "../components/nav.js";
-import { T_IC, onOpen, bIc, groupIcons } from "../components/title-icons.js";
+import { T_IC, onOpen, bIc, groupIcons, nothingFound } from "../components/title-icons.js";
 import { DLG, openDialog, dialogBody } from "../components/window.js";
 import { $, arr, brl, strip } from "../core/boot.js";
-import { openMore, newChip, ofListReading, writeColor, inList, note, asksFromList, whyIs } from "../core/navigation.js";
-import { isTracking, save } from "../core/save.js";
-import { CAT, D, G, STORE, MODE, NEVER, LABEL_TAG, state, example, filterSel, sourceLink, openMenu, petsTotal, setCAT, setFilter, setMenuOpen, setTermOpen, openTerm, ui } from "../core/state.js";
+import { openMore, ofListReading, writeColor, inList, note, asksFromList, whyIs } from "../core/navigation.js";
+import { save } from "../core/save.js";
+import { CAT, D, G, MODE, NEVER, LABEL_TAG, state, example, filterSel, sourceLink, petsTotal, setCAT, setFilter, ui, iaOn } from "../core/state.js";
 import { applyColor, currentColor, paletteColor, saveUI } from "../core/theme.js";
-import { yearDate, brDate, daysUntil, fmtDayISO, todayISO, km, offerLink, norm, pct, validity } from "../helpers/format.js";
-import { NO_ONLINE, hidden, idOf, neverProduct, wordOf, removeNever } from "../helpers/offers.js";
-import { ICO_OPEN, openLink, measurementTxt, perUnit } from "../helpers/price-math.js";
+import { yearDate, brDate, daysUntil, fmtDayISO, todayISO, km, norm, pct, validity } from "../helpers/format.js";
+import { NO_ONLINE, hidden, idOf, neverProduct, wordOf, removeNever, offerLink } from "../helpers/offers.js";
+import { ICO_OPEN, openLink, measurementTxt, perUnit, newChip } from "../helpers/price-math.js";
 import * as icons from "../shared/icon-set.js";
 import { draw, desenhoSvg, asText, html, doMerge, keyedRow, keyedRows, live, nothing, chunks, valorVivo } from "../shared/lit.js";
 import { goodPriceBlock } from "./ai-settings.js";
@@ -27,10 +28,10 @@ import { closedTop, icAg } from "./list.js";
 import { ICO_STAR, noteBR, qtyBR } from "./review.js";
 import { ROUTE_LIST } from "./route.js";
 import { renderColors, renderProfile } from "./settings-look.js";
-import { iaOn } from "./settings-options.js";
 import { noPrices } from "./stores.js";
 import { NAME } from "../shared/text-sizes.js";
 import { didNotReply } from "./lists.js";
+var openTerm = null, openMenu = null;
 
 export function homeColor(){
   if (!state) return;
@@ -75,7 +76,7 @@ export function renderScreenOffers(){
 }
 $('cats').addEventListener('click', function(e){
   var b = e.target.closest('button'); if (!b) return;
-  ui.aba = b.dataset.cat; saveUI(); setFilter('todas'); setMenuOpen(null);
+  ui.aba = b.dataset.cat; saveUI(); setFilter('todas'); openMenu = null;
   renderScreenOffers();
 });
 
@@ -103,7 +104,7 @@ $('factTop').addEventListener('click', function(){
   if (!TOP_ID) return;
   if (ui.ofSoLista && !tabOffers().some(function(o){ return idOf(o) === TOP_ID && inList(o); })) listOnly(false);
   if (filterSel !== 'todas' || OF_SEARCH){ setFilter('todas'); OF_SEARCH = ''; $('of-search').value = ''; showSummary(); renderFilters(); renderCoupons(); }
-  setMenuOpen(null); renderDeals();
+  openMenu = null; renderDeals();
   var li = [].filter.call($('deals').children, function(x){ return x.dataset.oferta === TOP_ID; })[0];
   if (!li) return;
   var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -111,7 +112,6 @@ $('factTop').addEventListener('click', function(){
   highlight(li);
 });
 
-export function regional(id){ return !!(STORE[id] && STORE[id].regional); }
 function withOffer(){  // as lojas que têm oferta para mostrar (as escondidas não contam)
   var has = {};
   tabOffers().forEach(function(o){ if (!hidden(o)) has[o.rede] = true; });
@@ -148,9 +148,9 @@ $('of-filters-l').addEventListener('click', function(){ ui.ofFiltrosFechado = !c
 $('filters').addEventListener('click', function(ev){
   var b = ev.target.closest('.pick');
   if (!b) return;
-  setFilter(b.dataset.loja); setMenuOpen(null); brandFilter(); renderDeals();
+  setFilter(b.dataset.loja); openMenu = null; brandFilter(); renderDeals();
 });
-function listOnly(on){ ui.ofSoLista = on || undefined; saveUI(); setMenuOpen(null); brandFilter(); renderDeals(); }
+function listOnly(on){ ui.ofSoLista = on || undefined; saveUI(); openMenu = null; brandFilter(); renderDeals(); }
 $('filters').addEventListener('change', function(ev){ if (ev.target.id === 'of-only-list') listOnly(ev.target.checked); });
 // O Ordenar por. O Para você é a ordem de sempre (o que está na lista, os interesses, o desconto)
 var OF_SORTS = [['voce', 'Para você', desenhoSvg(icons.STAR)],
@@ -173,12 +173,8 @@ $('of-order').addEventListener('click', function(ev){
   if (v) ui.ofOrdem = v; else ui.ofOrdemFechado = !closedTop('ofOrdemFechado');
   saveUI(); renderOfferOrder();
   var f = $('of-order').querySelector(v ? '[data-ord="' + v + '"]' : '#of-order-l'); if (f) f.focus({preventScroll:true});
-  if (v){ setMenuOpen(null); renderDeals(); }
+  if (v){ openMenu = null; renderDeals(); }
 });
-// A busca que não acha nada: a mesma frase em toda tela e o Limpar, que é o X do campo (o nosso ou o do navegador). Onde o campo está logo em cima
-// (a barra lateral), só a frase
-export var NOTHING_FOUND = 'Nada com esse nome. Tente outra palavra.';
-export function nothingFound(field){ return html`<p>${NOTHING_FOUND}</p><button type="button" class="ghost big" data-limpa-busca="${field}">${bIc('x')}Limpar</button>`; }
 document.addEventListener('click', function(e){
   var b = e.target.closest && e.target.closest('[data-limpa-busca]'), i = b && $(b.dataset.limpaBusca), x = i && i.parentNode.querySelector('.search-x');
   if (!i) return;
@@ -186,7 +182,7 @@ document.addEventListener('click', function(e){
   i.focus({preventScroll:true});
 });
 export var OF_SEARCH = '';
-$('of-search').addEventListener('input', function(){ OF_SEARCH = norm(this.value); setMenuOpen(null); showSummary(); renderDeals(); renderCoupons(); });
+$('of-search').addEventListener('input', function(){ OF_SEARCH = norm(this.value); openMenu = null; showSummary(); renderDeals(); renderCoupons(); });
 function homeSearch(t){ return OF_SEARCH.split(' ').every(function(w){ return !w || t.indexOf(w) >= 0; }); }
 // O Procurar do alto vale também para os cupons (a loja, o benefício, a condição e o código)
 export function findCoupon(c){ return !OF_SEARCH || homeSearch(norm([(G[c.rede] || {}).nome, c.beneficio, c.condicao, c.codigo].join(' '))); }
@@ -223,8 +219,7 @@ export function renderDeals(){
   }
   draw(keyedRows(vis.map(function(o){ return keyedRow(idOf(o), offerRow(o, null)); })), $('deals'));
 }
-export var HIDDEN_OPEN = false, OVERDUE_OPEN = false, OF_ACTIONS = {};
-export function setOVERDUEOPEN(v) { return (OVERDUE_OPEN = v); }  // abertas só até sair do app
+export var HIDDEN_OPEN = false, OF_ACTIONS = {};
 export var IC_ACTIONS = drawIcon(icons.SLIDERS_HORIZONTAL, 'detail-ic');  // o das Ações, no item do Agora e na oferta
 // As Ações da oferta e da loja: um botão que mostra o resto embaixo (no item do Agora, a linha que dobra)
 export function actionsButton(cls, id, opened){
@@ -322,7 +317,7 @@ function compare(id){
   if (!state.cep){ openMore('config', 'casa'); toast('Salve o CEP antes de buscar.'); return; }
   if (COMPARING[id]){ toast(COMPARING[id] === 'fila' ? 'Na fila: começa quando a busca de agora terminar.' : 'Procurando nas outras lojas…'); return; }
   COMPARING[id] = 'pede'; CMP_OPEN[id] = true;  // pede: o servidor ainda não respondeu
-  setMenuOpen(null); renderDeals();  // O Buscar ofertas não gira com o Comparar de uma oferta (o botão dela diz)
+  openMenu = null; renderDeals();  // O Buscar ofertas não gira com o Comparar de uma oferta (o botão dela diz)
   var release = function(){ delete COMPARING[id]; renderDeals(); };
   sendJson('api/comparar', {id:id}, 'Não consegui começar a busca. Tente de novo.')
     .then(function(j){
@@ -399,21 +394,21 @@ function offerAction(e){
   if (ac){
     var which = ac.dataset.acoes;
     OF_ACTIONS[which] = !OF_ACTIONS[which];
-    if (openMenu === which) setMenuOpen(setTermOpen(null));  // o Não mostrar fecha junto
+    if (openMenu === which) openMenu = (openTerm = null);  // o Não mostrar fecha junto
     renderDeals(); return;
   }
   var b = e.target.closest('button[data-act]'); if (!b) return;
   var act = b.dataset.act;
   if (act === 'comparar'){ compare(b.dataset.id); return; }
   if (act === 'reclame'){ openComplaint(b.dataset.id, b.dataset.loja); return; }
-  if (act === 'menu'){ setMenuOpen(openMenu === b.dataset.id ? null : b.dataset.id); setTermOpen(null); renderDeals(); return; }
-  if (act === 'fechar'){ setMenuOpen(setTermOpen(null)); renderDeals(); return; }
-  if (act === 'termo'){ setTermOpen(b.dataset.id); TERM_TYPED = null; renderDeals(); var ti = $('term-in'); if (ti){ ti.focus(); ti.select(); } return; }
+  if (act === 'menu'){ openMenu = openMenu === b.dataset.id ? null : b.dataset.id; openTerm = null; renderDeals(); return; }
+  if (act === 'fechar'){ openMenu = (openTerm = null); renderDeals(); return; }
+  if (act === 'termo'){ openTerm = b.dataset.id; TERM_TYPED = null; renderDeals(); var ti = $('term-in'); if (ti){ ti.focus(); ti.select(); } return; }
   if (act === 'perfil'){ openMore('config', 'casa'); return; }
   if (act === 'precobom'){ goodPrice(b.dataset.id); return; }
   if (act === 'avaliar'){ var oa = tabOffers().filter(function(o){ return idOf(o) === b.dataset.id; })[0]; if (oa) ratesOffer(oa); return; }
-  if (act === 'esconder'){ state.ocultas.push(b.dataset.id); setMenuOpen(null); save('Oferta escondida'); }
-  if (act === 'nunca'){ if (state.perfil.nunca.indexOf(b.dataset.tag) < 0) state.perfil.nunca.push(b.dataset.tag); setMenuOpen(null); save('Você não vai mais ver ' + LABEL_TAG[b.dataset.tag]); }
+  if (act === 'esconder'){ state.ocultas.push(b.dataset.id); openMenu = null; save('Oferta escondida'); }
+  if (act === 'nunca'){ if (state.perfil.nunca.indexOf(b.dataset.tag) < 0) state.perfil.nunca.push(b.dataset.tag); openMenu = null; save('Você não vai mais ver ' + LABEL_TAG[b.dataset.tag]); }
   if (act === 'mostrar'){ if (b.dataset.termo) removeNever(b.dataset.termo); else if (b.dataset.tag) strip(state.perfil.nunca, b.dataset.tag); else strip(state.ocultas, b.dataset.id); save('Volta a aparecer'); }
   renderScreenOffers(); renderProfile();
 }
@@ -425,7 +420,7 @@ $('deals').addEventListener('submit', function(e){
   e.preventDefault();
   var t = $('term-in').value.trim();
   if (!neverProduct(t)){ toast('Escreva uma palavra do produto.'); return; }
-  setMenuOpen(setTermOpen(null));
+  openMenu = (openTerm = null);
   save('Você não vai mais ver ofertas com “' + t + '”');
   renderScreenOffers(); renderProfile();
 });

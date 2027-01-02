@@ -1,13 +1,13 @@
 /* Abrir uma tela, o Voltar e o histórico do navegador. */
 import { oneDraw } from "../helpers/price-math.js";
-import { BASE, errorMsg, toast, sendJson } from "../api/server.js";
+import { errorMsg, toast, sendJson } from "../api/server.js";
 import { USAGE, loadsUsage } from "../components/ai-usage.js";
 import { closeDueDates } from "../components/custom-field.js";
 import { markTabs } from "../components/folds.js";
 import { renderSide } from "../components/nav.js";
 import { CFG_Q, applySearchCfg, setCFGQ } from "../components/search-box.js";
 import { renderSel } from "../components/selection.js";
-import { key, yearDate, pct } from "../helpers/format.js";
+import { key, pct } from "../helpers/format.js";
 import { idOf } from "../helpers/offers.js";
 import { loadsNews } from "../screens/about.js";
 import { loadsAccess } from "../screens/access.js";
@@ -24,14 +24,14 @@ import { homeColor, renderScreenOffers } from "../screens/offers.js";
 import { restockEdit } from "../screens/restock-form.js";
 import { loadsRepeatSources, renderRestock } from "../screens/restock.js";
 import { renderProfile } from "../screens/settings-look.js";
-import { loadsDirect, iaOn } from "../screens/settings-options.js";
+import { loadsDirect } from "../screens/settings-options.js";
 import { renderStores } from "../screens/stores.js";
 import { holdPlace } from "../shared/hold-place.js";
 import { draw, html, chunks } from "../shared/lit.js";
 import { dragScreens } from "../shared/swipe.js";
 import { $, arr } from "./boot.js";
-import { writtenElsewhere } from "./save.js";
-import { CONFIG_TABS, D, KEY, MORE_IDS, MORE_SCREENS, MODE, PAGE, LABEL_TAG, TITLES, VIEWS, state, example, writeLocal, ui } from "./state.js";
+import { writtenElsewhere, BASE } from "./save.js";
+import { CONFIG_TABS, D, KEY, MORE_IDS, MORE_SCREENS, MODE, PAGE, LABEL_TAG, TITLES, VIEWS, state, example, writeLocal, ui, iaOn } from "./state.js";
 import { saveUI } from "./theme.js";
 
 /* Quais ofertas são um item da lista, quem diz é o servidor (o ofertas_na_lista: a regra do Buscar item, a mesma do aviso de oferta no celular). A
@@ -73,8 +73,6 @@ export function whyIs(o){
   if (pct(o) >= 50 && !o.site_novo) return 'Mais de 50% de desconto';
   return '';
 }
-// A oferta de um site com menos de 6 meses fica na lista com a etiqueta, sempre por último, e nunca é o Destaque nem o menor preço
-export function newChip(since){ return html`<span class="chip deal" title="O site existe desde ${yearDate(since)}">Site novo</span>`; }
 export function note(o){ return (inList(o) ? 1000 : 0) + (interest(o) ? 500 : 0) + pct(o) - (o.tipo === 'clube' && state.clubes.indexOf(o.rede) < 0 ? 300 : 0); }
 
 // ---------- telas ----------

@@ -1,15 +1,17 @@
 /* Exportar e importar. */
+import { backup, isEqual } from "../core/merge.js";
 import { byName } from "../helpers/find-item.js";
+import { listObj, ensureDefaultList } from "../helpers/lists.js";
 import { newItem, KEPT_FIELDS } from "../helpers/price-math.js";
 import { readCars } from "../helpers/refuels.js";
-import { backup, errorMsg, isEqual, toast, sendJson } from "../api/server.js";
+import { errorMsg, toast, sendJson } from "../api/server.js";
 import { $, arr } from "../core/boot.js";
 import { everything } from "../core/navigation.js";
 import { DATA, save, setIMPORT } from "../core/save.js";
 import { MODE, state, normalizes } from "../core/state.js";
-import { cuts, norm } from "../helpers/format.js";
+import { cuts, norm, joinWithAnd } from "../helpers/format.js";
 import { storeVersion } from "./integrations.js";
-import { ensureDefaultList, listId, joinWithAnd, listObj } from "./lists.js";
+import { listId } from "./lists.js";
 import { renderSettings } from "./settings-options.js";
 import { NAME } from "../shared/text-sizes.js";
 

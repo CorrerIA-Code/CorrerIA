@@ -7,9 +7,10 @@ import { DLG, openDialog, dialogBody, closeDialog, photoJn } from "../components
 import { $, arr } from "../core/boot.js";
 import { everything } from "../core/navigation.js";
 import { save } from "../core/save.js";
-import { LIST_ICONS, NONE_OF_THEM, state, ui } from "../core/state.js";
+import { LIST_ICONS, state, ui } from "../core/state.js";
 import { saveUI } from "../core/theme.js";
-import { cuts, norm } from "../helpers/format.js";
+import { cuts, norm, joinWithAnd } from "../helpers/format.js";
+import { asList, bought, currentList, hasNone, inCurrentList, listName, listObj, listsOn, ensureDefaultList } from "../helpers/lists.js";
 import * as icons from "../shared/icon-set.js";
 import { draw, html, live, nothing, chunks, valorVivo } from "../shared/lit.js";
 import { refuse } from "../shared/refuse-field.js";
@@ -50,42 +51,12 @@ export function itemIcon(product, cat){
   return html`<span class="i-ic" aria-hidden="true">${ic || CAT_ICON[cat] || '🛒'}</span>`;
 }
 // ===== Listas prontas (Mais › Configurações › Opções › Listas; desligadas de começo): Compra semanal, Compra mensal… Uma lista só de produtos (os
-// preços e o histórico de cada um); as listas são atalhos no alto da Minha lista, e um item pode estar em mais de uma. A tela toda (a lista, o cupom
-// de economia) segue a lista aberta, que fica no aparelho. Com as listas ligadas não há "Todas": a lista aberta é uma lista pronta ou Nenhuma, os
-// itens que não estão em lista nenhuma ('' em ui.listaAtual; no roteiro, NENHUMA). Com as listas ligadas, todo item fica numa lista: Nenhuma só
-// aparece enquanto tem item (os de antes de ligar, os de uma lista apagada), para passar para uma lista com Mover itens; sem lista aberta, nada
-// entra (canPut).
-export function listsOn(){ return !!state.opcoes.listas; }
-export function hasNone(){ return state.lista.some(function(it){ return !arr(it.listas).length; }); }
-export function ensureDefaultList(preferredId){
-  if (!state.listas.length) return null;
-  var pad = (preferredId && listObj(preferredId)) || state.listas.filter(function(l){ return l.padrao === true; })[0] || state.listas[0];
-  state.listas.forEach(function(l){ if (l === pad) l.padrao = true; else delete l.padrao; });
-  return pad;
-}
-export function defaultList(){ return ensureDefaultList(); }
-export function currentList(){
-  if (!listsOn()) return '';
-  var id = ui.listaAtual || '';
-  if (state.listas.some(function(l){ return l.id === id; })) return id;
-  var pad = defaultList();
-  return id === '' && hasNone() || !pad ? '' : pad.id;
-}
 export function canPut(){ return !listsOn() || !!addList(); }
-export function byBlocked(){ return state.listas.length ? 'Abra uma lista para pôr itens.' : 'Crie uma lista para pôr itens.'; }
-// «A, B e C»
-export function joinWithAnd(ns){ return ns.length > 1 ? ns.slice(0, -1).join(', ') + ' e ' + ns[ns.length - 1] : ns.join(''); }
 /* «Kimbino e Shopee não responderam.»; vazio sem ninguém. */
 export function didNotReply(ns){ return arr(ns).length ? joinWithAnd(ns) + (ns.length > 1 ? ' não responderam.' : ' não respondeu.') : ''; }
-export function asList(it, id){ return id && id !== NONE_OF_THEM ? arr(it.listas).indexOf(id) >= 0 : !arr(it.listas).length; }
-export function inCurrentList(it){ return !listsOn() || asList(it, currentList()); }
-// A lista pronta é fixa; o que já foi comprado nesta rodada fica marcado (lista.comprados) até Começar de novo
-export function listObj(id){ return state.listas.filter(function(l){ return l.id === id; })[0] || null; }
 export function listId(name){ return (norm(name).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 24) || 'lista') + '-' + Date.now().toString(36).slice(-4); }
-export function bought(it, id){ var l = id && listObj(id); return !!l && arr(l.comprados).indexOf(norm(it.produto)) >= 0; }
 // o que falta comprar na lista aberta: a análise (cupom, oportunidades, roteiro) olha só para isso
 export function toBuy(it){ return inCurrentList(it) && !bought(it, currentList()); }
-export function listName(id){ var l = state.listas.filter(function(x){ return x.id === id; })[0]; return l ? l.nome : id === NONE_OF_THEM || id === '' ? 'Nenhuma' : ''; }
 // o nome com o ícone na frente, no que está escrito (o campo fechado); num botão, o icList: o emoji da lista no lugar do ícone
 export function icList(id){ var l = listObj(id); return l && l.icone || IC_PICK.lista; }
 function listLabel(id){ var l = listObj(id); return (l && l.icone ? l.icone + ' ' : '') + listName(id); }

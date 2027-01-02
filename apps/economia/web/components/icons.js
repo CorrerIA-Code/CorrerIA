@@ -1,13 +1,12 @@
 /* Os ícones. */
-import { arr } from "../core/boot.js";
 import * as icons from "../shared/icon-set.js";
 import { desenhoSvg, html, nothing } from "../shared/lit.js";
 
-export function peopleOf(v){ return arr(v).filter(function(x, i, a){ return /^person\.[a-z0-9_]+$/.test(x) && a.indexOf(x) === i; }); }
 // Um ícone da página: o desenho (o texto do icon-set ou o que o desenhoSvg já fez dele) e, se houver, a classe
 export function drawIcon(drawing, cls){
   return html`<svg class=${cls || nothing} viewBox="0 0 24 24" aria-hidden="true">${typeof drawing === 'string' ? desenhoSvg(drawing) : drawing}</svg>`;
 }
+export var IC_HOME = drawIcon(icons.HOUSE, 'b-ic'), ARROW = drawIcon(icons.CHEVRON_RIGHT, 'restock-go');  // a casa, no Já tenho; a seta da linha que abre
 // O desenho do ícone (o miolo do <svg>) de cada escolha em botões
 export var IC_PICK = {cal:desenhoSvg(icons.CALENDAR), nunca:desenhoSvg(icons.X),
   comb:desenhoSvg(icons.FUEL), gas:desenhoSvg(icons.FLAME), carro:desenhoSvg(icons.CAR),

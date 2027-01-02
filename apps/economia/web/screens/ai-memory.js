@@ -2,7 +2,7 @@
 import { toast, errorMsg, sendJson } from "../api/server.js";
 import { $ } from "../core/boot.js";
 import { MODE } from "../core/state.js";
-import { cuts } from "../helpers/format.js";
+import { cuts, foldTxt, hasAll } from "../helpers/format.js";
 import { draw, html, chunks } from "../shared/lit.js";
 import { tryHere } from "./fuel.js";
 import { IC_L } from "./lists.js";
@@ -34,9 +34,6 @@ export function renderMemory(){
 }
 /* O campo fica sempre no alto e filtra enquanto se escreve, sem acento nem maiúscula; o X limpa. Nas Configurações, com algo escrito, os cartões de
    todas as abas, sem as abas. Esconde pela classe search-outside (o hidden de cada cartão é das opções). */
-export function foldTxt(t){ return String(t == null ? '' : t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim(); }
-// As palavras em qualquer ordem («chave casa» acha «Chave da casa»), como nos outros apps; txt e q já sem acento nem maiúscula
-export function hasAll(txt, q){ return q.split(' ').every(function(p){ return txt.indexOf(p) >= 0; }); }
 function applyMemSearch(){
   var q = foldTxt($('mem-search-in').value), someOne = false;
   $('mem-search-x').hidden = !$('mem-search-in').value;

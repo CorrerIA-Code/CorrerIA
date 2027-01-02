@@ -1,5 +1,6 @@
 /* Quanto pagou. */
 import { offlineQueue, stamp, asksOnce } from "../core/offline-queue.js";
+import { qtyOf } from "../helpers/quantity.js";
 import { takeOf } from "../helpers/shopping-account.js";
 import { errorMsg, toast } from "../api/server.js";
 import { icPick, drawIcon } from "../components/icons.js";
@@ -7,17 +8,16 @@ import { sugClosing } from "../components/suggestions.js";
 import { T_IC, bIc } from "../components/title-icons.js";
 import { DLG, openDialog, closeDialog, photoJn } from "../components/window.js";
 import { $, brl } from "../core/boot.js";
-import { isTracking } from "../core/save.js";
 import { G, STORE, MODE } from "../core/state.js";
 import { cuts, todayISO, norm } from "../helpers/format.js";
-import { activeCategory } from "../helpers/offers.js";
 import { eachOf, inSector, pricesOf, departmentOf } from "../helpers/price-math.js";
+import { activeCategory, isTracking } from "../helpers/stores.js";
 import { draw, html, travar, valorVivo } from "../shared/lit.js";
 import { refuse } from "../shared/refuse-field.js";
-import { qtyOf } from "./compare.js";
-import { IC_PAID, KEY_PAID, PAID, PAID_DONE, readBrl, showUndo, setPAID, setPAIDDONE } from "./list.js";
+import { IC_PAID, KEY_PAID, PAID_DONE, readBrl, showUndo, setPAIDDONE } from "./list.js";
 import { storeDist } from "./route.js";
 import { NAME } from "../shared/text-sizes.js";
+var PAID = null;
 
 function brlTxt(v){ return v ? Number(v).toFixed(2).replace('.', ',') : ''; }
 // as lojas da janela: as do começo (as que têm o preço) e as mais perto, sem repetir o nome; até 7, mais o Outra
@@ -43,7 +43,7 @@ export function morePaid(c){
 }
 // c: {nome, itens:[{produto, qtd, preco?}], data, lojas, loja, msg} e, de um item, n e precos; de uma compra de vários, total
 function openPaid(c){
-  setPAID(c); c.mexeu = false;
+  PAID = c; c.mexeu = false;
   var purchase = c.total != null, v = purchase ? c.total : c.precos[c.loja], noStore = !c.lojas.length, ic = function(d){ return drawIcon(d); };
   openDialog('Quanto pagou?', '', html`<form class="window-form" id="paid-form" novalidate><p class="hint">${c.nome}</p><div
     class="window-field"><label class="window-heading" for="paid-price">${ic(T_IC.tag)}${purchase ? 'Total' : c.n > 1 ? 'Preço de cada um' : 'Preço'}</label><div
@@ -61,7 +61,7 @@ function openPaid(c){
   renderPaidTimes();
   DLG.foto = photoJn(); DLG.salvar = savePaid;
   // fechada sem salvar, o aviso da compra volta, com o Desfazer
-  DLG.aoFechar = function(){ sugClosing(); if (PAID === c){ setPAID(null); showUndo(c.msg, morePaid(c)); } };
+  DLG.aoFechar = function(){ sugClosing(); if (PAID === c){ PAID = null; showUndo(c.msg, morePaid(c)); } };
 }
 function renderPaidTimes(){
   var c = PAID, el = $('paid-times'), v = c && c.n > 1 ? readBrl($('paid-price').value) : 0;
@@ -94,7 +94,7 @@ function savePaid(){
   travar(bt);
   storePaid(body).then(function(f){
     if (PAID !== c){ undoPaid(f); return; }  // fechou enquanto gravava
-    setPAID(null); DLG.foto = null; closeDialog();
+    PAID = null; DLG.foto = null; closeDialog();
     setPAIDDONE(f);
     showUndo(f.k ? 'Sem conexão. O preço vai quando a conexão voltar.' : c.nome + ': ' + brl.format(v * (c.n || 1)) + (store ? ' em ' + store : ''));
   }, function(e){ if (PAID === c){ bt.disabled = false; error(errorMsg(e)); } });

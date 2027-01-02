@@ -1,13 +1,14 @@
 /* Os Gráficos. */
-import { backup, errorMsg, toast, openJson, sendJson, noResponseTxt } from "../api/server.js";
+import { errorMsg, toast, openJson, sendJson, noResponseTxt } from "../api/server.js";
 import { appliesFolds } from "../components/folds.js";
 import { drawIcon } from "../components/icons.js";
 import { DLG, openDialog, dialogBody } from "../components/window.js";
 import { $, arr } from "../core/boot.js";
+import { backup } from "../core/merge.js";
 import { writtenElsewhere } from "../core/save.js";
-import { CARDS, KEY, MODE, PAGE, state, writeLocal, ui } from "../core/state.js";
+import { CARDS, KEY, MODE, PAGE, state, writeLocal, ui, cardsOnly } from "../core/state.js";
 import { todayISO } from "../helpers/format.js";
-import { cardsChart, moveChart, chartsSortOrder } from "../shared/card-order.js";
+import { moveChart, chartsSortOrder } from "../shared/card-order.js";
 import { onGrabHandle, moveRow, siblingRows } from "../shared/drag-rows.js";
 import * as icons from "../shared/icon-set.js";
 import { draw, desenhoSvg, asText, html, live, chunks, isReady } from "../shared/lit.js";
@@ -106,8 +107,6 @@ var IC_ORD = {
   volta:desenhoSvg(icons.ROTATE_CCW)};
 export var ALL_HIDDEN = html`<p class="hint order-empty">Todos os cartões estão escondidos. Mostre algum em Ordem dos cartões.</p>`;
 export function orderButton(id, screen){ return html`<button type="button" class="order-end" id="${id}" data-ordem="${screen}">${drawIcon(IC_ORD.sliders, 'b-ic')}Ordem dos cartões</button>`; }
-// os ids guardados que existem, sem repetir (um desconhecido sai)
-export function cardsOnly(screen, itemList){ return cardsChart(itemList, CARDS[screen]); }
 // a ordem guardada primeiro; um cartão que ela não tem (um novo) vai para o fim
 function cardsOrder(screen, saves){ return chartsSortOrder(saves, CARDS[screen]); }
 // na ordem da casa, sem os escondidos (um novo entra ligado)

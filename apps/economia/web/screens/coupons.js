@@ -3,20 +3,21 @@ import { awaitReading } from "../api/ai-reading.js";
 import { errorMsg, sendJson } from "../api/server.js";
 import { openCam, camCan } from "../components/barcode.js";
 import { drawIcon } from "../components/icons.js";
-import { onOpen, bIc } from "../components/title-icons.js";
+import { onOpen, bIc, NOTHING_FOUND } from "../components/title-icons.js";
 import { $, arr } from "../core/boot.js";
-import { isTracking, save } from "../core/save.js";
-import { CAT, G, MODE, state, sourceLink } from "../core/state.js";
-import { cuts, brDate, daysUntil, todayISO, norm, total, validity } from "../helpers/format.js";
+import { save } from "../core/save.js";
+import { CAT, G, MODE, state, sourceLink, iaOn } from "../core/state.js";
+import { cuts, brDate, daysUntil, todayISO, norm, total, validity, joinWithAnd } from "../helpers/format.js";
+import { isTracking } from "../helpers/stores.js";
 import * as icons from "../shared/icon-set.js";
 import { draw, asText, html, live, nothing, chunks, travar, valorVivo } from "../shared/lit.js";
 import { renderHero } from "./home.js";
 import { ICO_MORE, noteLeftOut, shrinksAll } from "./list-photo.js";
 import { toastUndo, keepForUndo, undoCopy } from "./list.js";
-import { IC_L, joinWithAnd } from "./lists.js";
-import { NOTHING_FOUND, OF_SEARCH, OVERDUE_OPEN, findCoupon, renderScreenOffers, setOVERDUEOPEN } from "./offers.js";
-import { iaOn } from "./settings-options.js";
+import { IC_L } from "./lists.js";
+import { OF_SEARCH, findCoupon, renderScreenOffers } from "./offers.js";
 import { NAME } from "../shared/text-sizes.js";
+var OVERDUE_OPEN = false;
 
 export function myCoupons(cat){
   return state.cupons_meus.filter(function(k){ return G[k.rede] && (!cat || G[k.rede].cat === cat) && (!k.valido_ate || daysUntil(k.valido_ate) >= 0); })
@@ -44,7 +45,7 @@ export function renderCoupons(){
     dueD.map(function(c, i){ return ticket(c, itemList.length + i); })}</div></details>` : '', $('tickets-inactive'));
   draw(itemList.length || appCard ? chunks([itemList.map(ticket), appCard]) : OF_SEARCH ? html`<p class="search-nothing">${NOTHING_FOUND}</p>` : html`<p class="empty">${dueD.length ? 'Nenhum cupom válido agora.' : 'Nenhum cupom das lojas que você acompanha.'}</p>`, $('tickets'));
 }
-onOpen($('tickets-inactive'), function(d, didOpen){ if (d.dataset.inat === 'cupons') setOVERDUEOPEN(didOpen); });
+onOpen($('tickets-inactive'), function(d, didOpen){ if (d.dataset.inat === 'cupons') OVERDUE_OPEN = didOpen; });
 document.addEventListener('click', function(e){
   var b = e.target.closest('.copy'); if (!b) return;
   var codeElement = $(b.dataset.target), ic = b.querySelector('svg'), says = function(t){ b.textContent = t; if (ic) b.prepend(ic); };  // O ícone fica (sumia depois do primeiro toque)

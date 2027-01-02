@@ -1,5 +1,7 @@
 /* A barra lateral e a de baixo. */
 import { sendJson } from "../api/server.js";
+import { bought, currentList, inCurrentList } from "../helpers/lists.js";
+import { qtyOf } from "../helpers/quantity.js";
 import { toRestock } from "../screens/to-restock.js";
 import { daysLeft } from "../helpers/running-out.js";
 import { searchPrice } from "../api/search.js";
@@ -7,29 +9,24 @@ import { $, brl } from "../core/boot.js";
 import { MORE_SIDE, VERSION, openMore, goTo } from "../core/navigation.js";
 import { D, MORE_SCREENS, MODE, TITLES, state, writeLocal, readLocal, ui } from "../core/state.js";
 import { saveUI } from "../core/theme.js";
-import { norm } from "../helpers/format.js";
+import { norm, foldTxt, hasAll } from "../helpers/format.js";
 import { validityError } from "../helpers/offers.js";
 import { pricesOf, pace } from "../helpers/price-math.js";
-import { foldTxt, hasAll } from "../screens/ai-memory.js";
 import { marksClick, htmlBrands, followsBrands } from "../screens/brands.js";
 import { RES_OPEN, groupList, listGroups, renderList, summaryPrice } from "../screens/list.js";
-import { qtyOf } from "../screens/compare.js";
-import { bought, currentList, inCurrentList } from "../screens/lists.js";
-import { NOTHING_FOUND } from "../screens/offers.js";
 import { willBuy } from "../screens/restock.js";
 import { asksGenerics } from "../screens/settings-extras.js";
 import { openSection } from "../screens/speak.js";
 import * as icons from "../shared/icon-set.js";
 import { draw, desenhoSvg, html, doMerge, nothing, valorVivo } from "../shared/lit.js";
 import { drawIcon } from "./icons.js";
+import { NOTHING_FOUND } from "./title-icons.js";
 import { DLG, openDialog } from "./window.js";
 
 // o ícone do app ao lado do nome (no alto e na barra lateral), como nos outros apps: o cupom fiscal do ícone
 // do Home Assistant, na cor escolhida em Aparência
 export var APP_ICON = html`<svg class="app-ic" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 5h20v22.5l-2.5-2.2-2.5 2.2-2.5-2.2-2.5 2.2-2.5-2.2-2.5 2.2-2.5-2.2-2.5 2.2z" fill="var(--accent)"/><rect x="3" y="2.5" width="26" height="4" rx="2" fill="currentColor"/><path d="M9 10.5h7M9 13.5h5" stroke="var(--on-accent)" stroke-opacity=".5" stroke-width="1.6" stroke-linecap="round"/><path d="M20.5 10.5h2.5M19.5 13.5h3.5" stroke="var(--on-accent)" stroke-width="1.6" stroke-linecap="round"/><path d="M9 16.6h14" stroke="var(--on-accent)" stroke-opacity=".55" stroke-width="1" stroke-dasharray="1 1.3"/><text x="16" y="24.6" text-anchor="middle" font-family="Barlow Condensed, Arial Narrow, sans-serif" font-weight="700" font-size="10.5" fill="var(--on-accent)">%</text></svg>`;
 // ----- barra lateral do computador: telas, Buscar ofertas e as ofertas por tipo de loja -----
-export var SEARCHING = false;
-export function setSEARCHING(v) { return (SEARCHING = v); }
 var IC_SIDE = {fecha:desenhoSvg(icons.PANEL_LEFT_CLOSE),
   abre:desenhoSvg(icons.PANEL_LEFT_OPEN),
   lista:desenhoSvg(icons.CLOCK),
@@ -150,8 +147,7 @@ $('sidebar').addEventListener('keydown', function(e){ if (e.target.id === 'side-
 // Agora cada item tem o seu estado (SEARCH_IT, do /api/busca: fila, buscando, pronto ou erro, com a mensagem): o servidor põe na fila o que não
 // começa agora, o card diz «Na fila» ou «Buscando…», o preço chega no card dele (pelo nome, mesmo com a lista redesenhada) e o erro fica só nele. O
 // toque no item que já está buscando só diz o andamento
-export var searchT = null, SEARCH_IT = {};
-export function setSearchT(v) { return (searchT = v); }
+export var SEARCH_IT = {};
 export function setSEARCHIT(v) { return (SEARCH_IT = v); }
 export function itSearch(name){ var e = SEARCH_IT[norm(name)]; return e ? e.estado : ''; }
 export function itSearching(name){ var s = itSearch(name); return s === 'fila' || s === 'buscando'; }
@@ -164,8 +160,7 @@ export function itNothing(name){ var e = SEARCH_IT[norm(name)]; return e && e.es
    item); a janela acompanha sozinha. Cada produto numa linha, com a foto, a loja, o preço e o preço por litro ou quilo; os amados no alto (o
    coração, «Vocês amam»), os odiados no fim (cinza, «Vocês não gostam», e ainda dá para escolher). Tocar na linha troca o item da lista pelo produto
    (com o Desfazer); o coração e o polegar para baixo marcam no InventarIA, e o mesmo toque tira. */
-export var BRANDS_DLG = null, TASTE_UNDO = null;
-export function setTASTEUNDO(v) { return (TASTE_UNDO = v); }
+export var BRANDS_DLG = null;
 export var ICO_LOVE = drawIcon(icons.HEART);
 export var ICO_HATE = drawIcon(icons.THUMBS_DOWN);
 export var ICO_NOTICE = drawIcon(icons.TRIANGLE_ALERT);

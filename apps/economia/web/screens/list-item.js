@@ -1,18 +1,18 @@
 /* Lista: os detalhes de um item. */
 import { drawIcon } from "../components/icons.js";
 import { DAY_PRICES, WRITE_OFFS } from "../core/server-data.js";
+import { qtyOf, timesOf } from "../helpers/quantity.js";
 import { isRunningOut } from "../helpers/running-out.js";
 import { shortWhen } from "../components/ai-usage.js";
 import { onOpen } from "../components/title-icons.js";
 import { $, arr, brl } from "../core/boot.js";
-import { newChip } from "../core/navigation.js";
 import { G } from "../core/state.js";
 import { todayISO, norm } from "../helpers/format.js";
-import { openLink, byCost, costOf, onlineDecision, isYes, shippingTxt, purchaseLink, linkArrow, similarTo, unitLine, signHtml, watchedHtml } from "../helpers/price-math.js";
+import { openLink, byCost, costOf, onlineDecision, isYes, shippingTxt, purchaseLink, linkArrow, similarTo, unitLine, signHtml, watchedHtml, DET_OPEN, newChip } from "../helpers/price-math.js";
 import * as icons from "../shared/icon-set.js";
 import { asText, html, live } from "../shared/lit.js";
 import { opensChat, sendsChat } from "./chat.js";
-import { CMP, CMP_REG, baseOf, cmpAttr, enterCompare, cmpRow, renderCmp, q0Of, qtyOf, leaveCompare, timesOf } from "./compare.js";
+import { CMP, CMP_REG, baseOf, cmpAttr, enterCompare, cmpRow, renderCmp, q0Of, leaveCompare } from "./compare.js";
 import { consOf, repFromName, restockUpcoming } from "./restock.js";
 import { aboveCls } from "./settings-extras.js";
 import { CHAT } from "./speak.js";
@@ -31,8 +31,6 @@ export function whenPrices(p){
   var at = p.map(function(y){ return y.em || ''; }).filter(Boolean).sort();
   return at.length ? ' · preços de ' + shortWhen(at[at.length - 1]) : '';
 }
-// online ou na loja e os tamanhos: recolhidos, como o Comparar tamanhos; o dia a dia é a Melhor compra, acima
-export var DET_OPEN = {};
 /* A conta das baixas vem pronta do servidor (price_rhythm.py), só do item com três ou mais no histórico. O Dá para esperar é daqui (a compra e a Reposição
    mudam na tela): o que há em casa dura até a próxima baixa. */
 // até quando dura o que há em casa: o Dura até do InventarIA ou a última compra mais o A cada (o _hasUntil do servidor)

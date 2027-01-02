@@ -1,8 +1,9 @@
 /* Configurações › Aparência. */
+import { picks } from "../components/choices.js";
 import { $ } from "../core/boot.js";
 import { renderFoodPeople } from "./food-people.js";
 import { renderDueDate } from "../components/custom-field.js";
-import { IC_PICK, IC_TAG, icPick, drawIcon } from "../components/icons.js";
+import { IC_PICK, IC_TAG, drawIcon } from "../components/icons.js";
 import { writeColor } from "../core/navigation.js";
 import { D, DAYS, INTERESTS, NEVER, PETS, LABEL_TAG, cap, describePets, state, petsTotal, ui } from "../core/state.js";
 import { applyColor, appliesTheme, currentColor, dayColorOn, saveUI, setColorDay } from "../core/theme.js";
@@ -15,11 +16,6 @@ import { renderHomeCep } from "./settings-house.js";
 import { renderSettings, renderFuelOp, renderStoresOp } from "./settings-options.js";
 
 // ===== Perfil =====
-export function picks(el, items, sel){
-  $(el).setAttribute('data-choice-grid', '');  // As colunas são as do CSS da .picks
-  draw(chunks(items.map(function(x){ return html`<button type="button" class="pick" data-v="${x.id}" aria-pressed="${sel.indexOf(x.id) >= 0}">${
-    icPick(x.ic)}<span>${x.nome}</span></button>`; })), $(el));
-}
 // "Avisar no celular" fica de fora da tela enquanto o aviso não existe (cotidiano.avisar continua guardado na config)
 export function renderProfile(){
   if (typeof renderFuelOp === 'function') renderFuelOp();

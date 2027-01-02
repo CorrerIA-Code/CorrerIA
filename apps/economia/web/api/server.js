@@ -1,10 +1,6 @@
 /* Os pedidos ao servidor. */
-import { $, arr } from "../core/boot.js";
-import { mergeKeys, mergeList } from "../core/save.js";
-import { setToastT, toastT } from "../core/state.js";
+import { $ } from "../core/boot.js";
 import { ofHome } from "../shared/house.js";
-import * as icons from "../shared/icon-set.js";
-import { desenhoSvg } from "../shared/lit.js";
 
 // O fetch que cai (sem conexão) dá um TypeError em inglês («Failed to fetch»): a pessoa vê o aviso de sempre. E a página que o Home
 // Assistant devolve enquanto o app reinicia, que não é um JSON («Unexpected token»)
@@ -50,38 +46,11 @@ export function noResponseTxt(e){ return e instanceof TypeError || e instanceof 
 export function sendVoice(pcm){
   return fetch('api/voz', {method:'POST', headers:{'Content-Type':'application/octet-stream'}, body:pcm.buffer}).then(function(r){ return read(r, 'Não consegui transcrever. Tente de novo.'); });
 }
+export var toastT;
+export function setToastT(v) { return (toastT = v); }
 export function toast(msg){
   var t = $('toast'); t.textContent = msg; t.hidden = false; t.classList.remove('with-action');
   clearTimeout(toastT); setToastT(setTimeout(function(){ t.hidden = true; }, Math.min(9000, Math.max(2200, String(msg).length * 55))));
 }
 // O que chega sem a pessoa pedir não passa por cima de um aviso com botões (o Desfazer, o Quanto pagou?)
 export function toastAlone(msg){ if (!$('toast').classList.contains('with-action')) toast(msg); }
-/* O que a pessoa muda não se perde. A BASE é o config como o servidor o tem; o que ela mudou desde então entra por cima do que outro aparelho gravou
-   (mergeThree), sem recusar o toque. Um Salvar por vez: o que muda durante um vai no seguinte. Sem rede, a mudança fica na tela e neste aparelho
-   (KEY_PEND), com a linha «Sem conexão: 1 mudança por salvar.» no alto, e vai sozinha quando a rede volta, também depois de fechar e abrir o app. */
-export var BASE = null, QUEUE = [], RECORDING = false, UNSAVED = 0, SAVE_ERROR = false, saveT = null, KEY_PEND = 'ofertas-bairro:por-salvar';
-export function setSaveT(v) { return (saveT = v); }
-export function setRECORDING(v) { return (RECORDING = v); }
-export function setQUEUE(v) { return (QUEUE = v); }
-export function setSAVEERROR(v) { return (SAVE_ERROR = v); }
-export function setTOSAVE(v) { return (UNSAVED = v); }
-export function setBASE(v) { return (BASE = v); }
-export var IC_OFFLINE = desenhoSvg(icons.WIFI_OFF);
-export function backup(o){ return JSON.parse(JSON.stringify(o)); }
-export function has(o, k){ return Object.prototype.hasOwnProperty.call(o, k); }
-export function isEqual(a, b){
-  if (a === b) return true;
-  if (!a || !b || typeof a !== 'object' || typeof b !== 'object' || Array.isArray(a) !== Array.isArray(b)) return false;
-  var ka = Object.keys(a);
-  return ka.length === Object.keys(b).length && ka.every(function(k){ return has(b, k) && isEqual(a[k], b[k]); });
-}
-// o que não se junta por partes: a loja escolhida do item, a lista do Roteiro (uma só) e o desconto de cada loja
-var MERGE_WHOLE = /(^|\.)escolha$|^roteiro\.(listas|carro)$|^descontos\.[^.]+$/;
-export function mergeThree(base, myOne, theirs, where){
-  where = where || '';
-  if (isEqual(myOne, base)) return theirs;
-  if (isEqual(theirs, base) || isEqual(myOne, theirs) || MERGE_WHOLE.test(where)) return myOne;
-  if (Array.isArray(myOne) && Array.isArray(theirs)) return mergeList(arr(base), myOne, theirs, where);
-  if (!myOne || !theirs || typeof myOne !== 'object' || typeof theirs !== 'object' || Array.isArray(myOne) || Array.isArray(theirs)) return myOne;
-  return mergeKeys(base && typeof base === 'object' && !Array.isArray(base) ? base : {}, myOne, theirs, where);
-}

@@ -1,6 +1,6 @@
 /* Abrir o app: o endereço de entrada, a primeira carga e a ligação com os arquivos comuns. */
 import { followSearch, reloads } from "../api/search.js";
-import { BASE, KEY_PEND, backup, isEqual, mergeThree, noHA, setBASE, setTOSAVE } from "../api/server.js";
+import { noHA } from "../api/server.js";
 import { loadsAIs, loadsUsage } from "../components/ai-usage.js";
 import { haAndroid } from "../components/barcode.js";
 import { appliesFolds, cfgPairsObserve, markTabs } from "../components/folds.js";
@@ -18,9 +18,10 @@ import { renderTables } from "../screens/tables.js";
 import { draw, html } from "../shared/lit.js";
 import { opening } from "../shared/opening.js";
 import { $, EX, NEW, EARLY_TAP, arr, setEARLYTAP } from "./boot.js";
+import { backup, isEqual, mergeThree } from "./merge.js";
 import { goTo, everything } from "./navigation.js";
 import { opensNew } from "./new-from-correria.js";
-import { storePend, renderData, renderUnsaved, setNOBANK, trySave } from "./save.js";
+import { storePend, renderData, renderUnsaved, setNOBANK, trySave, BASE, KEY_PEND, setBASE, setTOSAVE } from "./save.js";
 import { storeAnswers } from "./server-data.js";
 import { D, KEY, MODE, state, indexes, readLocal, normalizes, renderShortcut, setD, setState, setSample, setMODE, setUser, ui, user } from "./state.js";
 

@@ -1,4 +1,5 @@
 /* Selecionar vários e mudar de uma vez. */
+import { currentList, listName, listObj, listsOn } from "../helpers/lists.js";
 import { openDaysOf } from "../screens/restock-form.js";
 import { $, arr } from "../core/boot.js";
 import { histScreen, putEntry } from "../core/navigation.js";
@@ -8,8 +9,8 @@ import { norm } from "../helpers/format.js";
 import { inSector, departmentOf } from "../helpers/price-math.js";
 import { CMP, leaveCompare } from "../screens/compare.js";
 import { renderHist, goesToHistory } from "../screens/history.js";
-import { IC_SEL, INV_BEFORE, SELL, SELL_BACK, purchaseToday, boughtTxt, histSel, renderList, setINVBEFORE, setSELL, setSELLINV, setSELLBACK, toastUndo, keepForUndo, undoCopy } from "../screens/list.js";
-import { IC_L, icList, currentList, listObj, listsOn, listName } from "../screens/lists.js";
+import { IC_SEL, INV_BEFORE, SELL, purchaseToday, boughtTxt, histSel, renderList, setINVBEFORE, setSELL, setSELLINV, toastUndo, keepForUndo, undoCopy } from "../screens/list.js";
+import { IC_L, icList } from "../screens/lists.js";
 import { renderScreenOffers } from "../screens/offers.js";
 import { morePaid, itemPaid } from "../screens/paid-price.js";
 import { renderRestock, putAll } from "../screens/restock.js";
@@ -19,6 +20,7 @@ import { IC_PICK, icPick, drawIcon } from "./icons.js";
 import { renderSide } from "./nav.js";
 import { T_IC, bIc } from "./title-icons.js";
 import { DLG, openDialog, afterWindow, closeDialog, photoJn } from "./window.js";
+var SELL_BACK = null;
 
 function selMarked(){
   if (SELL && SELL.rep) return state.reposicao.filter(function(r){ return SELL.sel[r.id]; });
@@ -91,7 +93,7 @@ export function leaveSel(){
   if (!SELL) return;
   var rep = SELL.rep;
   setSELL(null); renderSel(); renderScreenSel(rep);
-  if (histSel()){ setSELLBACK(true); try { history.back(); } catch { setSELLBACK(null); } }
+  if (histSel()){ SELL_BACK = true; try { history.back(); } catch { SELL_BACK = null; } }
 }
 // Tudo o que muda a lista num toque passa por aqui. O fazer muda e devolve o aviso; o que muda vira uma cópia antes (o Desfazer volta a lista, o
 // histórico, as listas prontas e a Reposição como eram) mais: o outro botão do aviso (o Quanto pagou?), antes do Desfazer
@@ -173,7 +175,7 @@ function selClick(b){
   }
 }
 window.addEventListener('popstate', function(){
-  if (SELL_BACK){ setSELLBACK(null); return; }  // a entrada desfeita ao sair
+  if (SELL_BACK){ SELL_BACK = null; return; }  // a entrada desfeita ao sair
   if (SELL && !histSel()){ var rp = SELL.rep; setSELL(null); renderSel(); renderScreenSel(rp); }  // o Voltar do celular
 });
 // segurar o dedo num item (no celular, o contextmenu) começa o Selecionar com ele marcado

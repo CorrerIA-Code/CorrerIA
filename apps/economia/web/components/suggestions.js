@@ -3,9 +3,9 @@ import { getJson } from "../api/server.js";
 import { $, arr } from "../core/boot.js";
 import { MODE, state } from "../core/state.js";
 import { norm } from "../helpers/format.js";
+import { currentList, inCurrentList } from "../helpers/lists.js";
 import { HIST_OPEN, historyOrder } from "../screens/history.js";
 import { ICO_MORE } from "../screens/list-photo.js";
-import { currentList, inCurrentList } from "../screens/lists.js";
 import { draw, html, chunks } from "../shared/lit.js";
 
 // ===== Sugestões no visual do app, no lugar da lista do celular (<datalist>, que no Android abre fora do padrão): o campo

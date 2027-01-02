@@ -9,6 +9,7 @@ import { everything } from "../core/navigation.js";
 import { DATA, adopts, renderData, didRestore, save } from "../core/save.js";
 import { COMP } from "../core/server-data.js";
 import { MODE, state, indexes, setD, setSample } from "../core/state.js";
+import { dataAs } from "../helpers/format.js";
 import { ofHome } from "../shared/house.js";
 import * as icons from "../shared/icon-set.js";
 import { attrs, asText, draw, html, nothing, travar, valorVivo } from "../shared/lit.js";
@@ -16,8 +17,6 @@ import { backupEvery, HISTORY_NUMBERS, numberFields, USAGE_NUMBERS, VOICE_NUMBER
 import { tryHere } from "./fuel.js";
 import { renderSync } from "./settings-house.js";
 
-var fmtDataAs = new Intl.DateTimeFormat('pt-BR', {day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'});
-export function dataAs(iso){ var p = {}; fmtDataAs.formatToParts(new Date(iso)).forEach(function(x){ p[x.type] = x.value; }); return p.day + '/' + p.month + '/' + p.year + ' às ' + p.hour + ':' + p.minute; }
 var ICO_REST = drawIcon(icons.ARCHIVE_RESTORE);
 var ICO_X = drawIcon(icons.X);
 // chave e i: o botão da linha i leva data-<chave>="i", e na pergunta data-<chave>-sim e data-<chave>-nao

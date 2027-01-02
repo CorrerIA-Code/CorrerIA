@@ -1,10 +1,11 @@
 /* As janelas: abrir, desenhar, fechar e perguntar se salva. */
 import { byName } from "../helpers/find-item.js";
+import { bought, byBlocked, currentList, inCurrentList, listsOn } from "../helpers/lists.js";
 import { openRefuel } from "../screens/refuel-form.js";
 import { toast } from "../api/server.js";
 import { $, NEW, arr, setEARLYTAP } from "../core/boot.js";
 import { histScreen, goTo, inStores, inOffers, inFuel, inRestock, putEntry } from "../core/navigation.js";
-import { CONFIG_TABS, D, state, setFilter, ui } from "../core/state.js";
+import { CONFIG_TABS, D, state, setFilter, ui, iaOn } from "../core/state.js";
 import { saveUI } from "../core/theme.js";
 import { norm } from "../helpers/format.js";
 import { filterBrands, markBrokenPhoto } from "../screens/brands.js";
@@ -12,10 +13,8 @@ import { pathOf, screenMap } from "../screens/chat.js";
 import { openEnc } from "../screens/flyers.js";
 import { openItemDialog } from "../screens/item-window.js";
 import { closePanels, panelOpen } from "../screens/list-photo.js";
-import { bought, currentList, listsOn, inCurrentList, byBlocked } from "../screens/lists.js";
 import { renderScreenOffers } from "../screens/offers.js";
 import { openRepeat } from "../screens/restock-form.js";
-import { iaOn } from "../screens/settings-options.js";
 import { HOME_VOICE } from "../screens/speak.js";
 import { openStore } from "../screens/stores.js";
 import { haPath } from "../shared/home-assistant.js";

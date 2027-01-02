@@ -1,27 +1,27 @@
 /* As marcas. */
 import { reloads } from "../api/search.js";
-import { errorMsg, toast, getJson, sendJson } from "../api/server.js";
+import { errorMsg, toast, getJson, sendJson, setToastT, toastT } from "../api/server.js";
 import { shortWhen } from "../components/ai-usage.js";
 import { drawIcon } from "../components/icons.js";
-import { TASTE_UNDO, ICO_LOVE, ICO_HATE, BRANDS_DLG, setTASTEUNDO } from "../components/nav.js";
+import { ICO_LOVE, ICO_HATE, BRANDS_DLG } from "../components/nav.js";
+import { nothingFound } from "../components/title-icons.js";
 import { DLG, openPhotoLb, dialogBody, closeDialog } from "../components/window.js";
 import { $, arr, brl, paintLater } from "../core/boot.js";
 import { everything } from "../core/navigation.js";
 import { save } from "../core/save.js";
-import { state, setToastT, toastT } from "../core/state.js";
+import { state } from "../core/state.js";
 import { itemFromList } from "../helpers/find-item.js";
-import { norm } from "../helpers/format.js";
+import { norm, foldTxt, hasAll } from "../helpers/format.js";
 import { ofHistory, markSince, measurementTxt, unitName } from "../helpers/price-math.js";
 import * as icons from "../shared/icon-set.js";
 import { draw, asText, html, doMerge, keyed, keyedRow, keyedRows, travar, valorVivo } from "../shared/lit.js";
-import { foldTxt, hasAll } from "./ai-memory.js";
 import { ICO_LOVED } from "./benefits.js";
 import { renderHist, goesToHistory } from "./history.js";
 import { toastUndo, keepForUndo } from "./list.js";
-import { nothingFound } from "./offers.js";
 import { renderRating, setTASTESAT, setTASTESPG } from "./review.js";
 import { GEN_RECIPE } from "./settings-extras.js";
 import { didNotReply } from "./lists.js";
+var TASTE_UNDO = null;
 
 export function followsBrands(){
   var m = BRANDS_DLG;
@@ -163,12 +163,12 @@ export function brandTaste(l, g, b){
 function toastTaste(msg, undo){
   var t = $('toast');
   draw(keyed({}, html`${msg} <button type="button" class="link toast-a" id="taste-undo">${drawIcon(icons.UNDO_2, 'toast-ic')}Desfazer</button>`), t);
-  t.hidden = false; t.classList.add('with-action'); setTASTEUNDO(undo);
+  t.hidden = false; t.classList.add('with-action'); TASTE_UNDO = undo;
   clearTimeout(toastT); setToastT(setTimeout(function(){ t.hidden = true; t.classList.remove('with-action'); }, 7000));
 }
 $('toast').addEventListener('click', function(e){
   if (!e.target.closest('#taste-undo') || !TASTE_UNDO) return;
-  var f = TASTE_UNDO; setTASTEUNDO(null);
+  var f = TASTE_UNDO; TASTE_UNDO = null;
   this.hidden = true; this.classList.remove('with-action');
   f();
 });

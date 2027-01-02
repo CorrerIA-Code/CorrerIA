@@ -1,16 +1,13 @@
 /* O estado da tela e o que se guarda no aparelho. */
-import { readPeople } from "../screens/food-people.js";
+import { STOCK_ID, daysEach, otherStock } from "../helpers/due-dates.js";
+import { cardsChart } from "../shared/card-order.js";
+import { readPeople } from "../helpers/food.js";
+import { qtyOf } from "../helpers/quantity.js";
 import { html } from "../shared/lit.js";
 import flyers from "../../app/tables/flyer-sites.json";
 import stores from "../../app/tables/stores.json";
-import { daysEach } from "../components/custom-field.js";
-import { peopleOf } from "../components/icons.js";
-import { cuts, todayISO, norm } from "../helpers/format.js";
+import { cuts, todayISO, norm, storeKey } from "../helpers/format.js";
 import { GAS, readCars, readRefuels } from "../helpers/refuels.js";
-import { STOCK_ID, otherStock } from "../helpers/price-math.js";
-import { cardsOnly } from "../screens/charts.js";
-import { qtyOf } from "../screens/compare.js";
-import { storeKey } from "../screens/stores.js";
 import { NAME } from "../shared/text-sizes.js";
 import { EX, arr } from "./boot.js";
 import { COPY_NUMBERS, FREE_NUMBERS, HISTORY_NUMBERS, VOICE_NUMBERS } from "../shared/number-field.js";
@@ -61,9 +58,7 @@ export function setState(v) { return (state = v); }
 // o id desta página aberta, no Salvar e na cor (X-Pagina); o servidor sabe que a revisão de antes foi dela e só recusa (409) o Salvar com a
 // revisão velha quando outro aparelho gravou no meio
 export var PAGE = Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
-export var CAT, filterSel = 'todas', openMenu = null, openTerm = null;
-export function setTermOpen(v) { return (openTerm = v); }
-export function setMenuOpen(v) { return (openMenu = v); }
+export var CAT, filterSel = 'todas';
 export function setFilter(v) { return (filterSel = v); }
 export function setCAT(v) { return (CAT = v); }
 export var KEY = 'ofertas-bairro:v3', KEY_UI = 'ofertas-bairro:ui';
@@ -243,8 +238,6 @@ export function normalizes(c){
 }
 
 // ---------- salvar ----------
-export var toastT;
-export function setToastT(v) { return (toastT = v); }
 // Opções › Atalho no celular: só dentro do Home Assistant (o servidor diz o caminho do painel); em http não há área de
 // transferência, então o Copiar deixa o texto selecionado para tocar e segurar
 export function renderShortcut(c){
@@ -252,3 +245,7 @@ export function renderShortcut(c){
   if (!sec || !inp) return;
   sec.hidden = !c; inp.value = c || '';
 }
+export function iaOn(){ return !state || state.usar_ia !== false; }
+// os ids guardados que existem, sem repetir (um desconhecido sai)
+export function cardsOnly(screen, itemList){ return cardsChart(itemList, CARDS[screen]); }
+export function peopleOf(v){ return arr(v).filter(function(x, i, a){ return /^person\.[a-z0-9_]+$/.test(x) && a.indexOf(x) === i; }); }

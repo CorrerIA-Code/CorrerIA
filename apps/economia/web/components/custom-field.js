@@ -1,9 +1,9 @@
 /* O campo com os atalhos e o Outro (número e unidade). */
 import { $ } from "../core/boot.js";
 import { cap } from "../core/state.js";
-import { choicesHtml } from "../screens/compare.js";
-import { picks } from "../screens/settings-look.js";
+import { DUE_DATE_MAX } from "../helpers/due-dates.js";
 import { draw, html } from "../shared/lit.js";
+import { choicesHtml, picks } from "./choices.js";
 import { IC_PICK } from "./icons.js";
 import { T_IC } from "./title-icons.js";
 
@@ -15,7 +15,7 @@ import { T_IC } from "./title-icons.js";
 export var RESTOCK_UNIT = {dia:['dia', 'dias'], semana:['semana', 'semanas'], mes:['mês', 'meses']};
 // o km também, com uma casa decimal (a vírgula ou o ponto)
 var UNIT_DUE_DATE = {dia:RESTOCK_UNIT.dia, semana:RESTOCK_UNIT.semana, mes:RESTOCK_UNIT.mes, km:['km', 'km'], pagina:['página', 'páginas'], loja:['loja', 'lojas'], pct:['%', '%']};
-export var DUE_DATE_MAX = {dia:365, semana:104, mes:120, km:100, pagina:200, loja:200, pct:90}, DUE_DATES = {};
+export var DUE_DATES = {};
 export function comma(n){ return String(n).replace('.', ','); }
 export function dueDateTxt(n, unit){ return unit === 'mes' && n % 12 === 0 ? n / 12 + (n > 12 ? ' anos' : ' ano') : comma(n) + (unit === 'pct' ? '%' : ' ' + UNIT_DUE_DATE[unit][n > 1 ? 1 : 0]); }
 export function presetDays(l){ return l.map(function(n){ return {id:String(n), n:n, un:'dia'}; }); }
@@ -71,4 +71,3 @@ export function renderDueDate(id){
 }
 // quem abriu o Outro e saiu da tela sem escrever o número acha a escolha de antes
 export function closeDueDates(){ Object.keys(DUE_DATES).forEach(function(id){ if (DUE_DATES[id].aberto){ DUE_DATES[id].aberto = false; renderDueDate(id); } }); }
-export function daysEach(v){ v = Math.round(Number(v)); return v >= 1 && v <= DUE_DATE_MAX.dia ? v : 0; }  // O EVERY_LIMIT do servidor (dias; 0: Nunca)

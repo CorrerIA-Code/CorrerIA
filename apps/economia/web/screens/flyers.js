@@ -8,7 +8,7 @@ import { T_IC } from "../components/title-icons.js";
 import { DLG, openDialog, closeDialog } from "../components/window.js";
 import { $, arr } from "../core/boot.js";
 import { CAT, D, G, MODE } from "../core/state.js";
-import { activeCategory } from "../helpers/offers.js";
+import { activeCategory } from "../helpers/stores.js";
 import * as icons from "../shared/icon-set.js";
 import { draw, html, travar } from "../shared/lit.js";
 import { noteLeftOut, shrinksAll } from "./list-photo.js";
