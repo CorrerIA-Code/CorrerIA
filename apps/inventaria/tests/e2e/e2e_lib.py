@@ -303,7 +303,8 @@ def main(name: str, body):
             except Exception as e:  # noqa: BLE001
                 import traceback
                 traceback.print_exc()
-                run.check(False, f"o teste parou: {e.__class__.__name__}: {str(e)[:300]}")
+                line = next((t.lineno for t in reversed(traceback.extract_tb(e.__traceback__)) if t.filename == sys.argv[0]), "?")  # no GitHub, só esta linha chega ao registro
+                run.check(False, f"o teste parou na linha {line}: {e.__class__.__name__}: {' '.join(str(e).split())[:300]}")
                 for i, pg in enumerate(x for x in run.pages if not x.is_closed()):
                     try:
                         await pg.screenshot(path=run.shot_path(f"parou-{i}"))
