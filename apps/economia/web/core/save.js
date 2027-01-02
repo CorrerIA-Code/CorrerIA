@@ -1,5 +1,6 @@
 /* Salvar as mudanças: juntar com o que outra pessoa mudou, a fila e o Desfazer. */
 import { BASE, QUEUE, OUT_MARK, OFFLINE, RECORDING, IC_OFFLINE, KEY_PEND, UNSAVED, SAVE_ERROR, backup, isEqual, mergeThree, saveT, noHA, setBASE, setQUEUE, setRECORDING, setTOSAVE, setSAVEERROR, setSaveT, has, toast } from "../api/server.js";
+import { reloads } from "../api/search.js";
 import { norm, todayISO } from "../helpers/format.js";
 import { radiusOf } from "../helpers/offers.js";
 import { dataAs, renderBackups } from "../screens/backups.js";
@@ -177,9 +178,11 @@ function sendConfig(occasion){
         return sendConfig(occasion + 1);
       });
       if (r.ok) return r.json().then(function(j){
+        var moved = BASE && BASE.cep !== wasDone.cep;
         setBASE(wasDone);
         BASE.rev = state.rev = Number(j && j.config && j.config.rev) || state.rev;
         if (CAN_IMPORT){ CAN_IMPORT = false; renderData({}); everything(); }
+        if (moved) reloads(null, true);  // o que as buscas trouxeram é da casa antiga
         if (j && j.de_graca && JSON.stringify(j.de_graca) !== JSON.stringify(FP.itens)){ FP.itens = j.de_graca; renderList(); }  // O item que entrou agora
         return {como:occasion ? 'junto' : 'ok'};
       });

@@ -4,7 +4,7 @@ import { openCam, camCan } from "../components/barcode.js";
 import { onOpen, bIc } from "../components/title-icons.js";
 import { $, arr } from "../core/boot.js";
 import { isTracking, save } from "../core/save.js";
-import { CAT, G, MODE, state, sourceLink } from "../core/state.js";
+import { CAT, G, MODE, state, sourceLink, nameOfStoreId } from "../core/state.js";
 import { cuts, brDate, daysUntil, todayISO, norm, total, validity } from "../helpers/format.js";
 import * as icons from "../shared/icon-set.js";
 import { draw, desenhoSvg, asText, html, live, nothing, chunks, travar, valorVivo } from "../shared/lit.js";
@@ -165,7 +165,7 @@ function renderCouponList(){
   var expired = function(x){ return !!x.k.valido_ate && daysUntil(x.k.valido_ate) < 0; };
   var row = function(x){
     var k = x.k, v = validity({valido_ate:k.valido_ate, status:'confirmado'});
-    return html`<li class="row coupon-row"><span class="r-name">${k.beneficio}<small>${G[k.rede] ? G[k.rede].nome : k.rede}${k.codigo ? ' · código ' + asText(k.codigo) : ' · já está no app'}</small></span><span
+    return html`<li class="row coupon-row"><span class="r-name">${k.beneficio}<small>${nameOfStoreId(k.rede)}${k.codigo ? ' · código ' + asText(k.codigo) : ' · já está no app'}</small></span><span
       class="coupon-end"><span class="chip ${v.k}">${v.t}</span><button
       type="button" class="ghost mem-del" data-cup="${x.i}" aria-label="Apagar o cupom ${k.beneficio}" title="Apagar">${IC_L.lixo}</button></span></li>`;
   };

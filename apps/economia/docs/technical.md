@@ -119,7 +119,7 @@ Depois do `POST /api/lojas-mapa/atualizar`, `probe_stores` roda em segundo plano
 
 ### Páginas de produto (`catalogos/`)
 
-Para origens com `paginas: true` que não são VTEX liberada: `download_catalog` lê os `Sitemap:` do robots.txt (ou `/sitemap.xml`), segue o índice priorizando os sitemaps de produto (aceita .gz) e guarda as URLs de produto (VTEX: terminam em `/p`) por 1 dia, respeitando o robots.txt. O sitemap que não respondeu (queda, 5xx, 403) não apaga nada: ficam as URLs de antes, e, se nenhum respondeu, a lista não conta como nova. Para cada item, as até 2 URLs (`ITEM_PAGES`) cujo texto tem as palavras do item são abertas, uma a cada 0,3 s, e o preço sai do JSON-LD `Product` → `offers` (`price`/`lowPrice`, sem `OutOfStock`) ou da meta `product:price:amount`, guardado por 1 dia. Loja fora do raio (não está em `lojas_perto` nem em `lojas.adicionar`) entra em `online` com `frete: null, carrinho: true`.
+Para origens com `paginas: true` que não são VTEX liberada: `download_catalog` lê os `Sitemap:` do robots.txt (ou `/sitemap.xml`), segue o índice priorizando os sitemaps de produto (aceita .gz) e guarda as URLs de produto (VTEX: terminam em `/p`) por 1 dia, respeitando o robots.txt. O sitemap que não respondeu (queda, 5xx, 403) não apaga nada: ficam as URLs de antes dele (`partes` diz quantas são de cada um), e as dos que responderam são trocadas, e, se nenhum respondeu, a lista não conta como nova. Para cada item, as até 2 URLs (`ITEM_PAGES`) cujo texto tem as palavras do item são abertas, uma a cada 0,3 s, e o preço sai do JSON-LD `Product` → `offers` (`price`/`lowPrice`, sem `OutOfStock`) ou da meta `product:price:amount`, guardado por 1 dia. Loja fora do raio (não está em `lojas_perto` nem em `lojas.adicionar`) entra em `online` com `frete: null, carrinho: true`.
 
 ### Lojas do raio pelo mapa (`/data/lojas_mapa.json`)
 
@@ -286,6 +286,18 @@ O servidor só aceita conexões do ingress (`172.30.32.2`). Para testar fora do 
   "ocultas": ["sol-cerveja-12"]
 }
 ```
+
+## <img src="icons/store.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;A casa e as lojas dela
+
+- **A marca da casa** (`stores/home_mark.py`): o que uma busca trouxe (`OF_ONE_HOME`: as ofertas, o mapa, os sites testados, as marcas, o Comparar, os folhetos…) é gravado
+  com `casa: {cep, lugar}`. O `read_json` só devolve o guardado com a marca da casa de agora, sem a marca; com outra, o valor padrão, como num arquivo que não existe. O
+  `write_json` põe a marca; o que foi lido numa casa e gravado depois da mudança continua da antiga (`Kept`). O guardado de antes da marca vale como sendo da casa de agora: o
+  `mark_what_is_kept` marca ao ligar e antes de o CEP mudar. Arquivo novo que depende de onde a casa fica entra na `OF_ONE_HOME`. Ficam fora o que a pessoa escreveu e o histórico
+  de preços; os combustíveis e as rotas têm a marca deles.
+- **A loja conhecida** (`stores/known_stores.py`): todo id de loja sai do `KnownStores.find(nome)`. O nome igual vem primeiro; depois, a mesma loja escrita de outro jeito
+  (`same_written`), antes a que a casa configurou; só sem nenhuma nasce um id novo.
+- **A casa ainda quer esta loja, e ela está perto?** só se pergunta ao `Followed` (`stores/house_stores.py`), que faz a conta do `followed_networks`. A desligada continua a ser
+  do bairro (`stores_around`): senão, voltaria como mercado que entrega.
 
 ## <img src="icons/tag.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;ofertas.json
 
@@ -1360,8 +1372,8 @@ São mais dados para o CorrerIA: o `mensal` do
   `computeRouteMatrix` (`ROUTES_MATRIX`; `OFERTAS_ROTAS_MATRIZ` nos testes) só com as que faltam ou passaram de
   `ROUTES_DAYS` (30). `itinerary_route(cfg, of, ids)`: `computeRoutes` (`ROUTES_ROUTE`) da casa à casa pelas lojas, com
   `optimizeWaypointOrder` (até 25), guardado por 30 dias pela lista ordenada das lojas (as 40 mais novas).
-- `/data/rotas.json` (600): `{"casa": resumo, "lojas": {rede: {m, s, em}}, "roteiros": {...}}`; o resumo é o sha256 da casa
-  (16 letras): outra casa apaga tudo. Nem a casa nem as lojas vão para o registro.
+- `/data/rotas.json` (600): `{"casa": resumo, "lojas": {rede: {m, s, em, ate}}, "roteiros": {...}}`; o resumo é o sha256 da casa
+  (16 letras): outra casa apaga tudo. O `ate` é o resumo do lugar da loja: com outro endereço, ela é perguntada de novo. Nem a casa nem as lojas vão para o registro.
 - Erros (`_routes_post`): 401 e 403 viram o `ROUTES_REFUSAL` (a linha na tela: «ative também a Routes API e inclua na
   restrição da chave») e `ROUTES_PAUSE` (uma hora) sem pedir; o resto fica só no registro. Sempre a linha reta de volta.
   `_test_routes`, no `testar_google`, pede uma vez (zera a pausa) e só fala quando respondeu ou recusou.

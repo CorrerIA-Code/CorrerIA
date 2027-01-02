@@ -4,7 +4,7 @@ import urllib.request
 from functools import lru_cache
 
 from helpers import text_economia as text
-from stores import direct as stores_direct, store_list
+from stores import store_list
 
 # O que a IA põe depois do nome da loja («(outro vendedor)», «(online)», «- vendido por…») não é outra loja
 _STORE_SUFFIX = re.compile(r"\s*(?:[\(\[][^)\]]*[\)\]]|[-–—|·]\s*(?:vendido|vendedor|loja oficial|online|site|app|marketplace|parceir)[^-–—|·]*)\s*$", re.I)
@@ -54,11 +54,6 @@ def mkt_id(name):
     return next((k for k, v in store_list.MARKETPLACES.items() if text.norm(v) in n), None)
 
 
-def ignored_store(name, cat, ignore):
-    """A loja que o morador desmarcou em Mais › Lojas, pelo nome (o id é a categoria e o nome): vale também para
-    as que ele cadastrou e as da lista antiga de folhetos, que não passam pelo resultado da busca."""
-    n = (text.clipped_text(name, 60) or "").split(",")[0].strip()
-    return bool(n) and bool(cat) and f"{str(cat)[:4]}-{text.slug(stores_direct.direct_name(n), 30)}" in ignore
 OSM_KINDS = {
     "farmacias": ['nwr["amenity"="pharmacy"]', 'nwr["shop"="chemist"]'],
     "mercados": ['nwr["shop"~"^(supermarket|convenience|wholesale|greengrocer|butcher)$"]'],
@@ -119,7 +114,19 @@ def store_key(name):
     return " ".join(w) or text.norm(name)
 
 
+WHOLESALE, RETAIL = re.compile(r"\batacad\w*|\batacarejo"), re.compile(r"\b(?:super|mini|hiper)?mercados?\b|\bmercearia\b|\bfarmacias?\b|\bdrogarias?\b")
+
+
+def two_formats(a, b):
+    """O mercado e o atacado do mesmo nome são duas lojas («Mercado Sol» e «Mercado Sol Atacado»); «Sol» sozinho pode ser qualquer uma delas."""
+    a, b = text.norm(a), text.norm(b)
+    wholesale = bool(WHOLESALE.search(a))
+    return wholesale != bool(WHOLESALE.search(b)) and bool(RETAIL.search(b if wholesale else a))
+
+
 def same_store(a, b):
+    if two_formats(a, b):
+        return False
     ka, kb = store_key(a), store_key(b)
     return ka == kb or ka.startswith(kb + " ") or kb.startswith(ka + " ")
 

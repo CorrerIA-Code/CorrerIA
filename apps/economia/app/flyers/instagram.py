@@ -12,6 +12,7 @@ from helpers import dates, text_economia as text
 from integrations import keys, web
 from search import answers
 from services import options, shopping_list
+from stores import house_stores
 import settings
 import state
 from shared import api_versions, key_domains
@@ -181,32 +182,14 @@ def flyer_posts(posts):
 
 def instagram_stores(cfg, cats=None, categories=None):
     """As lojas que você acompanha e que têm Instagram (do mapa ou informado por você): [{nome, categoria, handle}]."""
-    stores_cfg = cfg.get("lojas") or {}
-    ignore, keep = set(stores_cfg.get("ignorar") or []), set(stores_cfg.get("manter") or [])
-    try:
-        radius = float(cfg.get("raio_km") or 2)
-    except (TypeError, ValueError):
-        radius = 2.0
-    out, seen_items = [], set()
-    for a in stores_cfg.get("adicionar") or []:
-        h = insta_handle(a.get("site")) if isinstance(a, dict) else None
-        if h and h not in seen_items and (cats is None or a.get("categoria") in cats):
-            seen_items.add(h)
-            out.append({"nome": text.clipped_text(a.get("nome"), 60).split(",")[0].strip(), "categoria": a.get("categoria") or "mercados", "handle": h})
-    if categories is None:
-        categories = (data_files.read_json(settings.OFFERS, {}) or {}).get("categorias") or []
-    for c in categories:
-        if not isinstance(c, dict) or c.get("id") not in ("mercados", "farmacias", "petshops") or (cats and c["id"] not in cats):
-            continue
-        names = {r.get("id"): r.get("nome") for r in c.get("redes") or [] if isinstance(r, dict)}
-        for l in c.get("lojas") or []:
-            rid, d = l.get("rede"), l.get("distancia_km")
-            h = insta_handle(l.get("social")) or insta_handle(l.get("instagram_perfil"))
-            if not h or h in seen_items or not names.get(rid) or rid in ignore or (isinstance(d, (int, float)) and d > radius and rid not in keep):
-                continue
-            seen_items.add(h)
-            out.append({"nome": names[rid], "categoria": c["id"], "handle": h})
-    return out
+    followed, out = house_stores.Followed(cfg, categories), {}
+    for a in followed.added(cats):
+        if h := insta_handle(a.get("site")):
+            out.setdefault(h, {"nome": a["nome"], "categoria": a.get("categoria") or "mercados", "handle": h})
+    for cat_id, _, name, l in followed.nearby(cats or None):
+        if h := insta_handle(l.get("social")) or insta_handle(l.get("instagram_perfil")):
+            out.setdefault(h, {"nome": name, "categoria": cat_id, "handle": h})
+    return list(out.values())
 
 
 def instagram_result(store, p, r, cfg):

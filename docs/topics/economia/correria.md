@@ -8,7 +8,7 @@
 - Anotar uma compra, também de vários itens com o total («comprei o café, o leite e o arroz no Mercado Solaris, deu 70 reais»), e desfazer («desfaz a compra do café»).
 - A Reposição: ver, pôr, mudar o intervalo, tirar e dizer que já foi reposto.
 - O preço dos combustíveis e do botijão de gás, com o que abastecer e se vale ir até um posto mais longe. Anotar, corrigir e apagar um abastecimento, e quanto o carro faz por litro.
-- Criar, renomear, recomeçar e apagar uma lista pronta. Guardar ou apagar um cupom. Ver as lojas, deixar de acompanhar uma, ligar o preço de clube e pôr um desconto fixo.
+- Criar, renomear, recomeçar e apagar uma lista pronta. Guardar ou apagar um cupom. Ver as lojas, deixar de acompanhar uma, ligar o preço de clube e pôr um desconto fixo. Com duas lojas de mesmo nome, diga qual: a do bairro ou a online.
 - Esconder uma oferta, mexer no **Nunca mostrar** e perguntar de um remédio, dos genéricos e da Farmácia Popular.
 - A nota de uma loja no Reclame Aqui e desde quando o site dela existe.
 - Ver e mudar as **opções** e **fazer um backup**. O CEP só se troca: o número e o endereço da casa nunca saem do EconomIA.

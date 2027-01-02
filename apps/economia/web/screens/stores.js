@@ -36,7 +36,18 @@ function sourceOk(l){ return howPrice(l) !== 'nenhum'; }
 export function noPrices(c){ return noSearchPrices(c).filter(function(l){ return !sourceOk(l); }); }
 // o nome começa pelo outro em palavras inteiras: «Extra Centro» é da Extra; «Extrabom», não
 function beginsWith(whole, start){ return (norm(whole) + ' ').indexOf(norm(start) + ' ') === 0; }
-function siteManual(name){ return state.lojas.adicionar.filter(function(a){ return a.site && beginsWith(a.nome, name); })[0]; }
+// a loja posta à mão que é esta: a de nome igual. Sem ela, a que só começa por ele («Extra Centro» da Extra), se não há na lista outra loja com esse nome inteiro
+function putByHand(name, rows){
+  var full = function(a){ return norm(String(a.nome || '').split(',')[0]); }, all = Object.keys(G).map(function(id){ return norm(G[id].nome); });
+  return rows.filter(function(a){ return full(a) === norm(name); })[0] ||
+    rows.filter(function(a){ return beginsWith(a.nome, name) && !twoFormats(a.nome, name) && all.indexOf(full(a)) < 0; })[0];
+}
+// «Mercado Sol» e «Mercado Sol Atacado» são duas lojas (o two_formats do servidor)
+function twoFormats(a, b){
+  var wholesale = /\b(atacad|atacarejo)/, retail = /\b((super|mini|hiper)?mercados?|mercearia|farmacias?|drogarias?)\b/, x = norm(a), y = norm(b);
+  return wholesale.test(x) !== wholesale.test(y) && retail.test(wholesale.test(x) ? y : x);
+}
+function siteManual(name){ return putByHand(name, state.lojas.adicionar.filter(function(a){ return a.site; })); }
 export function host(u){ return String(u || '').replace(/^https?:\/\//, '').replace(/^www\./, '').split('/')[0]; }
 function isInsta(u){ return /(^@|instagram\.com\/)/i.test(String(u || '')); }
 function instaOf(l){
@@ -435,7 +446,7 @@ function siteWritten(url){
 function saveSite(rid, cat, url){
   url = siteWritten(url);
   if (!/^https?:\/\/[^\s.]+\.[^\s]+$/i.test(url)){ toast('Esse endereço não parece um site.'); return false; }
-  var name = G[rid].nome, man = state.lojas.adicionar.filter(function(a){ return beginsWith(a.nome, name); })[0];
+  var name = G[rid].nome, man = putByHand(name, state.lojas.adicionar);
   if (man){ man.site = url; man.categoria = man.categoria || cat; } else state.lojas.adicionar.push({categoria:cat, nome:name, site:url});
   save('Site salvo: ' + name + ' é testado de novo no próximo Encontrar lojas e entra na próxima busca');
   return true;

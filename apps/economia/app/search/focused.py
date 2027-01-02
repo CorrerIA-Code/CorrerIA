@@ -63,7 +63,7 @@ def left_out_notice(cfg, items, cats):
     left = len(items) - MAX_FOCUSED
     if left <= 0 or not _ai_cats(cfg, cats):
         return []
-    return [f"A IA procurou {MAX_FOCUSED} dos itens sem preço, e {left} {'ficou' if left == 1 else 'ficaram'} de fora. Para procurar um deles, toque em Buscar preço, no item."]
+    return [f"A IA procurou {MAX_FOCUSED} dos itens sem preço, e {left} {'vai' if left == 1 else 'vão'} na próxima busca. Para procurar um deles já, toque em Buscar preço, no item."]
 
 
 def focused_search(cfg, items, cats):

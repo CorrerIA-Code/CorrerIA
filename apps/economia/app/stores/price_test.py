@@ -12,7 +12,7 @@ from matching import item_name, vocabulary
 from search import merge, silent_stores
 from services import options
 import settings
-from stores import benefits, catalog, direct as stores_direct, names, offers_page, sites, store_list
+from stores import benefits, catalog, direct as stores_direct, house_stores, known_stores, names, offers_page, sites, store_list
 import contextlib
 
 # ---------- teste de preço de cada loja (no Encontrar lojas): o que funciona sem IA e o que não ----------
@@ -29,23 +29,7 @@ def direct_key(origin):
 
 
 def tracked_stores(cfg, categories):
-    stores_cfg = cfg.get("lojas") or {}
-    ignore, keep = set(stores_cfg.get("ignorar") or []), set(stores_cfg.get("manter") or [])
-    try:
-        radius = float(cfg.get("raio_km") or 2)
-    except (TypeError, ValueError):
-        radius = 2.0
-    out = []
-    for c in categories:
-        if not isinstance(c, dict) or c.get("id") not in TEST_TERM:
-            continue
-        name_list = {r.get("id"): r.get("nome") for r in c.get("redes") or [] if isinstance(r, dict)}
-        for l in c.get("lojas") or []:
-            rid, d = l.get("rede"), l.get("distancia_km")
-            if not name_list.get(rid) or rid in ignore or (isinstance(d, (int, float)) and d > radius and rid not in keep):
-                continue
-            out.append((c["id"], rid, name_list[rid], l))
-    return out
+    return house_stores.Followed(cfg, categories).nearby()
 
 
 def ai_step(cfg, blocked, src="desta loja"):
@@ -70,9 +54,7 @@ def testa_preco_loja(cat_id, name, l, memo, city, cache_f, cfg, flyer_searches, 
     st = {"como": None, "exemplo": None, "site": None, "passos": [], "em": dates.now(), "nome": name}
     if l.get("_site_ia"):
         st["site_url"] = l["_site_ia"]
-    manual = next((a["site"] for a in ((cfg.get("lojas") or {}).get("adicionar") or [])
-                   if isinstance(a, dict) and text.url_ok(a.get("site")) and text.clipped_text(a.get("nome"), 60)
-                   and names.same_store(text.clipped_text(a["nome"], 60).split(",")[0], name)), None)
+    manual = known_stores.site_by_hand(cfg, name)
     social_manual = manual if manual and names.social_network(manual) else None
     if social_manual:
         manual = None

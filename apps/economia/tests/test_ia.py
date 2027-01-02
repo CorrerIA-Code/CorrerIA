@@ -453,13 +453,14 @@ class Requests(Scenario):
         t = S.instructions_for("farmacias", cfg)
         for excerpt in (f"perto do CEP {CEP}, num raio de 3 km", "Casa: 2 adulto(s)", "Não traga: etiqueta alcool", "O que ninguém da casa come: lactose",
                        "Interesses, que devem vir primeiro: cafe", "1) Leite integral; 2) Café Pilão 500 g; 3) Dipirona",
-                       "Lojas para ignorar: merc-longe", "Lojas para incluir mesmo mais longe: farm-farmacias-serra",
+                       "Lojas para ignorar: nenhuma. Lojas para incluir mesmo mais longe: Drogaria Serra.",
                        "Farmácia do Zé (site: https://farmaciadoze.com.br/ofertas)", '"receita": "tarja"',
                        'O morador é do clube de Farmácia Azul: traga o "preco_clube"', "já vieram direto do site delas: Drogaria Serra",
                        "Lojas do raio, pelo mapa", "Farmácia Azul (Rua A, 10), 1,2 km"):
             self.assertIn(excerpt, t)
         self.assertIn('"pet" e "gato" ou "cachorro"', S.instructions_for("petshops", cfg))
         self.assertNotIn("clube de", S.instructions_for("mercados", cfg), "clube só das lojas daquela categoria")
+        self.assertIn("Lojas para ignorar: Longe.", S.instructions_for("mercados", cfg), "a desligada vai pelo nome, também sem estar na última busca")
         self.assertNotIn("Lojas do raio, pelo mapa", S.instructions_for("mercados", cfg))
 
     def test_pedido_online(self):

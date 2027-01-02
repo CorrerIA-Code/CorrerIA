@@ -12,7 +12,7 @@ from integrations import keys, postal_code, quotas, web
 from services import official_tables, options
 import settings
 from shared import api_versions, home_country, key_domains
-from stores import direct as stores_direct, names, price_test, store_list, turns
+from stores import direct as stores_direct, known_stores, names, price_test, store_list, turns
 
 AI_SITES = os.path.join(settings.DATA, "sites_ia.json")
 SITES_A_TURN = 15  # lojas por Encontrar lojas: cada uma gasta a chave do Brave ou a IA da casa
@@ -157,9 +157,7 @@ def left_to_ask(stores, cfg):
 
 def without_site(l, name, city, cfg):
     """A loja não tem site por nenhum caminho (informado, mapa, rede conhecida)?"""
-    manual = next((a["site"] for a in ((cfg.get("lojas") or {}).get("adicionar") or [])
-                   if isinstance(a, dict) and text.url_ok(a.get("site")) and names.same_store(text.clipped_text(a.get("nome"), 60).split(",")[0], name)), None)
-    return not (manual or names.site_store(l.get("site")) or stores_direct.network_site(name, city))
+    return not (known_stores.site_by_hand(cfg, name) or names.site_store(l.get("site")) or stores_direct.network_site(name, city))
 
 
 def mark_sources(categories):

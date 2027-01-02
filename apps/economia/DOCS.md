@@ -378,9 +378,14 @@ Em **Mais › Lojas**, em abas: **Farmácias**, **Mercados**, **Pet shops** e **
 - **Muitas lojas ou uma lista comprida**: uma busca abre poucas páginas de cada site, para não pesar nele. O que não coube fica com o preço de antes e vai primeiro na busca seguinte. O aviso no fim da busca diz quantos itens e lojas ficaram.
 - **O folheto fica para a próxima busca** aparece quando um site de folhetos ou a IA não respondeu. Não quer dizer que a loja está sem folheto: a próxima busca pergunta de novo.
 - **Sem resposta desde** aparece quando a loja não respondeu em duas buscas seguidas. Os preços de antes continuam, com o dia.
-- **Inativas**: desmarque a que não quer acompanhar. Ela sai das ofertas e do roteiro, e dá para marcar de novo.
+- **Inativas**: desmarque a que não quer acompanhar. Ela sai das ofertas e do roteiro, e o EconomIA para de ler o site, o folheto e o Instagram dela. Dá para marcar de novo.
+- **O mesmo nome escrito de outro jeito** («Mar Supermercados» e «Supermercado Mar») é a mesma loja: a marca de inativa, o desconto, o clube e os cupons continuam nela.
 - **Loja que não apareceu**: no fim da lista, escreva o nome, o tipo e, se quiser, o CEP, o endereço e o site. Sem endereço, ela fica em Online.
 - **Lojas sozinho**, em **Configurações › Opções › Lojas**: **Encontrar lojas a cada** (Nunca, de início, 7, 15, 30 dias ou **Outro**, até 365) e **Procurar os benefícios a cada** (Nunca, 30, 60, 90 dias ou **Outro**; até 20 lojas por dia), cada um com **Avisar no celular**.
+
+### Mudou de casa?
+
+Troque o CEP em **Mais › Configurações › Casa** e confira o lugar da casa, no Home Assistant ou em **Administrar o site**. As lojas, os preços, as ofertas e os folhetos da casa antiga param de valer na hora: toque em **Encontrar lojas** e em **Buscar ofertas**. O que você escreveu fica: a lista, o histórico, o que pagou, as lojas que pôs à mão, os descontos, os clubes e os cupons.
 
 ### Clubes e cupons
 
@@ -435,7 +440,7 @@ A busca só chama a IA para o que faltar. A ordem:
 3. O preço no site da loja, na busca dela, nas páginas de produto ou na página de ofertas. Nenhuma loja vem pronta: o EconomIA testa o site das que o mapa mostra perto de casa e das que você cadastrou. A página que só mostra o preço num navegador é lida pelo **Leitor de página** do CorrerIA, com ele ligado.
 4. A Amazon, o Google Shopping, o Mercado Livre, a Shopee e o AliExpress, com as chaves.
 5. O folheto da semana e o Instagram.
-6. A IA: as ofertas, os cupons, os marketplaces e o que ainda falta.
+6. A IA: as ofertas, os cupons, os marketplaces e o que ainda falta. Dos itens sem preço, ela procura até 8 por busca, e os que ficaram de fora vão na frente na seguinte.
 
 Na tela, a ordem está no cartão **Como o EconomIA busca os preços**, no fim de **Mais › Lojas**. Com o **Usar IA** desligado, o cartão mostra só o que funciona sem IA.
 
@@ -498,7 +503,7 @@ O **alerta de orçamento**, em **Faturamento › Orçamentos e alertas**, só av
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/serpapi.webp" width="260" alt="A chave do SerpApi"></p>
 
-Os preços da Amazon, do Google Shopping e do Mercado Livre e a nota do Reclame Aqui, sem IA. Crie a chave no [SerpApi](https://serpapi.com/users/sign_up?plan=free): o plano grátis dá buscas todo mês, e o cartão mostra quantas faltam. Cada item da lista gasta uma busca na Amazon, uma no Google Shopping e uma no Mercado Livre, nos que estiverem ligados. O preço fica guardado por 12 horas. A nota de cada loja gasta uma ou duas e vale 30 dias. Desmarcar a Amazon ou o Mercado Livre em **Mais › Lojas**, na aba Online, para de procurar. No Mercado Livre, só produtos novos: uma vez por mês, mais uma busca pergunta a ele como separar os novos dos usados. Se ele não disser, os preços dele ficam de fora, e o cartão avisa.
+Os preços da Amazon, do Google Shopping e do Mercado Livre e a nota do Reclame Aqui, sem IA. Crie a chave no [SerpApi](https://serpapi.com/users/sign_up?plan=free): o plano grátis dá buscas todo mês, e o cartão mostra quantas faltam. Cada item que falta comprar gasta uma busca na Amazon, uma no Google Shopping e uma no Mercado Livre, nos que estiverem ligados; o já comprado fica com o preço de antes. O preço fica guardado por 12 horas. A nota de cada loja gasta uma ou duas e vale 30 dias. Desmarcar a Amazon ou o Mercado Livre em **Mais › Lojas**, na aba Online, para de procurar. No Mercado Livre, só produtos novos: uma vez por mês, mais uma busca pergunta a ele como separar os novos dos usados. Se ele não disser, os preços dele ficam de fora, e o cartão avisa.
 
 ### Shopee
 
@@ -781,7 +786,7 @@ O **CorrerIA** junta os módulos na Conversa dele, no WhatsApp, no Telegram e em
 - Anotar uma compra, também de vários itens com o total («comprei o café, o leite e o arroz no Mercado Solaris, deu 70 reais»), e desfazer («desfaz a compra do café»).
 - A Reposição: ver, pôr, mudar o intervalo, tirar e dizer que já foi reposto.
 - O preço dos combustíveis e do botijão de gás, com o que abastecer e se vale ir até um posto mais longe. Anotar, corrigir e apagar um abastecimento, e quanto o carro faz por litro.
-- Criar, renomear, recomeçar e apagar uma lista pronta. Guardar ou apagar um cupom. Ver as lojas, deixar de acompanhar uma, ligar o preço de clube e pôr um desconto fixo.
+- Criar, renomear, recomeçar e apagar uma lista pronta. Guardar ou apagar um cupom. Ver as lojas, deixar de acompanhar uma, ligar o preço de clube e pôr um desconto fixo. Com duas lojas de mesmo nome, diga qual: a do bairro ou a online.
 - Esconder uma oferta, mexer no **Nunca mostrar** e perguntar de um remédio, dos genéricos e da Farmácia Popular.
 - A nota de uma loja no Reclame Aqui e desde quando o site dela existe.
 - Ver e mudar as **opções** e **fazer um backup**. O CEP só se troca: o número e o endereço da casa nunca saem do EconomIA.

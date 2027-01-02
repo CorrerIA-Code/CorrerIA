@@ -23,7 +23,7 @@ from assistant import schema
 # (sha256) no arquivo, nunca no registro. Sem a chave ou com o Routes desligado, a linha reta.
 ROUTES_MATRIX = os.environ.get("OFERTAS_ROTAS_MATRIZ", "https://routes.googleapis.com/distanceMatrix/{v}:computeRouteMatrix")  # a versão vem da tabela (shared/api_versions.py)
 ROUTES_ROUTE = os.environ.get("OFERTAS_ROTAS_ROTA", "https://routes.googleapis.com/directions/{v}:computeRoutes")
-ROUTES_FILE = os.path.join(settings.DATA, "rotas.json")  # {"casa": resumo, "lojas": {rede: {m, s, em}}, "roteiros": {chave: {...}}} (600)
+ROUTES_FILE = os.path.join(settings.DATA, "rotas.json")  # {"casa": resumo, "lojas": {rede: {m, s, em, ate: o lugar da loja, resumido}}, "roteiros": {chave: {...}}} (600)
 ROUTES_DAYS = 30
 ROUTES_REFUSAL = ("O Google recusou o Routes: ative também a Routes API e inclua na restrição da chave do Google Places. "
                 "As distâncias ficam em linha reta.")
@@ -50,6 +50,16 @@ def _fresh_routes(x):
     if not dates.data_ok(at):
         return False
     return (datetime.strptime(dates.today_br(), "%Y-%m-%d") - datetime.strptime(at, "%Y-%m-%d")).days < ROUTES_DAYS
+
+
+def _at(place):
+    """O lugar de uma loja, também só resumido: as coordenadas dela diriam onde fica a casa."""
+    return hashlib.sha256(f"{place[0]:.4f},{place[1]:.4f}".encode()).hexdigest()[:16]
+
+
+def _still_there(x, place):
+    """A distância guardada é até onde a loja está agora? A de antes, que não diz até onde é, vale até vencer."""
+    return not x.get("ate") or x["ate"] == _at(place)
 
 
 def _seconds(v):
@@ -124,7 +134,7 @@ def store_routes(cfg, of):
     d = _routes_read(c)
     # o que não couber no pedido ou no limite do mês fica em linha reta, e vai no próximo
     fits = min(official_tables.google_fits("distancias"), google_quota.state("distancias")["restam"])
-    still_missing = [r for r in places if not _fresh_routes(d["lojas"].get(r))][:fits]
+    still_missing = [r for r in places if not _fresh_routes(d["lojas"].get(r)) or not _still_there(d["lojas"][r], places[r])][:fits]
     if still_missing:
         body = {"origins": [{"waypoint": _point(*c)}], "destinations": [{"waypoint": _point(*places[r])} for r in still_missing], "travelMode": "DRIVE"}
         try:
@@ -132,14 +142,15 @@ def store_routes(cfg, of):
             for e in els if isinstance(els, list) else []:
                 i = e.get("destinationIndex", 0) if isinstance(e, dict) else None  # o 0 pode vir sem o campo
                 if isinstance(i, int) and 0 <= i < len(still_missing):  # sem rota de carro: guardada assim, para não pedir de novo
-                    d["lojas"][still_missing[i]] = ({"m": int(e.get("distanceMeters") or 0), "s": _seconds(e.get("duration")), "em": dates.today_br()}
-                                             if e.get("condition") == "ROUTE_EXISTS" else {"m": 0, "s": 0, "em": dates.today_br(), "sem": True})
+                    r = still_missing[i]
+                    d["lojas"][r] = {"em": dates.today_br(), "ate": _at(places[r]), **(
+                        {"m": int(e.get("distanceMeters") or 0), "s": _seconds(e.get("duration"))} if e.get("condition") == "ROUTE_EXISTS" else {"m": 0, "s": 0, "sem": True})}
             data_files.write_json(ROUTES_FILE, d, mode=0o600)
             _ROUTE_LIST["erro"] = None
         except settings.SearchError as e:  # a recusa fica no _ROUTE_LIST["erro"] (a linha na tela); o resto, só no registro
             settings.log(f"Routes: {e}")
     return {r: {"km": round(x["m"] / 1000, 1), "min": max(1, round(x["s"] / 60))} for r, x in d["lojas"].items()
-            if r in places and _fresh_routes(x) and not x.get("sem")}
+            if r in places and _fresh_routes(x) and _still_there(x, places[r]) and not x.get("sem")}
 
 
 def _roteiro_tomtom(c, stops):
@@ -199,11 +210,12 @@ def itinerary_route(cfg, of, ids):
     d = _routes_read(c)
     k = "|".join(sorted(ids))
     x = d["roteiros"].get(k)
-    if not _fresh_routes(x):
+    at = [_at(places[i]) for i in sorted(ids)]
+    if not _fresh_routes(x) or x.get("ate", at) != at:
         r = _roteiro_google(c, stops)
         if not r:
             return None
-        x = {"ordem": _na_ordem(ids, r["ordem"]), "m": r["m"], "s": r["s"], "em": dates.today_br()}
+        x = {"ordem": _na_ordem(ids, r["ordem"]), "m": r["m"], "s": r["s"], "em": dates.today_br(), "ate": at}
         d["roteiros"][k] = x
         for stale in list(d["roteiros"])[:-40]:
             del d["roteiros"][stale]

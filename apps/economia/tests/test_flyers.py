@@ -491,8 +491,8 @@ class ReadFlyers(Base):
         cfg["lojas"]["ignorar"] += [S.slug(S.direct_name("Mercado Cadastrado"), 30).join(["merc-", ""]), "farm-" + S.slug("Velha", 30)]
         names = [l["nome"] for l in S.flyer_stores(cfg, categories=cats, already={"mercados": ["Mercado Sol"]})]
         self.assertEqual(names, ["Mercado Perto", "Mercado Mantido"])
-        self.assertFalse(S.ignored_store("", "mercados", {"merc-"}))
-        self.assertFalse(S.ignored_store("Mercado Perto", None, {"merc-mercado-perto"}))
+        self.assertFalse(S.Followed(cfg, cats).wants_name("", "mercados"))
+        self.assertFalse(S.Followed(cfg, cats).wants_name("Mercado Perto", None))
         rel = {"folhetos": [{"loja": "A", "ofertas": 1}]}
         S.merge_flyer_status(rel, {"b": {"loja": "B"}, "a": {"loja": "A", "ofertas": 3}})
         self.assertEqual(rel["folhetos"], [{"loja": "A", "ofertas": 3}, {"loja": "B"}])

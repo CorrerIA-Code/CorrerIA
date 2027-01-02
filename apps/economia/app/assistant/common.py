@@ -1,4 +1,5 @@
 """O que as ferramentas do CorrerIA usam em comum."""
+import re
 
 from data import export
 from helpers import text_economia as text
@@ -58,27 +59,52 @@ def _redoes(name, a, product):
     return {"tipo": "refaz", "nome": name, "args": a, "produto": product}
 
 
-def _match_store(info, networks, store):
-    """O id da loja, pelo nome inteiro ou por um pedaço dele; None sem nenhuma. Um pedaço que serve para várias pergunta qual."""
-    k = text.norm(store or "")
-    whole = next((r for r in networks if text.norm(info[r]["nome"]) == k), None)
-    if whole or not k:
-        return whole
-    found = {text.norm(info[r]["nome"]): r for r in reversed(networks) if k in text.norm(info[r]["nome"])}
+STORE_KIND = re.compile(r"\s*\((online|do bairro|farm[aá]cia|mercado|pet shop)\)\s*$", re.I)
+
+
+def store_label(info, rid):
+    """O nome da loja e, com outra de mesmo nome, o tipo dela: «Mercado Sol (online)» e «Mercado Sol (do bairro)»."""
+    same = [r for r in info if text.norm(info[r]["nome"]) == text.norm(info[rid]["nome"])]
+    if len(same) < 2:
+        return info[rid]["nome"]
+    nearby = [r for r in same if info[r]["cat"] != "online"]
+    return f'{info[rid]["nome"]} ({"online" if info[rid]["cat"] == "online" else "do bairro" if len(nearby) < 2 else SECTOR_NAME.get(info[rid]["cat"], "do bairro")})'
+
+
+def spoken_store(cfg, of, rid, name):
+    info, _ = export.followed_networks(cfg, of)
+    return store_label(info, rid) if rid in info else name
+
+
+def stores_named(info, networks, store, kind=None):
+    """Os ids das lojas com este nome inteiro ou, sem nenhuma, com ele no meio; só as do tipo dito no pedido (kind) ou ao lado do nome, se algum foi."""
+    said = STORE_KIND.search(str(store or ""))
+    k, label = text.norm(STORE_KIND.sub("", str(store or ""))), text.norm(said[1]) if said else ""
+    fits = lambda r: (not kind or info[r]["cat"] == kind) and (not label or label == ("online" if info[r]["cat"] == "online" else "do bairro") or label == text.norm(SECTOR_NAME.get(info[r]["cat"])))  # noqa: E731
+    return ([r for r in networks if fits(r) and text.norm(info[r]["nome"]) == k] or [r for r in networks if fits(r) and k in text.norm(info[r]["nome"])]) if k else []
+
+
+def which_store(info, found):
+    """O começo da pergunta quando o nome serve para várias lojas."""
+    labels = sorted(store_label(info, r) for r in found)
+    return f"Mais de uma loja com esse nome: {', '.join(labels[:8])}" + (f" e mais {len(labels) - 8}" if len(labels) > 8 else "") + "."
+
+
+def _match_store(info, networks, store, kind=None):
+    """O id da loja, pelo nome inteiro ou por um pedaço dele; None sem nenhuma. Um nome que serve para várias pergunta qual."""
+    found = stores_named(info, networks, store, kind)
     if len(found) > 1:
-        store_names = sorted(info[r]["nome"] for r in found.values())
-        raise AmbiguousError(f"Mais de uma loja com esse nome: {', '.join(store_names[:8])}"
-                             + (f" e mais {len(store_names) - 8}" if len(store_names) > 8 else "") + ". Pergunte qual é e mande o nome inteiro.", list(found.values()))
-    return next(iter(found.values()), None)
+        raise AmbiguousError(which_store(info, found) + " Pergunte qual é e mande o nome inteiro" + (", com a categoria dela." if len({text.norm(info[r]["nome"]) for r in found}) < len(found) else "."), found)
+    return found[0] if found else None
 
 
-def _network_by_name(cfg, of, store, only_followed=True):
+def _network_by_name(cfg, of, store, only_followed=True, kind=None):
     info, is_tracking = export.followed_networks(cfg, of)
     networks = [r for r in info if is_tracking(r)] if only_followed else list(info)
     k = text.norm(store or "")
     if k in info:
         return k, info[k]["nome"]
-    r = _match_store(info, networks, store)
+    r = _match_store(info, networks, store, kind)
     if not r:
         raise schema.ToolError((f"Loja não encontrada: {store}." if str(store or "").strip() else "Falta a loja.") + " As lojas: " + (", ".join(sorted(info[x]["nome"] for x in networks)[:30]) or "nenhuma") + ".")
     return r, info[r]["nome"]

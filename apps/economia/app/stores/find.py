@@ -10,7 +10,7 @@ from integrations import google_quota, postal_code
 from search import merge
 import settings
 from shared import home_country
-from stores import direct as stores_direct, map as map_mod, names, price_test, region
+from stores import direct as stores_direct, known_stores, map as map_mod, names, price_test, region
 
 
 MAP_IN_PROMPT = 25
@@ -44,7 +44,7 @@ def apply_map(categories, map_data, cfg, mark_new=False):
                                                             and not names.of_category(cat.get("id"), name_list.get(l.get("rede"), "")))]
         if not stores_m:
             continue
-        used = set()
+        used, house = set(), known_stores.KnownStores(cfg, cat["id"], cat.get("redes") or [])
         for l in cat.get("lojas") or []:
             m = next((x for x in stores_m if names.same_store(x["nome"], name_list.get(l["rede"], ""))
                       or names.same_place(x, l, x["nome"], name_list.get(l["rede"], ""))), None)
@@ -66,7 +66,7 @@ def apply_map(categories, map_data, cfg, mark_new=False):
         for m in stores_m:
             if m["nome"] in used or any(names.same_store(m["nome"], n) for n in name_list.values()):
                 continue
-            rid = cat["id"][:4] + "-" + text.slug(stores_direct.direct_name(m["nome"]), 30)
+            rid, _ = house.find(stores_direct.direct_name(m["nome"]))
             if rid in name_list:
                 continue
             name_list[rid] = m["nome"]

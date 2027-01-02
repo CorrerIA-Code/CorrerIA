@@ -1,9 +1,9 @@
 /* Pedir e acompanhar a busca de preços. */
 import { renderUsage, setUSAGE } from "../components/ai-usage.js";
 import { SEARCHING, SEARCH_IT, searchT, itSearch, itSearching, renderSide, setSEARCHING, setSEARCHIT, setSearchT, setSIMILAR, setSEARCHED } from "../components/nav.js";
-import { $, arr } from "../core/boot.js";
+import { $, EX, arr } from "../core/boot.js";
 import { openMore, everything } from "../core/navigation.js";
-import { D, MODE, state, indexes, setD, setSample, ui, useFlyers, useStores } from "../core/state.js";
+import { D, MODE, example, state, indexes, setD, setSample, ui, useFlyers, useStores } from "../core/state.js";
 import { norm } from "../helpers/format.js";
 import { validityError } from "../helpers/offers.js";
 import { storeFree, setLOVED, setSITESEARCHES, setCLUBES, setBENCLUBS, setSAVEDYES } from "../screens/benefits.js";
@@ -132,6 +132,7 @@ export function reloads(comp, silenced, stopped){  // calado: só os amados e os
     useStores(api.lojas_online); useFlyers(api.folhetos);
     setCOMP(api.comparacoes || {}); setBENCLUBS(api.clubes || {}); setCLUBES(api.nomes_dos_clubes); setSITESEARCHES(api.buscas || {}); setSAVEDYES(api.similares || {}); setSIMILAR(api.parecidos || {}); setSEARCHED(api.procurados || {}); setDAYPRICES(api.precos_dia || {}); setLOWS(api.baixas || {}); setLOVED(api.amados || {}); storeFree(api.farmacia_popular); setRECLAMEON(!!api.reclame_aqui); setNOANSWER(api.sem_resposta || {}); setVIAAPI(arr(api.pela_api));
     if (api.ofertas && api.ofertas.categorias){ setD(api.ofertas); setSample(false); indexes(); renderSync(); everything(); loadsRoutes(); if (!comp && !silenced && !stopped && !arr((api.busca || {}).avisos).length) toastAlone('Ofertas atualizadas'); }
+    else if (!example && MODE === 'addon'){ setD(EX); setSample(true); indexes(); renderSync(); everything(); }  // a casa mudou: as de antes não valem
     else if (comp) renderDeals();
     if (silenced) renderList();
     if (comp && ui.view === 'ofertas' && api.busca && arr(api.busca.avisos).length) toast(api.busca.avisos[0]);

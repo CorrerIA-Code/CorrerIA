@@ -8,7 +8,7 @@ from helpers import dates, money, text_economia as text
 from matching import match, same_item, size, vocabulary
 from search import compare
 from services import cheapest, popular_pharmacy, shopping_account, shopping_list
-from stores import direct as stores_direct, site_age
+from stores import direct as stores_direct, known_stores, site_age
 from assistant import schema
 from shared.text_sizes import NAME
 
@@ -96,7 +96,7 @@ def _live_offers(cfg, of):
                 coupons.append(dict(k, _loja=info[k["rede"]]["nome"]))
     for k in cfg.get("cupons_meus") or []:
         if isinstance(k, dict) and k.get("beneficio") and (not dates.data_ok(k.get("valido_ate")) or k["valido_ate"] >= today):
-            coupons.append(dict(k, _loja=(info.get(k.get("rede")) or {}).get("nome") or k.get("rede") or "", _meu=True))
+            coupons.append(dict(k, _loja=(info.get(k.get("rede")) or {}).get("nome") or known_stores.name_of_id(k.get("rede")), _meu=True))
     offers.sort(key=lambda o: (-money._pct(o), money.number(o["preco_oferta"])))
     return offers, coupons
 

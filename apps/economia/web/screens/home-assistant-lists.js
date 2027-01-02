@@ -1,4 +1,5 @@
 /* As listas do Home Assistant. */
+import { reloads } from "../api/search.js";
 import { RECORDING, toastAlone } from "../api/server.js";
 import { $, arr } from "../core/boot.js";
 import { everything } from "../core/navigation.js";
@@ -55,7 +56,9 @@ export function pullState(){
 }
 function bringsList(api){
   if (!api.config || !isNewer(api.config.rev)) return;
+  var cep = state.cep;
   mergeWith(api.config); everything();
+  if (cep !== state.cep) reloads(null, true);
   toastAlone('Sua lista foi atualizada ' + ({CorrerIA:'pelo CorrerIA', InventarIA:'pelo InventarIA', CronologIA:'pelo CronologIA', 'Home Assistant':'pelo Home Assistant'}[api.config.mudou_por] || 'em outro aparelho'));
 }
 export function syncNow(){

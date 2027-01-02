@@ -202,10 +202,10 @@ class Search(Scenario):
         self.config(categorias=["mercados"], lista=[{"produto": f"Coisa Lume {i}"} for i in range(11)])
         with unittest.mock.patch.object(S, "focused_search", return_value=[]):
             S.fetch()
-        self.assertIn("A IA procurou 8 dos itens sem preço, e 3 ficaram de fora. Para procurar um deles, toque em Buscar preço, no item.", S.SEARCH["avisos"])
+        self.assertIn("A IA procurou 8 dos itens sem preço, e 3 vão na próxima busca. Para procurar um deles já, toque em Buscar preço, no item.", S.SEARCH["avisos"])
         cfg = S.load_config()
         self.assertEqual(S.left_out_notice(cfg, ["x"] * 8, ["mercados"]), [])
-        self.assertIn("e 1 ficou de fora", S.left_out_notice(cfg, ["x"] * 9, ["mercados"])[0])
+        self.assertIn("e 1 vai na próxima busca", S.left_out_notice(cfg, ["x"] * 9, ["mercados"])[0])
         self.assertEqual(S.left_out_notice(cfg, ["x"] * 9, []), [], "sem loja para a IA procurar, ela nem é perguntada")
 
     def test_itens_sem_preco_desligado(self):

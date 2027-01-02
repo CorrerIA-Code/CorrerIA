@@ -360,9 +360,9 @@ def _tool_choose(a, cfg, of):
         return f"{config.name_of_item(item)}: volta ao mais barato.", common._redoes("escolher_loja", {"produto": config.name_of_item(item), "automatico": True}, config.name_of_item(item))
     if not a.get("loja") and not a.get("_rede"):
         raise schema.ToolError("Diga a loja, ou automatico true.")
-    network, name = (a["_rede"], a["_rede"]) if a.get("_rede") else common._network_by_name(cfg, of, a.get("loja"))
+    network, name = (a["_rede"], a["_rede"]) if a.get("_rede") else common._network_by_name(cfg, of, a.get("loja"), kind=a.get("categoria"))
     item["escolha"] = {"rede": network, "q": None, "obs": ""}
-    return f"Escolhido: {name} para {config.name_of_item(item)}.", common._redoes("escolher_loja", {"produto": config.name_of_item(item), "_rede": network}, config.name_of_item(item))
+    return f"Escolhido: {common.spoken_store(cfg, of, network, name)} para {config.name_of_item(item)}.", common._redoes("escolher_loja", {"produto": config.name_of_item(item), "_rede": network}, config.name_of_item(item))
 
 
 def _tool_edit_list(a, cfg, of):

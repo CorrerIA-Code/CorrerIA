@@ -9,7 +9,7 @@ from search import flyer_prices, focused, results, silent_stores
 from services import shopping_list
 import settings
 import state
-from stores import find, region, sites
+from stores import find, home_mark, region, sites
 
 _blend_lock = threading.Lock()
 _BLENDS_IN_SEARCH = []  # o que foi juntado de fora (o encarte por foto) enquanto a busca rodava: ela junta no fim
@@ -45,8 +45,8 @@ def _what_stays(previous, old, cats, without_ai, names):
         if prod not in names:
             continue
         networks = set(ent["precos"]) | {t.get("rede") for t in ent["tamanhos"] + ent["similares"] if isinstance(t, dict)}
-        # E o que veio pelo Google Shopping, quando ele não respondeu pelo item (o limite do SerpApi acabou no meio)
-        no_google = {rid for rid, v in ent["vistos"].items() if (v or {}).get("via") == "api"} if silent_stores._is_muted(prod, "Google Shopping") else set()
+        # E o que veio pelo Google Shopping, quando ele não respondeu pelo item (o limite do SerpApi acabou no meio) ou o item já comprado não foi perguntado
+        no_google = {rid for rid, v in ent["vistos"].items() if (v or {}).get("via") == "api"} if silent_stores._is_muted(prod, "Google Shopping") or text.norm(prod) in silent_stores.SPARED else set()
         _strip_networks(ent, {rid for rid in networks if not silent_stores._is_muted(prod, name_of.get(rid, ""))
                           and not ((str(rid)[:5] in pre_failures or rid in no_google) and not silent_stores.QUERY.get((text.norm(prod), text.norm(name_of.get(rid, "")))))})
         if ent["precos"] or ent["tamanhos"]:
@@ -112,6 +112,6 @@ def blend_result(result, cfg, extra=None, map_data=None, full=False, new_stores=
         offer_items = [results.item_offers(p, v, usual) for p, v in item_list.items()]
         results.save_similar_items(offer_items)
         data_files.write_json(settings.OFFERS, dict(previous, versao=2, origem="ia_home_assistant", gerado_em=dates.now() if full else previous.get("gerado_em") or dates.now(),
-                                  atualizado_em=dates.now(), lista=offer_items,
+                                  atualizado_em=dates.now(), lista=offer_items, **{home_mark.MARK: home_mark.mark_of(cfg)},
                                   categorias=new_list, relatorio=report))
         return item_list

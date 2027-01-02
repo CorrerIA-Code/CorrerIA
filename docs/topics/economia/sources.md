@@ -55,7 +55,7 @@ O **alerta de orçamento**, em **Faturamento › Orçamentos e alertas**, só av
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/serpapi.webp" width="260" alt="A chave do SerpApi"></p>
 
-Os preços da Amazon, do Google Shopping e do Mercado Livre e a nota do Reclame Aqui, sem IA. Crie a chave no [SerpApi](https://serpapi.com/users/sign_up?plan=free): o plano grátis dá buscas todo mês, e o cartão mostra quantas faltam. Cada item da lista gasta uma busca na Amazon, uma no Google Shopping e uma no Mercado Livre, nos que estiverem ligados. O preço fica guardado por 12 horas. A nota de cada loja gasta uma ou duas e vale 30 dias. Desmarcar a Amazon ou o Mercado Livre em **Mais › Lojas**, na aba Online, para de procurar. No Mercado Livre, só produtos novos: uma vez por mês, mais uma busca pergunta a ele como separar os novos dos usados. Se ele não disser, os preços dele ficam de fora, e o cartão avisa.
+Os preços da Amazon, do Google Shopping e do Mercado Livre e a nota do Reclame Aqui, sem IA. Crie a chave no [SerpApi](https://serpapi.com/users/sign_up?plan=free): o plano grátis dá buscas todo mês, e o cartão mostra quantas faltam. Cada item que falta comprar gasta uma busca na Amazon, uma no Google Shopping e uma no Mercado Livre, nos que estiverem ligados; o já comprado fica com o preço de antes. O preço fica guardado por 12 horas. A nota de cada loja gasta uma ou duas e vale 30 dias. Desmarcar a Amazon ou o Mercado Livre em **Mais › Lojas**, na aba Online, para de procurar. No Mercado Livre, só produtos novos: uma vez por mês, mais uma busca pergunta a ele como separar os novos dos usados. Se ele não disser, os preços dele ficam de fora, e o cartão avisa.
 
 ### Shopee
 

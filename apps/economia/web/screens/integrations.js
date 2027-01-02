@@ -124,12 +124,13 @@ function enableStore(p, st, name, appField, missingApp, needsPassword, testa){
     var app = $(p + '-app').value.replace(/\s/g, ''), body = {secret:keyIn(p + '-password')};
     if (!app){ st(missingApp, false); return; }
     body[appField] = app;
+    var newOne = !(INTEG && INTEG[name] && INTEG[name].tem_senha);  // trocar a senha não remarca o que a pessoa desmarcou nas Lojas
     saveInteg(st, name, body, function(v){
       forgetTyped([p + '-app']); kept(p + '-password', v.tem_senha);
       $(p + '-delete').hidden = false;
       putInteg(name, v);
       if (!v.tem_senha){ st(needsPassword, false); return; }
-      markInStores([name]);
+      if (newOne) markInStores([name]);
       testa();
     });
   });

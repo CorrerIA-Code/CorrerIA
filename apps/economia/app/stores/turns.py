@@ -16,6 +16,21 @@ def longest_waiting(rows, last):
     return sorted(rows, key=lambda row: last(row) or "")
 
 
+def next_ones(way, names, most):
+    """Os que vão agora numa pergunta em que só cabem most, na ordem da lista: quem espera há mais tempo. Depois de perguntar, o took_turn."""
+    asked = ((data_files.read_json(TURNS, {}) or {}).get(way) or {}).get("") or {}
+    now = set(longest_waiting(names, lambda n: asked.get(text.norm(n)))[:most])
+    return [n for n in names if n in now]
+
+
+def took_turn(way, names, in_list):
+    """Os que já foram voltam para o fim da fila; sai dela o que não está mais na lista (in_list)."""
+    with safe_files.lock(TURNS):
+        turns, wanted = data_files.read_json(TURNS, {}) or {}, {text.norm(n) for n in in_list}
+        asked = {**((turns.get(way) or {}).get("") or {}), **dict.fromkeys(map(text.norm, names), dates.now())}
+        data_files.write_json(TURNS, {**turns, way: {"": {k: v for k, v in asked.items() if k in wanted}}})
+
+
 class Round:
     """As lojas de um jeito de procurar (as páginas de produto, a busca do site) numa busca: até per_store itens em cada loja e, somando todas, até total."""
 

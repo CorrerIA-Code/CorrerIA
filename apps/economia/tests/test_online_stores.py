@@ -556,7 +556,7 @@ class PriceTest(Base):
 
     def test_teste_de_todas_as_lojas(self):
         S, b = self.S, self.stores.base
-        cfg = self.config(usar_ia=False, raio_km=2, lojas={"ignorar": ["farm-ignorada"]})
+        cfg = self.config(usar_ia=False, raio_km=2, categorias=["mercados", "farmacias"], lojas={"ignorar": ["farm-ignorada"]})
         self.offers({"categorias": [category("mercados", [("merc-super-vale", "Super Vale", 1.0, {"site": b + "/super-vale/"}),
                                                             ("merc-longe", "Longe", 9.0)]),
                                      category("farmacias", [("farm-farmacia-vida", "Farmácia Vida", 1.0, {"site": b + "/farmavida/"}),

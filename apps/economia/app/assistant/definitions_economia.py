@@ -232,7 +232,7 @@ CORRERIA_TOOLS = [
                       "padrao": {"type": "boolean", "description": "true para definir esta nova lista como a lista padrão."}}, ["nome"])},
     {"nome": "guardar_cupom", "titulo": "Guardar cupom", "grava": True, "apaga": False,
      "descricao": "Guarda um cupom ou um desconto que a pessoa recebeu (de uma das lojas acompanhadas), com o código e a validade, como o + Cupom da tela.",
-     "entrada": schema._obj({"loja": {"type": "string", "description": "O nome da loja (uma das acompanhadas)."},
+     "entrada": schema._obj({"loja": {"type": "string", "description": "O nome da loja (uma das acompanhadas)."}, "categoria": schema.STORE_CAT,
                       "beneficio": {"type": "string", "description": "O desconto, como 20% em protetor solar."},
                       "codigo": {"type": "string"}, "condicao": {"type": "string"},
                       "valido_ate": {"type": "string", "description": "AAAA-MM-DD."}, "produto": {"type": "string"}}, ["loja", "beneficio"])},
@@ -244,7 +244,7 @@ CORRERIA_TOOLS = [
     {"nome": "mudar_loja", "titulo": "Acompanhar ou deixar uma loja", "grava": True, "apaga": False,
      "descricao": "Deixa de acompanhar uma loja (as ofertas e os preços dela saem) ou volta a acompanhar uma inativa, como em "
                   "Mais › Lojas. O nome é o de economia_lojas.",
-     "entrada": schema._obj({"loja": {"type": "string", "description": "O nome da loja ou parte dele."}, "acompanhar": {"type": "boolean"}}, ["loja", "acompanhar"])},
+     "entrada": schema._obj({"loja": {"type": "string", "description": "O nome da loja ou parte dele."}, "categoria": schema.STORE_CAT, "acompanhar": {"type": "boolean"}}, ["loja", "acompanhar"])},
     {"nome": "buscar_agora", "titulo": "Buscar preços agora", "grava": True, "apaga": False,
      "descricao": "Começa a busca de ofertas e de preços da lista, como o Buscar da tela; leva alguns minutos e roda sozinha. Com "
                   "itens (até 8, da lista), busca só esses. O resultado vem depois em economia_lista e economia_preco.",
@@ -307,17 +307,17 @@ CORRERIA_TOOLS = [
                       "apagar": {"type": "boolean", "description": "true: tira a pessoa daqui."}})},
     {"nome": "clube", "titulo": "Preço de clube", "grava": True, "apaga": False,
      "descricao": "Diz se a casa é do clube de uma loja (o preço de clube conta no mais barato): ligado true ou false.",
-     "entrada": schema._obj({"loja": {"type": "string"}, "ligado": {"type": "boolean"}}, ["loja", "ligado"])},
+     "entrada": schema._obj({"loja": {"type": "string"}, "categoria": schema.STORE_CAT, "ligado": {"type": "boolean"}}, ["loja", "ligado"])},
     {"nome": "desconto_loja", "titulo": "Desconto fixo de uma loja", "grava": True, "apaga": False,
      "descricao": "O desconto fixo de uma loja (Mais › Lojas › Desconto): o cartão da loja ou um cashback que vale sempre, em % "
                   "(de 0,5 a 50), e como se ganha (como). O preço com o desconto conta no mais barato e no roteiro. tirar true tira.",
-     "entrada": schema._obj({"loja": {"type": "string"}, "pct": {"type": "number", "minimum": 0.5, "maximum": 50},
+     "entrada": schema._obj({"loja": {"type": "string"}, "categoria": schema.STORE_CAT, "pct": {"type": "number", "minimum": 0.5, "maximum": 50},
                       "como": {"type": "string", "description": "Como se ganha: «Cartão da loja», «Cashback do app»."},
                       "tirar": {"type": "boolean"}}, ["loja"])},
     {"nome": "escolher_loja", "titulo": "Escolher a loja de um item", "grava": True, "apaga": False,
      "descricao": "Fixa a loja onde comprar um item da lista (o Escolher da tela: vale essa loja, e não o mais barato); com "
                   "automatico true, volta ao mais barato.",
-     "entrada": schema._obj({"produto": schema.PRODUCT, "loja": {"type": "string"}, "automatico": {"type": "boolean"}}, ["produto"])},
+     "entrada": schema._obj({"produto": schema.PRODUCT, "loja": {"type": "string"}, "categoria": schema.STORE_CAT, "automatico": {"type": "boolean"}}, ["produto"])},
     {"nome": "apagar_cupom", "titulo": "Apagar um cupom guardado", "grava": True, "apaga": True,
      "descricao": "Apaga um cupom que a casa guardou (pelo benefício ou pelo código e, se houver mais de um, a loja).",
      "entrada": schema._obj({"cupom": {"type": "string", "description": "O benefício ou o código."}, "loja": {"type": "string"}}, ["cupom"])},
