@@ -91,7 +91,7 @@ function saveWhere(notifies, km){
   else if ($('where-msg').classList.contains('err')) whereNotice('');
   var newCep = ok ? cep : state.cep;
   if (newCep === state.cep && radius === state.raio_km && cats.join() === (state.categorias || []).join()) return;
-  if (radius !== state.raio_km) setCOMB(null);  // A distância dos postos é esta
+  if (radius !== state.raio_km || newCep !== state.cep) setCOMB(null);  // a distância dos postos é esta, e a cidade, a do CEP
   state.cep = newCep; state.raio_km = radius; state.categorias = cats;
   save(km ? 'Distância salva' : 'Endereço salvo'); everything();
 }

@@ -9,7 +9,7 @@ from search import focused, results, silent_stores
 from services import shopping_list
 import settings
 import state
-from stores import find, region, sites
+from stores import find, home_mark, region, sites
 
 _blend_lock = threading.Lock()
 _BLENDS_IN_SEARCH = []  # o que foi juntado de fora (o encarte por foto) enquanto a busca rodava: ela junta no fim
@@ -110,6 +110,6 @@ def blend_result(result, cfg, extra=None, map_data=None, full=False, new_stores=
         offer_items = [results.item_offers(p, v, usual) for p, v in item_list.items()]
         results.save_similar_items(offer_items)
         data_files.write_json(settings.OFFERS, dict(previous, versao=2, origem="ia_home_assistant", gerado_em=dates.now() if full else previous.get("gerado_em") or dates.now(),
-                                  atualizado_em=dates.now(), lista=offer_items,
+                                  atualizado_em=dates.now(), lista=offer_items, **{home_mark.MARK: home_mark.mark_of(cfg)},
                                   categorias=new_list, relatorio=report))
         return item_list

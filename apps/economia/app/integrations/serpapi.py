@@ -14,7 +14,7 @@ from search import direct as search_direct, results, silent_stores
 from services import shopping_list
 import settings
 import state
-from stores import names, store_list
+from stores import house_stores, names, store_list
 from shared import key_domains, mercado_livre_condition, monthly_quota, safe_files
 
 # O SerpApi (Amazon Brasil, Google Shopping Brasil e Mercado Livre): preços pela API, sem IA. A chave fica em /data/segredos.json, com as
@@ -344,23 +344,12 @@ def _shopping_store(name):
 def _physical_shopping(cfg, cats, already):
     """{store_key: (cat_id, nome)} das lojas físicas acompanhadas que ainda não vieram direto do site."""
     already_keys = {names.store_key(n) for cid, ns in (already or {}).items() if cid != "online" for n in ns}
-    ign = {text.norm(x) for x in ((cfg.get("lojas") or {}).get("ignorar") or [])}
-    out = {}
-    of = data_files.read_json(settings.OFFERS, {}) or {}
-    for c in of.get("categorias") or []:
-        cid = c.get("id")
-        if cid not in cats or cid == "online":
-            continue
-        for r in c.get("redes") or []:
-            name = str(r.get("nome") or "").strip()
-            k = names.store_key(name)
-            if k and k not in already_keys and r.get("id") not in ign and text.norm(name) not in ign:
-                out.setdefault(k, (cid, name))
-    for l in (cfg.get("lojas") or {}).get("adicionar") or []:
-        cid, name = l.get("categoria"), str(l.get("nome") or "").strip()
+    followed, out = house_stores.Followed(cfg), {}
+    stores = [(cat_id, name) for cat_id, _, name, _ in followed.nearby(cats)] + [(a.get("categoria"), a["nome"]) for a in followed.added(cats)]
+    for cat_id, name in stores:
         k = names.store_key(name)
-        if cid in cats and cid != "online" and k and k not in already_keys:
-            out.setdefault(k, (cid, name))
+        if cat_id != "online" and k not in already_keys:
+            out.setdefault(k, (cat_id, name))
     return out
 
 
@@ -376,7 +365,6 @@ def search_serpapi_shopping(cfg, cats, items=None, already=None):
     if not name_list or not serpapi_shopping_enabled(cfg):
         return []
     mkts = set(search_prompts.marked_mkts(cfg)) if "online" in cats else set()
-    ign = {text.norm(x) for x in ((cfg.get("lojas") or {}).get("ignorar") or [])}
     physical = _physical_shopping(cfg, cats, already)
     if not mkts and not physical:
         return []  # Nenhuma loja aproveitaria o resultado, e cada item gasta uma busca do plano
@@ -398,8 +386,6 @@ def search_serpapi_shopping(cfg, cats, items=None, already=None):
             store = _shopping_store(x.get("source"))
             if not pn or not price or not store or (note is not None and note < 4.0) or not item_name.combines(name, pn):
                 continue
-            if text.norm(store) in ign:
-                continue
             mk = names.mkt_id(store)
             if mk:
                 if mk not in mkts:
@@ -407,7 +393,7 @@ def search_serpapi_shopping(cfg, cats, items=None, already=None):
                 cid, target = "online", store_list.MARKETPLACES[mk]
             else:
                 pair = physical.get(names.store_key(store))
-                if not pair:
+                if not pair or names.two_formats(store, pair[1]):
                     continue
                 cid, target = pair
             src = money.number(x.get("extracted_old_price"))

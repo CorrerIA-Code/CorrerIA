@@ -11,7 +11,7 @@ from services import fuel, generics, item_record, notices, purchase_record, rest
 import settings
 import state
 from shared.text_sizes import NAME
-from stores import benefits, routine, site_age
+from stores import benefits, home_mark, routine, site_age
 
 _sync_lock = threading.Lock()
 MANY_GONE_WAIT = 180
@@ -237,7 +237,7 @@ def sync_loop():
             settings.log(f"combustível na hora: {e}")
         # O Encontrar lojas a cada e o Procurar os benefícios a cada, com o aviso que nenhum celular recebeu; os sites que ficaram para depois; a tabela da
         # Anvisa, uma vez por semana
-        for immediately in (restock_rhythm.due_on_the_spot, routine.stores_on_the_spot, benefits.ben_right_away, notices.notify_pending, site_age.sites_on_the_spot, generics.cmed_right_away):
+        for immediately in (home_mark.mark_what_is_kept, restock_rhythm.due_on_the_spot, routine.stores_on_the_spot, benefits.ben_right_away, notices.notify_pending, site_age.sites_on_the_spot, generics.cmed_right_away):
             try:
                 immediately()
             except Exception as e:  # noqa: BLE001

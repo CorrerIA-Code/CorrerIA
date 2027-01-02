@@ -47,6 +47,8 @@ export function cap(s){ return s.charAt(0).toUpperCase() + s.slice(1); }
 export var D, state, G = {}, STORE = {}, TWIN_ONE = {}, MODE = 'exemplo', example = true, user = null;
 export function setUser(v) { return (user = v); }
 export function setMODE(v) { return (MODE = v); }
+// o nome de uma loja; o da que nenhuma busca trouxe ainda para esta casa sai do id («merc-mercado-sol»)
+export function nameOfStoreId(id){ return G[id] ? G[id].nome : String(id || '').slice(5).split('-').map(function(w, i){ return i && /^(de|do|da|dos|das|e)$/.test(w) ? w : w.charAt(0).toUpperCase() + w.slice(1); }).join(' '); }
 export function setSample(v) { return (example = v); }
 export function setD(v) { return (D = withEveryKind(v)); }
 // Os tipos de loja que nenhuma busca trouxe entram vazios: a busca só devolve os marcados, e o desmarcado sumia do Onde, sem volta

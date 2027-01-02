@@ -8,9 +8,14 @@ Em **Mais › Lojas**, em abas: **Farmácias**, **Mercados**, **Pet shops** e **
 - **Testar agora** testa de novo só aquela loja. Quando o site barra programas, o EconomIA não força a entrada: o preço vem da busca da IA.
 - **Muitas lojas ou uma lista comprida**: uma busca abre poucas páginas de cada site, para não pesar nele. O que não coube fica com o preço de antes e vai primeiro na busca seguinte. O aviso no fim da busca diz quantos itens e lojas ficaram.
 - **Sem resposta desde** aparece quando a loja não respondeu em duas buscas seguidas. Os preços de antes continuam, com o dia.
-- **Inativas**: desmarque a que não quer acompanhar. Ela sai das ofertas e do roteiro, e dá para marcar de novo.
+- **Inativas**: desmarque a que não quer acompanhar. Ela sai das ofertas e do roteiro, e o EconomIA para de ler o site, o folheto e o Instagram dela. Dá para marcar de novo.
+- **O mesmo nome escrito de outro jeito** («Mar Supermercados» e «Supermercado Mar») é a mesma loja: a marca de inativa, o desconto, o clube e os cupons continuam nela.
 - **Loja que não apareceu**: no fim da lista, escreva o nome, o tipo e, se quiser, o CEP, o endereço e o site. Sem endereço, ela fica em Online.
 - **Lojas sozinho**, em **Configurações › Opções › Lojas**: **Encontrar lojas a cada** (Nunca, de início, 7, 15, 30 dias ou **Outro**, até 365) e **Procurar os benefícios a cada** (Nunca, 30, 60, 90 dias ou **Outro**; até 20 lojas por dia), cada um com **Avisar no celular**.
+
+### Mudou de casa?
+
+Troque o CEP em **Mais › Configurações › Casa** e confira o lugar da casa, no Home Assistant ou em **Administrar o site**. As lojas, os preços, as ofertas e os folhetos da casa antiga param de valer na hora: toque em **Encontrar lojas** e em **Buscar ofertas**. O que você escreveu fica: a lista, o histórico, o que pagou, as lojas que pôs à mão, os descontos, os clubes e os cupons.
 
 ### Clubes e cupons
 
@@ -65,7 +70,7 @@ A busca só chama a IA para o que faltar. A ordem:
 3. O preço no site da loja, na busca dela, nas páginas de produto ou na página de ofertas. Nenhuma loja vem pronta: o EconomIA testa o site das que o mapa mostra perto de casa e das que você cadastrou. A página que só mostra o preço num navegador é lida pelo **Leitor de página** do CorrerIA, com ele ligado.
 4. A Amazon, o Google Shopping, o Mercado Livre, a Shopee e o AliExpress, com as chaves.
 5. O folheto da semana e o Instagram.
-6. A IA: as ofertas, os cupons, os marketplaces e o que ainda falta.
+6. A IA: as ofertas, os cupons, os marketplaces e o que ainda falta. Dos itens sem preço, ela procura até 8 por busca, e os que ficaram de fora vão na frente na seguinte.
 
 Na tela, a ordem está no cartão **Como o EconomIA busca os preços**, no fim de **Mais › Lojas**. Com o **Usar IA** desligado, o cartão mostra só o que funciona sem IA.
 

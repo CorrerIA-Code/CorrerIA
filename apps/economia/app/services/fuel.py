@@ -4,7 +4,6 @@ import math
 import os
 import re
 import threading
-import time
 from datetime import datetime, timedelta, timezone
 
 from integrations import anp
@@ -14,7 +13,7 @@ from helpers import dates, money, text_economia as text
 from integrations import overpass, postal_code
 from services import numbers, official_tables, refuels
 import settings
-from stores import map as map_mod, names, routine, store_list
+from stores import home_mark, map as map_mod, names, routine, store_list
 import contextlib
 
 # O levantamento semanal de preços dos postos, dos dados abertos da ANP. Só as linhas da cidade do CEP ficam guardadas (/data/combustivel.json). O
@@ -31,7 +30,7 @@ _comb_lock = threading.Lock()
 def fuel_city(cfg=None):
     """(cidade, UF) da casa pelo CEP de agora (a guardada só vale se é a deste CEP), ou (None, None)."""
     cfg = cfg if cfg is not None else config.raw_config()
-    return postal_code.cep_city(cfg["cep"], data_files.read_json(settings.FLYERS, {}) or {}) if cfg.get("cep") else (None, None)
+    return postal_code.cep_city(cfg["cep"], data_files.read_as_is(settings.FLYERS, {}) or {}) if cfg.get("cep") else (None, None)
 
 
 def fuel_fetch(city, uf, radius=0, map_only=False):
@@ -299,28 +298,10 @@ def osm_gas_stations(lat, lon, radius_m):
     return out
 
 
-MOVED_KM = 0.2  # o pino da casa arrastado por uns metros não pede outro mapa
-HOME_SECONDS = 60
-_home_read = {"em": 0.0, "casa": None}
-
-
-def _home():
-    """[lat, lon] da casa, ou None; guardada por um minuto: o sensor e a tela perguntam a toda hora."""
-    if map_mod.TEST_HOME or time.monotonic() - _home_read["em"] > HOME_SECONDS or not _home_read["em"]:
-        place = None
-        with contextlib.suppress(Exception):
-            place = list(map_mod.home())
-        _home_read.update(em=time.monotonic(), casa=place)
-    return _home_read["casa"]
-
-
 def _of_this_home(m, sure=False):
     """O mapa guardado é o desta casa? Sem saber onde a casa está, vale; o de antes, que não diz de que casa é, só não vale quando a pessoa pede (sure)."""
-    home = _home()
-    try:
-        return home is None or (names.km_between(*home, *m["casa"]) <= MOVED_KM if m.get("casa") else not sure)
-    except (TypeError, ValueError):
-        return False
+    home = home_mark.home_place()
+    return home is None or (home_mark.same_spot(home, m["casa"]) if m.get("casa") else not sure)
 
 
 def _last_map(radius, city):

@@ -94,10 +94,11 @@ def generic_item(name, cfg=None):
 def _zip_direct(cfg, cats, every_one):
     """As lojas com busca direta do tipo pedido que atendem o CEP: (chave, loja, categoria, região, unidade)."""
     near = {**{text.norm(l["nome"]): c for c, ls in house_stores.on_the_map().items() for l in ls}, **search_prompts.nearby_stores_cat(cfg)}
+    followed = house_stores.Followed(cfg)
     can = set(cats) | ({"online"} if search_prompts.delivery_enabled(cfg) and "online" in (cfg.get("categorias") or list(settings.CATEGORIES)) else set())
     for k, store in every_one.items():
         cat_id = (store.get("categoria") or "mercados") if store.get("da_casa") else search_prompts.store_category(store["nome"], near)
-        if cat_id not in can:
+        if cat_id not in can or not followed.wants_name(store["nome"], cat_id):
             continue
         try:
             reg, measure_unit = stores_direct.direct_region(k, cfg.get("cep"))

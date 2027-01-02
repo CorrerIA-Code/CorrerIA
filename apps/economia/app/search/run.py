@@ -12,7 +12,7 @@ from search import focused, merge, queue, results, silent_stores, without_ai
 from services import options, price_drop, shopping_list
 import settings
 import state
-from stores import find, map as map_mod, names, region, site_age, sites as sites_mod, turns
+from stores import find, home_mark, house_stores, map as map_mod, region, site_age, sites as sites_mod, turns
 
 NEEDS_FIXING = ("Falta uma IA", "não tem acesso", "não tem permissão", "assistente de conversa")  # o que não melhora na próxima categoria
 
@@ -218,15 +218,11 @@ class FullSearch:
 
     def flyers_of_added_stores(self):
         """O encarte do site das lojas que a pessoa pôs à mão."""
-        stores_cfg = self.cfg.get("lojas") or {}
         have = {text.norm(x["loja"]) for x in self.report.get("folhetos") or [] if x.get("ofertas")} | {text.norm(n) for v in self.already.values() for n in v}
-        ignored = set(stores_cfg.get("ignorar") or [])
-        sites = [a for a in stores_cfg.get("adicionar") or []
-                 if isinstance(a, dict) and text.url_ok(a.get("site")) and a.get("categoria") in self.cats and text.clipped_text(a.get("nome"), 60)
-                 and text.norm(text.clipped_text(a["nome"], 60).split(",")[0]) not in have and not names.ignored_store(a["nome"], a["categoria"], ignored)]
+        sites = [a for a in house_stores.Followed(self.cfg, self.new_list).added(self.cats) if text.url_ok(a.get("site")) and text.norm(a["nome"]) not in have]
         state.SEARCH["total"] = len(self.cats) + len(sites)
         for j, store in enumerate(sites, 1):
-            store = {"nome": text.clipped_text(store["nome"], 60).split(",")[0].strip(), "site": store["site"], "categoria": store["categoria"]}
+            store = {k: store[k] for k in ("nome", "site", "categoria")}
             state.SEARCH.update({"atual": len(self.cats) + j, "etapa": "encarte de " + store["nome"]})
             try:
                 cat, partial = store_site.read_flyer(store, self.cfg)
@@ -246,21 +242,10 @@ class FullSearch:
     def stores_without_prices(self):
         """[(categoria, loja, nome)] das lojas do raio com site e sem nenhum preço."""
         with_price = {r for partial in self.partials for ent in partial.values() for r in list(ent["precos"]) + [t["rede"] for t in ent["tamanhos"]]}
-        ignored, out = set((self.cfg.get("lojas") or {}).get("ignorar") or []), []
-        try:
-            radius = float(self.cfg.get("raio_km") or 2)
-        except (TypeError, ValueError):
-            radius = 2.0
-        for c in self.new_list:
-            if c.get("id") not in self.cats or c.get("id") == "online":
-                continue
-            name_list, offered = {r["id"]: r["nome"] for r in c.get("redes") or []}, {o["rede"] for o in c.get("ofertas") or []}
-            for l in c.get("lojas") or []:
-                rid, far = l.get("rede"), l.get("distancia_km")
-                if (text.url_ok(l.get("site")) and rid not in offered and rid not in with_price and rid not in ignored
-                        and (far is None or far <= radius) and text.norm(name_list.get(rid, "")) not in self.manuals):
-                    out.append((c, l, name_list.get(rid, rid)))
-        return out
+        with_price |= {o["rede"] for c in self.new_list for o in c.get("ofertas") or []}
+        by_id = {c.get("id"): c for c in self.new_list}
+        return [(by_id[cat_id], l, name) for cat_id, rid, name, l in house_stores.Followed(self.cfg, self.new_list).nearby(self.cats)
+                if text.url_ok(l.get("site")) and rid not in with_price and text.norm(name) not in self.manuals]
 
     def flyers_found_on_the_way(self):
         """O encarte do site das lojas que a busca achou com site, mas sem nenhum preço."""
@@ -319,7 +304,8 @@ class FullSearch:
             usual = results.usual_prices()
             offer_items = [results.item_offers(p, v, usual) for p, v in item_list.items()]
             results.save_similar_items(offer_items)
-            data_files.write_json(settings.OFFERS, {"versao": 2, "gerado_em": dates.now(), "origem": "ia_home_assistant", "lista": offer_items, "categorias": self.new_list, "relatorio": report})
+            data_files.write_json(settings.OFFERS, {"versao": 2, "gerado_em": dates.now(), "origem": "ia_home_assistant", "lista": offer_items, "categorias": self.new_list, "relatorio": report,
+                                                  home_mark.MARK: home_mark.mark_of(self.cfg)})
         failed = ["Algumas buscas falharam e mantive o resultado anterior: " + " | ".join(self.failures)] if self.failures else []
         state.SEARCH["avisos"] = failed + silent_stores._silent_notice(self.had) + turns.notice() + left_out + self.map_notice
         settings.log(f"busca concluída com {usage._local_usage.calls} chamada(s) de IA" + (f"; sem preço: {', '.join(report['sem_preco'])}" if report["sem_preco"] else ""))

@@ -17,7 +17,7 @@ from search import direct as search_direct, results, silent_stores
 from services import shopping_list
 import settings
 import state
-from stores import catalog, direct as stores_direct, names, price_test, turns
+from stores import catalog, direct as stores_direct, house_stores, names, price_test, turns
 from shared import robots
 
 # A página de ofertas do site, lida sem IA. Muita farmácia pequena tem uma página com os produtos e os preços no próprio HTML, sem sitemap
@@ -315,12 +315,12 @@ def search_sites(cfg, items=None, cats=None):
     """Itens da lista pela busca do próprio site das lojas onde ela funcionou no teste. Devolve [(categoria, parcial)]."""
     every_item = items or shopping_list.list_names(cfg)
     memo = data_files.read_json(stores_direct.SITE_STORES, {}) or {}
-    near, mkts = search_prompts.nearby_stores_cat(cfg), search_prompts.marked_mkts(cfg)
+    near, mkts, followed = search_prompts.nearby_stores_cat(cfg), search_prompts.marked_mkts(cfg), house_stores.Followed(cfg)
     out, turn = [], turns.Round("busca", SITE_SEARCH_ITEMS, SITE_SEARCH_ITEMS * MAX_SEARCH_SITES)
     # A loja online que o Testar agora achou com busca no site, só com ela marcada
     for origin, m in turn.stores([(o, m) for o, m in memo.items() if m.get("busca") and m.get("nome") and not (m.get("marketplace") and names.mkt_id(m["nome"]) not in mkts)]):
         cat_id = "online" if m.get("marketplace") else search_prompts.store_category(m["nome"], near)  # fora do raio: loja que entrega
-        if cats and cat_id not in cats:
+        if cats and cat_id not in cats or not followed.wants_name(m["nome"], cat_id):
             continue
         name_list = turn.items(origin, m["nome"], every_item)
         if not name_list:
@@ -371,10 +371,10 @@ def search_offer_pages(cfg, cats, already, items=None):
     sources = data_files.read_json(price_test.PROBE_FILE, {}) or {}
     memo = data_files.read_json(stores_direct.SITE_STORES, {}) or {}
     name_list = items or shopping_list.list_names(cfg)
-    skip = {text.norm(n) for v in already.values() for n in v}
+    skip, followed = {text.norm(n) for v in already.values() for n in v}, house_stores.Followed(cfg)
     out, turn, opened = [], turns.Round("paginas", len(name_list), float("inf")), 0  # a página é uma só: serve à lista inteira
     pages = [(st["url"], (cat_id, k, st)) for cat_id, by in sources.items() if not cats or cat_id in cats for k, st in (by or {}).items()
-             if isinstance(st, dict) and st.get("como") == "ofertas_site" and text.url_ok(st.get("url")) and k not in skip]
+             if isinstance(st, dict) and st.get("como") == "ofertas_site" and text.url_ok(st.get("url")) and k not in skip and followed.wants_name(st.get("nome") or k, cat_id)]
     for url, (cat_id, k, st) in turn.stores(pages):
         name = st.get("nome") or k
         opened += not _is_page_fresh(url)

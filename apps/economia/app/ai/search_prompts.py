@@ -6,7 +6,7 @@ from helpers import dates, text_economia as text
 from integrations import aliexpress, postal_code, serpapi, shopee
 from services import food_rules, tastes
 import settings
-from stores import find, names, region, store_list
+from stores import find, house_stores, known_stores, names, region, store_list
 
 
 def describe_home(cfg):
@@ -111,39 +111,14 @@ def no_place_to_fetch(cfg):
 
 def nearby_stores(cfg):
     """Lojas físicas do raio que a última busca achou, para a parte online não repetir."""
-    of = data_files.read_json(settings.OFFERS, {}) or {}
-    try:
-        radius = float(cfg.get("raio_km") or 2)
-    except (TypeError, ValueError):
-        radius = 2.0
-    out = []
-    for c in of.get("categorias") or []:
-        if not isinstance(c, dict) or c.get("id") == "online":
-            continue
-        name_list = {r.get("id"): r.get("nome") for r in c.get("redes") or [] if isinstance(r, dict)}
-        for l in c.get("lojas") or []:
-            d = l.get("distancia_km") if isinstance(l, dict) else None
-            if isinstance(d, (int, float)) and d <= radius and name_list.get(l.get("rede")):
-                out.append(name_list[l["rede"]])
-    return sorted(set(out))[:20]
+    return sorted({name for _, name in house_stores.stores_around(cfg)})[:20]
 
 
 def nearby_stores_cat(cfg):
     """{nome normalizado: categoria} de todas as lojas físicas do raio, com distância (sem o limite de 20 do texto para a IA)."""
-    of = data_files.read_json(settings.OFFERS, {}) or {}
-    try:
-        radius = float(cfg.get("raio_km") or 2)
-    except (TypeError, ValueError):
-        radius = 2.0
     out = {}
-    for c in of.get("categorias") or []:
-        if not isinstance(c, dict) or c.get("id") in (None, "online"):
-            continue
-        name_list = {r.get("id"): r.get("nome") for r in c.get("redes") or [] if isinstance(r, dict)}
-        for l in c.get("lojas") or []:
-            d = l.get("distancia_km") if isinstance(l, dict) else None
-            if isinstance(d, (int, float)) and d <= radius and name_list.get(l.get("rede")):
-                out.setdefault(text.norm(name_list[l["rede"]]), c["id"])
+    for cat_id, name in house_stores.stores_around(cfg):
+        out.setdefault(text.norm(name), cat_id)
     return out  # loja sem localização (cadastrada à mão e não achada no mapa) conta como online
 
 
@@ -222,11 +197,12 @@ def instructions_for(cat_id, cfg):
         return online_instructions(cfg)
     cat = settings.CATEGORIES[cat_id]
     home, exclude, restr, interests = describe_home(cfg)
-    stores = cfg.get("lojas") or {}
+    stores, followed = cfg.get("lojas") or {}, house_stores.Followed(cfg)
+    spoken = lambda ids: ", ".join((followed.info.get(i) or {}).get("nome") or known_stores.name_of_id(i) for i in ids or [] if str(i).startswith(cat_id[:4] + "-")) or "nenhuma"  # noqa: E731
     item_list = items_prompt(cfg)
     added = [a.get("nome") + (f" ({text.clipped_text(a['endereco'], 160)})" if text.clipped_text(a.get("endereco"), 160) else "")  # O endereço pelo CEP
                    + (f" (site: {a['site']})" if text.url_ok(a.get("site")) else "")
-                   for a in (stores.get("adicionar") or []) if isinstance(a, dict) and a.get("categoria") == cat_id and a.get("nome")]
+                   for a in (stores.get("adicionar") or []) if isinstance(a, dict) and a.get("categoria") == cat_id and followed.wants_name(a.get("nome"), cat_id)]
     extra = ""
     if cat_id == "farmacias":
         extra = ' Em remédios, inclua "receita": "tarja" (venda sob prescrição) ou "mip" (sem receita).'
@@ -248,7 +224,7 @@ Não traga: {', '.join(exclude) or 'nada a excluir'}.
 O que ninguém da casa come: {', '.join(restr) or 'nada a evitar'}. Interesses, que devem vir primeiro: {', '.join(interests) or 'nenhum'}.
 Lista de compras (procure o preço atual de cada item nestas lojas): {'; '.join(item_list) or 'vazia'}.
 {SIZES_TXT}
-Lojas para ignorar: {', '.join(stores.get('ignorar') or []) or 'nenhuma'}. Lojas para incluir mesmo mais longe: {', '.join(stores.get('manter') or []) or 'nenhuma'}. Lojas indicadas pelo morador: {', '.join(added) or 'nenhuma'}.
+Lojas para ignorar: {spoken(stores.get('ignorar'))}. Lojas para incluir mesmo mais longe: {spoken(stores.get('manter'))}. Lojas indicadas pelo morador: {', '.join(added) or 'nenhuma'}.
 {already_have_txt(cfg, cat_id)}
 {find.map_txt(cfg, cat_id)}
 

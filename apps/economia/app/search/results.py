@@ -8,7 +8,7 @@ from matching import size
 from services import price_history, shopping_list
 import settings
 import state
-from stores import direct as stores_direct, names
+from stores import direct as stores_direct, known_stores, names
 
 
 def normalize(cat_id, raw, cfg):
@@ -16,7 +16,6 @@ def normalize(cat_id, raw, cfg):
         raise settings.SearchError("Não deu para ler a resposta da IA. Tente de novo.")
     if raw.get("erro") == "sem_busca":
         raise settings.SearchError(requests.without_search())
-    pre = cat_id[:4] + "-"
     networks = {}
     # As lojas que a casa já conhece (o mapa, as mantidas e as indicadas) entram mesmo sem endereço na resposta
     stores_cfg = cfg.get("lojas") or {}
@@ -35,13 +34,13 @@ def normalize(cat_id, raw, cfg):
         radius_limit = 5.0
     seen = {"em": dates.now(), "via": raw.get("_via") if raw.get("_via") in ("site", "api", "encarte") else "web"}
 
+    house = known_stores.KnownStores(cfg, cat_id)
+
     def network_id(name):
         name = text.clipped_text(name, 60)
         if not name:
             return None
-        name = names.store_name(name)  # «Amazon (outro vendedor)» é a Amazon
-        name = stores_direct.direct_name(name)
-        rid = pre + text.slug(name, 30)
+        rid, name = house.find(stores_direct.direct_name(names.store_name(name)))  # «Amazon (outro vendedor)» é a Amazon
         networks.setdefault(rid, name)
         return rid
 

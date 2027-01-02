@@ -8,7 +8,7 @@ from data import files as data_files
 from helpers import dates, text_economia as text
 from integrations import postal_code, web
 import settings
-from stores import direct as stores_direct, map as map_mod, names
+from stores import direct as stores_direct, known_stores, map as map_mod, names
 
 # Mercados da região que entregam: os do mapa entre o raio da casa e o raio de entrega (na aba Online de Mais › Lojas). O site de cada um
 # diz se entrega no CEP (a consulta de entrega da VTEX); sem resposta, a loja aparece em Online sem preço, com o porquê, e a pessoa confirma
@@ -152,10 +152,11 @@ def apply_region(categories, cfg):
               "redes": [], "lojas": [], "cupons": [], "ofertas": [], "contas": []}
         categories.append(on)
     name_list = {r["id"]: r["nome"] for r in on.get("redes") or [] if isinstance(r, dict) and r.get("id")}
+    house = known_stores.KnownStores(cfg, "online", on.get("redes") or [])
     for m in region:
         rid = next((k for k, n in name_list.items() if names.same_store(n, m["nome"])), None)
         if rid is None:
-            rid = "onli-" + text.slug(stores_direct.direct_name(m["nome"]), 30)
+            rid, _ = house.find(stores_direct.direct_name(m["nome"]))
             name_list[rid] = m["nome"]
             on.setdefault("redes", []).append({"id": rid, "nome": m["nome"], "curto": m["nome"][:16]})
         l = next((x for x in on.get("lojas") or [] if x.get("rede") == rid), None)

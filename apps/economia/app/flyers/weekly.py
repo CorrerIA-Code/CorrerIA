@@ -12,7 +12,7 @@ from search import direct as search_direct, results
 from services import options, shopping_list
 import settings
 import state
-from stores import names
+from stores import house_stores
 
 
 ARRIVED, STALE_DAYS = "_chegou", 14
@@ -217,42 +217,24 @@ STORE_GENERICS = {"supermercado", "supermercados", "mercado", "mercados", "hiper
 def flyer_stores(cfg, cats=None, categories=None, already=None):
     """As lojas físicas que o morador acompanha (e as que cadastrou) e que não têm preço pelo site: o folheto delas
     é procurado sozinho. Lojas com site de encarte próprio já têm o encarte lido por outro caminho."""
-    stores_cfg = cfg.get("lojas") or {}
-    ignore, keep = set(stores_cfg.get("ignorar") or []), set(stores_cfg.get("manter") or [])
-    try:
-        radius = float(cfg.get("raio_km") or 2)
-    except (TypeError, ValueError):
-        radius = 2.0
-    include = [a for a in stores_cfg.get("adicionar") or [] if isinstance(a, dict) and text.clipped_text(a.get("nome"), 60)]
-    skip = {text.norm(n) for v in (already or {}).values() for n in v}
-    skip |= {text.norm(text.clipped_text(a["nome"], 60).split(",")[0]) for a in include if text.url_ok(a.get("site"))}
+    followed = house_stores.Followed(cfg, categories)
+    include = followed.added()
+    skip = {text.norm(n) for v in (already or {}).values() for n in v} | {text.norm(a["nome"]) for a in include if text.url_ok(a.get("site"))}
     out, seen_items = [], set()
 
     def add(name, cat):
         name = (text.clipped_text(name, 60) or "").split(",")[0].strip()
         k = text.norm(name)
-        if k and k not in seen_items and k not in skip and cat in ("mercados", "farmacias", "petshops") and (cats is None or cat in cats) \
-                and not names.ignored_store(name, cat, ignore):
+        if k and k not in seen_items and k not in skip and cat in house_stores.NEARBY and (cats is None or cat in cats):
             seen_items.add(k)
             out.append({"nome": name, "categoria": cat})
-    for l in stores_cfg.get("folhetos") or []:  # versões antigas guardavam a lista à mão
-        if isinstance(l, dict):
+    for l in (cfg.get("lojas") or {}).get("folhetos") or []:  # versões antigas guardavam a lista à mão
+        if isinstance(l, dict) and followed.wants_name(l.get("nome"), l.get("categoria") or "mercados"):
             add(l.get("nome"), l.get("categoria") or "mercados")
     for a in include:
         add(a["nome"], a.get("categoria") or "mercados")
-    if categories is None:
-        categories = (data_files.read_json(settings.OFFERS, {}) or {}).get("categorias") or []
-    for c in categories:
-        if not isinstance(c, dict):
-            continue
-        name_list = {r.get("id"): r.get("nome") for r in c.get("redes") or [] if isinstance(r, dict)}
-        for l in c.get("lojas") or []:
-            if not isinstance(l, dict):
-                continue
-            rid, d = l.get("rede"), l.get("distancia_km")
-            if rid in ignore or (isinstance(d, (int, float)) and d > radius and rid not in keep):
-                continue
-            add(name_list.get(rid), c.get("id"))
+    for cat_id, _, name, _ in followed.nearby():
+        add(name, cat_id)
     return out
 
 

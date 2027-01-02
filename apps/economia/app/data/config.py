@@ -9,6 +9,7 @@ from integrations import correria_economia as correria, inventory, purchases
 from services import price_history, restock
 import settings
 from shared import safe_files
+from stores import home_mark
 
 # ---------- configuração com revisão ----------
 def normalize_default_lists(cfg):
@@ -75,12 +76,14 @@ def _open_config():
 
 def raw_config():
     """O config como está gravado; {} quando ele não existe. O que existe e não abre: o _rollback_version."""
+    stamp = documents.DATABASE.stamp()
     try:
         v = _open_config()
     except FileNotFoundError:
         v = {}
     except (OSError, ValueError):
         return _rollback_version()
+    _CEP.update(carimbo=stamp, cep=v.get("cep"))
     if DID_NOT_OPEN:
         DID_NOT_OPEN.clear()
     return v
@@ -88,6 +91,15 @@ def raw_config():
 
 # O que a tela aberta pergunta de 45 em 45 segundos, do config da última leitura boa: (o carimbo do banco, a revisão, o CorrerIA ligado)
 _GLANCE = {"last": (None, 0, False)}
+
+
+_CEP = {"carimbo": None, "cep": None}  # o da última leitura boa
+
+
+def home_cep():
+    """O CEP gravado agora, sem ler o config quando o banco é o mesmo da última vez."""
+    stamp = documents.DATABASE.stamp()
+    return _CEP["cep"] if stamp is not None and stamp == _CEP["carimbo"] else raw_config().get("cep")
 
 
 def glance():
@@ -320,6 +332,7 @@ def write_config(cfg, by=None, swap=False, data=None):
     if not swap and data_did_not_open():
         raise UnreadableData()
     normalize_default_lists(cfg)
+    home_mark.before_writing(cfg)
     if not restock.restock_enabled(cfg, "inventario"):
         inventory._inv_forget()
     cfg["rev"] = int(cfg.get("rev") or 0) + 1
@@ -329,6 +342,7 @@ def write_config(cfg, by=None, swap=False, data=None):
     cfg["atualizado_em"] = dates.now()
     if swap:
         _replace_all(cfg, data)
+        home_mark.came_from_backup()
         forget_return()
     else:
         data_files.write_json(settings.CONFIG, cfg)

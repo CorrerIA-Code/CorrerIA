@@ -122,7 +122,8 @@ class Prices(Base):
     def near(self):
         S = self.S
         S.write_json(S.OFFERS, {"categorias": [{"id": "online", "redes": [{"nome": "Loja da Internet"}]}, {"id": "petshops", "redes": [{"nome": "Pet Mar"}]},
-            {"id": "mercados", "redes": [{"id": "lua", "nome": "Mercado Lua"}, {"id": "sol", "nome": "Mercado Sol"}, {"id": "x"}, {"id": "ceu", "nome": "Mercado Céu"}]}]})
+            {"id": "mercados", "redes": [{"id": "lua", "nome": "Mercado Lua"}, {"id": "sol", "nome": "Mercado Sol"}, {"id": "x"}, {"id": "ceu", "nome": "Mercado Céu"}],
+             "lojas": [{"rede": r, "distancia_km": 1.0} for r in ("lua", "sol", "ceu")]}]})
         return {**CFG, "lojas": {"ignorar": ["ceu"], "adicionar": [{"categoria": "farmacias", "nome": "Farmácia Luz"}, {"categoria": "mercados"}, {"categoria": "online", "nome": "Outra da Internet"}, {"categoria": "petshops", "nome": "Pet Rio"}]}}
 
     def test_the_stores_nearby(self):

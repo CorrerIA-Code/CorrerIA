@@ -67,7 +67,7 @@ def run_stores_routine(now_=None):
             return []
         ROUTINE["lojas_falhou"] = None
         new_list = sorted(tracked_store_names(config.load_config()) - before, key=text.norm)
-        if new_list:
+        if new_list and before:  # sem nenhuma antes (a casa mudou, ou é a primeira vez), todas seriam novas
             notices.notify_found("lojas", new_list)
         return new_list
     finally:

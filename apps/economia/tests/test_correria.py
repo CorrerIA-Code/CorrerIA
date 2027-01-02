@@ -402,6 +402,8 @@ class Tools(Scenario):
         t = self.uses("mudar_opcoes", cep="01000000", raio_km=5, adultos=2, gatos=1, listas_prontas=True, sensores=True)
         # A BrasilAPI confere o CEP novo (a falsa não conhece este, e diz); Nem o número nem o endereço voltam
         self.assertEqual(t, "Opções mudadas: CEP da casa trocado (a BrasilAPI não conhece esse CEP: confira os números); raio de 5 km; adultos 2; gatos 1; listas prontas ligado; sensores ligados. Para os preços da região nova, economia_buscar_agora.")
+        self.assertEqual(S.read_json(S.OFFERS, {}), {}, "as ofertas da casa antiga não valem na nova")
+        self.offers(OFFERS)
         c = S.load_config()
         self.assertEqual((c["cep"], c["raio_km"], c["perfil"]["adultos"], c["perfil"]["pets"]["gato"], c["opcoes"]["listas"], c["sensores"]), ("01000-000", 5, 2, 1, True, True))
         for args, error in ((dict(cep="123"), "8 números"), (dict(raio_km=101), "de 1 a 100"), (dict(tipos=["bares"]), "pelo menos um"), (dict(bebes=-1), "de 0 a 20"),

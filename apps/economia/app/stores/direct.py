@@ -12,7 +12,7 @@ from helpers import dates, money, text_economia as text
 from integrations import postal_code, web
 from matching import size, vocabulary
 import settings
-from stores import house_stores, names, region, store_list, turns
+from stores import home_mark, house_stores, names, region, store_list, turns
 from shared import robots
 
 # ---------- busca direta nas lojas: o próprio site responde com o preço da loja do CEP ----------
@@ -27,7 +27,7 @@ UNIT_NAME = size.UNIT_NAME  # o número e a medida, que as buscas por nome tiram
 
 
 VTEX_FOUND = {}  # lojas cadastradas ou achadas no mapa, com site VTEX que permite consulta automática
-_read = {"memo": False}
+_read = {"memo": False, "casa": None}  # casa: a marca da casa de quem são as que estão na memória
 SITE_STORES = os.path.join(settings.DATA, "lojas_site.json")
 FIRST_TIME = 15  # quantos sites se testam na primeira busca da casa, quando nenhum foi testado ainda
 VTEX_PATHS = ("/api/checkout/pub/regions", "/api/io/_v/api/intelligent-search/product_search/")
@@ -35,10 +35,15 @@ VTEX_PATHS = ("/api/checkout/pub/regions", "/api/io/_v/api/intelligent-search/pr
 
 def all_direct():
     """{chave: {nome, site, categoria, da_casa?}} das lojas com busca direta. Depois de abrir o módulo, vêm do que ficou guardado."""
+    now = home_mark.mark_of()
+    if _read["casa"] and not home_mark.same_home(_read["casa"], now):
+        VTEX_FOUND.clear()
+        _read["memo"] = False
     if not _read["memo"]:
         for k, v in _from_memo(house_stores.keep_used(), config.load_config()).items():
             VTEX_FOUND.setdefault(k, v)
         _read["memo"] = True
+    _read["casa"] = now
     return dict(VTEX_FOUND)
 
 
@@ -54,11 +59,9 @@ def _from_memo(memo, cfg):
 
 def direct_name(name):
     """Nome de uma loja com busca direta escrito do jeito dela (Solaris Supermercados → Solaris)."""
-    n = text.norm(name).replace(" ", "")
-    for k, store in all_direct().items():
-        if n.startswith(k.replace("-", "")):
-            return store["nome"]
-    return name
+    words = text.norm(name).split()
+    starts = {"".join(words[:n + 1]) for n in range(len(words))}
+    return next((store["nome"] for k, store in all_direct().items() if k.replace("-", "") in starts and not names.two_formats(name, store["nome"])), name)
 
 
 def direct_site(key):
@@ -210,7 +213,7 @@ def refreshes_direct(cfg, max_novas=6):
         data_files.write_json(SITE_STORES, memo)
     VTEX_FOUND.clear()
     VTEX_FOUND.update(_from_memo(memo, cfg))
-    _read["memo"] = True
+    _read.update(memo=True, casa=home_mark.mark_of(cfg))
     return memo
 
 

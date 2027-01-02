@@ -49,7 +49,7 @@ def cep_city(cep, cache):
 def home_city(cfg):
     """A cidade do CEP que está salvo agora, ou «» (sem CEP, ou sem resposta). O nome guardado na última leitura dos
     encartes valia mesmo depois de a casa mudar de CEP."""
-    return (cep_city(cfg["cep"], data_files.read_json(settings.FLYERS, {}) or {})[0] or "") if cfg.get("cep") else ""
+    return (cep_city(cfg["cep"], data_files.read_as_is(settings.FLYERS, {}) or {})[0] or "") if cfg.get("cep") else ""
 
 
 # O CEP vira rua, bairro, cidade e UF (a BrasilAPI). A resposta fica guardada 180 dias (o CEP que não existe, 1 dia); sem internet, None, e
