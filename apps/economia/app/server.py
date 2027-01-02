@@ -68,19 +68,18 @@ from shared.http_app import Request, Server
 from shared import access_control
 import base64
 import json
-from shared import ai_memory
+from shared import ai_memory, voice_input
 import os
 import re
 import threading
 import urllib.request
-from shared import voice_input
 
 from services import charts_economia as charts, cleared_prices, purchase_photos
 from ai import conversation, meaning, memory, reading, requests_economia as requests, speech, usage
 from assistant import run as assistant_run
 from data import backup, config, export, files as data_files, old_names, page_revisions, versions
 from flyers import flyer_sites, instagram, weekly
-from helpers import dates, text_economia as text
+from helpers import dates, own_site, text_economia as text
 from integrations import (
     aliexpress, correria_economia as correria, google_quota, google_routes, home_assistant, inventory, keys, mercado_livre, postal_code,
     purchases, quotas, sensors, serpapi, shopee, store_rating, tomtom,
@@ -115,6 +114,7 @@ class Panel(Request):
     def ACCESS(self):  # quem abre este app
         return ACCESS
     server_version = "EconomIA/" + settings.VERSION
+    said = own_site.said
     ask_ha = staticmethod(lambda command: ws_ha.ask(settings.HA_WS, home_assistant.ha_token(), command))
 
     def log_message(self, fmt, *args):

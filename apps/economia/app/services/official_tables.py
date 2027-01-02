@@ -174,11 +174,11 @@ def _caps(services):
 
 
 def refresh_now():
-    """Dados › Tabelas › Atualizar agora: {changed: os nomes das que mudaram, failed: quantas não vieram, tables}."""
+    """Dados › Tabelas › Atualizar agora: {changed: os nomes das que mudaram, failed: quantas não vieram, de: quantas são, tables}."""
     google, tomtom = _caps(GOOGLE), _caps(TOMTOM)
     done = TABLES.refresh(force=True)
     changed = [name for name in done["changed"] if name in TITLES and (name != google_limits.TABLE or _caps(GOOGLE) != google)]  # o robô relê toda semana: com os mesmos números, não é nova
-    return {"changed": [TITLES[name] for name in changed] + ([TOMTOM_TITLE] if _caps(TOMTOM) != tomtom else []), "failed": len(done["failed"]), "tables": for_screen()}
+    return {"changed": [TITLES[name] for name in changed] + ([TOMTOM_TITLE] if _caps(TOMTOM) != tomtom else []), "failed": len(done["failed"]), "de": len(TABLES.valid), "tables": for_screen()}
 
 
 def loop():

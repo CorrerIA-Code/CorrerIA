@@ -29,6 +29,7 @@
 /correria/app/shared/moved_app.py
 /correria/app/shared/nfce.py
 /correria/app/shared/only_once.py
+/correria/app/shared/other_letters.py
 /correria/app/shared/outside_pages.py
 /correria/app/shared/payment_codes.py
 /correria/app/shared/pdf.py
@@ -256,6 +257,7 @@
 /cronologia/rootfs/app/shared/live-tables.js
 /cronologia/rootfs/app/shared/manual.js
 /cronologia/rootfs/app/shared/moved-app.js
+/cronologia/rootfs/app/shared/other-letters.js
 /cronologia/rootfs/app/shared/pdf-footer.js
 /cronologia/rootfs/app/shared/pdf-tags.js
 /cronologia/rootfs/app/shared/pdf.js
@@ -385,6 +387,7 @@
 /economia/app/shared/monthly_quota.py
 /economia/app/shared/moved_app.py
 /economia/app/shared/open_facts.py
+/economia/app/shared/other_letters.py
 /economia/app/shared/outside_pages.py
 /economia/app/shared/pdf.py
 /economia/app/shared/pdf_parts.py
@@ -515,6 +518,7 @@
 /gerencia/app/shared/misnamed_files.py
 /gerencia/app/shared/moved_app.py
 /gerencia/app/shared/only_once.py
+/gerencia/app/shared/other_letters.py
 /gerencia/app/shared/outside_pages.py
 /gerencia/app/shared/paging.py
 /gerencia/app/shared/pdf.py
@@ -662,6 +666,7 @@
 /inventaria/app/shared/moved_app.py
 /inventaria/app/shared/nfce.py
 /inventaria/app/shared/open_facts.py
+/inventaria/app/shared/other_letters.py
 /inventaria/app/shared/paging.py
 /inventaria/app/shared/payment_codes.py
 /inventaria/app/shared/pdf.py
@@ -855,6 +860,7 @@
 /memoria/rootfs/app/shared/manual.js
 /memoria/rootfs/app/shared/moved-app.js
 /memoria/rootfs/app/shared/notebook-inbox.js
+/memoria/rootfs/app/shared/other-letters.js
 /memoria/rootfs/app/shared/pdf-footer.js
 /memoria/rootfs/app/shared/pdf-tags.js
 /memoria/rootfs/app/shared/pdf.js
@@ -971,6 +977,7 @@
 /odisseia/app/shared/manual.py
 /odisseia/app/shared/moved_app.py
 /odisseia/app/shared/only_once.py
+/odisseia/app/shared/other_letters.py
 /odisseia/app/shared/outside_pages.py
 /odisseia/app/shared/pdf.py
 /odisseia/app/shared/pdf_parts.py
@@ -1175,6 +1182,7 @@
 /resolvia/rootfs/app/shared/manual.js
 /resolvia/rootfs/app/shared/moved-app.js
 /resolvia/rootfs/app/shared/notebook-inbox.js
+/resolvia/rootfs/app/shared/other-letters.js
 /resolvia/rootfs/app/shared/pdf-footer.js
 /resolvia/rootfs/app/shared/pdf-tags.js
 /resolvia/rootfs/app/shared/pdf.js

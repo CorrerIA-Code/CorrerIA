@@ -138,11 +138,11 @@ class Refresh(RouteList):
         self.assertIn({"redes": ["pague menos"], "nome": "Cliente Ouro"}, self.asks("GET", "/api/estado")[1]["nomes_dos_clubes"])
         self.assertEqual([t["nome"] for t in shown], ["ICMS dos remédios por estado", "Lista da Farmácia Popular", "Alimentos das alergias", "Limites do Google", "Lojas da internet", "Sites de folhetos", "Clubes das lojas", "Códigos de erro das lojas", "Limites do TomTom"])
         self.assertTrue(all(t["fonte"].startswith("https://www.gov.br/") for t in shown[:3]))
-        self.assertEqual(self.asks("POST", "/api/tabelas", {}), (200, {"changed": [], "failed": len(S.TABLES.valid), "tables": shown}), "sem internet, fica a que estava")
+        self.assertEqual(self.asks("POST", "/api/tabelas", {}), (200, {"changed": [], "failed": len(S.TABLES.valid), "de": len(S.TABLES.valid), "tables": shown}), "sem internet, fica a que estava")
         self.assertTrue(S.checks("Losartana 50 mg"))
         for name in S.TABLES.valid:
             self.site.tables[name] = bundled(name)
-        self.assertEqual(self.asks("POST", "/api/tabelas", {})[1], {"changed": [], "failed": 0, "tables": shown})
+        self.assertEqual(self.asks("POST", "/api/tabelas", {})[1], {"changed": [], "failed": 0, "de": len(S.TABLES.valid), "tables": shown})
         # os limites relidos com os mesmos números só mudam o dia; com outro número, valem na hora
         google = self.site.tables["google-limits"]
         google["updated"] = day

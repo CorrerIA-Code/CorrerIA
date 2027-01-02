@@ -69,7 +69,7 @@
 .i-aside{grid-column:1/-1;margin:4px 0 0}
 .i-aside-why{font-style:italic}
 .i-watched{flex:none;font-size:12px;font-weight:400;color:var(--muted);white-space:nowrap}  /* O dia do preço que não veio na última busca */
-.stop .i-watched,.report-list .i-watched{display:block}
+.stop .i-watched,.report-list .i-watched,.stop .i-sign{display:block}
 .i-searched{grid-column:1/-1;margin:0}
 .i-searching .i-foot{margin:0}  /* O «Em 2 mercados · preços de…» dentro do Procurado em */
 /* O Escolher a marca (a janela do Buscar item de um item sem marca): a foto, o nome, a loja e o preço numa linha que se toca para escolher; ao lado,
@@ -257,7 +257,7 @@ a.i-txtlink{color:var(--accent-text);font-weight:600;text-decoration:none}
 .sel-brand svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .on > button > .sel-brand{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 .item.mini.sel.on{background:var(--accent-soft);border-color:transparent;border-radius:12px;box-shadow:none}
-.item.mini.sel .i-prod{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;overflow-wrap:break-word}  /* para escolher, o nome inteiro (em duas linhas) */
+.item.mini.sel .i-prod{white-space:normal;overflow-wrap:break-word}  /* para escolher, o nome inteiro */
 @media (max-width:359px){.item.mini.sel .i-ic{display:none}.item.mini.sel .i-mini-v{max-width:40%}}  /* no celular estreito, o lugar é do nome */
 .rep-items .restock-sel.on{background:var(--accent-soft);border-top-color:transparent;border-radius:12px;margin-inline:-10px;padding-inline:10px}
 .rep-items .restock-sel.on + .restock-sel{border-top-color:transparent}
@@ -292,9 +292,18 @@ html.selection-on #list-bar{display:none}
 .i-mini .i-prod{flex:1;min-width:0;overflow-wrap:break-word;line-height:1.25}
 .i-mini-v{display:flex;flex-direction:column;align-items:flex-end;flex:none;max-width:48%;text-align:right}
 .i-mini-v b{font-size:16px;white-space:nowrap}
-.i-mini-v small{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.i-mini-v small{font-size:12px;color:var(--muted);max-width:100%;overflow-wrap:break-word}
 .i-mini-v.no b{font-size:14px;font-weight:500;color:var(--muted)}
-.i-mini .soon-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);flex:none}
+.i-where{display:block;margin-top:2px;font-size:13px;font-weight:400;color:var(--muted);overflow-wrap:break-word}
+.i-where .i-soon{color:var(--deal);font-weight:600}
+.i-sign{font-size:inherit;font-weight:600;white-space:nowrap;color:var(--accent-text)}
+.i-sign.web{color:var(--warn)}
+.i-sign.gone{color:var(--deal)}
+.i-store .i-sign,.i-chip .i-sign,.purchase-t .i-sign{font-size:13px}
+.old-prices{display:flex;align-items:center;gap:10px;width:100%;margin-bottom:12px;padding:11px 13px;border:1px solid color-mix(in srgb,var(--warn) 32%,transparent);border-radius:12px;background:var(--warn-soft);color:var(--warn);font-size:15px;font-weight:600;text-align:left}
+.old-prices svg{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.old-prices span{flex:1;min-width:0}
+.old-prices b{flex:none;padding:4px 11px;border-radius:999px;background:color-mix(in srgb,var(--warn) 18%,transparent);font-size:14px;font-weight:600}
 .item .i-head[data-close]{cursor:pointer}
 /* as listas prontas: uma barra que rola de lado, no alto da Minha lista e no Roteiro */
 .lists-wrap > .lists-bar{flex-wrap:wrap;overflow:visible}

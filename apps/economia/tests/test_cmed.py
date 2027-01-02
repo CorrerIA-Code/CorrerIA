@@ -402,6 +402,12 @@ class InList(RouteList):
         y = r["itens"][LOS]
         self.assertEqual((y["maximo"], y["acima"], y["conferir"]), (38.2, ["farm-sol"], True), "o código diz o laboratório e o nome não: confira")
         self.assertEqual(set(r["itens"]), {coza, LOS})
+        # duas caixas juntas, no nome da loja ou no do item: o máximo é de uma, e a conta não se faz
+        self.price_values({coza: {"farm-sol": {"preco": 140.0, "obs": "Cozalume 50 mg 2 caixas com 30 comprimidos"}, "farm-lua": 90.0}})
+        self.assertEqual(S.generics([(coza, "", "")])["itens"][coza]["acima"], ["farm-lua"])
+        for name in ("Cozalume 50 mg 2 caixas com 30 comprimidos", "Kit Cozalume 50 mg 30 comprimidos", "Cozalume 50 mg 30 comprimidos leve 2 pague 1"):
+            self.price_values({name: {"farm-sol": 140.0}})
+            self.assertEqual((S.generics([(name, "", "")])["itens"].get(name) or {"acima": []})["acima"], [], name)
         # a oferta da farmácia e a busca do Escolher a marca também contam; o que não sai menos que o item, não aparece
         self.price_values({coza: {"farm-sol": 70.0}}, offers=[{"rede": "farm-sol", "produto": gen, "preco_oferta": 12.4}, {"rede": "farm-sol", "produto": "Losartana 100 mg 30 comprimidos", "preco_oferta": 5}])
         self.assertEqual(S.generics([(coza, "", "")])["itens"][coza]["mais_barato"], {"nome": gen, "preco": 12.4, "loja": "Drogaria Sol"})

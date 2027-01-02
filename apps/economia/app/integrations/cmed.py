@@ -351,6 +351,14 @@ _OTHER = re.compile(r"\w*(?:sartana|pril|gliptina|gliflozina|statina|tiazida|dip
                     r"|lactona|tropio|amol|onida|diol|gestrel|sterona|lukaste|parina|cilina|floxacino|micina|azol|feno|triptana|pirona)|hctz?|composto|plus|duo|cafeina")
 
 
+_MANY = re.compile(r"\b(?:kit|combo|leve)\b|(?<![\d.,])(?:[2-9]|[1-9]\d)\s*(?:x\s*)?(?:caixas|cxs|cx|embalagens|emb|frascos|bisnagas|tubos|kits|pacotes)\b|(?<![\d.,])[2-9]\s*x\s*\d+\s*(?:comp|caps|cpr|drag|ml|g)")
+
+
+def many_packs(name):
+    """O nome diz mais de uma caixa («2 caixas com 30 comprimidos», «leve 2 pague 1»): o máximo por lei é de uma."""
+    return bool(_MANY.search(_cleaned(name)))
+
+
 @lru_cache(maxsize=4096)
 def of_name(name):
     """O que o nome de um item (ou de um produto da loja) diz: {doses, palavras, formas, jeitos, quant, mais}; None sem a dose."""

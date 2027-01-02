@@ -14,7 +14,7 @@ import { save } from "../core/save.js";
 import { G, STORE, MODE, NONE_OF_THEM, state, example, ui, D } from "../core/state.js";
 import { saveUI } from "../core/theme.js";
 import { brDate, todayISO, km, norm } from "../helpers/format.js";
-import { catOf, orderLines, pctTxt, pricesOf, pace, departmentOf, sumOf, watchedHtml, oneDraw } from "../helpers/price-math.js";
+import { catOf, orderLines, pctTxt, pricesOf, pace, departmentOf, sumOf, watchedHtml, oneDraw, signHtml } from "../helpers/price-math.js";
 import * as icons from "../shared/icon-set.js";
 import { draw, desenhoSvg, html, doMerge, live, chunks } from "../shared/lit.js";
 import { bestSize } from "./compare.js";
@@ -216,7 +216,7 @@ function drawItinerary(){
     return html`<li class="stop"><div class="stop-h"><span class="stop-n">${i + 1}</span><b>${G[id].nome}</b><span class="chip">${G[id].singular}</span><span class="sub num">${ROUTE_LIST[id] ? cartTxt(id) + ' · ' : l && l.distancia_km != null ? km(l.distancia_km) + ' · ' : ''}${brl.format(sub)}</span></div><ul
       >${its.map(function(z){
         var hint = z.x.es && z.x.es.sim ? stoppedHint(z, id) : '';
-        return html`<li><span>${z.x.n > 1 ? z.x.n + ' × ' : ''}${z.x.it.produto}${hint ? html`<small class="r-tip">${hint}</small>` : ''}${watchedHtml(z.x.it.produto, id)}</span><span class="num">${brl.format(z.v)}${z.y.clube ? html` <small>clube</small>` : ''}${z.y.desc ? html` <small>−${pctTxt(z.y.desc)}%</small>` : ''}</span></li>${packRow(z)}`;
+        return html`<li><span>${z.x.n > 1 ? z.x.n + ' × ' : ''}${z.x.it.produto}${hint ? html`<small class="r-tip">${hint}</small>` : ''}${signHtml(z.y)}${watchedHtml(z.x.it.produto, id)}</span><span class="num">${brl.format(z.v)}${z.y.desc ? html` <small>−${pctTxt(z.y.desc)}%</small>` : ''}</span></li>${packRow(z)}`;
       })}</ul><div class="row-form cart-row">${purchaseButton(id)}${cartButton(id, its)}</div></li>`;
   });
   var byNet = {};  // um laço, não o Object.groupBy: num WebView antigo ele não existe

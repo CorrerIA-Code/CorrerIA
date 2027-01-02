@@ -1,6 +1,7 @@
 """As peças iguais nos relatórios em PDF dos apps: a marca CorrerIA Code, o cartão do alto, o pé de cada página, os gráficos em duas colunas
 e a parte do total. O desenho de cada uma é o da tela (o Sobre e o Relatório). Só biblioteca padrão."""
 import math
+from decimal import ROUND_HALF_UP, Decimal
 
 from shared import pdf
 
@@ -14,12 +15,17 @@ def hue(color, k):
     return tuple(1 - (1 - c) * k for c in color)
 
 
+def half_up(value, places=0):
+    """O número como a tela arredonda: o meio vai para cima (12,5 vira 13). O round do Python leva o meio para o par."""
+    return float(Decimal(repr(float(value))).quantize(Decimal(1).scaleb(-places), rounding=ROUND_HALF_UP))
+
+
 def part(v, t):
     """A parte do total como na tela: 37%, 4,5% (uma casa decimal abaixo de 10)."""
     p = (v / t * 100) if t > 0 else 0
     if p >= 10 or p == 0:
-        return f"{round(p)}%"
-    return f"{p:.1f}".rstrip("0").rstrip(".").replace(".", ",") + "%"
+        return f"{int(half_up(p))}%"
+    return f"{half_up(p, 1):.1f}".rstrip("0").rstrip(".").replace(".", ",") + "%"
 
 
 def brand(doc, cx, cy, color, esc=1):

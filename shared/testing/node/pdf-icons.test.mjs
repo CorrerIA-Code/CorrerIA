@@ -119,7 +119,7 @@ test("o emoji sai do texto com o espaço dele", () => {
 
 test("um parecido no lugar do que a letra não tem", () => {
   assert.equal(plain("−2 ≈ 3 · ◦ item · ⅓ · ș · a\tb · re\u00adal · Ana\u0301"), "–2 ~ 3 · • item · 1/3 · s · a b · real · Aná");
-  assert.equal(plain("Привет"), "??????", "a letra de outro alfabeto");
+  assert.equal(plain("Привет"), "Privet", "a letra de outro alfabeto");
   assert.deepEqual([...winAnsi("‹Š›")], [0x8b, 0x8a, 0x9b], "os outros sinais da WinAnsi");
   assert.equal(plain(null), "");
 });

@@ -41,6 +41,7 @@ function whoGets(k, kind){
       return html`<button type="button" class="pick${c ? ' pcor' : ''}" style=${c ? '--c:' + c.fill : nothing} data-v="${p.id}" aria-pressed="${to.indexOf(p.id) >= 0}">${c ? html`<span class="pdot" aria-hidden="true"></span>` : IC_PERSON}<span>${p.nome}</span>${p.celular ? '' : html`<small>sem celular</small>`}</button>`;
     })}</div>`);
     var without = P.pessoas.filter(function(p){ return to.indexOf(p.id) >= 0 && !p.celular; }).map(function(p){ return p.nome; });
+    if (!to.length) h = doMerge(h, html`<p class="hint err" role="status">Marque quem recebe: sem ninguém, o aviso não vai.</p>`);
     h = doMerge(h, without.length ? html`<p class="sec-meta">Sem celular para ${without.join(' e ')}: ${ofHome().comoLigar}</p>` : '');
   }
   // O porquê do Testar desligado numa dica embaixo (no celular o title não aparece), com os textos do CorrerIA no site, o login já é a pessoa: falta
@@ -48,6 +49,17 @@ function whoGets(k, kind){
   var pq = !P || !P.pessoas ? '' : !me && ofHome().ha ? 'Sua conta não está ligada a uma pessoa no Home Assistant (Configurações › Pessoas).' : me && me.celular ? '' : ofHome().semCelular;
   return doMerge(h, html`<div class="row-form is-wide"><button type="button" class="ghost big" data-testar="${kind}" ?disabled=${!(me && me.celular)}>${IC_SEND}Testar no meu celular</button></div>`,
     pq ? html`<p class="sec-meta op-why">${pq}</p>` : '');
+}
+// Ligar o aviso já marca quem ligou (ou a única pessoa com celular); as pessoas da casa podem chegar depois do toque
+var JUST_ON = '';
+export function marksWhoTurnedOn(){
+  var k = JUST_ON, l = AV_PEOPLE && AV_PEOPLE.pessoas;
+  if (!k || !l) return false;
+  JUST_ON = '';
+  var phones = l.filter(function(p){ return p.celular; }), who = l.filter(function(p){ return p.eu; })[0] || (phones.length === 1 ? phones[0] : null);
+  if (!who || arr(state[k + '_para']).length) return false;
+  state[k + '_para'] = [who.id];
+  return true;
 }
 export function renderStoresOp(){
   if (!$('option-stores-every') || !state) return;
@@ -84,6 +96,7 @@ function renderReadLimits(){
 [['opLojas-notice', 'lojas'], ['opBen-notice', 'ben'], ['opBaixou-notice', 'baixou']].forEach(function(x){
   $(x[0]).addEventListener('change', function(){
     state[x[1] + '_aviso'] = this.checked;
+    JUST_ON = this.checked ? x[1] : ''; marksWhoTurnedOn();
     save(this.checked ? 'Aviso no celular ligado' : 'Aviso no celular desligado'); renderStoresOp();
   });
 });

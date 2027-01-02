@@ -22,7 +22,7 @@
    cabeca: o cabeçalho dentro da janela; topo: o cabeçalho ao lado dela, no mesmo pai (observar(document, {janelas: [{janela: ".dlg-b", topo:
    ".dlg-h", cabecas: …}]})). Sem cabeçalho, a linha fina no começo da janela (.fold-all-line.dt-window). Uma janela que já tem o botão dela (no
    cabeçalho, ou a .fold-all-line > .fold-all-button) ou o atributo data-sem-dobrar fica como está. O arquivo põe o ícone e o nome: com algum aberto,
-   «Fechar tudo»; com todos fechados, «Abrir tudo». Com um título à vista já aparece; sem nenhum, fica escondido. O data-min pede mais títulos para
+   «Fechar tudo»; com todos fechados, «Abrir tudo» (o data-o-que troca o «tudo» quando a tela já tem outro: «Fechar grupos»). Com um título à vista já aparece; sem nenhum, fica escondido. O data-min pede mais títulos para
    aparecer. O toque toca em cada título que precisa mudar, e o app fecha, abre e guarda no aparelho como faria com o toque da pessoa. O Tab não para
    nele: o arquivo põe tabindex="-1" em todo botão; o mouse e o dedo continuam iguais. */
 (function () {
@@ -101,7 +101,7 @@
     for (const b of root.querySelectorAll(".fold-all-button")) {
       const hs = heads(b, root);
       const close = hs.some(isOpen);
-      const name = close ? "Fechar tudo" : "Abrir tudo";
+      const what = b.getAttribute("data-o-que") || "tudo", name = `${close ? "Fechar" : "Abrir"} ${what}`;
       const hide = hs.length < (Number(b.getAttribute("data-min")) || 1);
       if (b.hidden !== hide) b.hidden = hide;
       if (b.getAttribute("tabindex") !== "-1") b.setAttribute("tabindex", "-1");

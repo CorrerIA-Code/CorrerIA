@@ -1,4 +1,5 @@
 /* O preço dos combustíveis. */
+import { save } from "../core/save.js";
 import { noHA, toast } from "../api/server.js";
 import { comma } from "../components/custom-field.js";
 import { appliesFolds } from "../components/folds.js";
@@ -13,7 +14,7 @@ import { draw, desenhoSvg, asText, html, nothing, renderAfter, repeat } from "..
 import { foldTxt, hasAll } from "./ai-memory.js";
 import { answerCard, gasCard, refuelsCard, stationCard } from "./fuel-cards.js";
 import { openRefuel } from "./refuel-form.js";
-import { renderStoresOp } from "./settings-options.js";
+import { renderStoresOp, marksWhoTurnedOn } from "./settings-options.js";
 
 // Mais › Combustíveis: os preços dos postos da cidade pela pesquisa semanal da ANP. O servidor só baixa o arquivo quando alguém pede (o botão) e
 // guarda só a cidade; buscando, a tela pergunta de novo a cada 3 s.
@@ -112,7 +113,7 @@ export function noticePeople(){
   if (AV_ORDER || AV_PEOPLE !== undefined) return;
   if (MODE !== 'addon'){ AV_PEOPLE = {pessoas:[{id:'person.ana', nome:'Ana', celular:true, eu:true}, {id:'person.beto', nome:'Beto', celular:false, eu:false}]}; return; }
   AV_ORDER = fetch('api/avisos/pessoas', {cache:'no-store'}).then(function(r){ return r.json(); }).catch(function(){ return {pessoas:null}; })
-    .then(function(j){ AV_PEOPLE = j; AV_ORDER = null; renderStoresOp(); });
+    .then(function(j){ AV_PEOPLE = j; AV_ORDER = null; if (marksWhoTurnedOn()) save(false); renderStoresOp(); });
 }
 // a leitura que não deu: abrir as Opções de novo, ou a conexão voltar, pede outra vez
 export function peopleAgain(){ if (AV_PEOPLE && !AV_PEOPLE.pessoas){ AV_PEOPLE = undefined; renderStoresOp(); } }

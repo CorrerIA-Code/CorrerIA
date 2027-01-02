@@ -205,6 +205,7 @@ function ovChat(){
 }
 export function opensChat(){
   if (!iaOn()) return;
+  CHAT.entrada = !onComputer();
   if (!onComputer() && !histChat()){ try { history.pushState({tela:histScreen() || undefined, chat:true}, ''); } catch { /* sem histórico */ } }
   CHAT.menu = false; CHAT.rapidas = false; CHAT.ed = null;   // A Conversa abre sempre no chat
   CHAT.aberto = true; $('chat').hidden = false; $('chat-backdrop').hidden = false;
@@ -234,7 +235,7 @@ window.addEventListener('popstate', function(){
   // Saiu a entrada do menu do clipe (ou das perguntas prontas), posta no toque que abriu (ovChat): fecha só ele
   if (OV_BACK){ OV_BACK = false; if (OV_AFTER){ var g = OV_AFTER; OV_AFTER = null; g(); } return; }
   if (CHAT.aberto && histChat() && !histOv() && ovWants()){ CHAT.menu = false; CHAT.rapidas = false; CHAT.ed = null; renderSug(); renderFiles(); return; }
-  if (CHAT.aberto && !histChat()) closeChatPanel();  // o Voltar do celular
+  if (CHAT.aberto && CHAT.entrada && !histChat()) closeChatPanel();  // o Voltar do celular; no computador ela não põe entrada, e a volta é de outra parte (o Comparar)
 });
 $('chat-close').addEventListener('click', function(){ closeChatPanel(); });
 $('chat-backdrop').addEventListener('click', function(){ closeChatPanel(); });

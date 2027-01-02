@@ -5,13 +5,12 @@ As funções recebem os dados já lidos e o dia de hoje (nada é lido aqui); os 
 folha, que o chart_drawing.py escreve na página e no PDF."""
 import bisect
 import math
-import unicodedata
 from datetime import date, timedelta
 
 from helpers.text_economia import norm as item_key
-from matching import same_item
-from services import ethanol, fuel_chart
+from services import ethanol, fuel_chart, restock_chart
 from services.chart_drawing import PDF_COLOR, no_pdf, rgb, spoken, svg
+from services.restock_chart import UNIT_DAYS, _data_ok, _merge_all, _purchases_of, norm, num, pairs, restock, restock_text
 from shared import pdf, pdf_parts
 from shared.card_order import visible_cards
 
@@ -22,30 +21,14 @@ LONG_MONTHS = ("janeiro", "fevereiro", "março", "abril", "maio", "junho", "julh
 NEAR_DAYS = 7  # o preço das lojas vale para uma compra de até 7 dias depois
 SAME_SIZE = (0.6, 1.6)  # pago ÷ menor fora disso: outro tamanho, ou mais de uma unidade (não se compara)
 IN_SMALLER = 1.02  # até 2% acima do menor ainda é o menor
-RESTOCK_BEFORE, RESTOCK_AFTER = 0.75, 1.33  # o real ÷ o planejado
-RESTOCK_MAX = 8
-UNIT_DAYS = {"dia": 1, "semana": 7, "mes": 30.44}
 BAD_EXPENSE, GOOD_EXPENSE = 15, -10  # % contra a média dos 3 meses antes
 BASKET_ITEMS = 3  # os itens com preço nos dois meses: com menos, a conta de um item só viraria a da casa
 BASKET_BAD, BASKET_GOOD = 5, -2  # % no período do cartão
 COMB_PRODUCTS = (("gasolina", "Gasolina", "traco"), ("etanol", "Etanol", "etanol"))
 
 
-def norm(s):
-    s = unicodedata.normalize("NFKD", str(s or "")).encode("ascii", "ignore").decode().lower()
-    return " ".join(s.split())
-
-
-def num(v):
-    try:
-        v = float(v)
-    except (TypeError, ValueError):
-        return None
-    return v if math.isfinite(v) else None
-
-
 def fmt_num(x, homes=2):
-    return f"{x:,.{homes}f}".replace(",", "X").replace(".", ",").replace("X", ".")
+    return f"{pdf_parts.half_up(x, homes):,.{homes}f}".replace(",", "X").replace(".", ",").replace("X", ".")
 
 
 def brl(x, homes=2):
@@ -95,21 +78,8 @@ def month_name(month):
     return LONG_MONTHS[int(month[5:7]) - 1]
 
 
-def _data_ok(d):
-    try:
-        date.fromisoformat(str(d))
-        return len(str(d)) == 10
-    except ValueError:
-        return False
-
-
 def _less(today, days):
     return (date.fromisoformat(today) - timedelta(days=days)).isoformat()
-
-
-def _merge_all(names):
-    names = list(names)
-    return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " e " + names[-1]
 
 
 # ---------------------------------------------------------------- os dados de cada gráfico
@@ -156,7 +126,7 @@ def expense(expenses, today, store_kind=None):
                        "tipos": {t: round(v, 2) for t, v in by_kind[m].items() if v}})
     ref, before = rows[-2], [x["total"] for x in rows[-5:-2] if x["total"] > 0]
     media = round(sum(before) / len(before), 2) if before else None
-    pct = round((ref["total"] / media - 1) * 100) if media and ref["total"] > 0 else None
+    pct = int(pdf_parts.half_up((ref["total"] / media - 1) * 100)) if media and ref["total"] > 0 else None
     signal = "neutro" if pct is None else "ruim" if pct > BAD_EXPENSE else "bom" if pct < GOOD_EXPENSE else "neutro"
     return {"meses": rows, "lojas": stores, "dias": len(days), "atual": rows[-1]["total"], "ref": ref, "media": media, "pct": pct,
             "sinal": signal}
@@ -211,7 +181,7 @@ def paid_above(comps, today):
     rec = [c for c in comps if c["data"] > _less(today, 90)]
     n, in_smaller = len(rec), sum(1 for c in rec if c["pago"] <= c["menor"] * IN_SMALLER + 0.005)
     above = round(sum((c["pago"] - c["menor"]) * c["n"] for c in rec if c["pago"] > c["menor"] * IN_SMALLER + 0.005), 2)
-    pct = round(in_smaller / n * 100) if n else None
+    pct = int(pdf_parts.half_up(in_smaller / n * 100)) if n else None
     expensive = {}
     for c in rec:
         if c["pago"] > c["menor"] * IN_SMALLER + 0.005:
@@ -252,48 +222,6 @@ def economy_text(e):
         return f"Nos últimos 3 meses, você economizou {brl(e['v90'])} comprando abaixo da média das lojas" + (
             f"; em 12 meses, {brl(e['total'])}" if e["total"] > e["v90"] else "")
     return f"Nos últimos 3 meses, você pagou {brl(-e['v90'])} acima da média das lojas: compare antes de comprar"
-
-
-def _purchases_of(name, purchases):
-    """O que há deste item, pelo nome: o igual ou o único que é ele. O que só pode ser (o Leite de coco, para o Leite) não entra na conta."""
-    names = list(purchases)
-    answer, found = same_item.find(name or "", names)
-    return purchases[names[found[0]]] if answer == same_item.SAME and len(found) == 1 else []
-
-
-def restock(items, purchases):
-    """A Reposição real × a planejada: para cada item da Reposição ({nome, cada, unidade}), o intervalo médio entre as
-    últimas compras (até 6) das listas e do histórico (compras: {nome sem acento: [AAAA-MM-DD]})."""
-    rows = []
-    for r in items or []:
-        cs = sorted({c for c in _purchases_of(r.get("nome"), purchases) if _data_ok(c)})[-6:]
-        if len(cs) < 2:
-            continue
-        ds = [date.fromisoformat(c) for c in cs]
-        real = sum((ds[i] - ds[i - 1]).days for i in range(1, len(ds))) / (len(ds) - 1)
-        plan_data = (num(r.get("cada")) or 30) * UNIT_DAYS.get(r.get("unidade"), 1)
-        q = real / plan_data if plan_data else 1
-        rows.append({"nome": str(r.get("nome")), "real": round(real), "plano": round(plan_data), "compras": len(cs),
-                       "estado": "antes" if q < RESTOCK_BEFORE else "depois" if q > RESTOCK_AFTER else "ok", "q": q})
-    order = {"antes": 0, "depois": 1, "ok": 2}
-    rows.sort(key=lambda x: (order[x["estado"]], -abs(math.log(max(x["q"], 0.01))), norm(x["nome"])))
-    before = [x["nome"] for x in rows if x["estado"] == "antes"]
-    after = [x["nome"] for x in rows if x["estado"] == "depois"]
-    signal = "neutro" if not rows else "ruim" if before else "neutro" if after else "bom"
-    return {"itens": rows[:RESTOCK_MAX], "n": len(rows), "antes": before, "depois": after, "sinal": signal}
-
-
-def restock_text(r):
-    if not r["n"]:
-        return ""
-    if r["antes"]:
-        n = len(r["antes"])
-        return (f"{_merge_all(r['antes'][:3])}{' e mais ' + str(n - 3) if n > 3 else ''} {'acaba' if n == 1 else 'acabam'} antes do previsto: "
-                "diminua o intervalo na Reposição")
-    if r["depois"]:
-        n = len(r["depois"])
-        return f"{_merge_all(r['depois'][:3])} {'dura' if n == 1 else 'duram'} mais que o previsto: aumente o intervalo na Reposição"
-    return "As compras batem com a Reposição"
 
 
 def _median(xs):
@@ -354,8 +282,8 @@ def basket_br(day_prices, rep_items, purchases, today):
         for k, v in of_each.items():
             pulled[k] = pulled.get(k, 0) + v
         index += sum(of_each.values())
-        pct[b] = round((index - 1) * 100, 1)
-    src, until, total = links[0][0], links[-1][1], round((index - 1) * 100)
+        pct[b] = pdf_parts.half_up((index - 1) * 100, 1)
+    src, until, total = links[0][0], links[-1][1], int(pdf_parts.half_up((index - 1) * 100))
     side = 1 if total > 0 else -1
     who = sorted((k for k in pulled if pulled[k] * side > 0.001), key=lambda k: (-pulled[k] * side, k))[:2] if total else []
     return {"meses": [{"mes": m, "pct": pct.get(m)} for m in months], "de": src, "ate": until, "n_meses": months.index(until) - months.index(src), "pct": total,
@@ -496,34 +424,6 @@ def rows(labels, series_list, H=170, fmt=lambda v: fmt_num(v, 2), wid=W, letter=
     return {"w": wid, "h": H, "formas": f}
 
 
-def _cut(t, n):
-    t = str(t)
-    return t if len(t) <= n else t[:n - 1].rstrip() + "…"
-
-
-def pairs(items, wid=W, letter=0):
-    """A Reposição real × a planejada: uma linha por item, a barra do intervalo real (vermelha quando acaba antes) e a marca do planejado; à
-    direita, os dias. A barra ocupa o que o nome e os dias mais largos deixam."""
-    lh, pt = 26, 4
-    l_name, l_days = letter or 12, letter or 11
-    H = pt + lh * max(1, len(items)) + 4
-    days = [f"{i['real']} de {i['plano']} d" for i in items]
-    x0 = min(max([pdf.width(i["nome"], l_name) for i in items] + [0]), wid * 0.4) + 12
-    x1 = wid - max([pdf.width(t, l_days, True) for t in days] + [0]) - 12
-    mx = max([max(i["real"], i["plano"]) for i in items] + [1])
-    f = []
-    for k, i in enumerate(items):
-        yc = pt + k * lh + lh / 2
-        f.append(("txt", 0, yc + 4, pdf.cut(i["nome"], x0 - 8, l_name), l_name, "txt", "esquerda", False))
-        f.append(("ret", x0, yc - 5, x1 - x0, 10, "linha", 3, 1))
-        w = (x1 - x0) * i["real"] / mx
-        f.append(("ret", x0, yc - 5, max(2, w), 10, "ruim" if i["estado"] == "antes" else "a", 3, 1))
-        xp = x0 + (x1 - x0) * i["plano"] / mx
-        f.append(("lin", xp, yc - 9, xp, yc + 9, "txt", 2, False))
-        f.append(("txt", wid, yc + 4, days[k], l_days, "ruim" if i["estado"] == "antes" else "mut", "direita", True))
-    return {"w": wid, "h": H, "formas": f}
-
-
 # ---------------------------------------------------------------- os blocos (a mesma ordem na tela, no relatório e no PDF)
 ICON_SET = {  # os da tela (24 x 24), para o PDF
     "cesta": '<path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
@@ -587,7 +487,7 @@ def blocks(d, wid=W, letter=0):
         "desenho": bars([month_label(x["mes"]) for x in ms], [[(x["lojas"][lj], c) for lj, c in zip(g["lojas"], colors)] + [(x["outras"], "outras")] for x in ms],
                           top=[(short(x["total"]) if x["total"] >= 0.01 else "") for x in ms], emphasis=len(ms) - 1, **screen),
         "numbers": _by_month(ms, _by_store),
-        "legenda": [(c, _cut(lj, 18)) for lj, c in zip(g["lojas"], colors)] + ([("outras", "Outras")] if any(x["outras"] for x in ms) else []),
+        "legenda": [(c, lj) for lj, c in zip(g["lojas"], colors)] + ([("outras", "Outras")] if any(x["outras"] for x in ms) else []),
         "nota": "As notas lidas e as compras com o preço pago. No mesmo dia e loja, a nota vale pelo todo."})
     x = d.get("cesta")
     if x is not None:
@@ -603,7 +503,7 @@ def blocks(d, wid=W, letter=0):
         "id": "reposicao", "titulo": "Reposição: real × planejada", "ic": "repor", "pergunta": "Os itens duram o que a Reposição diz?",
         "sinal": r["sinal"], "texto": restock_text(r),
         "vazio": "" if r["itens"] else "O gráfico aparece com 2 compras de um item da Reposição.",
-        "desenho": pairs(r["itens"], **screen) if r["itens"] else None,
+        "desenho": pairs(r["itens"], **screen) if r["itens"] else None, "itens": r["itens"],
         "numbers": "; ".join(f"{i['nome']}, {i['real']} de {i['plano']} dias" for i in r["itens"]),
         "legenda": [("a", "Intervalo real"), ("ruim", "Acaba antes"), ("txt", "Planejado")],
         "nota": "O intervalo médio entre as últimas compras (até 6) contra o da Reposição. Em vermelho, o que acaba bem antes do que você marcou."})
@@ -895,7 +795,8 @@ def generate_pdf(d, color="#8BD45F", items=False, when="", ink=None, card_list=R
         if c == "numeros":
             y = numbers(y)
         elif c in bs:
-            y = chart(bs[c], title(y))
+            for b in restock_chart.sheets(bs[c], W_) if c == "reposicao" else [bs[c]]:
+                y = chart(b, title(y))
         elif c == "itens" and items and d["lista"]:
             y = item_list(title(y))
     if y == start:

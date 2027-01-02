@@ -40,6 +40,18 @@ describe("as tabelas que mudam por fora", () => {
     assert.deepEqual(open().data("taxes"), { value: 2 });
     assert.deepEqual(t.list({ taxes: "Impostos" }), [{ nome: "Impostos", conferida: "2026-12-20", fonte: "https://exemplo.org" }]);
   });
+  it("corrigida duas vezes no mesmo dia, a segunda também vale", async () => {
+    const t = open();
+    await t.refresh({ force: true });
+    reply = table("2026-12-20", 3);
+    assert.deepEqual((await t.refresh({ force: true })).changed, ["taxes"]);
+    assert.deepEqual([t.data("taxes"), open().data("taxes")], [{ value: 3 }, { value: 3 }]);
+    assert.deepEqual((await t.refresh({ force: true })).changed, []);
+  });
+  it("com o relógio da máquina atrasado, vale a que veio com o módulo", () => {
+    now = NOW - 400 * 24 * HOUR;
+    assert.deepEqual(open().data("taxes"), { value: 1 });
+  });
   it("uma vez por dia; falhou, de novo em 6 horas; o Atualizar agora não espera", async () => {
     const t = open();
     await t.refresh();

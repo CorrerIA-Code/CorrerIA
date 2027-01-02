@@ -33,13 +33,20 @@ export function renderTables(tables){
     return html`<li><div class="ot"><b>${svgT('sheet')}${t.nome}</b><span>Conferida em ${yearDate(t.conferida)}. <a class="site" href=${t.fonte} target="_blank" rel="noopener noreferrer" aria-label=${'Ver a fonte: ' + t.nome}>Ver a fonte</a></span></div></li>`;
   })}`, $('tablesList'));
 }
+// O que mudou e quantas não vieram: uma que falha não esconde as outras
+function tablesTxt(j){
+  var news = j.changed.length ? 'Tabela nova: ' + j.changed.join(', ') : '', n = j.failed;
+  if (!n) return news || 'As tabelas já estão em dia';
+  if (!news && n === j.de) return 'Não consegui buscar agora. Continuam valendo as tabelas que estão aqui.';
+  return (news ? news + '. ' : '') + (n === 1 ? 'Uma não veio: continua valendo a que está aqui' : n + ' não vieram: continuam valendo as que estão aqui');
+}
 $('tablesRefresh').addEventListener('click', function(){
   if (MODE !== 'addon'){ toast('No Home Assistant, este botão busca as tabelas na hora.'); return; }
   var button = this;
   markBusy(button, html`${button.querySelector('svg').cloneNode(true)}Buscando…`);
   fetch('api/tabelas', {method:'POST'}).then(function(r){ return r.json().then(function(j){ if (!r.ok) throw new Error(j.erro || ''); return j; }); }).then(function(j){
     renderTables(j.tables);
-    toast(j.failed ? 'Não consegui buscar agora. Continua valendo a tabela que está aqui.' : j.changed.length ? 'Tabela nova: ' + j.changed.join(', ') : 'As tabelas já estão em dia');
+    toast(tablesTxt(j));
     if (j.changed.length){ reloads(null, true); asksGenerics(true); }
   }).catch(function(err){ toast(errorMsg(err)); }).then(function(){ clearBusy(button); });
 });

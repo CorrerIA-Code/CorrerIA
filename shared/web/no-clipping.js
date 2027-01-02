@@ -11,8 +11,8 @@
    também pede ajuda (a revisão da primeira versão: «Ler código de barras», «Recebimento» e «Vegetariano» colados nas
    duas bordas): vai para a linha de baixo ou perde até 10% da letra. Só por encostar, o ícone fica e a palavra não
    quebra. O botão sem borda nem fundo, que é só o texto, não conta.
-   Antes disso, as duas colunas: uma grade de 4 ou mais escolhas com 3 ou mais numa linha em que um nome não cabe (no celular, até 600 px,
-   também o nome colado na borda, com menos de 6 px de cada lado) passa a 2 colunas (.choice-two; a última sozinha ocupa a
+   Antes disso, as duas colunas: no celular (até 600 px), uma grade de 4 ou mais escolhas com 3 ou mais numa linha em que um nome não cabe
+   ou fica colado na borda (menos de 6 px de cada lado) passa a 2 colunas (.choice-two; a última sozinha ocupa a
    linha toda), com o ícone, a letra e a altura de sempre. Com 3 escolhas não: ficariam 2 e 1, de tamanhos diferentes. Só
    numa grade (display grid) ou num grupo de escolhas (role radiogroup ou group), só de botões; as abas ficam como estão.
    Quando a largura muda (a tela girou, o zoom), confere tudo do começo: o botão que voltou a caber volta ao de sempre.
@@ -294,8 +294,8 @@
   }
   function twoOf(p, f) {
     if (p.classList && p.classList.contains("choice-two")) return true;
-    var cel = window.innerWidth <= 600;
-    if (!canTwo(p, f) || !f.some(function (b) { return cuts(b) || (cel && cramped(b)); })) return false;
+    if (window.innerWidth > 600) return false; // no computador há lugar: só o nome comprido vai para a linha de baixo, e os outros ficam como estavam
+    if (!canTwo(p, f) || !f.some(function (b) { return cuts(b) || cramped(b); })) return false;
     var h = Math.round(f[0].getBoundingClientRect().height);
     if (h >= 30) p.style.setProperty("--choice-h", h + "px");
     p.classList.add("choice-two");

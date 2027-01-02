@@ -161,14 +161,21 @@ def rate_columns():
         return list(base.tax_rates) if base else []
 
 
+def _store_says(ent, network):
+    """O nome do produto que a loja vende, quando ele veio com o preço."""
+    value = (ent.get("precos") or {}).get(network)
+    return value.get("obs") if isinstance(value, dict) else ""
+
+
 def _medicine_prices(cfg, of):
     """{nome normalizado: {rede: (o preço do produto, sem o frete; o nome da loja)}}: as lojas acompanhadas, sem os preços à parte e sem os Parecidos, que
-    são outro remédio, e só na caixa do item (a loja não cobra acima do máximo por eles)."""
+    são outro remédio, e só na caixa do item (a loja não cobra acima do máximo por eles), nem com duas caixas juntas."""
     book, out = cheapest.Prices(cfg, of), {}
     for k, ent in book.found.items():
         for r in book.ranked(ent.get("produto"), usual=True):
             if not r.get("a_parte") and not r.get("parecido"):
-                out.setdefault(k, {})[r["rede"]] = (r["sem_frete"], r["loja"])
+                if not cmed.many_packs(_store_says(ent, r["rede"])):
+                    out.setdefault(k, {})[r["rede"]] = (r["sem_frete"], r["loja"])
     return out
 
 
@@ -240,8 +247,8 @@ def generics(items, cfg=None, of=None):
             n = 0 if x["generico"] and x["genericos"] == 1 else x["genericos"]  # o único genérico é o próprio item
             if not n and not x["maximo"]:
                 continue
-            mine_list = price_values.get(text.norm(name)) or {}
-            above = [r for r, (v, _) in mine_list.items() if x["maximo"] and x["nome_diz"] and v > x["maximo"] + 0.005]
+            mine_list, many = price_values.get(text.norm(name)) or {}, cmed.many_packs(name)
+            above = [r for r, (v, _) in mine_list.items() if x["maximo"] and x["nome_diz"] and not many and v > x["maximo"] + 0.005]
             cheap = _cheapest_generic(base, x, name, min((v for v, _ in mine_list.values()), default=0), yeses.get(text.norm(name)) or [], farm, brand_list, price_at) if n else None
             out["itens"][name] = {"genericos": n, "receita": x["receita"], "maximo": x["maximo"], "quantos": "" if x["nome_diz"] else x["quantos"], "acima": above,
                                   "acima_nomes": sorted({mine_list[r][1] for r in above}), "conferir": bool(above) and not x["lab"], "mais_barato": cheap, "busca": x["busca"],

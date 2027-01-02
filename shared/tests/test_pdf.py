@@ -114,11 +114,11 @@ class TestText(unittest.TestCase):
         self.assertEqual(read_pdf(d.bytes()), [[]])
 
     def test_o_que_nao_cabe_em_winansi_vira_interrogacao_e_o_emoji_sai(self):
-        """O emoji sai com o espaço dele (a letra do PDF não tem o desenho); outra letra de fora continua «?»."""
+        """O emoji sai com o espaço dele (a letra do PDF não tem o desenho); outra letra de fora diz em que língua está."""
         d = pdf.Document()
         d.text(0, 0, "Casa 🏠")
         d.text(0, 20, "Casa 家")
-        self.assertEqual(read_pdf(d.bytes())[0], ["Casa", "Casa ?"])
+        self.assertEqual(read_pdf(d.bytes())[0], ["Casa", "Casa (em chinês)"])
 
     def test_negrito_cor_e_posicao(self):
         d = pdf.Document()
@@ -152,7 +152,7 @@ class TestMeasures(unittest.TestCase):
         self.assertAlmostEqual(pdf.width("…", 10), 10)
         self.assertAlmostEqual(pdf.width("·", 10), 2.78)
         self.assertAlmostEqual(pdf.width("R$\xa01", 10), pdf.width("R$ 1", 10), msg="o espaço que não parte mede como o comum")
-        self.assertAlmostEqual(pdf.width("中", 10), 5.56, msg="o que não conhece mede como uma letra comum")
+        self.assertEqual(pdf.width("中", 10), pdf.width("(em chinês)", 10), "o que não dá para escrever mede como o que sai no lugar")
 
     def test_cortar(self):
         self.assertEqual(pdf.cut("CDB Azul", 200, 10), "CDB Azul", "cabe: inteiro")

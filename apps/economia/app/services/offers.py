@@ -204,6 +204,15 @@ SEPARATE_TXT = {"tamanho": "sem tamanho no nome, à parte", "kit": "parece caixa
 SIMILAR_TXT = "é um parecido, não o produto da lista"
 
 
+def price_sign(seen_at, today=None):
+    """De onde veio o preço, como na lista: «encarte até 24/11», «encarte vencido», «da internet, confira na loja»; "" no do site da loja."""
+    via = (seen_at or {}).get("via")
+    if via == "encarte":
+        until = dates.data_ok(seen_at.get("ate"))
+        return "encarte" if not until else "encarte vencido" if until < (today or dates.today_br()) else f"encarte até {dates.br_date(until)[:5]}"
+    return "da internet, confira na loja" if via == "web" else ""
+
+
 def _prices_row(data, of, extent):
     """«Arroz 5 kg (na lista, 5 kg), da busca de 12/12/2026: Solaris R$ 24,90 (R$ 4,98 por kg); Lume R$ 26,00 (R$ 5,20 por kg,
     de 10/12)»: cada loja com o preço por medida, o dia em que foi vista quando não é o da busca e o porquê do à parte ou do Parecido. Com mais de uma
@@ -211,12 +220,13 @@ def _prices_row(data, of, extent):
     ent = next((i for i in (of or {}).get("lista") or [] if isinstance(i, dict) and text.norm(i.get("produto")) == text.norm(data["produto"])), {})
     info = export.followed_networks({}, of)[0] if ent.get("vistos") else {}
     day = {text.norm(info[r]["nome"]): dates.day_of(v.get("em")) for r, v in (ent.get("vistos") or {}).items() if r in info and isinstance(v, dict)}
+    sign = {text.norm(info[r]["nome"]): price_sign(v) for r, v in (ent.get("vistos") or {}).items() if r in info and isinstance(v, dict)}
     general = dates.day_of((of or {}).get("gerado_em"))
     parts, n = [], data["quantidade"]
     for p in data["precos"][:8]:
         d, one = day.get(text.norm(p["loja"])) or "", money.unit_price(p, n)
         extra = [SEPARATE_TXT.get(p["a_parte"], "à parte") if p.get("a_parte") else by_measure_txt(one, extent),
-                 SIMILAR_TXT if p.get("parecido") else None, f"de {dates.br_date(d)[:5]}" if dates.data_ok(d) and d != general else None]
+                 SIMILAR_TXT if p.get("parecido") else None, f"de {dates.br_date(d)[:5]}" if dates.data_ok(d) and d != general else None, sign.get(text.norm(p["loja"]))]
         extra = [x for x in extra if x]
         parts.append(f'{p["loja"]} {money.br_price(one)}' + (f" cada, {money.qty_price(p, n)}" if p.get("total") else "") + (f" ({', '.join(extra)})" if extra else ""))
     when = dates._when_search(of) or "da última busca"

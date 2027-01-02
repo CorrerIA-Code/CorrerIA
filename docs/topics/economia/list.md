@@ -4,6 +4,8 @@
 
 O **+** abre a janela **Novo item**. Escreva o **Item** e toque em **Adicionar**, ou em **Adicionar e abrir outro**. Embaixo ficam os outros jeitos: **Escolher fotos**, **Colar mensagem**, **Falar**, **Histórico** e **Código de barras**.
 
+**Colar mensagem** separa os itens e mostra a lista para conferir: «traz 2 leites, detergente e pão» vira três itens, com a quantidade. Sem a IA, o EconomIA separa por linha, vírgula e «e». Colar várias linhas no campo **Item** faz o mesmo.
+
 Quando o nome se parece com um da lista, o EconomIA pergunta: «Já há **Leite integral 1 L**. É o mesmo?». **É o mesmo** fica com o que já estava, e **São dois** põe o outro também. Ele nunca junta sozinho. A pergunta vem também nos itens lidos de uma foto ou mensagem, e a IA pergunta na conversa. O que chega da lista do Home Assistant ou de outro módulo entra, e a pergunta aparece em cima da lista. A Vitamina C e a Vitamina D são itens diferentes, e ele não pergunta.
 
 Em cada item da lista:
@@ -24,7 +26,8 @@ Em cada item da lista:
 
 O aparelho lembra:
 
-- **Ver como**: **Completa** (o cartão inteiro) ou **Resumida** (uma linha por item; um toque abre).
+- **Ver como**: **Completa** (o cartão inteiro) ou **Resumida** (uma linha por item; um toque abre). Embaixo do nome, a loja e, quando é o caso, «Acaba amanhã».
+- **De onde veio o preço**: «Clube» (só para sócio), «Encarte até 24/11», «Encarte vencido» ou «Da internet» (a IA achou: confira na loja). Sem nada, veio do site da loja. Com a última busca há mais de 7 dias, uma faixa diz de quando são os preços, e **Buscar** procura os de hoje.
 - **Agrupar por**: **Onde comprar**, **Loja** ou **Nenhum**.
 - **Selecionar**, ou segurar o dedo num item, marca vários. **Comprei hoje** anota em todos. **Alterar** muda o **Onde comprar** e a lista, ou tira da lista. Com **Desfazer**.
 

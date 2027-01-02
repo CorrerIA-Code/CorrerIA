@@ -155,7 +155,7 @@ class CityMap(MapBase):
         self.assertEqual(S.testar_google(), {"ok": False, "msg": "Falta a chave do Google."})
         self.with_google()
         r = S.testar_google()
-        self.assertEqual((r["ok"], r["msg"]), (True, "Pronta: 1 farmácias a até 1 km, a mais perto é Drogaria Margarida (0,8 km)."))
+        self.assertEqual((r["ok"], r["msg"]), (True, "Pronta: 1 farmácia a até 1 km, a mais perto é Drogaria Margarida (0,8 km)."))
         self.assertGreaterEqual(r["cota"]["usadas"], 1)
 
     def test_aplica_mapa_no_resultado(self):

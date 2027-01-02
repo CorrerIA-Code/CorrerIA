@@ -217,6 +217,7 @@ export function renderDeals(){
     var n = filterSel !== 'todas' && G[filterSel] ? G[filterSel].nota : '';
     draw(OF_SEARCH ? html`<li class="search-nothing" role="status">${nothingFound('of-search')}</li>` : html`<li class="empty">${n || (base.length ? 'Todas as ofertas daqui foram escondidas pelo seu perfil.'
       : CAT.id === 'online' && !state.online.marketplaces.length ? NO_ONLINE
+      : D.gerado_em ? 'Nenhuma oferta nas lojas que você acompanha, na busca de ' + brDate(String(D.gerado_em).slice(0, 10)) + '.'
       : 'Nenhuma oferta nas lojas que você acompanha. Toque em Buscar ofertas.')}</li>`, $('deals'));
     return;
   }

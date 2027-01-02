@@ -42,7 +42,7 @@ async def main():
             if url.startswith("http://ha.test/api/hassio_ingress/tok/") and url.rstrip("/").endswith("/tok"):
                 await route.fulfill(body=html, content_type="text/html")
             elif url.startswith("http://ha.test/api/hassio_ingress/tok/api/"):
-                await route.fulfill(body=json.dumps(state if url.endswith("/api/estado") else {}), content_type="application/json")
+                await route.fulfill(body=json.dumps(state if url.endswith("/api/estado") else {"blocos": [], "resumo": []} if url.endswith("/api/graficos") else {}), content_type="application/json")
             elif url.startswith("http://ha.test/api/hassio_ingress/outro/"):
                 await route.fulfill(body="<!doctype html><iframe id='app' src='/api/hassio_ingress/tok/' style='width:1280px;height:900px;border:0'></iframe>",
                                     content_type="text/html")
@@ -85,6 +85,13 @@ async def main():
         # ----- o clique comum: a tela no próprio app -----
         await fr.click('#sidebar [data-caminho="/roteiro"]')
         check(await fr.text_content("#screenTitle") == "Roteiro" and len(ctx.pages) == 1, "o clique comum abre o Roteiro no próprio app")
+
+        # ----- cada linha da barra abre a tela dela (os Gráficos e o Relatório abriam o Agora) -----
+        for row in await fr.evaluate("() => [...document.querySelectorAll('#sidebar [data-caminho]')].map(b => [b.dataset.caminho, b.textContent.trim()]).filter(x => x[0] !== '/')"):  # o começo volta à última tela
+            _, there = await in_panel(ctx, pg, row[0].rstrip("/"))
+            await waits(there, f"() => document.getElementById('screenTitle').textContent === {json.dumps(row[1])}")
+            check(True, f"o caminho {row[0]} abre {row[1]}")
+        _, fr = await in_panel(ctx, pg, "")
 
         # ----- uma categoria das Ofertas pelo caminho (a barra lateral não tem mais as categorias: os links) -----
         cat = "/ofertas/mercados"

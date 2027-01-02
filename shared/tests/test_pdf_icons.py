@@ -135,7 +135,7 @@ class TestSignals(unittest.TestCase):
 
     def test_um_parecido_no_lugar_do_que_nao_ha(self):
         self.assertEqual(pdf.readable("−2 ≈ 3 · ◦ item · ⅓ · ș · a\tb · re\xadal · Ana\u0301"), "–2 ~ 3 · • item · 1/3 · s · a b · real · Aná")
-        self.assertEqual(pdf.readable("Привет"), "??????", "a letra de outro alfabeto")
+        self.assertEqual(pdf.readable("Привет"), "Privet", "a letra de outro alfabeto")
 
     def test_a_seta_sai_na_symbol(self):
         doc = pdf.Document("t")

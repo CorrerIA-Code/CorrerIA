@@ -34,6 +34,8 @@ def normalize(cat_id, raw, cfg):
     except (TypeError, ValueError):
         radius_limit = 5.0
     seen = {"em": dates.now(), "via": raw.get("_via") if raw.get("_via") in ("site", "api", "encarte") else "web"}
+    if seen["via"] == "encarte" and dates.data_ok(raw.get("_ate")):  # até quando vale o encarte: a tela diz, e avisa o vencido
+        seen["ate"] = raw["_ate"]
 
     def network_id(name):
         name = text.clipped_text(name, 60)

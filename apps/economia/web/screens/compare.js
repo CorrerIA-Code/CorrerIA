@@ -47,7 +47,7 @@ export function similarBlock(x, p){
     var npS = YES_NAME[norm(s.nome)], iS = npS ? itemFromList(npS) : -1, naL = iS >= 0 && iS !== x.i;
     // O Pôr na lista, o Trocar por este e o Avaliar viram botões com ícone, lado a lado e do mesmo tamanho (o Escolher fica ao lado do nome, para a
     // linha dos três caber)
-    return html`<li class=${cls || nothing} ${attrs(cmpAttr(x.it.produto, s.nome, G[s.rede].nome, pr, q, bu))}>${openLink(purchaseLink(s.rede, s.nome, s.fonte), 'size-a', html`<b>${s.nome}</b><span>${G[s.rede].curto} · ${measurementTxt(q, bu)}</span><span>${brl.format(pr)}</span><span class="pu">${perUnit(pr, q, bu)}</span>${s.site_novo ? newChip(s.site_novo) : ''}`)}${yesButton(x.it, s)}<div
+    return html`<li class=${cls || nothing} ${attrs(cmpAttr(x.it.produto, s.nome, G[s.rede].nome, pr, q, bu))}>${openLink(purchaseLink(s.rede, s.nome, s.fonte), 'size-a', html`<b>${s.nome}</b><span>${G[s.rede].nome} · ${measurementTxt(q, bu)}</span><span>${brl.format(pr)}</span><span class="pu">${perUnit(pr, q, bu)}</span>${s.site_novo ? newChip(s.site_novo) : ''}`)}${yesButton(x.it, s)}<div
       class="i-buttons yes-actions"><button type="button" class="ghost big yes-b" data-simpor="${x.i}" data-sim-nome="${s.nome}" aria-pressed="${naL}"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(naL ? icons.MINUS : icons.PLUS)}</svg>${naL ? 'Tirar da lista' : 'Pôr na lista'}</button><button
       type="button" class="ghost big yes-b" data-simtroca="${x.i}" data-sim-nome="${s.nome}"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.ARROW_RIGHT_LEFT)}</svg>Trocar por este</button>${
       iaOn() ? html`<button type="button" class="ghost big yes-b only-ai" data-avaliar="${s.nome}" data-avaliar-atual="${x.it.produto}">${ICO_STAR}Avaliar</button>` : ''}</div></li>`;
@@ -227,7 +227,7 @@ export function bestSize(it, r, p){
   var theyFit = order.filter(function(o){ return !outsideOf(o); }), outside = order.filter(outsideOf);
   var sizeRow = function(o, i){
     var chosen = isChoice(it, o.id, o.q, o.obs || o.emb);
-    return html`<li class=${i === 0 || chosen ? (i === 0 ? 'top' : '') + (chosen ? ' chosen' : '') : nothing} ${attrs(cmpAttr(it.produto, o.obs || o.emb || it.produto, G[o.id].nome, o.total, o.q, b))}>${openLink(purchaseLink(o.id, o.obs || (it.produto + (o.emb ? ' ' + o.emb : '')), o.link), 'size-a', html`<b>${o.emb || measurementTxt(o.q, b)}</b><span>${G[o.id].curto}</span><span>${brl.format(o.total)}${o.online ? shippingTxt(o, true) : ''}</span>${watchedHtml(it.produto, o.id)}<span class="pu">${perUnit(o.total, o.q, b)}</span>`)}${
+    return html`<li class=${i === 0 || chosen ? (i === 0 ? 'top' : '') + (chosen ? ' chosen' : '') : nothing} ${attrs(cmpAttr(it.produto, o.obs || o.emb || it.produto, G[o.id].nome, o.total, o.q, b))}>${openLink(purchaseLink(o.id, o.obs || (it.produto + (o.emb ? ' ' + o.emb : '')), o.link), 'size-a', html`<b>${o.emb || measurementTxt(o.q, b)}</b><span>${G[o.id].nome}</span><span>${brl.format(o.total)}${o.online ? shippingTxt(o, true) : ''}</span>${watchedHtml(it.produto, o.id)}<span class="pu">${perUnit(o.total, o.q, b)}</span>`)}${
       rateButton(o.obs || (o.emb ? it.produto + ' ' + o.emb : sameQ(o.q, q0) ? it.produto : it.produto + ' (' + measurementTxt(o.q, b) + ')'), it.produto)}${
       // O produto desse tamanho
       chooseButton(it, o.id, o.q, o.obs || o.emb, (o.emb || measurementTxt(o.q, b)) + ' no ' + G[o.id].nome + ' por ' + brl.format(o.total))}</li>`;

@@ -111,9 +111,13 @@ class Request(BaseHTTPRequestHandler):
     def csp(self, body):
         return security.csp(body)
 
+    def said(self, text):
+        """A resposta como ela vai: um módulo troca aqui as frases que só valem dentro do Home Assistant."""
+        return text
+
     def submit(self, status, body, kind=JSON, extra=None):
         if isinstance(body, (dict, list)):
-            body, kind = json.dumps(body, ensure_ascii=False, separators=(",", ":")).encode("utf-8", "ignore"), JSON  # ignore: a metade de um emoji cortado
+            body, kind = self.said(json.dumps(body, ensure_ascii=False, separators=(",", ":"))).encode("utf-8", "ignore"), JSON  # ignore: a metade de um emoji cortado
         elif isinstance(body, str):
             body = body.encode("utf-8")
         hdr = {"Cache-Control": "no-store", **security.HEADERS, **(extra or {})}

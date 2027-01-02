@@ -611,6 +611,11 @@
     "cronologia",
     "memoria"
    ],
+   "other-letters.js": [
+    "resolvia",
+    "cronologia",
+    "memoria"
+   ],
    "pdf.js": [
     "resolvia",
     "cronologia",
@@ -916,6 +921,13 @@
     "inventaria"
    ],
    "release_notes.py": [
+    "correria",
+    "gerencia",
+    "inventaria",
+    "economia",
+    "odisseia"
+   ],
+   "other_letters.py": [
     "correria",
     "gerencia",
     "inventaria",

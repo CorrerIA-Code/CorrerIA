@@ -153,6 +153,20 @@ export function watchedAt(product, id){
 }
 export function watchedHtml(product, id, before){ var d = watchedAt(product, id); return d ? html`${before || ''}<small class="i-watched">${d}</small>` : ''; }
 // n: quantas unidades. Com mais de uma, o frete de cada loja online se divide, e a mais barata pode ser outra
+// De onde veio o preço: Clube, Encarte até 24/11, Encarte vencido ou Da internet; o do site da loja não diz nada
+export function priceSign(y){
+  if (!y) return null;
+  if (y.clube) return {t:'Clube', c:'club'};
+  if (y.via === 'encarte') return !y.ate ? {t:'Encarte', c:'flyer'} : y.ate < todayISO() ? {t:'Encarte vencido', c:'gone'} : {t:'Encarte até ' + brDate(y.ate).slice(0, 5), c:'flyer'};
+  return y.via === 'web' ? {t:'Da internet', c:'web'} : null;
+}
+export function signHtml(y, before){ var s = priceSign(y); return s ? html`${before || ''}<small class="i-sign ${s.c}">${s.t}</small>` : ''; }
+// Os preços de mais de 7 dias: «Preços de 30/10, há 22 dias»
+export var OLD_PRICES = 7;
+export function pricesAge(){
+  var day = D.gerado_em && +new Date(D.gerado_em) ? fmtDayISO.format(new Date(D.gerado_em)) : '', n = day ? -daysUntil(day) : 0;
+  return n > OLD_PRICES ? 'Preços de ' + brDate(day).slice(0, 5) + ', há ' + n + ' dias' : '';
+}
 /* Enquanto fn desenha, a conta de cada item é feita uma vez só: a lista, os grupos, o Roteiro e o cupom perguntam a mesma */
 var DRAWN = null;
 export function oneDraw(fn){
@@ -177,7 +191,7 @@ function countsPrices(product, n){
     .map(function(id){
       var x = priceOf(id, item.precos[id]);
       x.link = links[id] || '';
-      if (seenItems[id]){ x.via = seenItems[id].via; x.em = seenItems[id].em; }
+      if (seenItems[id]){ x.via = seenItems[id].via; x.em = seenItems[id].em; x.ate = seenItems[id].ate || ''; }
       if (x.link && x.via === 'web' && !marketLink(id, x.link)) x.link = '';  // Preço da IA num marketplace: Procurar nele
       if (G[id] && pair.indexOf(G[id].nome) >= 0) x.parecido = true;
       return x;

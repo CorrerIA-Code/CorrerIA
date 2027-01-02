@@ -8,8 +8,8 @@
 .fact-btn .k svg{flex:none;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .fact-btn:active{transform:scale(.98)}
 li.deal.found,li.item.found{animation:found 2.2s ease-out}
-@keyframes found{0%,35%{background:var(--accent-soft);box-shadow:0 0 0 10px var(--accent-soft)}100%{background:transparent;box-shadow:0 0 0 10px transparent}}
-@media (prefers-reduced-motion:reduce){li.deal.found,li.item.found{animation:none;outline:2px solid var(--accent-text);outline-offset:6px}}
+@keyframes found{0%,35%{background:var(--accent-soft);box-shadow:inset 0 0 0 2px var(--accent-text)}100%{box-shadow:inset 0 0 0 2px transparent}}
+@media (prefers-reduced-motion:reduce){li.deal.found,li.item.found{animation:none;outline:2px solid var(--accent-text);outline-offset:-2px}}
 .linkbtn{background:none;border:0;padding:0;color:var(--accent-text);font-weight:600;font-size:13px;text-decoration:underline;text-underline-offset:2px;align-self:flex-start}
 
 /* painéis */
@@ -191,7 +191,7 @@ input.circle:focus-visible{outline:3px solid var(--accent-text);outline-offset:2
 .stub::before,.stub::after{content:"";position:absolute;top:-8px;width:15px;height:15px;border-radius:50%;background:var(--surface)}
 .stub::before{left:-9px}
 .stub::after{right:-9px}
-.code{font-family:var(--font-mono);font-weight:600;font-size:15px;letter-spacing:.06em;user-select:all}
+.code{font-family:var(--font-mono);font-weight:600;font-size:15px;letter-spacing:.06em;user-select:all;min-width:0;overflow-wrap:anywhere}
 .copy{background:transparent;border:1px solid var(--ticket-line);color:var(--ink);border-radius:7px;padding:2px 9px;font-size:13px;font-weight:600}
 .copy .b-ic{width:14px;height:14px;margin-right:4px;vertical-align:-2px}
 .stub .chip{margin-left:auto}

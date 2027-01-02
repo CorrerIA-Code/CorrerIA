@@ -110,6 +110,19 @@ class LiveTablesTest(unittest.TestCase):
         self.assertEqual(t.refresh(force=True), {"changed": [], "failed": []}, "a mais velha não troca a do módulo")
         self.assertEqual(t.data("taxes"), {"value": 1})
 
+    def test_corrected_twice_on_the_same_day(self):
+        t = self.tables()
+        t.refresh()
+        self.assertEqual(t.data("taxes"), {"value": 2})
+        self.reply = table("2026-12-20", 3)
+        self.assertEqual(t.refresh(force=True)["changed"], ["taxes"])
+        self.assertEqual((t.data("taxes"), self.tables().data("taxes")), ({"value": 3},) * 2, "vale já, e também depois de reiniciar")
+        self.assertEqual(t.refresh(force=True)["changed"], [], "igual, não é nova")
+
+    def test_the_one_that_came_with_the_module_counts_with_a_late_clock(self):
+        self.now = NOW - 400 * DAY
+        self.assertEqual(self.tables().data("taxes"), {"value": 1}, "um aparelho que ligou sem internet, com o relógio atrasado")
+
     def test_o_modulo_novo_traz_uma_mais_nova_do_que_a_baixada(self):
         self.write(self.saved, table("2026-11-01", 9))
         self.assertEqual(self.tables().data("taxes"), {"value": 1})

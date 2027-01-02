@@ -13,6 +13,7 @@ import re
 import unicodedata
 import zlib
 
+from shared import other_letters
 from shared.pdf_tags import Tags, catalog
 
 A4 = (595.28, 841.89)
@@ -33,19 +34,24 @@ _EXTRA = {"·": 278, "…": 1000, "—": 1000, "–": 556, "º": 365, "ª": 370,
 # os sinais que a Helvetica não tem e a Symbol tem (outra letra que todo leitor de PDF traz): o código e a largura
 _SYMBOL = {"→": (174, 987), "←": (172, 987), "↑": (173, 603), "↓": (175, 603), "↔": (171, 1042), "≥": (179, 549), "≤": (163, 549),
            "≠": (185, 549), "∞": (165, 713)}
+# os sinais que só a ZapfDingbats tem (a outra letra de desenhos que todo leitor de PDF traz)
+_DINGBATS = {"✓": (51, 755), "✔": (52, 846), "✕": (53, 762), "✖": (54, 761), "✗": (55, 571), "✘": (56, 677), "★": (72, 816), "☆": (73, 823)}
+_SIGNS = {**_SYMBOL, **_DINGBATS}
 # o que nenhuma das duas tem, trocado por um parecido (o sinal de menos e o "aproximadamente" dos rótulos do app)
 _SWAPS = str.maketrans({**{i: " " for i in range(32)}, "−": "–", "≈": "~", "‐": "-", "‑": "-", "⁄": "/", "′": "'", "″": '"',
                          "⋯": "…", "‣": "•", "◦": "•", "▪": "•", "●": "•", "\xad": None})
-_HAS = frozenset(bytes([*range(32, 127), *range(128, 256)]).decode("cp1252", "ignore")) | set(_SYMBOL)
+_HAS = frozenset(bytes([*range(32, 127), *range(128, 256)]).decode("cp1252", "ignore")) | set(_SIGNS)
 _NO_LETTER = {"So", "Sk", "Mn", "Me", "Cf", "Cc", "Cs", "Co", "Cn"}  # o emoji, os desenhos e as marcas que não aparecem
 
 
 def readable(text):
     """O texto como o PDF consegue escrever: o sinal sem letra vira um parecido, a letra de fora perde o enfeite («ș» vira
-    «s») e o emoji sai com o espaço dele. O "?" fica só para a letra que não tem parecido (a de outro alfabeto)."""
+    «s») e o emoji sai com o espaço dele. O russo, o grego, o coreano e
+    o japonês saem nas letras comuns (other_letters.py)."""
     t = unicodedata.normalize("NFC", str(text)).translate(_SWAPS)
     if _HAS.issuperset(t):
         return t
+    t = other_letters.spell(t, _HAS)
     letters = []
     for c in t:
         if c not in _HAS:
@@ -71,8 +77,8 @@ def width(text, size, bold=False):
             t += _W[bold][o - 32]
         elif c in _EXTRA:
             t += _EXTRA[c]
-        elif c in _SYMBOL:
-            t += _SYMBOL[c][1]
+        elif c in _SIGNS:
+            t += _SIGNS[c][1]
         else:  # letra acentuada: a largura da letra sem acento
             b = unicodedata.normalize("NFD", c)[:1]
             t += _W[bold][ord(b) - 32] if b and 32 <= ord(b) <= 126 else 556
@@ -359,9 +365,9 @@ class Document:
         tc = f"{space:.2f} Tc " if space else ""
         letter = f"/{'F2' if bold else 'F1'} {size:.2f} Tf"
         parts = []
-        for signal, cs in itertools.groupby(s, _SYMBOL.__contains__):
-            if signal:  # a letra troca para a Symbol e volta
-                parts.append(f"/F3 {size:.2f} Tf (".encode("ascii") + bytes(_SYMBOL[c][0] for c in cs) + f") Tj {letter}".encode("ascii"))
+        for signal, cs in itertools.groupby(s, lambda c: "F3" if c in _SYMBOL else "F4" if c in _DINGBATS else ""):
+            if signal:  # a letra troca para a dos sinais e volta
+                parts.append(f"/{signal} {size:.2f} Tf (".encode("ascii") + bytes(_SIGNS[c][0] for c in cs) + f") Tj {letter}".encode("ascii"))
             else:
                 parts.append(b"(" + _text_of_pdf("".join(cs)) + b") Tj")
         op = (f"BT {letter} {tc}{r:.3f} {g:.3f} {b:.3f} rg {x:.2f} {self.dimension[1] - y:.2f} Td ".encode("ascii") + b" ".join(parts) + b" ET")
@@ -463,6 +469,7 @@ class Document:
         f1 = obj(b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>")
         f2 = obj(b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>")
         f3 = obj(b"<< /Type /Font /Subtype /Type1 /BaseFont /Symbol >>")
+        f4 = obj(b"<< /Type /Font /Subtype /Type1 /BaseFont /ZapfDingbats >>")
         imgs = []
         for jpg, (iw, ih, comp) in self.image_list:
             cs = {1: "/DeviceGray", 3: "/DeviceRGB", 4: "/DeviceCMYK /Decode [1 0 1 0 1 0 1 0]"}[comp]
@@ -473,8 +480,8 @@ class Document:
         for k, ops in enumerate(self.pages):
             data = zlib.compress(self.tags.content(k, ops))
             c = obj(b"<< /Length %d /Filter /FlateDecode >>\nstream\n" % len(data) + data + b"\nendstream")
-            p = obj(("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 %.2f %.2f] /Resources << /Font << /F1 %d 0 R /F2 %d 0 R /F3 %d 0 R >>%s >> /Contents %d 0 R /StructParents %d /Tabs /S >>"
-                     % (self.dimension[0], self.dimension[1], f1, f2, f3, xobj, c, k)).encode("ascii"))
+            p = obj(("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 %.2f %.2f] /Resources << /Font << /F1 %d 0 R /F2 %d 0 R /F3 %d 0 R /F4 %d 0 R >>%s >> /Contents %d 0 R /StructParents %d /Tabs /S >>"
+                     % (self.dimension[0], self.dimension[1], f1, f2, f3, f4, xobj, c, k)).encode("ascii"))
             kids.append(p)
         objs[1] = ("<< /Type /Pages /Kids [%s] /Count %d >>" % (" ".join(f"{k} 0 R" for k in kids), len(kids))).encode("ascii")
 

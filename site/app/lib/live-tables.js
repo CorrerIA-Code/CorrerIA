@@ -14,7 +14,8 @@ const [EVERY, RETRY] = [23 * HOUR, 6 * HOUR]; // quem corrige a tabela não espe
 function check(table, name, valid, now) {
   if (!table || table.name !== name) throw new Error("não é esta tabela");
   const day = /^\d{4}-\d{2}-\d{2}$/.test(table.updated) ? Date.parse(`${table.updated}T12:00:00Z`) : NaN;
-  if (!(day <= now + 3 * 24 * HOUR)) throw new Error("a data não vale");
+  if (!(day <= now + 3 * 24 * HOUR)) // now infinito: a que veio com o módulo vale sempre, mesmo com o relógio da máquina atrasado
+    throw new Error("a data não vale");
   valid(table.data);
   return table;
 }
@@ -28,7 +29,7 @@ export class LiveTables {
   }
 
   read(folder, name) {
-    return check(JSON.parse(fs.readFileSync(path.join(folder, `${name}.json`), "utf8")), name, this.valid[name], this.clock());
+    return check(JSON.parse(fs.readFileSync(path.join(folder, `${name}.json`), "utf8")), name, this.valid[name], folder === this.bundled ? Infinity : this.clock());
   }
 
   /** A tabela que vale agora. */
@@ -37,7 +38,7 @@ export class LiveTables {
       let best = this.read(this.bundled, name);
       try {
         const saved = this.read(this.saved, name);
-        if (saved.updated > best.updated) best = saved;
+        if (saved.updated >= best.updated) best = saved;
       } catch {
         // nenhuma baixada, ou uma que não confere mais: vale a do módulo
       }
@@ -89,12 +90,12 @@ export class LiveTables {
     for (const name of Object.keys(this.valid)) {
       if (!force && !this.due(name)) continue;
       this.tried.set(name, [this.clock(), false]);
-      const before = this.table(name).updated;
+      const old = this.table(name), before = old.updated;
       try {
         const [raw, fresh] = await this.download(name);
         this.save(name, raw);
         this.tried.set(name, [this.clock(), true]);
-        if (fresh.updated <= before) continue;
+        if (fresh.updated < before || (fresh.updated === before && JSON.stringify(fresh) === JSON.stringify(old))) continue; // corrigida duas vezes no mesmo dia também vale
         this.tables.set(name, fresh);
         this.log.info(`Tabela ${name}: nova, de ${fresh.updated}`);
         this.changed(name);

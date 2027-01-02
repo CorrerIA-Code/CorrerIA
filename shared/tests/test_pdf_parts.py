@@ -12,6 +12,10 @@ class TestParts(unittest.TestCase):
     def test_a_parte_do_total(self):
         self.assertEqual([P.part(*x) for x in ((26, 100), (1, 3), (8.24, 100), (1, 40), (1, 0), (0, 0))], ["26%", "33%", "8,2%", "2,5%", "0%", "0%"])
 
+    def test_the_half_goes_up_as_on_the_screen(self):
+        self.assertEqual([P.part(*x) for x in ((12.5, 100), (13.5, 100), (2.25, 100), (1, 3))], ["13%", "14%", "2,3%", "33%"])
+        self.assertEqual((P.half_up(2.5), P.half_up(1.005, 2), P.half_up(-0.5)), (3, 1.01, -1))
+
     def test_mosaico(self):
         """Cada cartão na coluna mais curta; no fim, o último de cada coluna estica até o fundo do outro."""
         self.assertEqual(P.mosaic([100, 50, 60], 100, 700, 66), [(0, 0, 100, 122), (0, 1, 100, 50), (0, 1, 162, 60)])

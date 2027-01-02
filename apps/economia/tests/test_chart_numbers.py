@@ -100,8 +100,8 @@ class Restock(Base):
         say = lambda *names: self.C.restock_text({"n": 9, "antes": list(names), "depois": []})
         self.assertTrue(say("A").startswith("A acaba antes"))
         self.assertTrue(say("A", "B", "C").startswith("A, B e C acabam"))
-        self.assertTrue(say("A", "B", "C", "D").startswith("A, B e C e mais 1 acabam"))
-        self.assertTrue(say("A", "B", "C", "D", "E").startswith("A, B e C e mais 2 acabam"))
+        self.assertTrue(say("A", "B", "C", "D").startswith("A, B, C e mais 1 acabam"))
+        self.assertTrue(say("A", "B", "C", "D", "E").startswith("A, B, C e mais 2 acabam"))
 
 
 class Basket(Base):

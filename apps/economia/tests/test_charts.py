@@ -155,7 +155,7 @@ class Accounts(Scenario):
         self.assertEqual([(x["nome"], x["real"], x["plano"], x["estado"]) for x in r["itens"]],
                          [("Café", 19, 30, "antes"), ("Sabão", 60, 30, "depois"), ("Detergente", 14, 14, "ok")],
                          "«Sabão» é o único que contém o nome; a Vela tem uma compra só")
-        self.assertEqual((r["sinal"], G.restock_text(r)), ("ruim", "Café acaba antes do previsto: diminua o intervalo na Reposição"))
+        self.assertEqual((r["sinal"], G.restock_text(r)), ("ruim", "Café acaba antes do previsto: diminua o intervalo na Reposição. Sabão dura mais que o previsto: aumente o intervalo na Reposição"))
         r = G.restock(REP[1:], SHOPPING)
         self.assertEqual((r["sinal"], G.restock_text(r)), ("neutro", "Sabão dura mais que o previsto: aumente o intervalo na Reposição"))
         r = G.restock(REP[2:], SHOPPING)
@@ -170,7 +170,23 @@ class Accounts(Scenario):
                       {"agua de coco 1 5 l": ["2026-10-01", "2026-10-31"], "pao de lo": ["2026-10-01", "2026-10-31"], "salame": ["2026-11-01", "2026-11-05"]})
         self.assertEqual([x["nome"] for x in r["itens"]], ["Água de coco 1,5 L", "Pão-de-ló"], "e o sal não conta as compras do salame")
         r = G.restock(five, {f"item {k}": ["2026-11-01", "2026-11-05"] for k in range(5)})
-        self.assertEqual(G.restock_text(r), "Item 0, Item 1 e Item 2 e mais 2 acabam antes do previsto: diminua o intervalo na Reposição")
+        self.assertEqual(G.restock_text(r), "Item 0, Item 1, Item 2 e mais 2 acabam antes do previsto: diminua o intervalo na Reposição")
+
+    def test_a_reposicao_mostra_todos_os_que_nao_batem(self):
+        """Vinte que acabam antes: os vinte no desenho, com o nome inteiro, e em mais de uma folha no PDF."""
+        names = [f"Filtro de papel nº 103 da marca Aurora, tamanho {k}" for k in range(25)]
+        d = G.data({}, {}, {}, [{"nome": n, "cada": 30, "unidade": "dia"} for n in names], {n.lower().replace("º", "o").replace(",", ""): ["2026-11-01", "2026-11-05"] for n in names}, TODAY)
+        r = d["reposicao"]
+        self.assertEqual((len(r["itens"]), r["n"]), (25, 25))
+        b = next(b for b in G.blocks(d) if b["id"] == "reposicao")
+        drawn = " ".join(f[3] for f in b["desenho"]["formas"] if f[0] == "txt" and f[6] == "esquerda")
+        for n in names:
+            self.assertIn(n, drawn)
+        self.assertNotIn("…", drawn)
+        from services import restock_chart
+        parts = restock_chart.sheets(b, 500)
+        self.assertEqual([p["titulo"] for p in parts], ["Reposição: real × planejada (1 de 2)", "Reposição: real × planejada (2 de 2)"])
+        self.assertEqual([bool(p["texto"]) for p in parts], [True, False])
 
     def test_combustivel_do_mes(self):
         c = G.fuel_chart.by_month(comb(), TODAY)
@@ -355,7 +371,7 @@ class Drawings(Scenario):
                 for b in cs[i + 1:]:
                     self.assertFalse(a[0] < b[1] and b[0] < a[1] and a[2] < b[3] and b[2] < a[3], f"{w}: {a} e {b}")
             ts = [c[4] for c in cs]
-            self.assertTrue("dez" in ts and "1,4 mil" in ts and "2,6 mil" in ts, f"{w}: o mês de agora e o maior ({ts})")
+            self.assertTrue("dez" in ts and "1,4 mil" in ts and "2,7 mil" in ts, f"{w}: o mês de agora e o maior ({ts})")
             self.assertEqual(all(m in ts for m in months), all_items, f"{w}: {ts}")
             axis = [f for f in g["formas"] if f[0] == "txt" and f[6] == "direita"]
             self.assertTrue(all(f[1] - G.pdf.width(f[3], 12) >= 0 for f in axis), f"{w}: a margem é a do número mais largo ({[f[3] for f in axis]})")
@@ -364,8 +380,9 @@ class Drawings(Scenario):
         zero = [f[2] for f in g["formas"] if f[0] == "ret"][0]
         self.assertAlmostEqual([f[2] for f in g["formas"] if f[0] == "txt" and f[3] == "−10" and f[6] == "centro"][0], zero - 4, 3)
         g = G.pairs([{"nome": "Filtro da geladeira da cozinha nova", "real": 180, "plano": 182, "estado": "ok"}, {"nome": "Café", "real": 19, "plano": 30, "estado": "antes"}], 250, 12)
-        name, bar = [f for f in g["formas"] if f[0] == "txt"][0], [f for f in g["formas"] if f[0] == "ret"][0]
-        self.assertTrue(name[3].endswith("…") and G.pdf.width(name[3], 12) < bar[1], f"o nome comprido para antes da barra ({name[3]})")
+        names, bar = [f for f in g["formas"] if f[0] == "txt" and f[6] == "esquerda"], [f for f in g["formas"] if f[0] == "ret"][0]
+        self.assertEqual(" ".join(f[3] for f in names), "Filtro da geladeira da cozinha nova Café", "o nome comprido sai inteiro, em mais linhas")
+        self.assertTrue(all(G.pdf.width(f[3], 12) < bar[1] for f in names), "e cada linha para antes da barra")
         self.assertGreater(bar[3], 40, "a barra ainda aparece no celular estreito")
         self.assertTrue(all(b["svg"] == "" and b["svg_cheia"] == "" for b in G.to_screen(G.data({}, {}, {}, [], {}, TODAY, comb={}), 320, 700)["blocos"]))
 

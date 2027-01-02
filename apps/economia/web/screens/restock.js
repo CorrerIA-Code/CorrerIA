@@ -20,7 +20,7 @@ import { itemFromList } from "./chat.js";
 import { CMP } from "./compare.js";
 import { goesOnList, goesToHistory } from "./history.js";
 import { CHECK, INV_BEFORE, SELL, renderList } from "./list.js";
-import { bought, asList, currentList, listObj, listsOn, listName, canPut, byBlocked } from "./lists.js";
+import { bought, asList, currentList, listObj, listsOn, listName, canPut, byBlocked, joinWithAnd } from "./lists.js";
 import { renderToRestock } from "./to-restock.js";
 import { ITINERARY, limitWithout, purchaseList, renderItinerary } from "./route.js";
 import { asksAllergy, asksHome, asksPhotos, asksGenerics, asksLimit, renderAllergyOp, renderHomeOp, renderPhotosOp, renderGenericOp, renderLimitOp } from "./settings-extras.js";
@@ -282,8 +282,9 @@ export function restockPhotoOf(r, photos){
 // InventarIA é avisado (lá, o Dura até do consumível volta a contar de hoje) e a tela pergunta por quanto tempo vai ter: a resposta vira o A cada da
 // Reposição e a Duração estimada do consumível.
 var RESTOCK_DUR = [[1, 'semana'], [15, 'dia'], [1, 'mes'], [2, 'mes'], [3, 'mes'], [6, 'mes'], [12, 'mes'], [24, 'mes']].map(function(d){ return {id:d[0] + d[1], n:d[0], un:d[1]}; });
-export var RESTOCK_COMP = null;
-export function setREPCOMP(v) { return (RESTOCK_COMP = v); }
+export var RESTOCK_COMP = null, RESTOCK_NEXT = [];  // o que se pergunta agora e, com vários comprados de uma vez, os que vêm depois
+export function setREPCOMP(v) { RESTOCK_NEXT = []; return (RESTOCK_COMP = v); }
+function nextBought(){ RESTOCK_COMP = RESTOCK_NEXT.shift() || null; if (DUE_DATES['restock-bought-op']) DUE_DATES['restock-bought-op'].aberto = false; }
 export function restockDays(r){ return r.cada * (r.unidade === 'mes' ? 30 : r.unidade === 'semana' ? 7 : 1); }
 // e o contrário, com a conta do servidor (_daysInEach): a duração de um consumível do InventarIA, em dias, no número e na
 // unidade daqui; mais de um ano, numa conta quebrada (730), os meses mais próximos
@@ -325,15 +326,15 @@ export function repFromName(product, con){
 }
 export function restockBought(product, times){
   var con = consOf(product), rep = repFromName(product, con);
-  if (!rep && !con){ RESTOCK_COMP = null; renderRestockBought(); return; }
+  if (!rep && !con){ renderRestockBought(); return; }
   if (rep){ restartRestock(rep, todayISO(), times); houseRhythm(rep); }
   if (con){
     if (MODE === 'addon') INV_BEFORE.push({nome:con.nome, dura_ate:con.dura_ate || '', em:todayISO()});  // para o Desfazer; Vazio, não tinha duração
     repAvisaInventaria(con.nome, 0, todayISO());
   }
   var d = !rep && con ? Math.round(Number(con.dias)) || 0 : 0, c = d > 0 ? restockOfDays(d) : null;
-  RESTOCK_COMP = {produto:product, em:todayISO(), vezes:times, rep:rep ? rep.id : null, con:con ? con.nome : null, n:rep ? rep.cada : c ? c[0] : 0, un:rep ? rep.unidade : c ? c[1] : 'dia'};
-  DUE_DATES['restock-bought-op'].aberto = false;
+  RESTOCK_NEXT.push({produto:product, em:todayISO(), vezes:times, rep:rep ? rep.id : null, con:con ? con.nome : null, n:rep ? rep.cada : c ? c[0] : 0, un:rep ? rep.unidade : c ? c[1] : 'dia'});
+  if (!RESTOCK_COMP) nextBought();
   renderRestockBought();
 }
 export function renderRestockBought(){
@@ -347,7 +348,7 @@ export function renderRestockBought(){
 function restockBoughtTxt(){
   var c = RESTOCK_COMP;
   draw(html`Você comprou <b>${c.produto}</b>. Volta no Agora até 7 dias antes desse tempo${
-    c.aviso ? '. ' + asText(c.aviso) : c.con ? ', e o InventarIA mostra até quando dura.' : '.'}`, $('restock-bought-txt'));
+    c.aviso ? '. ' + asText(c.aviso) : c.con ? ', e o InventarIA mostra até quando dura.' : '.'}${RESTOCK_NEXT.length ? ' Depois, ' + joinWithAnd(RESTOCK_NEXT.map(function(x){ return x.produto; })) + '.' : ''}`, $('restock-bought-txt'));
 }
 function restockChooseDur(n, unit){
   var c = RESTOCK_COMP, days = unit === 'mes' && n % 12 === 0 ? n / 12 * 365 : restockDays({cada:n, unidade:unit}); if (!c) return;
@@ -359,13 +360,13 @@ function restockChooseDur(n, unit){
   } else { rep.cada = n; rep.unidade = unit; delete rep.medido; }
   restartRestock(rep, c.em, c.vezes);  // O dia da compra, também respondendo noutro dia
   if (c.con) repAvisaInventaria(c.con, days, c.em);
-  RESTOCK_COMP = null;
+  nextBought();
   save('"' + rep.nome + '" volta ' + restockWhenTxt(rep));
   renderRestockBought(); renderRestock();
 }
 enableDueDate('restock-bought-op', {prontos:RESTOCK_DUR, un:['dia', 'semana', 'mes'], rot:'Dura quanto tempo', ok:'restock-bought-ok',
   valor:function(){ return RESTOCK_COMP ? {n:RESTOCK_COMP.n, un:RESTOCK_COMP.un} : {n:0}; }, guarda:function(p){ restockChooseDur(p.n, p.un); }});
-$('restock-bought-no').addEventListener('click', function(){ RESTOCK_COMP = null; renderRestockBought(); });
+$('restock-bought-no').addEventListener('click', function(){ nextBought(); renderRestockBought(); });
 // O Selecionar da Reposição, pelo botão ou segurando o dedo num item (no celular, o contextmenu)
 $('restock-sel').addEventListener('click', function(){ enterSel(null, true); });
 $('restock-items').addEventListener('contextmenu', function(e){

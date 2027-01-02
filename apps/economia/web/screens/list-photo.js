@@ -5,6 +5,7 @@ import { setVoiceRec, voiceRec } from "../components/voice.js";
 import { $, arr } from "../core/boot.js";
 import { MODE, state } from "../core/state.js";
 import { norm } from "../helpers/format.js";
+import { splitMessage } from "../helpers/split-message.js";
 import * as icons from "../shared/icon-set.js";
 import { draw, desenhoSvg, html, live, nothing, chunks, travar, valorVivo } from "../shared/lit.js";
 import { HIST_OPEN, isElsewhere, renderHist, setHISTOPEN } from "./history.js";
@@ -16,6 +17,7 @@ import { HOME_VOICE, stopSpeech, renderRecording } from "./speak.js";
 // Escolher fotos abre o seletor do celular e a IA já começa a ler; Colar mensagem abre o campo de texto
 // Escolher fotos junta quantas fotos quiser; a IA só lê ao tocar em Digitalizar com IA
 export var photosSel = [], readingT = null;
+function noAi(){ return document.documentElement.classList.contains('no-ai'); }
 export function setReadingT(v) { return (readingT = v); }
 export var ICO_MORE = html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.PLUS)}</svg>`;
 /* O Colar mensagem, o Histórico e o Código de barras abrem e fecham no mesmo toque, com o quadrinho marcado enquanto aberto (aria-expanded); abrir
@@ -41,7 +43,7 @@ export function opensPhoto(mode){
   if (!mode){ photosSel = []; draw(nothing, $('photo-prev')); $('fotoTxt').value = ''; $('photo-box').hidden = true; return; }
   var text = mode === 'texto';
   if (text || mode === 'voz') photosSel = [];
-  $('photo-box').hidden = false; $('fotoTxt').hidden = !text; $('photo-read').hidden = mode === 'voz';
+  $('photo-box').hidden = false; $('fotoTxt').hidden = !text; $('photo-read').hidden = mode === 'voz'; $('photo-read').textContent = text && noAi() ? 'Separar os itens' : 'Digitalizar com IA';
   if (mode === 'voz'){ draw(nothing, $('photo-prev')); $('photo-prev').hidden = true; setVoiceRec('off'); renderRecording(); return; }
   renderPhotos();
   if (text) $('fotoTxt').focus();
@@ -91,14 +93,20 @@ $('photo-file').addEventListener('change', function(){
 // no exemplo não há IA: o texto é separado aqui mesmo e a foto mostra itens de demonstração
 export function sampleReading(txt){
   if (!txt) return [{produto:'Desinfetante lavanda', quantidade:'1'}, {produto:'Detergente 500 ml', quantidade:'3'}, {produto:'Pão de forma'}, {produto:'Leite UHT integral · 1 L', quantidade:'6'}];
-  var GREETING = /^(amor|vida|oi|ol[aá]|bom dia|boa tarde|boa noite|m[aã]e|pai|querid[ao]|por favor|obrigad[ao])$/i;
-  return txt.split(/\n|,|;|\s+e\s+/i).filter(function(t){ t = t.trim(); return t && !/:$/.test(t) && !GREETING.test(t); }).map(function(t){
-    var cleaned = t.replace(/^[\s\-•*]+/, '').replace(/^e\s+/i, '').replace(/^(compra|comprar|traz|trazer|pega|pegar|precisa de|preciso de)\s+/i, '');
-    var m = cleaned.match(/^(\d+\s*(?:x|un\.?|unidades?|pacotes?|caixas?)?\s*(?:de\s+)?)?(.*)$/i);
-    var name = (m[2] || '').trim();
-    return {produto:name.charAt(0).toUpperCase() + name.slice(1), quantidade:m[1] ? m[1].replace(/\s*de\s*$/i, '').trim() : ''};
-  }).filter(function(i){ return i.produto.length > 1; });
+  return splitMessage(txt);
 }
+// Sem a IA, o Colar mensagem separa por linha, vírgula e «e»
+function showSplit(txt){
+  var items = splitMessage(txt);
+  showRead(items);
+  if (!items.length) $('photo-msg').textContent = 'Não achei itens de compra. Ponha um item por linha.';
+}
+// Colar várias linhas no campo Item não vira um item só: abre o Colar mensagem, já separado para conferir
+$('new-item').addEventListener('paste', function(e){
+  var txt = e.clipboardData ? e.clipboardData.getData('text/plain') : '';
+  if (txt.split(/\n/).filter(function(l){ return l.trim(); }).length < 2) return;
+  e.preventDefault(); opensPhoto('texto'); $('fotoTxt').value = txt.trim(); showSplit(txt);
+});
 /* A quantidade lida («3», «2 pacotes») vem no − e +, e é ela que vai para a lista. A medida («2 kg», «meio quilo») não é quantidade: vai para o
    nome, onde a busca a lê */
 function qtyRead(t){
@@ -214,6 +222,7 @@ $('photo-read').addEventListener('click', function(){ readNow(); });
 function readNow(){
   var txt = $('fotoTxt').hidden ? '' : $('fotoTxt').value.trim(), msg = $('photo-msg'), b = $('photo-read');
   if (!photosSel.length && !txt){ msg.className = 'hint err'; msg.textContent = 'Cole o texto da mensagem.'; return; }
+  if (!photosSel.length && noAi()){ showSplit(txt); return; }
   msg.className = 'hint'; msg.textContent = photosSel.length ? 'A IA está lendo ' + (photosSel.length > 1 ? 'as fotos…' : 'a foto…') : 'A IA está lendo…'; travar(b);
   if (MODE !== 'addon'){
     readingT = setTimeout(function(){ b.disabled = false; showRead(sampleReading(txt)); if ($('photo-items').children.length) msg.textContent += ' No Home Assistant, a sua IA lê a foto de verdade.'; }, 900);

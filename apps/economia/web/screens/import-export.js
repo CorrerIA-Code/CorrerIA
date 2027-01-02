@@ -98,7 +98,7 @@ export function matters(datum){
   var empty = function(c){ return ['perfil', 'cotidiano'].every(function(k){ return isEqual(backup(c[k]), backup(blank[k])); }); };
   if (empty(state) && !empty(d)){ state.perfil = d.perfil; state.cotidiano = d.cotidiano; more.push('o perfil'); }
   var unread = arr(uncooked.datas_nao_lidas).map(function(x){ return x.produto + ' («' + x.texto + '»)'; });
-  var unreadTxt = unread.length ? ' Não deu para ler a data de compra de ' + joinWithAnd(unread) + '. Escreva como 05/12/2026.' : '';
+  var unreadTxt = unread.length ? ' Não consegui ler a data de compra de ' + joinWithAnd(unread) + '. Escreva como 05/12/2026.' : '';
   if (!newOnes && !merged && !more.length){ msg.className = 'hint err'; msg.textContent = 'Não achei itens novos nesse arquivo.' + unreadTxt; return; }
   msg.className = 'hint ok';
   var jt = merged ? merged + (merged === 1 ? ' data de compra foi juntada' : ' datas de compra foram juntadas') : '';

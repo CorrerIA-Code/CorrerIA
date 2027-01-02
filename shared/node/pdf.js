@@ -10,6 +10,7 @@
 // character of the Private Use Area (U+E000..U+F8FF) a picture (RGBA, 8 bits); in a text, that character is drawn as the
 // picture, one em wide. A character of that area without a picture is left out.
 import zlib from "node:zlib";
+import { spell } from "./other-letters.js";
 import { Tags } from "./pdf-tags.js";
 
 // Widths of the characters 32..255 (WinAnsi) in 1/1000 of the size, from the metrics of the standard fonts
@@ -23,7 +24,10 @@ const EXTRA = {
 };
 // the signs Helvetica has not and Symbol has (another font every PDF reader brings): the code and the width of each one
 const SYMBOL = { "→": [174, 987], "←": [172, 987], "↑": [173, 603], "↓": [175, 603], "↔": [171, 1042], "≥": [179, 549], "≤": [163, 549], "≠": [185, 549], "∞": [165, 713] };
-const PIECES = /[→←↑↓↔≥≤≠∞]+|[^→←↑↓↔≥≤≠∞]+/g;
+// the signs only ZapfDingbats has (the other font of drawings every PDF reader brings)
+const DINGBATS = { "✓": [51, 755], "✔": [52, 846], "✕": [53, 762], "✖": [54, 761], "✗": [55, 571], "✘": [56, 677], "★": [72, 816], "☆": [73, 823] };
+const SIGNS = { ...SYMBOL, ...DINGBATS };
+const PIECES = /[→←↑↓↔≥≤≠∞]+|[✓✔✕✖✗✘★☆]+|[^→←↑↓↔≥≤≠∞✓✔✕✖✗✘★☆]+/g;
 // what neither has, as something similar (the minus sign and the "about" of the labels of the apps)
 const SWAP = { "−": "–", "≈": "~", "‐": "-", "‑": "-", "⁄": "/", "′": "'", "″": '"', "⋯": "…", "‣": "•", "◦": "•", "▪": "•", "●": "•", "\u00ad": "" };
 
@@ -46,14 +50,15 @@ const HAS_GLYPH = /[\ue000-\uf8ff]/;
 
 const LATIN = /^[\x20-\x7e\xa0-\xac\xae-\xff]*$/;
 const NO_LETTER = /[\p{So}\p{Sk}\p{M}\p{Cf}\p{Cc}\p{Cs}\p{Cn}]/u; // an emoji, a drawing or a mark nobody sees
-const writes = (ch) => codeOf(ch) > 0 || !!SYMBOL[ch] || isGlyph(ch);
+const writes = (ch) => codeOf(ch) > 0 || !!SIGNS[ch] || isGlyph(ch);
 
 /** The text as the PDF can write it: a sign without a letter becomes a similar one, a letter from outside loses its
- * ornament ("ș" becomes "s") and an emoji is left out with its space. "?" is only for a letter with nothing similar (of
- * another alphabet). A character that stands for a picture stays. */
+ * ornament ("ș" becomes "s") and an emoji is left out with its space. Russian, Greek, Korean and Japanese come in common
+ * letters (other-letters.js). A character that stands for a picture stays. */
 export function plain(s) {
-  const t = String(s ?? "").normalize("NFC");
+  let t = String(s ?? "").normalize("NFC");
   if (LATIN.test(t)) return t;
+  t = spell(t, (ch) => ch < " " || SWAP[ch] !== undefined || writes(ch));
   let out = "";
   for (const c of t) {
     const ch = c < " " ? " " : SWAP[c] ?? c;
@@ -78,7 +83,7 @@ export function textWidth(s, size, bold = false, spacing = 0) {
   const t = bold ? BOLD : REGULAR;
   const chars = [...plain(s)];
   let w = 0;
-  for (const ch of chars) w += isGlyph(ch) ? GLYPH_W : SYMBOL[ch] ? SYMBOL[ch][1] : t[byteOf(ch) - 32] || 0;
+  for (const ch of chars) w += isGlyph(ch) ? GLYPH_W : SIGNS[ch] ? SIGNS[ch][1] : t[byteOf(ch) - 32] || 0;
   return (w * size) / 1000 + spacing * Math.max(0, chars.length - 1);
 }
 
@@ -339,7 +344,7 @@ export class Pdf {
     }
     // a sign of Symbol in the middle of the text: the font changes and comes back
     const font = `/${bold ? "F2" : "F1"} ${size} Tf`;
-    const show = (s.match(PIECES) || [""]).map((p) => (SYMBOL[p[0]] ? `/F3 ${size} Tf ${lit(Buffer.from([...p].map((c) => SYMBOL[c][0])))} Tj ${font}` : `${lit(winAnsi(p))} Tj`));
+    const show = (s.match(PIECES) || [""]).map((p) => (SIGNS[p[0]] ? `/${SYMBOL[p[0]] ? "F3" : "F4"} ${size} Tf ${lit(Buffer.from([...p].map((c) => SIGNS[c][0])))} Tj ${font}` : `${lit(winAnsi(p))} Tj`));
     // the spacing is kept by the graphics state: q … Q gives it back to the next texts
     const t = `BT ${font} ${spacing ? `${n(spacing)} Tc ` : ""}${rgb(color)} rg ${n(left)} ${n(this.H - y)} Td ${show.join(" ")} ET`;
     this.put(spacing ? `q ${t} Q` : t, true, tag);
@@ -418,6 +423,7 @@ export class Pdf {
     const f1 = add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>");
     const f2 = add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>");
     const f3 = add("<< /Type /Font /Subtype /Type1 /BaseFont /Symbol >>");
+    const f4 = add("<< /Type /Font /Subtype /Type1 /BaseFont /ZapfDingbats >>");
     // the pictures (the emojis): each one with its transparency
     const stream = (dict, data) => Buffer.concat([Buffer.from(`<< ${dict} /Filter /FlateDecode /Length ${data.length} >>\nstream\n`), data, Buffer.from("\nendstream")]);
     const xobjs = [];
@@ -434,7 +440,7 @@ export class Pdf {
     for (const ops of this.pages) {
       const content = Buffer.from(this.tags.content(ops), "latin1");
       const c = add(Buffer.concat([Buffer.from(`<< /Length ${content.length} >>\nstream\n`), content, Buffer.from("\nendstream")]));
-      kids.push(add(`<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 ${this.W} ${this.H}] /Resources << /Font << /F1 ${f1} 0 R /F2 ${f2} 0 R /F3 ${f3} 0 R >>${xres} >> /Contents ${c} 0 R /StructParents ${kids.length} /Tabs /S >>`));
+      kids.push(add(`<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 ${this.W} ${this.H}] /Resources << /Font << /F1 ${f1} 0 R /F2 ${f2} 0 R /F3 ${f3} 0 R /F4 ${f4} 0 R >>${xres} >> /Contents ${c} 0 R /StructParents ${kids.length} /Tabs /S >>`));
     }
     const tree = this.tags.write(() => add(null), (id, body) => (objs[id - 1] = body), kids);
     objs[catalog - 1] = `<< /Type /Catalog /Pages ${pagesId} 0 R /Lang (pt-BR) /MarkInfo << /Marked true >> /StructTreeRoot ${tree} 0 R /ViewerPreferences << /DisplayDocTitle true >> >>`;

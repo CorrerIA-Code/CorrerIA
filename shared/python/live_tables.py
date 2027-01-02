@@ -22,11 +22,11 @@ DAY = re.compile(r"\d{4}-\d{2}-\d{2}")
 
 
 def _check(table, name, valid, today):
-    """A tabela inteira conferida, ou ValueError."""
+    """A tabela inteira conferida, ou ValueError. today vazio: sem conferir se a data já chegou (a que veio com o módulo vale sempre, mesmo com o relógio da máquina atrasado)."""
     if not isinstance(table, dict) or table.get("name") != name:
         raise ValueError("não é esta tabela")
     updated = table.get("updated")
-    if not isinstance(updated, str) or not DAY.fullmatch(updated) or date.fromisoformat(updated) > today + timedelta(days=2):
+    if not isinstance(updated, str) or not DAY.fullmatch(updated) or today and date.fromisoformat(updated) > today + timedelta(days=2):
         raise ValueError("a data não vale")
     valid(table.get("data"))
     return table
@@ -74,7 +74,7 @@ class LiveTables:
 
     def _read(self, folder, name):
         with open(os.path.join(folder, f"{name}.json"), encoding="utf-8") as f:
-            return _check(json.load(f), name, self.valid[name], self._today())
+            return _check(json.load(f), name, self.valid[name], None if folder == self.bundled else self._today())
 
     def table(self, name):
         """A tabela que vale agora."""
@@ -83,7 +83,7 @@ class LiveTables:
                 best = self._read(self.bundled, name)
                 with contextlib.suppress(OSError, ValueError):
                     saved = self._read(self.saved, name)
-                    best = saved if saved["updated"] > best["updated"] else best
+                    best = saved if saved["updated"] >= best["updated"] else best
                 self._tables[name] = best
             return self._tables[name]
 
@@ -130,14 +130,14 @@ class LiveTables:
             self._tried[name] = (self.clock(), False)
             try:
                 raw, new = self._download(name)
-                before = self.updated(name)
+                before = self.table(name)
                 self._save(name, raw)
             except (OSError, ValueError) as e:
                 out["failed"].append(name)
                 self.log(f"Tabela {name}: fica a de {self.updated(name)} ({type(e).__name__})")
                 continue
             self._tried[name] = (self.clock(), True)
-            if new["updated"] > before:
+            if new["updated"] > before["updated"] or new["updated"] == before["updated"] and new != before:  # corrigida duas vezes no mesmo dia
                 with self._lock:
                     self._tables[name] = new
                 self.log(f"Tabela {name}: nova, de {new['updated']}")

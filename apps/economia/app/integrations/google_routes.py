@@ -359,6 +359,6 @@ def testar_google():
     if not r:
         return dict({"ok": True, "msg": "O Google aceitou a chave, mas não achou farmácias a 1 km da sua casa.", "limites": google_quota.for_screen()}, **({"cota": c} if (c := quotas.read_quota("google")) else {}))
     r.sort(key=lambda x: x["distancia_km"])
-    msg = f"Pronta: {len(r)} farmácias a até 1 km, a mais perto é {r[0]['nome']} ({str(r[0]['distancia_km']).replace('.', ',')} km)." + _test_routes((lat, lon), r[0], g)
+    msg = f"Pronta: {len(r)} {'farmácia' if len(r) == 1 else 'farmácias'} a até 1 km, a mais perto é {r[0]['nome']} ({str(r[0]['distancia_km']).replace('.', ',')} km)." + _test_routes((lat, lon), r[0], g)
     c = quotas.read_quota("google")
     return dict({"ok": True, "msg": msg, "limites": google_quota.for_screen()}, **({"cota": c} if c else {}))

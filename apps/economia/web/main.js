@@ -41,6 +41,7 @@ import "./screens/about.js";
 import "./screens/offers.js";
 import "./screens/coupons.js";
 import "./helpers/price-math.js";
+import "./helpers/split-message.js";
 import "./helpers/shopping-account.js";
 import "./components/pack-offer.js";
 import "./screens/compare.js";

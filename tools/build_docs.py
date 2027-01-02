@@ -36,7 +36,7 @@ MARK = re.compile(r"###### (?:(Só|Menos): (.+)|Em todos)$")
 COLUMNS = 3  # do índice
 WIDTH = 900  # de toda tabela, em pontos: o GitHub encolhe a que não diz a largura das colunas
 NOTE = "> Este arquivo monta o manual de vários módulos."
-WORD = re.compile(r"\{\{([a-z_]+)\}\}")  # as contas do Home Assistant, «{{ states(...) }}», têm espaço e ficam como estão
+WORD = re.compile(r"\{\{([a-z_][a-z0-9_]*)\}\}")  # as contas do Home Assistant, «{{ states(...) }}», têm espaço e ficam como estão
 
 
 class Wrong(Exception):

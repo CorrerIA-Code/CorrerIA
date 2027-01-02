@@ -65,6 +65,7 @@ if (window.abaNova) window.abaNova.ligar(document);
   $('alexa-how-to').hidden = true;
   $('h-ha').lastChild.textContent = 'Lista de tarefas';
   $('sync-incoming').setAttribute('aria-label', 'Lista de tarefas');
+  $('syncDesc').textContent = 'O que entrar na lista escolhida aparece aqui. O que você marcar lá conta como Comprei hoje.';
 })();
 window.appsDoSite.ligar(document); // No site do CorrerIA, o nome do app no alto abre a lista de apps
 // Sem o ícone, a linha de baixo, a letra menor (o no-clipping.js, o mesmo em todos os apps)
@@ -89,7 +90,7 @@ if (window.parent !== window && !NEW) {
     else if (p.indexOf('/ir/') === 0) window.abreCaminho.ir(pathOf(p.slice(4)), screenMap());  // O Abrir da Conversa do CorrerIA
     else if (/^\/(agora|roteiro|ofertas|mais)$/.test(p)) goTo(p === '/agora' ? 'lista' : p.slice(1));
     // O toque no aviso das lojas e dos benefícios abre Mais › Lojas
-    else if (/^\/mais\/(lojas|reposicao|combustivel|config|sobre)$/.test(p)) goTo('mais', p.slice(6));
+    else if (/^\/(mais\/(lojas|reposicao|combustivel|config|sobre|graficos|relatorio)|graficos|relatorio)$/.test(p)) goTo('mais', p.replace(/^\/(mais\/)?/, ''));
     // /novo/<tipo> (o Adicionar do CorrerIA, sem o endereço da tela): o app de sempre, com o cadastro aberto. O item, também vindo da
     // Reposição (o addNow lá abre a reposição); A janela Novo item, depois de o Voltar da tela de Mais (o markScreen) e o da janela
     // que fechou chegarem (senão, o popstate deles fecharia esta)
