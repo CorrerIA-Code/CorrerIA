@@ -188,7 +188,7 @@ def _bought_one(a, cfg, cons, notify):
     done = purchase_record.buy(cfg, i, data, count=1 if weight else n, every=(each[0], restock.RESTOCK_ARG[each[1]]) if each else None, cons=cons)
     item, did_pay = cfg["lista"][i], ""
     if total:  # o preço vale também para uma compra já anotada: a nota chegou depois
-        done["pagos"] = [spending.pay_item(done["produto"], data, store, total, price)]
+        done["pagos"] = [spending.pay_item(done["produto"], data, store, total, price, n or round(total / price, 3))]
         did_pay = _paid_txt(total, price, n, weight, store)
     if data == today:
         purchase_record.remember(done)

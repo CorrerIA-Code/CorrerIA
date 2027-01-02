@@ -33,7 +33,7 @@ class Paid(RouteList):
 
     def test_um_item_o_preco_de_cada_um_e_o_gasto_vezes_a_quantidade(self):
         k = self.pays({"produto": MILK, "preco": 4.5, "qtd": 6})
-        self.assertEqual(self.paid_items(), {"leite integral": [[TODAY, 4.5, "Mercado Solaris"]]})
+        self.assertEqual(self.paid_items(), {"leite integral": [[TODAY, 4.5, "Mercado Solaris", 6]]})
         self.assertEqual(self.expenses(), [{"loja": "Mercado Solaris", "total": 27.0, "fonte": "item", "produto": MILK}])
         self.assertEqual(self.undoes(k), (200, {"ok": True}))
         self.assertEqual((self.paid_items(), self.expenses()), ({}, []), "o Desfazer tira os dois")
@@ -57,9 +57,9 @@ class Paid(RouteList):
         S = self.S
         S.note_paid(RICE, "2026-10-01", 22, "Mercado Lume")  # sem o gastos.json, ele começa destes preços
         k = self.pays({"produto": COFFEE, "preco": 18.9, "qtd": 1}, {"produto": MILK, "preco": 4.5, "qtd": 6}, total=45.9)
-        self.assertEqual(self.expenses(), [{"loja": "Mercado Solaris", "total": 45.9, "fonte": "compra"}], "o total uma vez só")
+        self.assertEqual(self.expenses(), [{"loja": "Mercado Solaris", "total": 45.9, "fonte": "compra", "produtos": {"cafe pilao 500 g": 18.9, "leite integral": 27.0}}], "o total uma vez só")
         self.assertEqual(self.expenses("2026-10-01"), [{"loja": "Mercado Lume", "total": 22.0, "fonte": "item", "produto": "arroz 5 kg"}])
-        self.assertEqual((self.paid_items()["cafe pilao 500 g"], self.paid_items()["leite integral"]), ([[TODAY, 18.9, "Mercado Solaris"]], [[TODAY, 4.5, "Mercado Solaris"]]))
+        self.assertEqual((self.paid_items()["cafe pilao 500 g"], self.paid_items()["leite integral"]), ([[TODAY, 18.9, "Mercado Solaris"]], [[TODAY, 4.5, "Mercado Solaris", 6]]))
         from services import charts_economia as charts
         month = next(m for m in charts.expense(S.expenses_read(TODAY), TODAY)["meses"] if m["mes"] == "2026-11")
         self.assertEqual(month["total"], 45.9, "e nos Gráficos")
@@ -68,13 +68,13 @@ class Paid(RouteList):
 
     def test_o_total_diferente_do_da_lista_fica_sem_o_preco_de_cada(self):
         self.pays({"produto": COFFEE, "qtd": 1}, {"produto": MILK, "qtd": 6}, total="52,30", loja="")
-        self.assertEqual(self.expenses(), [{"loja": "", "total": 52.3, "fonte": "compra"}], "como se escreve, e sem a loja")
+        self.assertEqual(self.expenses(), [{"loja": "", "total": 52.3, "fonte": "compra", "produtos": {"cafe pilao 500 g": 0.0, "leite integral": 0.0}}], "como se escreve, e sem a loja")
         self.assertEqual(self.paid_items(), {})
 
     def test_o_mesmo_item_duas_vezes_volta_certo(self):
         self.S.note_paid(COFFEE, TODAY, 30, "Mercado Lume")
         k = self.pays({"produto": COFFEE, "preco": 18.9}, {"produto": COFFEE, "preco": 17}, total=35.9)
-        self.assertEqual(self.paid_items()["cafe pilao 500 g"], [[TODAY, 17.0, "Mercado Solaris"]])
+        self.assertEqual(self.paid_items()["cafe pilao 500 g"], [[TODAY, 17.0, "Mercado Solaris"], [TODAY, 30.0, "Mercado Lume"]], "o de outra loja é outra compra")
         self.undoes(k)
         self.assertEqual(self.paid_items()["cafe pilao 500 g"], [[TODAY, 30.0, "Mercado Lume"]])
 
@@ -197,7 +197,9 @@ class IBoughtThePrice(IBought):
                 (dict(preco_pago=5, preco_cada=5), "Pago: R$ 5,00 (Mercado Solaris).", 5.0, 5.0)):
             with self.subTest(args):
                 self.assertIn(sentence, self.uses(**solaris, **args))
-                self.assertEqual(self.paid_items(), [[TODAY, one, "Mercado Solaris"]])
+                count = round(total / one) if "quilo" not in sentence else args["quantidade"]
+                count = float(str(3 if args.get("quantidade") == 3 else count).replace(",", "."))
+                self.assertEqual(self.paid_items(), [[TODAY, one, "Mercado Solaris"] + ([count] if count != 1 else [])])
                 self.assertEqual(self.expenses(), [("Mercado Solaris", total, "item", MILK)], "o gasto é o total, uma vez só")
         self.S.write_json(self.S.DAY_PRICES, {"leite integral": {"nome": MILK, "dias": {"2026-10-30": [4.79, "Mercado Lume"], TODAY: [4.89, "Mercado Lume"]}}})
         self.assertIn("Você pagou: R$ 5,00 em 02/11/2026 (Mercado Solaris).", self.S.use_tool("historico_precos", {"produto": MILK}, "Claude"))
@@ -240,7 +242,7 @@ class IBoughtThePrice(IBought):
         self.assertEqual(rows[1:3], [f"- {MILK} (3): R$ 15,00 [na lista: «{MILK}»]", "- Banana prata (1,215): R$ 7,27"])
         self.assertIn("preco_pago (o valor da linha), quantidade (o número entre parênteses; sem ele, 1), loja e a data da nota", rows[3])
         self.uses(produto=MILK, preco_pago=15, quantidade=3, loja="Mercado Solaris", data=TODAY)
-        self.assertEqual(self.paid_items(), [[TODAY, 5.0, "Mercado Solaris"]])
+        self.assertEqual(self.paid_items(), [[TODAY, 5.0, "Mercado Solaris", 3]])
 
     def test_a_nota_com_os_numeros_em_texto(self):
         """A IA às vezes manda «43,00» no lugar de 43: a leitura inteira parava. O desconto não vira um item."""

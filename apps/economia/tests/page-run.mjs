@@ -1,4 +1,4 @@
-/* Roda uma expressão dentro da página de verdade, numa casa dada: recebe [{cfg, of, similar, run}] e devolve o que cada `run` dá. Quem chama é o on_screen, do
+/* Roda uma expressão dentro da página de verdade, numa casa dada: recebe [{cfg, of, similar, run}] e devolve o que cada `run` dá (também a promessa dele). Quem chama é o on_screen, do
    page_functions.py. */
 import { openPage } from "./_page.mjs";
 
@@ -7,4 +7,6 @@ const open = inside("(h) => { setD(h.of || {versao: 2, categorias: [], lista: []
 
 let text = "";
 for await (const part of process.stdin) text += part;
-process.stdout.write(JSON.stringify(JSON.parse(text).map((h) => { open(h); const out = inside(`(${h.run})`); return out === undefined ? null : out; })));
+const answers = [];
+for (const h of JSON.parse(text)) { open(h); answers.push((await inside(`(${h.run})`)) ?? null); }
+process.stdout.write(JSON.stringify(answers));

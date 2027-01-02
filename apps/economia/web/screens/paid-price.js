@@ -1,20 +1,21 @@
 /* Quanto pagou. */
+import { offlineQueue, stamp, asksOnce } from "../core/offline-queue.js";
 import { takeOf } from "../helpers/shopping-account.js";
-import { errorMsg, read, toast } from "../api/server.js";
+import { errorMsg, toast } from "../api/server.js";
 import { icPick } from "../components/icons.js";
 import { sugClosing } from "../components/suggestions.js";
 import { T_IC, bIc } from "../components/title-icons.js";
 import { DLG, openDialog, closeDialog, photoJn } from "../components/window.js";
-import { $, arr, brl } from "../core/boot.js";
+import { $, brl } from "../core/boot.js";
 import { isTracking } from "../core/save.js";
-import { G, STORE, MODE, writeLocal, readLocal } from "../core/state.js";
+import { G, STORE, MODE } from "../core/state.js";
 import { cuts, todayISO, norm } from "../helpers/format.js";
 import { activeCategory } from "../helpers/offers.js";
 import { eachOf, inSector, pricesOf, departmentOf } from "../helpers/price-math.js";
 import { draw, html, travar, valorVivo } from "../shared/lit.js";
 import { refuse } from "../shared/refuse-field.js";
 import { qtyOf } from "./compare.js";
-import { IC_PAID, KEY_PAID, PAID, PAID_DONE, PAID_GOES, readBrl, showUndo, paidT, setPAID, setPAIDDONE, setPAIDGOING, setPaidT } from "./list.js";
+import { IC_PAID, KEY_PAID, PAID, PAID_DONE, readBrl, showUndo, setPAID, setPAIDDONE } from "./list.js";
 import { storeDist } from "./route.js";
 import { NAME } from "../shared/text-sizes.js";
 
@@ -98,39 +99,21 @@ function savePaid(){
     showUndo(f.k ? 'Sem conexão. O preço vai quando a conexão voltar.' : c.nome + ': ' + brl.format(v * (c.n || 1)) + (store ? ' em ' + store : ''));
   }, function(e){ if (PAID === c){ bt.disabled = false; error(errorMsg(e)); } });
 }
-function asksPaid(body){
-  return fetch('api/pago', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)})
-    .then(function(r){ return read(r, 'Não consegui guardar o preço. Tente de novo.'); });
-}
-function paidInQueue(){ return arr(readLocal(KEY_PAID)); }
-function dequeue(k){ writeLocal(KEY_PAID, paidInQueue().filter(function(x){ return x.k !== k; })); }
+/* O que o servidor recusa também sai da fila; o desfeito enquanto ia é desfeito lá */
+var PAID_QUEUE = offlineQueue(KEY_PAID, function(){ return 'api/pago'; }, function(f, r, still){
+  if (PAID_DONE && PAID_DONE.k === f.k) PAID_DONE.id = r.j.id;
+  if (!still && r.ok && r.j.id) undoPaid({id:r.j.id});
+});
 // devolve o que o Desfazer usa: {id} (o servidor guardou) ou {k} (sem conexão, na fila deste aparelho)
 function storePaid(body){
-  return asksPaid(body).then(function(j){ return {id:j.id}; }, function(e){
-    if (!(e instanceof TypeError)) throw e;
-    var f = {k:Date.now().toString(36) + Math.random().toString(36).slice(2, 6), corpo:body};
-    writeLocal(KEY_PAID, paidInQueue().concat([f]));
-    clearTimeout(paidT); setPaidT(setTimeout(sendPaid, 20000));
-    return {k:f.k};
-  });
+  var k = stamp();
+  return asksOnce('api/pago', Object.assign({}, body, {k:k})).then(function(r){
+    if (!r.ok) throw new Error(r.j.erro || 'Não consegui guardar o preço. Tente de novo.');
+    return {id:r.j.id};
+  }, function(){ return {k:PAID_QUEUE.put({k:k, corpo:body}, true)}; });
 }
-export function sendPaid(){
-  var f = paidInQueue()[0];
-  if (!f || PAID_GOES || MODE !== 'addon') return;
-  setPAIDGOING(true); clearTimeout(paidT);
-  asksPaid(f.corpo || {}).then(function(j){
-    if (PAID_DONE && PAID_DONE.k === f.k) PAID_DONE.id = j.id;
-    if (!paidInQueue().some(function(x){ return x.k === f.k; }) && j.id) undoPaid({id:j.id});  // desfeito enquanto ia
-    return true;
-  }, function(e){ return !(e instanceof TypeError); }).then(function(wasDone){  // o que o servidor recusa também sai da fila
-    setPAIDGOING(false);
-    if (!wasDone){ setPaidT(setTimeout(sendPaid, 20000)); return; }
-    dequeue(f.k); sendPaid();
-  });
-}
+export function sendPaid(){ PAID_QUEUE.go(); }
 export function undoPaid(f){
-  if (f.k && !f.id){ dequeue(f.k); return; }
+  if (f.k && !f.id){ PAID_QUEUE.drop(f.k); return; }
   storePaid({desfazer:f.id}).catch(function(e){ toast(errorMsg(e)); });
 }
-window.addEventListener('online', sendPaid);
-document.addEventListener('visibilitychange', function(){ if (!document.hidden) sendPaid(); });

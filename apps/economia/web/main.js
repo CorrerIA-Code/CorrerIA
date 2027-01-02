@@ -27,6 +27,7 @@ import "./helpers/format.js";
 import "./core/state.js";
 import "./shared/lit.js";
 import "./core/theme.js";
+import "./core/offline-queue.js";
 import "./components/custom-field.js";
 import "./components/icons.js";
 import "./screens/access.js";

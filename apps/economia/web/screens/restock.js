@@ -1,4 +1,5 @@
 /* A reposição. */
+import { offlineQueue } from "../core/offline-queue.js";
 import { houseRhythm, everyOf } from "./restock-rhythm.js";
 import { renderRestockList } from "./restock-list.js";
 import { toast } from "../api/server.js";
@@ -10,7 +11,7 @@ import { bIc } from "../components/title-icons.js";
 import { openDialog, afterWindow, closeDialog } from "../components/window.js";
 import { $, arr, brl } from "../core/boot.js";
 import { isTracking, save } from "../core/save.js";
-import { D, G, MODE, NONE_OF_THEM, state, writeLocal, readLocal } from "../core/state.js";
+import { D, G, MODE, NONE_OF_THEM, state } from "../core/state.js";
 import { brDate, daysUntil, todayISO, norm, utc } from "../helpers/format.js";
 import { isEnding, restockEnd } from "../helpers/running-out.js";
 import { draw, asText, html, doMerge, nothing } from "../shared/lit.js";
@@ -99,7 +100,7 @@ export function loadsRepeatSources(){
   fetch('api/reposicao/fontes', {cache:'no-store', priority:'low'}).then(function(r){ return r.json(); })
     .then(function(j){ RESTOCK_F_ASKING = false; RESTOCK_F_T = Date.now(); RESTOCK_F = j && typeof j === 'object' ? j : {}; renderList(); renderRestockOptions(); })
     .catch(function(){ RESTOCK_F_ASKING = false; RESTOCK_F = RESTOCK_F || {}; renderRestock(); renderRestockOptions(); })
-    .then(sendInv);  // O que esperava a conexão, só depois desta leitura: a resposta dela, de antes da compra, ficava por cima
+    .then(INV_QUEUE.go);  // O que esperava a conexão, só depois desta leitura: a resposta dela, de antes da compra, ficava por cima
 }
 // ao voltar para o app e a cada 10 minutos: o dia de hoje e o que mudou nos outros apps. O consumível comprado no InventarIA ficava no
 // Acabando até a página abrir de novo
@@ -108,7 +109,7 @@ export function repCameBack(){
   if (state && state.repor.limite) asksLimit();
   if (state){ asksHome(); asksAllergy(); asksGenerics(); asksPhotos(); }
   renderRestock();
-  if (MODE !== 'addon' || !RESTOCK_F || RESTOCK_F_ASKING || !(state.repor.inventario || state.repor.cronologia) || Date.now() - RESTOCK_F_T < 60000 || invInQueue().length) return;
+  if (MODE !== 'addon' || !RESTOCK_F || RESTOCK_F_ASKING || !(state.repor.inventario || state.repor.cronologia) || Date.now() - RESTOCK_F_T < 60000 || INV_QUEUE.all().length) return;
   RESTOCK_F_ASKING = true;
   fetch('api/reposicao/fontes', {cache:'no-store', priority:'low'}).then(function(r){ return r.json(); }).then(function(j){
     RESTOCK_F_ASKING = false; RESTOCK_F_T = Date.now();
@@ -308,34 +309,9 @@ export function restockOfDays(d){
   var u = d !== 365 && [[30, 'mes'], [7, 'semana'], [1, 'dia']].filter(function(x){ return d % x[0] === 0 && d / x[0] <= 365; })[0];
   return u ? [d / u[0], u[1]] : [Math.round(d / 30), 'mes'];
 }
-/* o aviso fica numa fila deste aparelho até o EconomIA responder, e vai na ordem, com o dia da compra (em). O k é o nome dele: o que
-   chegou e ficou sem resposta vai de novo, e o servidor não o atende duas vezes */
-var KEY_INV = 'ofertas-bairro:inventario-por-avisar', INV_MEM = null, INV_SENDING = false, invT = null;
-function invInQueue(){ return INV_MEM || arr(readLocal(KEY_INV)); }
-function storeInv(l){ INV_MEM = writeLocal(KEY_INV, l) ? null : l; }  // sem o armazenamento, até fechar a página
-function notifiesInv(route, body){
-  body.k = Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
-  storeInv(invInQueue().concat([{rota:route, corpo:body}]));
-  sendInv();
-}
-function sendInv(){
-  var x = invInQueue()[0];
-  if (!x || INV_SENDING || MODE !== 'addon') return;
-  var c = window.AbortController ? new AbortController() : null, t = setTimeout(function(){ if (c) c.abort(); }, 30000);
-  INV_SENDING = true; clearTimeout(invT);
-  fetch('api/reposicao/' + x.rota, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(x.corpo), signal:c ? c.signal : undefined})
-    .then(function(r){ return r.json().then(function(j){ if (!r.ok && !(j && j.erro)) throw new Error('sem o app'); return j || {}; }); })
-    .then(function(j){
-      storeInv(invInQueue().filter(function(y){ return y.corpo.k !== x.corpo.k; }));
-      inventariaDisse(x, j);
-      return true;
-    }).catch(function(){}).then(function(wasDone){
-      clearTimeout(t); INV_SENDING = false;
-      if (wasDone) sendInv(); else invT = setTimeout(sendInv, 5000);
-    });
-}
-window.addEventListener('online', sendInv);
-document.addEventListener('visibilitychange', function(){ if (!document.hidden) sendInv(); });
+/* o aviso da compra ao InventarIA, com o dia dela (em), na fila de sem conexão */
+var INV_QUEUE = offlineQueue('ofertas-bairro:inventario-por-avisar', function(x){ return 'api/reposicao/' + x.rota; }, function(x, r){ inventariaDisse(x, r.j); });
+function notifiesInv(route, body){ INV_QUEUE.put({rota:route, corpo:body}); }
 // o Dura até novo ou, no Desfazer, o de antes, sem esperar a próxima leitura. Com o aviso, ele vai depois
 function inventariaDisse(x, j){
   var back = x.rota === 'desfeito', until = back ? x.corpo.dura_ate : j.dura_ate;

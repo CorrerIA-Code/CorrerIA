@@ -14,7 +14,7 @@ Em cada item da lista:
 - **Buscar item**, no que ficou sem preço, ou **Buscar de novo**. Dá para tocar em vários: o que não começa na hora fica **Na fila**. No **Buscar ofertas**, a IA procura 8 dos itens sem preço, e o aviso do fim diz quantos ficaram de fora.
 - **Tirar da lista** põe o item no **Histórico**, com as compras; um toque ali traz de volta. **Limpar lista**, no fim, tira todos, com **Desfazer**. O item que volta fica **Sem preço** até uma busca nova. Nada sai do **Histórico** sozinho: para achar um item antigo, escreva o nome em **Item**.
 
-**Quanto pagou?** vem com a loja e o preço que a lista mostra e as lojas em botões. Com 2 ou mais, o preço é o de cada um. Ele vai para o **Histórico de preços** e para os gastos. A loja pode ficar em branco. Sem conexão, ele espera no aparelho.
+**Quanto pagou?** vem com a loja e o preço que a lista mostra e as lojas em botões. Com 2 ou mais, o preço é o de cada um. Ele vai para o **Histórico de preços** e para os gastos. A loja pode ficar em branco. Sem conexão, ele espera no aparelho e conta uma vez só, mesmo que a resposta se perca no caminho. O mesmo item em duas lojas no mesmo dia são duas compras.
 
 ### Ver como, Agrupar por e Selecionar
 

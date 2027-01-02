@@ -61,7 +61,7 @@ class Receipt(unittest.TestCase):
         paid = []
         self.swap(self.N.spending, "store_paid", lambda d, source: paid.append((d["loja"], d["total"], d["itens"])) or {"id": "x"})
         self.N.invoice_bought({"data": TODAY, "loja": "SUPERMERCADO SOL LTDA", "itens": [{"produto": "Café", "valor": 20, "qtd": 2}]})
-        self.assertEqual(paid, [("Sol", 20, [{"produto": "Café", "preco": 10}])])
+        self.assertEqual(paid, [("Sol", 20, [{"produto": "Café", "preco": 10, "qtd": 2}])])
 
 
 if __name__ == "__main__":

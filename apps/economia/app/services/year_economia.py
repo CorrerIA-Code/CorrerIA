@@ -41,7 +41,7 @@ def of_home(expenses, paid_items, price_values, year, today, money=False):
     if money:
         total = sum(by_month.values())
         out["dinheiro"] = [f"As compras somaram {G.brl(total, 0)}."] if total else []
-        less = sum(c["media"] - c["pago"] for c in G.comparisons(paid_items, price_values) if c["media"] and c["data"][:4] == a)
+        less = sum((c["media"] - c["pago"]) * c["n"] for c in G.comparisons(paid_items, price_values) if c["media"] and c["data"][:4] == a)
         if less >= 1:
             out["dinheiro"].append(f"Você pagou {G.brl(less, 0)} a menos que a média das lojas.")
     return out

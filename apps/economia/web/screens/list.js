@@ -359,9 +359,7 @@ $('toast').addEventListener('click', function(e){
 /* =====: o Quanto pagou?, do aviso do Comprei hoje e do fim do Comprar agora. O preço vai à parte da lista (POST api/pago): entra no Histórico de
    preços do item e no Gasto por mês e por loja dos Gráficos. Sem conexão, fica neste aparelho (KEY_PAID) e vai quando ela volta, como as mudanças da
    lista. */
-export var KEY_PAID = 'ofertas-bairro:pago-por-salvar', PAID = null, PAID_GOES = false, paidT = null;
-export function setPAIDGOING(v) { return (PAID_GOES = v); }
-export function setPaidT(v) { return (paidT = v); }
+export var KEY_PAID = 'ofertas-bairro:pago-por-salvar', PAID = null;
 export function setPAID(v) { return (PAID = v); }
 export var IC_PAID = desenhoSvg(icons.BANKNOTE);
 export function boughtTxt(n){ return (n === 1 ? '1 item comprado' : n + ' itens comprados') + ' hoje'; }

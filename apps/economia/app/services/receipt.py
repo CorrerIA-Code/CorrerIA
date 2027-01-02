@@ -146,7 +146,7 @@ def invoice_bought(datum, app="InventarIA"):
             done.append(is_done)
             changed = changed or is_done["nova"] or bool(is_done["listas"] or is_done.get("rep"))
             if j[0]:
-                paid_items.append({"produto": is_done["produto"], "preco": max(0.01, round(j[0] / j[1], 2))})
+                paid_items.append({"produto": is_done["produto"], "preco": max(0.01, round(j[0] / j[1], 2)), "qtd": j[1]})
         if not done:
             raise schema.ToolError("Estes itens não estão mais na lista do EconomIA.")
         if changed:

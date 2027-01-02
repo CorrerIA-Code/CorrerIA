@@ -122,6 +122,7 @@ def expense(expenses, today, store_kind=None):
     «petshop» ou None; cada mês ganha `tipos` com o gasto de cada tipo (a loja sem tipo fica só no total)."""
     months = months_until(today)
     by_month, by_kind = {m: {} for m in months}, {m: {} for m in months}
+    called = (expenses or {}).get("lojas") or {}  # a razão social da nota -> a loja como a casa a chama
     days, spelled = set(), {}  # {a loja sem acento nem maiúscula: o nome dela}: a mesma loja escrita de dois jeitos é uma só
     for d, es in ((expenses or {}).get("dias") or {}).items():
         if not _data_ok(d) or _month(d) not in by_month or not isinstance(es, list):
@@ -130,7 +131,8 @@ def expense(expenses, today, store_kind=None):
         for e in es:
             t = num(e.get("total")) if isinstance(e, dict) else None
             if t and t > 0:
-                g = groups.setdefault(norm(e.get("loja")), {"nome": " ".join(str(e.get("loja") or "").split()), "nota": 0.0, "item": 0.0})
+                name = called.get(norm(e.get("loja")), e.get("loja"))
+                g = groups.setdefault(norm(name), {"nome": " ".join(str(name or "").split()), "nota": 0.0, "item": 0.0})
                 g["nota" if e.get("fonte") == "nota" else "item"] += t
         for k, g in groups.items():
             v, name = g["nota"] or g["item"], spelled.setdefault(k, g["nome"]) if k else ""
@@ -189,7 +191,7 @@ def comparisons(paid_items, day_prices):
                 continue
             media = num(v[2]) if len(v) > 2 else None
             out.append({"data": d, "mes": _month(d), "item": (h.get("nome") or k), "pago": paid, "menor": smaller,
-                        "media": media if media and media >= smaller else None, "loja": str(x[2]) if len(x) > 2 else ""})
+                        "media": media if media and media >= smaller else None, "loja": str(x[2]) if len(x) > 2 else "", "n": num(x[3]) or 1 if len(x) > 3 else 1})
     return sorted(out, key=lambda c: (c["data"], norm(c["item"])))
 
 
@@ -199,15 +201,15 @@ def paid_above(comps, today):
     for m in months:
         cs = [c for c in comps if c["mes"] == m]
         rows.append({"mes": m, "n": len(cs), "no_menor": sum(1 for c in cs if c["pago"] <= c["menor"] * IN_SMALLER + 0.005),
-                       "acima": round(sum(max(0.0, c["pago"] - c["menor"]) for c in cs if c["pago"] > c["menor"] * IN_SMALLER + 0.005), 2)})
+                       "acima": round(sum(max(0.0, c["pago"] - c["menor"]) * c["n"] for c in cs if c["pago"] > c["menor"] * IN_SMALLER + 0.005), 2)})
     rec = [c for c in comps if c["data"] > _less(today, 90)]
     n, in_smaller = len(rec), sum(1 for c in rec if c["pago"] <= c["menor"] * IN_SMALLER + 0.005)
-    above = round(sum(c["pago"] - c["menor"] for c in rec if c["pago"] > c["menor"] * IN_SMALLER + 0.005), 2)
+    above = round(sum((c["pago"] - c["menor"]) * c["n"] for c in rec if c["pago"] > c["menor"] * IN_SMALLER + 0.005), 2)
     pct = round(in_smaller / n * 100) if n else None
     expensive = {}
     for c in rec:
         if c["pago"] > c["menor"] * IN_SMALLER + 0.005:
-            expensive[c["item"]] = expensive.get(c["item"], 0) + c["pago"] - c["menor"]
+            expensive[c["item"]] = expensive.get(c["item"], 0) + (c["pago"] - c["menor"]) * c["n"]
     signal = "neutro" if n < 2 else "bom" if pct >= 70 else "ruim" if pct < 50 else "neutro"
     return {"meses": rows, "n": n, "no_menor": in_smaller, "acima": above, "pct": pct, "sinal": signal,
             "caros": [x for x, _ in sorted(expensive.items(), key=lambda kv: -kv[1])[:2]], "total": len(comps)}
@@ -228,10 +230,10 @@ def economia(comps, today):
     """A economia de verdade: a média das lojas (do mesmo tamanho) menos o que você pagou, em cada compra com o preço pago."""
     months = months_until(today)
     cs = [c for c in comps if c["media"]]
-    rows = [{"mes": m, "valor": round(sum(c["media"] - c["pago"] for c in cs if c["mes"] == m), 2),
+    rows = [{"mes": m, "valor": round(sum((c["media"] - c["pago"]) * c["n"] for c in cs if c["mes"] == m), 2),
                "n": sum(1 for c in cs if c["mes"] == m)} for m in months]
     rec = [c for c in cs if c["data"] > _less(today, 90)]
-    v90 = round(sum(c["media"] - c["pago"] for c in rec), 2)
+    v90 = round(sum((c["media"] - c["pago"]) * c["n"] for c in rec), 2)
     total = round(sum(x["valor"] for x in rows), 2)
     signal = "neutro" if len(rec) < 2 else "bom" if v90 > 0 else "ruim" if v90 < 0 else "neutro"
     return {"meses": rows, "n": len(cs), "n90": len(rec), "v90": v90, "total": total, "sinal": signal}

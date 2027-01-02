@@ -62,6 +62,7 @@ def _sync_list():
         status = {"entidade": ent, "status": {}, "enviados": [text.norm(config.name_of_item(i)) for i in cfg.get("lista") or []], "acabando": {}}
     status.setdefault("nomes", {})  # O nome (norm) de cada uid do HA, para saber o que saiu de lá
     status.setdefault("comprado", {})  # a compra de hoje que o HA já sabe (o dia), por item
+    status.setdefault("ultima", {})  # a última compra de cada item na volta de antes: a que chega depois, feita sem sinal, também conclui lá
     # A compra anotada porque o item foi concluído lá: reaberto no mesmo dia, ela sai. Com tudo o
     # que ela mudou (o `done` do purchase_record)
     status.setdefault("de_la", {})
@@ -168,8 +169,10 @@ def _sync_list():
     for item in cfg.get("lista") or []:
         if not isinstance(item, dict):
             continue
-        k, purchase_list = text.norm(config.name_of_item(item)), [c for c in item.get("compras") or [] if dates.data_ok(c)]
-        if k in pending_items and purchase_list and max(purchase_list) == today and status["comprado"].get(k) != today:
+        k, latest = text.norm(config.name_of_item(item)), max((c for c in item.get("compras") or [] if dates.data_ok(c)), default="")
+        just_bought = latest > status["ultima"].get(k, latest if latest != today else "")
+        status["ultima"][k] = latest
+        if k in pending_items and (just_bought or latest == today) and status["comprado"].get(k) != today:
             home_assistant.ha_api("POST", "/services/todo/update_item", {"entity_id": ent, "item": ha_name[k], "status": "completed"})
             status["comprado"][k] = today
             pending_items.discard(k)
@@ -199,6 +202,7 @@ def _sync_list():
     status["enviados"] = sorted(k for k in sent if k in current)
     for g in ("comprado", "de_la"):
         status[g] = {k: v for k, v in status[g].items() if k in current and (v.get("dia") if isinstance(v, dict) else v) == today}
+    status["ultima"] = {k: v for k, v in status["ultima"].items() if k in current}
     data_files.write_json(settings.SYNC_FILE, status)
     state.SYNC.update({"ultima": dates.now(), "erro": None, "chegaram": state.SYNC["chegaram"] + len(changes), "enviados": state.SYNC["enviados"] + did_send})
 

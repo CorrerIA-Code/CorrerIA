@@ -128,7 +128,7 @@ class Accounts(Scenario):
         p = G.paid_above(G.comparisons(paid_items(), price_values()), TODAY)
         self.assertEqual((p["n"], p["no_menor"], p["acima"], p["pct"], p["sinal"]), (4, 1, 5.5, 25, "ruim"))
         self.assertEqual(G.paid_text(p), "Nos últimos 3 meses, 1 de 4 compras saíram no menor preço achado; nas outras, você pagou R$\u00a05,50 a mais (mais em Arroz Doce Lar e Café Serra Azul)")
-        bom = [{"data": "2026-12-0%d" % k, "mes": "2026-12", "item": "Café", "pago": 10.0, "menor": 10.0, "media": None} for k in range(1, 4)]
+        bom = [{"data": "2026-12-0%d" % k, "mes": "2026-12", "item": "Café", "pago": 10.0, "menor": 10.0, "media": None, "n": 1} for k in range(1, 4)]
         p = G.paid_above(bom + [dict(bom[0], pago=10.5)], TODAY)
         self.assertEqual((p["sinal"], G.paid_text(p)), ("bom", "Nos últimos 3 meses, 3 de 4 compras saíram no menor preço achado; nas outras, você pagou R$\u00a00,50 a mais"))
         p = G.paid_above(bom[:1], TODAY)
@@ -141,10 +141,10 @@ class Accounts(Scenario):
         e = G.economia(G.comparisons(paid_items(), price_values()), TODAY)
         self.assertEqual((e["n"], e["n90"], e["v90"], e["total"], e["sinal"]), (3, 3, 2.0, 2.0, "bom"))
         self.assertEqual(G.economy_text(e), "Nos últimos 3 meses, você economizou R$\u00a02,00 comprando abaixo da média das lojas")
-        stale = [{"data": "2026-01-10", "mes": "2026-01", "item": "Café", "pago": 9.0, "menor": 9.0, "media": 12.0}]
+        stale = [{"data": "2026-01-10", "mes": "2026-01", "item": "Café", "pago": 9.0, "menor": 9.0, "media": 12.0, "n": 1}]
         e = G.economia(G.comparisons(paid_items(), price_values()) + stale, TODAY)
         self.assertEqual(G.economy_text(e), "Nos últimos 3 meses, você economizou R$\u00a02,00 comprando abaixo da média das lojas; em 12 meses, R$\u00a05,00")
-        expensive = [{"data": "2026-12-0%d" % k, "mes": "2026-12", "item": "Café", "pago": 12.0, "menor": 10.0, "media": 11.0} for k in (1, 2)]
+        expensive = [{"data": "2026-12-0%d" % k, "mes": "2026-12", "item": "Café", "pago": 12.0, "menor": 10.0, "media": 11.0, "n": 1} for k in (1, 2)]
         e = G.economia(expensive, TODAY)
         self.assertEqual((e["sinal"], G.economy_text(e)), ("ruim", "Nos últimos 3 meses, você pagou R$\u00a02,00 acima da média das lojas: compare antes de comprar"))
         self.assertEqual(G.economy_text(G.economia([], TODAY)), "Nenhuma compra com o preço pago e a média das lojas nos últimos 3 meses")
