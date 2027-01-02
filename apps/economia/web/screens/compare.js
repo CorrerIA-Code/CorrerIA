@@ -39,7 +39,7 @@ export function similarBlock(x, p){
   var account = function(s){ return !!ref && identical(s) && !s.site_novo && pu(s) < ref * 0.98; };
   var ss = allItems.toSorted(function(a, c){ return !!a.site_novo - !!c.site_novo || (Number(identical(c)) - Number(identical(a))) || pu(a) - pu(c); });
   var nAccount = ss.filter(account).length;
-  var unit = ss[0].unidade === 'L' ? 'litro' : ss[0].unidade === 'kg' ? 'quilo' : ss[0].unidade === 'm' ? 'metro' : 'unidade';
+  var unit = unitName(ss[0]);
   var lis = chunks(firstOf(k, ss, 6).map(function(s){
     var q = Number(s.quantidade), pr = Number(s.preco), bu = {unidade:s.unidade}, cls = [isYes(x.it, s) ? 'chosen' : '', account(s) ? 'account' : ''].join(' ').trim();
     // Embaixo de cada um, pôr na lista como item novo ou trocar o item por ele. O similar que já entrou na lista (como outro item, não
@@ -209,7 +209,7 @@ export function bestSize(it, r, p){
   // Sem tamanho no nome do item ("Peito de frango"), o tamanho de sempre é um palpite da busca; quando ele sai bem acima do comum (400 g a R$ 46/kg,
   // com o quilo em geral a R$ 17), a referência passa a ser o preço comum por quilo ou litro (a mediana das opções), e não esse pacote
   var common = median(right.map(function(o){ return o.total / o.q; }));
-  var guess = !hasSize(it.produto) && pu(ref) > common * 1.3 && best !== ref && pu(best) < common;
+  var guess = (b.da_loja || !hasSize(it.produto)) && pu(ref) > common * 1.3 && best !== ref && pu(best) < common;
   // O que se mostra compara com o próximo mais barato por quilo ou litro, não com o tamanho de sempre (18 kg contra 45 pacotes de 400 g não diz
   // nada); a economia em reais é a da quantidade comprada, a esse preço por quilo
   var nextOf = function(j){
@@ -284,8 +284,11 @@ function median(xs){
   var v = xs.filter(function(x){ return x > 0; }).sort(function(a, c){ return a - c; }), n = v.length;
   return !n ? 0 : n % 2 ? v[(n - 1) / 2] : (v[n / 2 - 1] + v[n / 2]) / 2;
 }
-// o tamanho escrito no nome do item ("Café 500 g", "Leite 1 L"), como o tamanho_nome do servidor
-function hasSize(name){ return /\d+(?:[.,]\d+)?\s*(?:ml|l|lt|litros?|kg|g|gr|un|und|unid|unidades?|m|metros?)\b/i.test(String(name || '')); }
+// O tamanho escrito no nome do item («Café 500 g», «Ovos 1 dúzia»), como o stated do servidor: o test_size.py compara os dois
+var SIZE_IN_NAME = new RegExp('\\d\\s*(?:mls?|lts?|l|litros?|kgs?|kilos?|quilos?|g|grs?|gramas?|m|mts?|metros?|un|und|unid|unidades?|latas?|latinhas?|garrafas?|garrafinhas?|caixas?'
+  + '|cxs?|caixinhas?|pacotes?|pacotinhos?|frascos?|saches?|comp(?:rimidos?|rs?|s)?|cprs?|cps?|capsulas?|caps?|drageas?|rolos?)\\b|\\bduzias?\\b|\\b(?:c|com)/? *\\d+$'
+  + '|\\b(?:bandeja|cartela|caixa|cx|pacote|pct|estojo|blister|tubo|frasco|pote|embalagem|kit|fardo|pack) *(?:com|c/?)? *\\d+\\b');
+export function hasSize(name){ return SIZE_IN_NAME.test(norm(name)); }
 // loja com preço de clube melhor, mas você não marcou que é do clube
 export function clubHint(p, best){
   var c = p.filter(function(y){ return !y.socio && y.precoClube && y.precoClube < best.v - 0.004; }).sort(function(a, b){ return a.precoClube - b.precoClube; })[0];

@@ -23,7 +23,7 @@ VTEX_TEST = os.environ.get("OFERTAS_VTEX_TESTE")  # só para testes: um servidor
 _regions = {}
 _sellers = {}  # Id da região -> os vendedores (sellers) que atendem o CEP, na ordem do site: o primeiro é a loja
 EMPTY_SEARCHES = {"de", "da", "do", "das", "dos", "para", "com", "em", "e", "a", "o", "p", "c", "sem", "tipo", "ou"}
-UNIT_NAME = re.compile(r"(\d+(?:[.,]\d+)?)\s*(ml|l|lt|litros?|kg|g|gr|un|und|unid|unidades?|m|metros?)\b", re.I)
+UNIT_NAME = size.UNIT_NAME  # o número e a medida, que as buscas por nome tiram
 
 
 VTEX_FOUND = {}  # lojas cadastradas ou achadas no mapa, com site VTEX que permite consulta automática
@@ -284,7 +284,7 @@ def search_vtex(key, search_term, area, count=12, facets=None):
     out = []
     for prod in d.get("products") or []:
         name = str(prod.get("productName") or "").strip()
-        if not name or "+" in name or text.norm(name).startswith("kit "):
+        if not name or size.several_products(name) or text.norm(name).startswith("kit "):
             continue
         search_in = " ".join([name, str(prod.get("brand") or ""), *[str(c) for c in prod.get("categories") or []][:4]])
         vocabulary.learn_names([name], [prod.get("brand") or ""])

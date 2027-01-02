@@ -245,6 +245,11 @@ export function orderLines(lines){
 export function sumOf(lines){ return Math.round(lines.reduce(function(s, z){ return s + z.v; }, 0) * 100) / 100; }
 // «3 × R$ 10,00» e, online, «3 × R$ 6,00 + frete R$ 9,00»
 export function unitsTxt(y, n){ return n + ' × ' + (y.online && y.frete ? brl.format(y.preco) + ' + frete ' + brl.format(y.frete) : brl.format(y.v)); }
+// Embaixo do preço do cartão: as unidades que somam nele e, quando a loja vende de outro jeito, de quanto ele é
+export function unitLine(product, y, n, ofItem){
+  var txt = [n > 1 ? unitsTxt(y, n) : '', ofItem ? storeMeasure(product) : ''].filter(Boolean).join(' ');
+  return txt ? html`<span class="unit">${txt}</span>` : '';
+}
 function priceOf(id, v){
   var d = discountOf(id), x;
   if (v && typeof v === 'object' && 'frete' in v){
@@ -316,6 +321,11 @@ export function measurementTxt(q, b){
 export function perUnit(total, q, b){ return brl.format(total / q) + (b.unidade === 'un' ? ' por ' + (b.rotulo || 'unidade') : '/' + b.unidade); }
 // A medida de comparar é sempre a de costume (quilo, litro, metro ou unidade), nunca o tamanho de sempre do item (400 g, 30 ml)
 export function unitName(b){ return b.unidade === 'un' ? (b.rotulo || 'unidade') : b.unidade === 'L' ? 'litro' : b.unidade === 'kg' ? 'quilo' : 'metro'; }
+// «R$ 5,99 o quilo»: a medida da loja, no item contado em unidades que ela vende por quilo («Banana 6 unidades»). Como o store_measure do servidor
+export function storeMeasure(product){
+  var b = (itemOf(product) || {}).base, q = b ? Number(b.quantidade) : 0;
+  return !b || !b.da_loja ? '' : sameQ(q, 1) ? 'o ' + unitName(b) : 'por ' + measurementTxt(q, b);
+}
 export function timeTxt(d){ return d <= 1 ? 'um dia' : 'uns ' + (d < 45 ? d + ' dias' : Math.round(d / 30) + ' meses'); }
 // Quem consome o item, de Configurações › Casa: as pessoas (bebê conta meia) ou, num item de pet shop, os pets
 export function whoConsumes(it){

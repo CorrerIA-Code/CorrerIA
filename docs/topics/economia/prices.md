@@ -15,7 +15,7 @@ Os vencidos ficam em **Vencidos (N)**. Num marketplace, quando o preço veio da 
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/escolher-marca.webp" width="260" alt="A janela Escolher a marca"></p>
 
-Para o item sem marca, como «Leite», o **Buscar item** abre a janela **Escolher a marca**: cada produto das lojas com busca no site, com a foto, o preço e o preço por litro ou quilo, do mais em conta para o mais caro. Toque num: ele entra no lugar do item, com **Desfazer**. A busca leva cerca de 1 minuto e fica guardada por algumas horas.
+Para o item sem marca, como «Leite», o **Buscar item** abre a janela **Escolher a marca**: cada produto das lojas com busca no site, com a foto, o preço e o preço por litro, quilo, metro ou unidade, do mais em conta para o mais caro. O pacote, como o «6x1L», também entra nessa conta. Toque num: ele entra no lugar do item, com **Desfazer**. A busca leva cerca de 1 minuto e fica guardada por algumas horas.
 
 - Ela precisa da **Busca direta nas lojas**, em Mais › Configurações › Opções.
 - O item é sem marca quando tem de 1 a 3 palavras, nenhuma é uma marca conhecida, não veio do código de barras e não se compra a granel, como as frutas e o açougue.
@@ -114,7 +114,10 @@ Escreva como na embalagem: tipo, marca e tamanho. O tipo e a marca precisam esta
 - «Zero açúcar» não casa com «Açúcar». «Leite sem lactose» casa com «Zero Lactose».
 - Produto para bicho só vale para o item de pet shop, e cosmético, para o de higiene. Produto em outra medida, como quilo num item de litro, fica de fora.
 - **Parecido** pode trocar a marca e o tamanho, nunca o tipo do produto, e nunca é o **Mais barato**. Vale também para a IA, os sensores, o aviso do que baixou e o histórico.
-- O tamanho vem do nome: «1 kg Leve 3 Pague 2» são 3 kg.
+- O tamanho vem do nome: «1 kg Leve 3 Pague 2» são 3 kg, «12 latas 350 ml» são 4,2 litros, e uma dúzia são 12. O que o concentrado rende não conta, só o que vem.
+- **Saco de lixo**, **copo** e **comprimido** se comparam por unidade. O saco de 50 litros só se compara com outro de 50 litros.
+- **Papel higiênico** com os rolos no nome («12 rolos») procura primeiro o pacote com os mesmos rolos. Depois, compara por metro.
+- Item contado em unidades que a loja só vende por quilo, como «Banana 6 unidades», mostra o preço da loja com a medida dela: «R$ 5,99 o quilo».
 - A economia compara só o mesmo tamanho. Ficam à parte o preço **sem tamanho**, o **fora do comum** (mais de 3 vezes o dos outros) e o **baixo demais** (menos de um terço).
 - **Procurado em**, embaixo do item, diz onde o EconomIA procurou e quem não respondeu.
 

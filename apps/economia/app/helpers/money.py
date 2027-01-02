@@ -160,10 +160,9 @@ RADIUS_MAX = 100  # km da casa até as lojas de perto: quem mora no sítio compr
 COUNT_LIMIT = 200  # o maior número num campo de quantos por vez (services/options.py); mais que isso é Sem limite
 
 
-UNITS = {"l": ("L", 1), "lt": ("L", 1), "litro": ("L", 1), "litros": ("L", 1), "ml": ("L", 0.001),
-            "kg": ("kg", 1), "g": ("kg", 0.001), "gr": ("kg", 0.001),
-            "un": ("un", 1), "und": ("un", 1), "unid": ("un", 1), "unidade": ("un", 1), "unidades": ("un", 1),
-            "m": ("m", 1), "metro": ("m", 1), "metros": ("m", 1)}
+UNITS = {**dict.fromkeys(("l", "lt", "lts", "litro", "litros"), ("L", 1)), **dict.fromkeys(("ml", "mls"), ("L", 0.001)),
+         **dict.fromkeys(("kg", "kgs", "quilo", "quilos", "kilo", "kilos"), ("kg", 1)), **dict.fromkeys(("g", "gr", "grs", "grama", "gramas"), ("kg", 0.001)),
+         **dict.fromkeys(("un", "und", "unid", "unidade", "unidades"), ("un", 1)), **dict.fromkeys(("m", "mt", "mts", "metro", "metros"), ("m", 1))}
 
 
 def measurement(q, u):

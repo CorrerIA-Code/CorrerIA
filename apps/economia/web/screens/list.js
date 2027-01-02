@@ -11,7 +11,7 @@ import { save } from "../core/save.js";
 import { D, G, MODE, DEPARTMENTS, state, setToastT, toastT, ui } from "../core/state.js";
 import { saveUI } from "../core/theme.js";
 import { todayISO, norm } from "../helpers/format.js";
-import { chosenTimes, noteTaken, takenOn, openLink, separateBlock, searchedBlock, chooseButton, isChoice, choiceOf, sameQ, purchaseLink, measurementTxt, pctTxt, pricesOf, pace, linkArrow, departmentOf, watchedHtml, onlyHated, byCost, costOf, unitsTxt } from "../helpers/price-math.js";
+import { chosenTimes, noteTaken, takenOn, openLink, separateBlock, searchedBlock, chooseButton, isChoice, choiceOf, sameQ, purchaseLink, measurementTxt, pctTxt, pricesOf, pace, linkArrow, departmentOf, watchedHtml, onlyHated, byCost, costOf, storeMeasure, unitLine } from "../helpers/price-math.js";
 import * as icons from "../shared/icon-set.js";
 import { attrs, draw, desenhoSvg, asText, html, keyed, keyedRow, keyedRows, live, nothing, chunks } from "../shared/lit.js";
 import { LOVED, ICO_LOVED, lovedBlock, freeChip, freeOf, freeRow } from "./benefits.js";
@@ -120,7 +120,7 @@ export function renderList(){
           type="button" class="ghost big ic-btn i-brand" data-buscaitem="${x.i}"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.SEARCH)}</svg>Buscar item</button>`)}</li>`;
     }
     var best = p[0], alone = byCost(p, 1)[0], account = {}, mt = bestSize(x.it, x.r, p), dc = mt && mt.principal ? mt.dica : null;
-    var es = choiceOf(x.it, p);
+    var es = choiceOf(x.it, p), measure = storeMeasure(x.it.produto);
     p.forEach(function(y){ account[G[y.id].cat] = (account[G[y.id].cat] || 0) + 1; });
     var where = D.categorias.filter(function(c){ return account[c.id]; }).map(function(c){ return plural(account[c.id], c.id); }).join(' e ');
     // O próximo mais barato da Melhor compra vai para dentro das Outras opções (que aparecem também só com ele)
@@ -136,8 +136,8 @@ export function renderList(){
           dc.prox ? ''
             : dc.comum ? html`<p class="i-loose num">O comum é <b>${brl.format(dc.comum)}</b> por ${dc.un}, em ${dc.n} opções.</p>`
             : html`<p class="i-loose num">Avulso, o mais barato: <b>${brl.format(alone.v / dc.q0)}</b> por ${dc.un}${sameQ(dc.q0, 1) ? '' : ' · ' + asText(measurementTxt(dc.q0, dc.b)) + ' por ' + brl.format(alone.v)} (${openLink(purchaseLink(alone.id, alone.obs || x.it.produto, alone.link), 'i-txtlink', G[alone.id].nome)}${watchedHtml(x.it.produto, alone.id, ', ')})</p>`}`
-        : html`<div class="i-best-wrap">${openLink(purchaseLink(best.id, best.obs || x.it.produto, best.link), 'i-best i-link', html`<span class="lbl">${best.parecido ? 'Parecido' : 'Mais barato'}</span><span class="via num${aboveCls(x, best.id)}">${brl.format(costOf(best, N))}${N > 1 ? html`<span class="unit">${unitsTxt(best, N)}</span>` : ''}</span><span class="i-store">${G[best.id].nome} <span class="chip">${G[best.id].singular}</span>${best.clube ? html` <span class="chip seal">Clube</span>` : ''}${best.desc ? html` <span class="chip seal">−${pctTxt(best.desc)}%</span>` : ''}${watchedHtml(x.it.produto, best.id)}</span>${linkArrow(purchaseLink(best.id, '', best.link))}`, cmpAttr(x.it.produto, best.obs || x.it.produto, G[best.id].nome, best.v, q0Of(x.it.produto), baseOf(x.it.produto)))}${clearBtn}</div>`}${
-      otherChips || nextRow ? html`<details class="i-detail i-more" data-det="${kIt + '|outras'}" ?open=${live(!!(DET_OPEN[kIt + '|outras'] || CMP))}><summary><svg class="detail-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.TAG)}</svg>Outras opções (${otherChips ? p.length - 1 : 1})</summary><div class="i-size">${nextRow}${!otherChips ? '' : html`<ul class="i-others num">${p.slice(1).map(function(y){ return html`<li class=${isChoice(x.it, y.id, null, y.obs) ? 'chosen' : nothing} ${attrs(cmpAttr(x.it.produto, y.obs || x.it.produto, G[y.id].nome, y.v, q0Of(x.it.produto), baseOf(x.it.produto)))}>${openLink(purchaseLink(y.id, y.obs || x.it.produto, y.link), 'i-chip', html`<span class="ic-n">${G[y.id].curto}</span><b class="num${aboveCls(x, y.id)}">${brl.format(costOf(y, N))}</b>${y.online && y.carrinho ? html`<small>+ frete</small>` : y.online && y.frete ? html`<small>c/ frete</small>` : ''}${y.clube ? html`<small>clube</small>` : ''}${y.desc ? html`<small>−${pctTxt(y.desc)}%</small>` : ''}${watchedHtml(x.it.produto, y.id)}`)}${chooseButton(x.it, y.id, null, y.obs, G[y.id].nome + ' por ' + brl.format(costOf(y, N)))}</li>`; })}</ul>`}</div></details>` : ''}${
+        : html`<div class="i-best-wrap">${openLink(purchaseLink(best.id, best.obs || x.it.produto, best.link), 'i-best i-link', html`<span class="lbl">${best.parecido ? 'Parecido' : 'Mais barato'}</span><span class="via num${aboveCls(x, best.id)}">${brl.format(costOf(best, N))}${unitLine(x.it.produto, best, N, true)}</span><span class="i-store">${G[best.id].nome} <span class="chip">${G[best.id].singular}</span>${best.clube ? html` <span class="chip seal">Clube</span>` : ''}${best.desc ? html` <span class="chip seal">−${pctTxt(best.desc)}%</span>` : ''}${watchedHtml(x.it.produto, best.id)}</span>${linkArrow(purchaseLink(best.id, '', best.link))}`, cmpAttr(x.it.produto, best.obs || x.it.produto, G[best.id].nome, best.v, q0Of(x.it.produto), baseOf(x.it.produto)))}${clearBtn}</div>`}${
+      otherChips || nextRow ? html`<details class="i-detail i-more" data-det="${kIt + '|outras'}" ?open=${live(!!(DET_OPEN[kIt + '|outras'] || CMP))}><summary><svg class="detail-ic" viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.TAG)}</svg>Outras opções (${otherChips ? p.length - 1 : 1})</summary><div class="i-size">${nextRow}${!otherChips ? '' : html`<ul class="i-others num">${p.slice(1).map(function(y){ return html`<li class=${isChoice(x.it, y.id, null, y.obs) ? 'chosen' : nothing} ${attrs(cmpAttr(x.it.produto, y.obs || x.it.produto, G[y.id].nome, y.v, q0Of(x.it.produto), baseOf(x.it.produto)))}>${openLink(purchaseLink(y.id, y.obs || x.it.produto, y.link), 'i-chip', html`<span class="ic-n">${G[y.id].curto}</span><b class="num${aboveCls(x, y.id)}">${brl.format(costOf(y, N))}</b>${measure ? html`<small>${measure}</small>` : ''}${y.online && y.carrinho ? html`<small>+ frete</small>` : y.online && y.frete ? html`<small>c/ frete</small>` : ''}${y.clube ? html`<small>clube</small>` : ''}${y.desc ? html`<small>−${pctTxt(y.desc)}%</small>` : ''}${watchedHtml(x.it.produto, y.id)}`)}${chooseButton(x.it, y.id, null, y.obs, G[y.id].nome + ' por ' + brl.format(costOf(y, N)))}</li>`; })}</ul>`}</div></details>` : ''}${
       separateBlock(x)}${
       clubHint(p, best)}${
       purchaseDetails(x, p, dc, mt)}${
@@ -265,7 +265,7 @@ export function summaryPrice(x, p){
   var N = qtyOf(x.it), times = N > 1 ? N + ' × · ' : '';
   if (es) return {id:es.y.id, v:costOf(es.y, timesOf(x.it, es)), onde:(timesOf(x.it, es) > 1 ? times : '') + G[es.y.id].nome + (es.emb ? ' · ' + es.emb : ''), emb:!!(es.sim || es.emb)};
   if (dc) return {id:dc.id, v:dc.total, onde:G[dc.id].nome + ' · ' + dc.como, emb:true};
-  return {id:best.id, v:costOf(best, N), onde:times + G[best.id].nome};
+  return {id:best.id, v:costOf(best, N), onde:[storeMeasure(x.it.produto), times + G[best.id].nome].filter(Boolean).join(' · ')};
 }
 // os comprados nesta rodada da lista pronta, no fim e recolhidos (como os inativos dos apps da família)
 export var BOUGHT_OPEN = false;

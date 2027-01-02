@@ -6,7 +6,7 @@ import { $, arr, brl } from "../core/boot.js";
 import { newChip } from "../core/navigation.js";
 import { G } from "../core/state.js";
 import { todayISO, norm } from "../helpers/format.js";
-import { openLink, byCost, costOf, onlineDecision, isYes, shippingTxt, purchaseLink, linkArrow, similarTo, unitsTxt, watchedHtml } from "../helpers/price-math.js";
+import { openLink, byCost, costOf, onlineDecision, isYes, shippingTxt, purchaseLink, linkArrow, similarTo, unitLine, watchedHtml } from "../helpers/price-math.js";
 import * as icons from "../shared/icon-set.js";
 import { desenhoSvg, asText, html, live } from "../shared/lit.js";
 import { opensChat, sendsChat } from "./chat.js";
@@ -22,7 +22,7 @@ export function choiceBox(x, es, p, dc, clearBtn){
     : y.id === best.id && !es.q ? 'É também o mais barato.' : 'O mais barato é ' + bestTxt + '.';
   if (es.sim) cheap = 'Similar no lugar do item. O item pedido sai ' + bestTxt + '.';
   var cmp = cmpAttr(x.it.produto, y.obs || es.emb || x.it.produto, G[y.id].nome, es.total, es.q || q0Of(x.it.produto), es.sim ? {unidade:(similarTo(x.it).filter(function(z){ return isYes(x.it, z); })[0] || {}).unidade} : baseOf(x.it.produto));
-  return html`<div class="i-best-wrap">${openLink(l, 'i-best i-link', html`<span class="lbl">${es.sim ? 'Sua escolha · similar' : 'Sua escolha'}</span><span class="via num${aboveCls(x, es.sim || es.emb ? '' : y.id)}">${brl.format(costOf(y, N))}${N > 1 ? html`<span class="unit">${unitsTxt(y, N)}</span>` : ''}</span><span class="i-store">${es.emb ? asText(es.emb) + ' · ' : ''}${G[y.id].nome} <span class="chip">${G[y.id].singular}</span>${y.novo ? html` ${newChip(y.novo)}` : ''}${y.online ? html`<small>${shippingTxt(y, true)}</small>` : ''}${watchedHtml(x.it.produto, y.id)}</span>${linkArrow(l)}`, cmp)}${clearBtn || ''}</div><p
+  return html`<div class="i-best-wrap">${openLink(l, 'i-best i-link', html`<span class="lbl">${es.sim ? 'Sua escolha · similar' : 'Sua escolha'}</span><span class="via num${aboveCls(x, es.sim || es.emb ? '' : y.id)}">${brl.format(costOf(y, N))}${unitLine(x.it.produto, y, N, !es.sim && !es.emb)}</span><span class="i-store">${es.emb ? asText(es.emb) + ' · ' : ''}${G[y.id].nome} <span class="chip">${G[y.id].singular}</span>${y.novo ? html` ${newChip(y.novo)}` : ''}${y.online ? html`<small>${shippingTxt(y, true)}</small>` : ''}${watchedHtml(x.it.produto, y.id)}</span>${linkArrow(l)}`, cmp)}${clearBtn || ''}</div><p
     class="i-choice-note num">${cheap} <button type="button" class="link" data-desescolher="${x.i}">Desfazer escolha</button></p>`;
 }
 export function whenPrices(p){

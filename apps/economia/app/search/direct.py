@@ -155,21 +155,46 @@ def direct_search(cfg, items=None, cats=("mercados",), relax=False):
     return out
 
 
+def _most_common(cands):
+    account = {}
+    for c in cands:
+        if c["tam"]:
+            account[c["tam"]] = account.get(c["tam"], 0) + 1
+    return max(account, key=lambda t: (account[t], -t[0])) if account else None
+
+
+def _usual_size(wanted, by_network):
+    """(os produtos que servem, com a medida do jeito que o item é contado; o tamanho de sempre; se ele é o da loja, e não o do nome do item)."""
+    by_network = {r: [dict(c, tam=size.in_units(wanted, size.read(c["nome"]), c["tam"])) for c in cs] for r, cs in by_network.items()}
+    if wanted.capacity:  # o saco de 50 L: os que dizem 50 L; sem nenhum, os que não dizem quanto cabe; e só então os outros
+        for holds in (lambda got: got.capacity and size.same_capacity(wanted, got), lambda got: not got.capacity):
+            same = {r: [c for c in cs if holds(size.read(c["nome"]))] for r, cs in by_network.items()}
+            if any(same.values()):
+                by_network = same
+                break
+    every_one = [c for cs in by_network.values() for c in cs]
+    base = wanted.total
+    if not size.in_pieces(wanted):
+        return by_network, base or _most_common(every_one), False
+    # «Papel higiênico 12 rolos»: primeiro o pacote com os mesmos rolos, e só depois os metros
+    rolls = _most_common([c for c in every_one if c["tam"] and c["tam"][1] == "m" and size.fits(wanted, size.read(c["nome"]), c["tam"])])
+    if rolls:
+        return {r: [c for c in cs if not c["tam"] or not money.same_size(c["tam"][0], rolls[0]) or size.fits(wanted, size.read(c["nome"]), c["tam"])]
+                for r, cs in by_network.items()}, rolls, False
+    # «Banana 6 unidades» na loja que só vende por quilo: vale a medida da loja, e o preço diz qual é
+    if not any(c["tam"] and c["tam"][1] == "un" for c in every_one):
+        base = _most_common(every_one)
+        return by_network, base, bool(base)
+    return by_network, base, False
+
+
 def build_item(name, by_network, shipping=None, similar=None):
     """Os produtos achados para um item da lista, de uma ou mais lojas, no formato da busca: o preço no tamanho de
     sempre, os outros tamanhos e as promoções. frete="carrinho" para loja online que só mostra o frete no carrinho."""
     hated = tastes.home_tastes().get("odiados")
     by_network = {r: tastes.not_hated(cs, hated, name) for r, cs in ((r, mercado_livre.filter_ml(name, [c for c in cs if c["preco"] >= money.MIN_PRICE]))
                                                                      for r, cs in by_network.items()) if cs}
-    # tamanho de sempre: o do nome do item ou o mais comum entre os produtos achados
-    base = size.name_size(name)
-    if not base:
-        account = {}
-        for cands in by_network.values():
-            for c in cands:
-                if c["tam"]:
-                    account[c["tam"]] = account.get(c["tam"], 0) + 1
-        base = max(account, key=lambda t: (account[t], -t[0])) if account else None
+    by_network, base, of_store = _usual_size(size.read(name), by_network)
     extra = {"frete": shipping} if shipping is not None else {}
 
     def _ex(c):
@@ -205,5 +230,5 @@ def build_item(name, by_network, shipping=None, similar=None):
     if yes:
         ent["similares"] = yes
     if base:
-        ent["base"] = {"quantidade": base[0], "unidade": base[1]}
+        ent["base"] = {"quantidade": base[0], "unidade": base[1], **({"da_loja": True} if of_store else {})}
     return ent, offers

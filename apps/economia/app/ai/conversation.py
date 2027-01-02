@@ -9,7 +9,7 @@ from ai import requests_economia as requests, search_prompts, usage
 from assistant import option_tools, restock_tools
 from data import config, export, files as data_files
 from helpers import dates, money, text_economia as text
-from services import offers, options, popular_pharmacy, restock, tastes
+from services import cheapest, offers, options, popular_pharmacy, restock, tastes
 import settings
 from stores import site_age
 from assistant import schema
@@ -76,6 +76,7 @@ def chat_context(screen, cfg=None, of=None):
     free_of_charge = popular_pharmacy.home_free_stuff(cfg)
     if items:
         rows.append(f"\nLista de compras ({len(items)} itens):")
+        book = cheapest.Prices(cfg, of)
         for i in items[:MAX_CHAT_ITEMS]:
             parts = [(f'{i["quantidade"]} × ' if i["quantidade"] > 1 else "") + i["produto"]]
             if ready:
@@ -87,6 +88,9 @@ def chat_context(screen, cfg=None, of=None):
                 other_items = ", ".join(f'{p["loja"]} {money.qty_price(p)}{money.similar_txt(p)}{dates.watched_txt(p, " ")}' for p in [p for p in i["precos"] if p is not mb and not p.get("a_parte")][:5])
                 parts.append(f'{"só há um parecido, no" if mb.get("parecido") else "mais barato no"} {mb["loja"]} por {money.qty_price(mb, i["quantidade"])}{dates.watched_txt(mb)}'
                               + (f" (também {other_items})" if other_items else ""))
+                measure = offers.store_measure(book.entry(i["produto"]).get("base"))
+                if measure:
+                    parts.append(f"a loja vende de outro jeito: o preço é {measure}")
             elif not site_age.new_sites_txt(i):
                 parts.append(tastes.no_price_txt(i))
             if site_age.new_sites_txt(i):

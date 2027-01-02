@@ -135,8 +135,8 @@ def _tool_price(a, cfg, of):
             rows.append(f"{config.name_of_item(item)}: {cmed.sentence(medicines[config.name_of_item(item)], money.br_price)}.")
     # As ofertas pela regra do Buscar item; sem tamanho na pergunta, o do item da lista («arroz» com o «Arroz 5 kg» na lista: as de 1 kg vão
     # para o outro tamanho)
-    target, t_item = prod, size.name_size(config.name_of_item(items[0])) if len(items) == 1 else None
-    if t_item and not size.name_size(prod):
+    target, t_item = prod, size.stated(config.name_of_item(items[0])) if len(items) == 1 else None
+    if t_item and not size.stated(prod):
         target = f"{prod} {offers.size_txt(t_item)}"
     identical_list, other_ones = offers.offers_for_item(target, offers._live_offers(cfg, of)[0], meaning._meaning_of(cfg), shopping_list.list_names(cfg))
     when = f" ({dates._when_search(of)})" if dates._when_search(of) else ""

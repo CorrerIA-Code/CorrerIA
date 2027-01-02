@@ -1108,7 +1108,7 @@ no `TIME_SEARCH`), a não ser que haja uma busca fresca (`FRESH_BRANDS`, 6 h) ou
 usa o mesmo laço das lojas do CEP da busca direta (`_zip_direct`) e o mesmo casamento (`alternatives`, `search_vtex` com 40
 produtos, `home_list`, `filter_section`; sem nada, `relax_vtex` e `parecido`), e guarda todos os produtos que casam, não só o
 mais barato: o mesmo produto em várias lojas é uma linha (o EAN ou o `norm` do nome), com o menor preço, a loja, as lojas
-(preço, link, categoria, site), `quantidade`, `unidade` e `por_unidade` (o `PACKAGE`, "6x1L" e "kit", fica sem) e a foto (o
+(preço, link, categoria, site), `quantidade`, `unidade` e `por_unidade` (pelo `name_size`, também no "6x1L" e no "com 30 unidades") e a foto (o
 `search_vtex` agora devolve `marca` e `foto`, o `imageUrl` do item). Ordem: a unidade da maioria primeiro, do menor preço por
 unidade. Fica em `/data/marcas.json` (`store_brands`, uma por item). «Não achei» só com alguma loja
 respondendo; sem nenhuma, `DID_NOT_REPLY`; sem loja no CEP, o aviso de Mais › Lojas. O erro fica em `BRAND_ERRORS` (o tempo
@@ -1169,9 +1169,12 @@ depois do laço das lojas: `item_category` (o setor escolhido; a seção de bich
 as lojas que mais acharam) decide onde ela roda, e `without_outside_section` (também no `filter_section`) tira a seção de bicho do
 item que não é de pet shop e a de saúde, numa loja de outra categoria, do item que não é de farmácia. `core_kind` guarda
 o "<tipo> de <x>"; a busca solta tenta ainda a primeira palavra, e o `home_loose` recusa o "<tipo> de <outro tipo>"
-(`_other_of`) e a outra variedade que os nomes vistos conhecem (`_other_subtype`). `name_size` tira antes o Leve e Pague
-(`TAKE_PAY`, `PAY_SIZE`), lê o "Fardo/Pack N <tamanho>" (`COUNT_BEFORE`), a palavra da caixa logo antes de quantos
-(`BOX_BEFORE`) e o peso do pacote (`PACK_BEFORE`). `learn_names` zera `stats` e `assoc` quando entram nomes (o
+(`_other_of`) e a outra variedade que os nomes vistos conhecem (`_other_subtype`). A medida do nome é lida só no
+`matching/size.py`: o `read` devolve o total, quantos vêm, a medida de cada um e, no saco de lixo e no copo, o que cabe
+(`capacity`: o que se compra são as unidades); antes ele tira o que não é o que vem (o que rende, a largura, a dose, o Pague). O
+`fits` diz se o produto é do tamanho do item; o `_usual_size` do `build_item` escolhe o tamanho de sempre (os rolos antes dos
+metros; no item contado em unidades que a loja só vende por quilo, o da loja, com `base.da_loja`, e a tela e a IA escrevem «o quilo»).
+Um jeito novo de a loja escrever é mais uma linha na tabela do `tests/test_size.py`. `learn_names` zera `stats` e `assoc` quando entram nomes (o
 `linked` dava KeyError e a loja sumia); `merge_item` larga a entrada de outra medida; `list_data` deixa o `a_parte`
 fora do mais barato e da economia; `unusual` usa `qty_ok` (o `number` arredonda 3,5 g para zero).
 
@@ -1243,8 +1246,8 @@ arroz», e o número ficava de fora («Arroz 5 kg» no de 1 kg).
 - `offers_for_item(item, ofertas)` → `(mesmas, outras)`: a regra do Buscar item (`home_list(..., translate=False)`: o tipo
   na frente, `word_matches`, os `COMPOUNDS` e o «<x> de <item>» do `_without_others`), sobre o `offer_term` (o nome sem o
   « · tamanho»), com o outro número das palavras curtas (`_in_item_number`: «ovo» ↔ «ovos», «pão» ↔ «pães», como alternativas
-  do «ou»). Com tamanho no nome do item (`name_size`), a oferta de outro tamanho ou de outra medida (`offer_size`,
-  `same_size`) vai para `outras`; a sem tamanho e a por quilo (`unidade`) contam. Usam: `list_offers` (o sensor e o
+  do «ou»). Com tamanho no nome do item, a oferta de outro tamanho ou de outra medida (`offer_size`,
+  `size.fits`) vai para `outras`; a sem tamanho e a por quilo (`unidade`) contam. Usam: `list_offers` (o sensor e o
   `economia_promocoes`), `_tool_price` (sem tamanho na pergunta, o do item da lista: «arroz» → «arroz 5 kg») e
   `_tool_offers` (a `busca`; sem nada, a palavra inteira no nome pelo `_name_key`, com o aviso «Nenhuma é … mesmo»,
   menos para uma marca do vocabulário).

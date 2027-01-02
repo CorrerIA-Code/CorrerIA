@@ -4,6 +4,7 @@ from datetime import datetime, timedelta
 from ai import requests_economia as requests
 from data import config, files as data_files
 from helpers import dates, money, text_economia as text
+from matching import size
 from services import price_history, shopping_list
 import settings
 import state
@@ -121,8 +122,8 @@ def normalize(cat_id, raw, cfg):
                 item[field] = text.clipped_text(o.get(field), lim)
         if o.get("receita") in ("tarja", "mip"):
             item["receita"] = o["receita"]
-        size = o.get("tamanho") if isinstance(o.get("tamanho"), dict) else {}
-        m = money.measurement(size.get("quantidade"), size.get("unidade"))
+        extent = o.get("tamanho") if isinstance(o.get("tamanho"), dict) else {}
+        m = money.measurement(extent.get("quantidade"), extent.get("unidade"))
         if m and not item.get("unidade"):
             item["tamanho"] = {"quantidade": m[0], "unidade": m[1]}
         if cat_id == "online":
@@ -213,6 +214,8 @@ def normalize(cat_id, raw, cfg):
             ent["base"] = {"quantidade": base[0], "unidade": base[1]}
             if base[1] == "un" and text.clipped_text(b.get("rotulo"), 14):
                 ent["base"]["rotulo"] = text.clipped_text(b.get("rotulo"), 14).lower()
+            if b.get("da_loja") is True or size.sold_otherwise(size.read(original), base):
+                ent["base"]["da_loja"] = True
         bq, bu = ent["base"]["quantidade"], ent["base"]["unidade"]
         seen_items = {(t["rede"], t["quantidade"]) for t in ent["tamanhos"]}
         for t in it.get("tamanhos") or []:
@@ -234,17 +237,17 @@ def normalize(cat_id, raw, cfg):
             if (rid, m[0]) in seen_items:
                 continue
             seen_items.add((rid, m[0]))
-            size = {"rede": rid, "quantidade": m[0]}
+            other_size = {"rede": rid, "quantidade": m[0]}
             if text.clipped_text(t.get("embalagem"), 40):
-                size["embalagem"] = text.clipped_text(t.get("embalagem"), 40)
+                other_size["embalagem"] = text.clipped_text(t.get("embalagem"), 40)
             if isinstance(value, dict):
-                size.update({k: value[k] for k in ("preco", "frete", "prazo_dias", "carrinho") if k in value})
+                other_size.update({k: value[k] for k in ("preco", "frete", "prazo_dias", "carrinho") if k in value})
             else:
-                size["preco"] = value
-            size.update(whole_name(t))
+                other_size["preco"] = value
+            other_size.update(whole_name(t))
             if text.source_ok(t.get("fonte")):
-                size["fonte"] = text.source_ok(t.get("fonte"))
-            ent["tamanhos"].append(size)
+                other_size["fonte"] = text.source_ok(t.get("fonte"))
+            ent["tamanhos"].append(other_size)
     # A loja do bairro que a resposta não localiza (sem endereço, longe, ou fora do mapa da casa) sai com as ofertas e os preços dela; as do mapa, as
     # mantidas, as indicadas e as de busca direta ficam
     if cat_id != "online" and seen["via"] == "web":
@@ -422,6 +425,11 @@ def merge_categories(partials, departments=None):
                 vote_list[k] = vote_list.get(k, 0) + len(e["precos"]) + 0.5
         dest = {"precos": {}, "base": None, "tamanhos": [], "links": {}, "vistos": {}}
         if vote_list:
+            wanted = size.read(prod)
+            if size.in_pieces(wanted):  # a medida do nome do item vale mais que a da loja («Banana 6 unidades» e o preço do quilo)
+                own = {(b["unidade"], b["quantidade"]) for b in (e["base"] for e in ents if e.get("base") and (e["precos"] or e["tamanhos"]))
+                       if not b.get("da_loja") and not size.sold_otherwise(wanted, (b["quantidade"], b["unidade"]))}
+                vote_list = {k: n for k, n in vote_list.items() if k in own} or vote_list
             unit, q = max(vote_list, key=vote_list.get)
             dest["base"] = next(e["base"] for e in ents if e.get("base") and (e["base"]["unidade"], e["base"]["quantidade"]) == (unit, q))
         for e in ents:

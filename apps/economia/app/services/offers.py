@@ -161,6 +161,14 @@ def by_measure_txt(price, t):
     return f"{money.br_price(price / t[0])} por {UNIT_TXT.get(t[1], t[1])}"
 
 
+def store_measure(base):
+    """«do quilo», «de 800 g»: de quanto é o preço, pela medida da loja, no item contado em unidades que ela vende por quilo; "" quando o preço é o do tamanho do item."""
+    m = money.measurement(base.get("quantidade"), base.get("unidade")) if isinstance(base, dict) and base.get("da_loja") else None
+    if not m:
+        return ""
+    return f"do {'quilo' if m[1] == 'kg' else UNIT_TXT[m[1]]}" if money.same_size(m[0], 1) else f"de {size_txt(m)}"
+
+
 def _in_item_number(item, message):
     """O nome da oferta com as palavras do item no número do item («Ovos brancos», no item «ovo», → «ovo brancos»; «Pães de
     queijo», no «pão», → «pao de queijo»): a palavra inteira não junta o plural das curtas (de 4 letras para cima, o começo
@@ -171,19 +179,6 @@ def _in_item_number(item, message):
         n = text.norm(w)
         out.append(root[shopping_list._singularize(n)] if " " not in n and shopping_list._singularize(n) in root and root[shopping_list._singularize(n)] != n else w)
     return " ".join(out)
-
-
-def _each_size(ti, o):
-    """O tamanho do item é o de cada unidade da oferta («Copo descartável 200 ml» na «Copo 200ml 100 Unidades», «Saco de lixo
-    50 L» no «Saco 50 Litros 30 Unidades»): a oferta conta as unidades e o tamanho do item está no nome dela."""
-    to = compare.offer_size(o)
-    if not ti or ti[1] == "un" or not to or to[1] != "un":
-        return False
-    for m in stores_direct.UNIT_NAME.finditer(str(o.get("produto") or "")):
-        x = size.written_size(m.group(1), m.group(2))
-        if x and x[1] == ti[1] and money.same_size(x[0], ti[0]):
-            return True
-    return False
 
 
 def offers_for_item(item, offers, vectors_of=None, other_items=()):
@@ -197,14 +192,14 @@ def offers_for_item(item, offers, vectors_of=None, other_items=()):
     matches = match.home_list(item, term_list, translate=False)
     if vectors_of:
         matches = meaning._by_meaning(item, term_list, matches, vectors_of, other_items)
-    ti = size.name_size(item)
+    wanted = size.read(item)
     identical_list, other_ones = [], []
     for o, b in zip(offers, matches):
         if b is not True:
             continue
         to = None if o.get("unidade") else compare.offer_size(o)
-        other = ti and to and (to[1] != ti[1] or not money.same_size(to[0], ti[0])) and not _each_size(ti, o)
-        (other_ones if other else identical_list).append(o)
+        same = o.get("unidade") or size.fits(wanted, size.read(str(o.get("produto") or "")), to)
+        (identical_list if same else other_ones).append(o)
     return identical_list, other_ones
 
 
@@ -241,6 +236,9 @@ def _prices_row(data, of, extent):
         parts.append(f'{p["loja"]} {money.br_price(one)}' + (f" cada, {money.qty_price(p, n)}" if p.get("total") else "") + (f" ({', '.join(extra)})" if extra else ""))
     when = dates._when_search(of) or "da última busca"
     amount = f", {n} unidades" if n > 1 else ""
+    measure = store_measure(ent.get("base"))
+    if measure:
+        amount += f"; a loja vende de outro jeito, e o preço é {measure}"
     return f'{data["produto"]} (na lista' + (f", {size_txt(extent)}" if extent else "") + amount + f"), {when}: " + "; ".join(parts) + "."
 
 
