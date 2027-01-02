@@ -97,10 +97,6 @@ class Shopping(Scenario):
         S.shopping_do({"nome": "Dipirona 500 mg", "acao": "repor", "dias": 30}, "CronologIA")
         S.shopping_do({"nome": "Vitamina D", "acao": "repor", "dias": 60}, "CronologIA")
         self.assertEqual({x["nome"]: (x["cada"], x["origem"]) for x in S.load_config()["reposicao"]}, {"Dipirona 500 mg": (1, "cronologia"), "Vitamina D": (2, "cronologia")})
-        self.assertEqual([d["item"]["origem"] for d in S.JOURNAL[-2:]], ["cronologia"] * 2, "a origem vai no diário")
-        stale = {"reposicao": []}
-        S.apply_daily(stale, S.JOURNAL[-1])
-        self.assertEqual((stale["reposicao"][0]["nome"], stale["reposicao"][0]["origem"]), ("Vitamina D", "cronologia"), "a página aberta junta com a origem")
         self.assertIn("Tirei Dipirona", S.shopping_do({"nome": "Dipirona", "acao": "tirar_lista"}, "CronologIA")["texto"])
         self.assertIn("Tirado da Reposição", S.shopping_do({"nome": "Vitamina D", "acao": "tirar_repor"}, "CronologIA")["texto"])
 
@@ -177,7 +173,6 @@ class Shopping(Scenario):
         self.assertEqual((r["reposicao"]["cada"], r["reposicao"]["unidade"], r["reposicao"]["proxima"]), (6, "mes", "2027-05-02"))
         rep = next(x for x in self.S.load_config()["reposicao"] if x["nome"] == "Creme de mãos")
         self.assertEqual(rep["origem"], "inventario")
-        self.assertEqual(self.S.JOURNAL[-1]["tipo"], "repor")
         self.assertEqual([self.S._days_in_each(d) for d in (7, 14, 15, 30, 365, 730, 3650, 3651, 0, -3, "x", True, None)],
                          [(1, "semanas"), (2, "semanas"), (15, "dias"), (1, "meses"), (365, "dias"), (24, "meses"), (122, "meses"), None, None, None, None, None, None])
         for bad, says in (({"nome": "Creme", "acao": "apagar"}, "acao vale lista, repor, tirar_lista ou tirar_repor"), ({"nome": "Creme", "acao": "repor"}, "mande dias"),
@@ -289,10 +284,7 @@ class ComprouAvisaOInventaria(Scenario):
         self.assertIn("volta em 02/02/2027", text)
         self.assertIn("O InventarIA já sabe.", text)
         self.assertEqual(self.inv.requests[-1]["corpo"], {"nome": "Creme de mãos", "dias": 90})
-        self.assertEqual(mud["repor"]["nome"], "Creme de mãos", "a Reposição vai no diário, para a página aberta juntar")
-        stale = {"reposicao": []}
-        self.S.apply_daily(stale, dict(mud, rev=9))
-        self.assertEqual(stale["reposicao"][0]["nome"], "Creme de mãos")
+        self.assertEqual(mud["produto"], "Creme de mãos Lume 50 g")
         n = len(self.inv.requests)
         self.S._tool_i_bought({"produto": "Sabão líquido 3 L"}, cfg, {})
         sab = next(x for x in cfg["reposicao"] if x["nome"] == "Sabão líquido 3 L")
@@ -319,7 +311,6 @@ class ComprouAvisaOInventaria(Scenario):
         self.assertTrue(text.endswith(" O InventarIA já sabe."), text)
         self.assertEqual(self.inv.requests[-1]["corpo"], {"nome": "Creme de mãos", "dias": 90})
         self.assertEqual(S.load_config()["reposicao"][-1]["origem"], "inventario")
-        self.assertEqual(S.JOURNAL[-1]["repor"]["nome"], "Creme de mãos")
 
 
 class SeveralAtOnce(Scenario):
@@ -550,14 +541,7 @@ class FiscalInvoice(Scenario):
         cfg = S.load_config()
         self.assertEqual((cfg["listas"][0]["comprados"], cfg["reposicao"][0]["desde"]), (["cafe"], "2026-10-30"), "o Leite foi comprado depois da nota: segue como está")
         self.assertEqual((self.item("Leite")["compras"], S.paid_for("Leite"), S.paid_for("Café")), (["2026-10-25", "2026-10-30"], [["2026-10-25", 5.0, "SUPERMERCADO SOLARIS LTDA"]], []))
-        journal = S.JOURNAL[-2:]
-        page = {"lista": [{"produto": "Leite", "compras": []}, {"produto": "Café", "compras": [], "listas": ["sem"]}], "opcoes": {"listas": True}, "listas": [{"id": "sem", "nome": "Semanal"}]}
-        for d in journal:
-            S.apply_daily(page, d)
-        self.assertEqual((page["listas"][0]["comprados"], page["lista"][1]["compras"]), (["cafe"], ["2026-10-25"]), "a página aberta junta a compra de outro dia")
         S.shopping_do({"acao": "nota_desfazer", "id": r["id"]})
-        S.apply_daily(page, S.JOURNAL[-1])
-        self.assertEqual((page["listas"][0]["comprados"], page["lista"][1]["compras"]), ([], []))
         self.assertEqual(S._invoice_day({"data": "2026-12-25"}), TODAY, "um dia que não chegou é hoje")
 
     def test_a_loja_com_o_nome_das_ofertas(self):

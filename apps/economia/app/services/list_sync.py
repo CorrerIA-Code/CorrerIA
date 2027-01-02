@@ -1,13 +1,12 @@
 """A Minha lista junto com a lista do Home Assistant."""
-import secrets
 import threading
 import time
 
 from ai import usage
-from data import config, files as data_files, journal
+from data import config, files as data_files
 from helpers import dates, text_economia as text
-from integrations import home_assistant, inventory, purchases, sensors
-from services import fuel, generics, notices, restock, shopping_list
+from integrations import home_assistant, inventory, sensors
+from services import fuel, generics, item_record, notices, purchase_record, restock, shopping_list
 import settings
 import state
 from shared.text_sizes import NAME
@@ -41,38 +40,13 @@ def _return_consumables(cfg, items, status, today):
     return []
 
 
-def _bought_there(cfg, product, cons, today):
-    """O item concluído na lista do Home Assistant recomeça a Reposição dele, como o Comprei hoje da tela. Devolve (o item
-    da Reposição, ou None; o que o reabrir no mesmo dia desfaz: a data de onde ela contava e o consumível, com o Dura até dele)."""
-    back, reps = {"dia": today}, restock.restock_items(cfg)
-    r = purchases._restock_from_name(cfg, reps, product)
-    if r:
-        r["id"] = r.get("id") or "r" + secrets.token_hex(4)
-        back.update(rep=r["id"], desde=r["desde"])
-        r["desde"] = today
-    c = purchases.consumable_of(product, cons)
-    if c:
-        back.update(con=c["nome"], dura_ate=c.get("dura_ate") or "")
-    return r, back
-
-
-def _reopened_there(cfg, status, k, today):
-    """O contrário do _bought_there, quando a compra veio de lá e é de hoje. Devolve (se era; o item da Reposição que voltou a contar de
-    antes, ou None; o consumível e o Dura até de antes, ou None). Com o Dura até vazio, o consumível não tinha duração."""
-    la = status["de_la"].pop(k, None)
-    la = la if isinstance(la, dict) else {"dia": la}  # um formato antigo guardava só o dia
-    if la.get("dia") != today:
-        return False, None, None
-    for field, before in (("rep", "desde"), ("con", "dura_ate")):
-        # o Leite integral e o Leite desnatado concluídos no mesmo dia, com um Leite só na Reposição: ela segue contando do outro
-        sibling = next((x for x in status["de_la"].values() if isinstance(x, dict) and x.get("dia") == today and x.get(field) == la.get(field)), None) if la.get(field) else None
-        if sibling:
-            sibling[before] = min(sibling[before], la[before])
-            la[field] = None
-    r = next((x for x in restock.restock_items(cfg) if la.get("rep") and x.get("id") == la["rep"] and x["desde"] == today), None)
-    if r:
-        r["desde"] = la["desde"]
-    return True, r, (la["con"], la["dura_ate"]) if la.get("con") else None
+def _done_there(kept, name):
+    """O que a compra vinda de lá mudou. Um formato antigo guardava só o dia, ou {dia, rep, desde, con, dura_ate}: ele é completado aqui."""
+    done = kept if isinstance(kept, dict) else {"dia": kept}
+    done["produto"] = name  # renomeado lá depois de comprado, o item é o do nome novo
+    if "nova" not in done:
+        done.update(nova=True, listas=[], **({"antes": {"desde": done["desde"]}} if done.get("rep") else {}))
+    return done
 
 
 def _sync_list():
@@ -87,8 +61,8 @@ def _sync_list():
         status = {"entidade": ent, "status": {}, "enviados": [text.norm(config.name_of_item(i)) for i in cfg.get("lista") or []], "acabando": {}}
     status.setdefault("nomes", {})  # O nome (norm) de cada uid do HA, para saber o que saiu de lá
     status.setdefault("comprado", {})  # a compra de hoje que o HA já sabe (o dia), por item
-    # A compra anotada porque o item foi concluído lá: reaberto no mesmo dia, ela sai. Com o que ela mudou ({dia, rep, desde, con, dura_ate}, do
-    # _bought_there)
+    # A compra anotada porque o item foi concluído lá: reaberto no mesmo dia, ela sai. Com tudo o
+    # que ela mudou (o `done` do purchase_record)
     status.setdefault("de_la", {})
     items = home_assistant.items_ha(ent)
     today = dates.today_br()
@@ -112,7 +86,7 @@ def _sync_list():
                 stale = config.name_of_item(idx[src]) if src in idx else ""
                 if stale and shopping_list.rename_item(cfg, stale, name):
                     idx = {text.norm(config.name_of_item(i)): i for i in item_list if isinstance(i, dict)}
-                    changes.append({"tipo": "nome", "produto": stale, "para": name, "data": today})
+                    changes.append(f"nome: {name}")
                     sent.add(k)
                     for kept in ("comprado", "acabando", "de_la"):  # O de_la também: reaberto com o nome novo, desfaz
                         if src in status[kept]:
@@ -122,31 +96,28 @@ def _sync_list():
                 sent.discard(src)
             # (um que o EconomIA conhecia e saiu da Minha lista não volta: sai do HA logo abaixo)
             if situation == "needs_action" and before is None and k not in idx and k not in sent:
-                idx[k] = {"produto": name, "compras": [], "origem": "ha"}
-                item_list.append(idx[k])
+                idx[k] = item_record.new_item(cfg, name, origem="ha")
                 sent.add(k)
-                changes.append({"tipo": "novo", "produto": name})
+                changes.append(f"novo: {name}")
             if situation == "completed" and before is not None and before != "completed":
                 if k not in idx:
-                    idx[k] = {"produto": name, "compras": [], "origem": "ha"}
-                    item_list.append(idx[k])
+                    idx[k] = item_record.new_item(cfg, name, origem="ha")
                     sent.add(k)
                 if today not in idx[k].setdefault("compras", []):
-                    idx[k]["compras"].append(today)
-                    shopping_list.mark_bought(cfg, idx[k]["produto"])
-                    rep, status["de_la"][k] = _bought_there(cfg, idx[k]["produto"], cons, today)
-                    changes.append({"tipo": "compra", "produto": idx[k]["produto"], "data": today, **({"repor": dict(rep)} if rep else {})})
-                    notify += [status["de_la"][k]["con"]] if status["de_la"][k].get("con") else []
+                    done = status["de_la"][k] = purchase_record.buy(cfg, item_list.index(idx[k]), today, cons=cons)
+                    changes.append(f"compra: {done['produto']}")
+                    notify += [done["con"]] if done.get("con") else []
                 status["comprado"][k] = today
             if situation == "needs_action" and before == "completed" and k in idx:
                 # Reaberto lá (um toque errado, ou é para comprar outra vez): volta a faltar aqui.
-                from_over_there, rep, con = _reopened_there(cfg, status, k, today)
-                day = today if from_over_there else None
-                if day:
+                done = _done_there(status["de_la"].pop(k, None), name)
+                undone = False
+                if done.get("dia") == today:
                     status["comprado"].pop(k, None)
-                undo += [con] if con else []
-                if shopping_list.reopen_item(cfg, name, day) or rep:
-                    changes.append({"tipo": "reabriu", "produto": name, "data": day, **({"repor": dict(rep)} if rep else {})})
+                    undone = purchase_record.undo(cfg, done, [_done_there(x, n) for n, x in status["de_la"].items()])
+                    undo += [(done["con"], done["dura_ate"])] if done.get("con") else []
+                if shopping_list.reopen_item(cfg, name) or undone:
+                    changes.append(f"reabriu: {name}")
             status["status"][uid] = situation
             status["nomes"][uid] = k
         # O que foi apagado da lista do HA (estava a fazer e sumiu) sai da Minha lista, para o histórico. Se sumir quase tudo de uma vez, é o HA que
@@ -160,15 +131,15 @@ def _sync_list():
                 item = idx.get(k) if k and k not in to_do_there else None  # Apagado um repetido, o outro continua lá
                 if item is not None and item in item_list:
                     item_list.remove(item)
-                    shopping_list.goes_to_history(cfg, item, today)
+                    item_record.goes_to_history(cfg, item, today)
                     idx.pop(k, None)
-                    changes.append({"tipo": "saiu", "produto": item.get("produto"), "data": today})
+                    changes.append(f"saiu: {item.get('produto')}")
                 status["status"].pop(u, None)
                 status["nomes"].pop(u, None)
         elif disappeared_list:
             settings.log(f"lista do HA: {len(disappeared_list)} itens sumiram de uma vez; fica para a próxima volta")
         if changes:
-            journal._in_journal(changes, config.write_config(cfg, by="Home Assistant")["rev"])
+            config.write_config(cfg, by="Home Assistant")
             settings.log(f"lista do HA: {len(changes)} mudança(s)")
             # Guardado já aqui: se o Home Assistant parar no meio dos pedidos abaixo, o reabrir de hoje continua desfazendo
             status["enviados"] = sorted(sent)

@@ -85,12 +85,12 @@ class Sync(SyncBase):
         rev0 = S.load_config()["rev"]
         S.sync_list()
         item_list = self.item_list()
+        self.assertTrue(item_list["Pão francês"].pop("desde"), "o preço de antes de ele entrar não vale")
         self.assertEqual(item_list["Pão francês"], {"produto": "Pão francês", "compras": [], "origem": "ha"}, "item novo do HA entra na lista")
         self.assertEqual(item_list["Leite"]["compras"], [], "o que já estava concluído na primeira vez não vira compra")
         self.assertEqual(self.in_ha(), [("Pão francês", "needs_action"), ("Leite", "completed"), ("Café", "needs_action")],
                          "o Café acaba hoje: vai para a lista do HA; o Arroz ainda tem 8 dias; os da primeira vez não são mandados")
         self.assertEqual(S.load_config()["rev"], rev0 + 1)
-        self.assertEqual([(x["tipo"], x["produto"], x["rev"]) for x in S.JOURNAL], [("novo", "Pão francês", rev0 + 1)])
         self.assertEqual((S.SYNC["chegaram"], S.SYNC["enviados"], S.SYNC["erro"]), (1, 1, None))
         self.assertTrue(S.SYNC["ultima"])
         # no HA: o pão foi comprado; no painel: um item novo
@@ -100,7 +100,6 @@ class Sync(SyncBase):
         S.write_config(cfg)
         S.sync_list()
         self.assertEqual(self.item_list()["Pão francês"]["compras"], [today], "concluído no HA = comprei hoje")
-        self.assertEqual(S.JOURNAL[-1], {"tipo": "compra", "produto": "Pão francês", "data": today, "rev": S.load_config()["rev"]})
         self.assertIn(("Detergente", "needs_action"), self.in_ha(), "item novo do painel vai para o HA")
         n = len(ha.all_items[self.ENT])
         S.sync_list()
@@ -137,12 +136,9 @@ class Sync(SyncBase):
                     lista=[{"produto": "Pão francês", "compras": ["2026-12-01"], "listas": ["sem", "men"]}])
         passes()
         self.assertEqual(passes("completed"), (["2026-12-01", today], [[k], ["cafe", k]], "completed"))
-        page = json.loads(json.dumps(S.load_config()))
         is_missing = (["2026-12-01"], [[], ["cafe"]], "needs_action")
         self.assertEqual(passes("needs_action"), is_missing, "a compra de hoje que veio de lá sai, e o item volta a faltar")
         self.assertEqual(passes(), is_missing, "e fica assim na volta seguinte")
-        S.apply_daily(page, S.JOURNAL[-1])
-        self.assertEqual((page["lista"][0]["compras"], [x.get("comprados") or [] for x in page["listas"]]), is_missing[:2], "a página com a revisão velha junta")
         # concluído outra vez no mesmo dia: conta
         self.assertEqual(passes("completed"), (["2026-12-01", today], [[k], ["cafe", k]], "completed"))
         # o Comprei daqui, concluído lá pelo app e reaberto lá: a compra anotada aqui fica, e o item volta a faltar
@@ -209,7 +205,6 @@ class Sync(SyncBase):
         S.sync_list()
         self.assertNotIn("Manteiga", self.item_list(), "apagado no HA: sai da Minha lista")
         self.assertIn("Manteiga", [h["produto"] for h in S.load_config().get("historico") or []], "e fica no histórico")
-        self.assertEqual(S.JOURNAL[-1]["tipo"], "saiu")
 
     def test_comecar_do_zero_tira_da_lista_do_ha(self):
         """O que o app pôs na lista do HA sai de lá na sincronização logo depois do Começar do zero; o que já estava concluído lá fica; restaurar a
@@ -292,21 +287,17 @@ class Sync(SyncBase):
         valia só para o novo."""
         S, today = self.S, self.S.today_br()
         la = self._with_banana(qtd=3, listas=["sem"], compras=["2026-01-10"], ean="7891000000000", similares=True, escolha={"rede": "sol"})
-        page = S.load_config()  # aberta desde antes
         la["summary"] = "Banana prata"
         S.sync_list()
         item_list = self.item_list()
         self.assertNotIn("Banana", item_list)
+        item_list["Banana prata"].pop("desde", None)
         self.assertEqual(item_list["Banana prata"], {"produto": "Banana prata", "compras": ["2026-01-10"], "origem": "ha", "qtd": 3, "listas": ["sem"]},
                          "o mesmo item, com as compras, a quantidade e a lista; a loja escolhida e o código eram do outro nome")
         self.assertEqual(S.load_config()["listas"][0]["comprados"], ["banana prata", "leite"])
         self.assertFalse(S.load_config().get("historico"), "não é um item que saiu")
         self.assertEqual([x for x in self.in_ha() if "Banana" in x[0]], [("Banana prata", "needs_action")], "lá, um só")
-        self.assertEqual((S.JOURNAL[-1]["tipo"], S.JOURNAL[-1]["produto"], S.JOURNAL[-1]["para"]), ("nome", "Banana", "Banana prata"))
         # a página que estava aberta junta a troca ao gravar
-        for d in [x for x in S.JOURNAL if x["rev"] > page["rev"]]:
-            S.apply_daily(page, d)
-        self.assertEqual([i["produto"] for i in page["lista"] if "Banana" in i["produto"]], ["Banana prata"])
         # concluída lá, é a compra dela
         la["status"] = "completed"
         S.sync_list()
@@ -408,16 +399,7 @@ class Sync(SyncBase):
     def test_diario(self):
         S = self.S
         cfg = {"lista": [{"produto": "Leite", "compras": ["2026-10-01"]}]}
-        S.apply_daily(cfg, {"tipo": "novo", "produto": "Pão francês"})
-        S.apply_daily(cfg, {"tipo": "compra", "produto": "leite", "data": "2026-11-02"})
-        S.apply_daily(cfg, {"tipo": "compra", "produto": "Leite", "data": "2026-11-02"})
-        S.apply_daily(cfg, {"tipo": "compra", "produto": "Ovos", "data": "2026-11-02"})
-        self.assertEqual(cfg["lista"], [{"produto": "Leite", "compras": ["2026-10-01", "2026-11-02"]},
-                                        {"produto": "Pão francês", "compras": [], "origem": "ha"},
-                                        {"produto": "Ovos", "compras": ["2026-11-02"], "origem": "ha"}])
         empty = {}
-        S.apply_daily(empty, {"tipo": "novo", "produto": "Sal"})
-        self.assertEqual(empty, {"lista": [{"produto": "Sal", "compras": [], "origem": "ha"}]})
 
     def test_laco_de_cada_minuto(self):
         S = self.S
@@ -506,7 +488,9 @@ class SyncBorders(SyncBase):
         S.write_config(cfg)
         soap["status"] = "completed"
         S.sync_list()
-        self.assertEqual(self.item_list()["Sabão em pó"], {"produto": "Sabão em pó", "compras": [today], "origem": "ha"},
+        soap = self.item_list()["Sabão em pó"]
+        self.assertTrue(soap.pop("desde"))
+        self.assertEqual(soap, {"produto": "Sabão em pó", "compras": [today], "origem": "ha"},
                          "concluído no HA sem estar na lista: volta, com a compra de hoje")
 
     def test_itens_estranhos_na_lista_do_painel(self):
@@ -555,18 +539,13 @@ class SyncRestock(SyncBase):
         S = self.S
         before, bought = {"Creme de mãos": "2026-05-05", "Pão francês": "2026-10-29"}, {"Creme de mãos": self.TODAY, "Pão francês": "2026-10-29"}
         notice, back = ("comprado", {"nome": "Creme de mãos"}), ("desfazer", {"nome": "Creme de mãos", "dura_ate": "2026-11-05"})
-        page = json.loads(json.dumps(S.load_config()))
         self.passes(self.cream, "completed")
         self.assertEqual((self.purchases(), self.since(), self.ao_inventaria()), ([self.TODAY], bought, [notice]))
         self.assertEqual(self.inv.requests[-1]["chave"], "Bearer chave-do-inventaria")
-        S.apply_daily(page, S.JOURNAL[-1])
-        self.assertEqual((page["lista"][0]["compras"], self.since(page)), ([self.TODAY], bought), "a página com a revisão velha junta")
         self.passes()
         self.assertEqual(self.ao_inventaria(), [notice], "uma vez só")
         self.passes(self.cream, "needs_action")
         self.assertEqual((self.purchases(), self.since(), self.ao_inventaria()), ([], before, [notice, back]))
-        S.apply_daily(page, S.JOURNAL[-1])
-        self.assertEqual((page["lista"][0]["compras"], self.since(page)), ([], before))
         self.passes()
         self.assertEqual((self.purchases(), self.since(), len(self.inv.requests)), ([], before, 2), "e fica assim")
         self.passes(self.cream, "completed")

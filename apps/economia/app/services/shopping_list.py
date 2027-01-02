@@ -1,7 +1,7 @@
 """Os itens da Minha lista: achar, renomear, comprar e voltar."""
 import contextlib
 import re
-from datetime import datetime, timedelta
+from datetime import datetime
 
 from ai import meaning
 from assistant import common
@@ -9,7 +9,7 @@ from data import config, files as data_files
 from helpers import dates, text_economia as text
 from matching import loose, vocabulary
 from search import brands, silent_stores
-from services import restock
+from services import item_record, restock
 import settings
 import state
 from stores import direct as stores_direct
@@ -51,73 +51,26 @@ def rename_item(cfg, src, to):
     other = next((i for i in item_list if isinstance(i, dict) and i is not item and text.norm(config.name_of_item(i)) == kp), None)
     if other is not None:
         item_list.remove(item)
-        goes_to_history(cfg, item, dates.today_br())
+        item_record.goes_to_history(cfg, item, dates.today_br())
         return other
     item["produto"] = to
     if kd != kp:
         for field in ("escolha", "similares", "ean", "foto"):
             item.pop(field, None)
-        of_history(cfg, item)
+        item_record.of_history(cfg, item)
         for l in cfg.get("listas") or []:
             if isinstance(l, dict) and isinstance(l.get("comprados"), list):
                 l["comprados"] = [kp if k == kd else k for k in l["comprados"]]
     return item
 
 
-def of_history(cfg, item):
-    """O item da lista leva as compras que o histórico tem com o nome dele, e sai de lá (na página: of_history)."""
-    k, hist = text.norm(config.name_of_item(item)), cfg.get("historico") or []
-    dele = [h for h in hist if isinstance(h, dict) and text.norm(h.get("produto")) == k]
-    if dele:
-        item["compras"] = sorted({c for x in (item, *dele) for c in x.get("compras") or [] if dates.data_ok(c)})
-        cfg["historico"] = [h for h in hist if h not in dele]
-
-
-def goes_to_history(cfg, item, today):
-    """O item que sai da lista fica no histórico com as compras (a mesma regra da página: goes_to_history)."""
-    hist = cfg.setdefault("historico", [])
-    k = text.norm(config.name_of_item(item))
-    h = next((x for x in hist if isinstance(x, dict) and text.norm(x.get("produto")) == k), None)
-    purchases = [c for c in (item.get("compras") or []) if dates.data_ok(c)] if isinstance(item, dict) else []
-    yes = isinstance(item, dict) and item.get("similares") is True  # Volta com os similares ligados
-    department = item.get("setor") if isinstance(item, dict) else None  # E no setor que a casa escolheu
-    if h:
-        h["compras"] = (h.get("compras") or []) + [c for c in purchases if c not in (h.get("compras") or [])]
-        h["saiu"] = today
-        if isinstance(item, dict) and item.get("ean"):
-            h["ean"] = item["ean"]
-        if isinstance(item, dict) and item.get("foto"):  # O item volta com a foto dele
-            h["foto"] = item["foto"]
-        if yes:
-            h["similares"] = True
-        else:
-            h.pop("similares", None)
-        if department:
-            h["setor"] = department
-        else:
-            h.pop("setor", None)
-    else:
-        new_item = {"produto": config.name_of_item(item), "compras": list(purchases), "saiu": today}
-        if isinstance(item, dict) and item.get("ean"):
-            new_item["ean"] = item["ean"]
-        if isinstance(item, dict) and item.get("foto"):
-            new_item["foto"] = item["foto"]
-        if yes:
-            new_item["similares"] = True
-        if department:
-            new_item["setor"] = department
-        hist.append(new_item)
-
-
 def pace_info(item):
-    purchases = sorted(c for c in (item.get("compras") or []) if dates.data_ok(c))
-    if len(purchases) < 2:
+    """(quantos dias faltam, o dia em que acaba) pelo ritmo das compras; (None, None) sem ritmo."""
+    rhythm = item_record.pace(item)
+    if not rhythm:
         return None, None
-    ds = [datetime.strptime(c, "%Y-%m-%d") for c in purchases]
-    media = max(1, round(sum((ds[k] - ds[k - 1]).days for k in range(1, len(ds))) / (len(ds) - 1)))
-    expected = ds[-1] + timedelta(days=media)
-    today = datetime.strptime(dates.today_br(), "%Y-%m-%d")
-    return (expected - today).days, expected.strftime("%Y-%m-%d")
+    left = datetime.strptime(rhythm["volta"], "%Y-%m-%d") - datetime.strptime(dates.today_br(), "%Y-%m-%d")
+    return left.days, rhythm["volta"]
 
 
 def list_names(cfg):
@@ -292,6 +245,7 @@ def reopen_item(cfg, product, data=None, all_lists=None):
     for i in cfg.get("lista") or []:
         if data and isinstance(i, dict) and text.norm(config.name_of_item(i)) == k and data in (i.get("compras") or []):
             i["compras"], changed = [c for c in i["compras"] if c != data], True
+            item_record.note_taken(i, data)
     return changed
 
 

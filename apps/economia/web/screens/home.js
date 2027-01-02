@@ -23,7 +23,7 @@ import { openSection } from "./speak.js";
 function opportunities(){
   var o = {total:0, acabando:0, acabandoNomes:[], paraVoce:0, cupom:null, tam:[], rot:null}, first = [], second = [];
   state.lista.filter(toBuy).forEach(function(it){  // a lista aberta (com as listas ligadas), sem o já comprado
-    var x = {n:qtyOf(it)}, p = pricesOf(it.produto, x.n), r = pace(it.compras), mt = p.length ? bestSize(it, r, p) : null;
+    var x = {n:qtyOf(it)}, p = pricesOf(it.produto, x.n), r = pace(it), mt = p.length ? bestSize(it, r, p) : null;
     // Como no cartão do item, nunca contra um parecido
     if (p.length > 1 && !p[1].parecido){ first.push({x:x, y:p[0]}); second.push({x:x, y:p[1]}); }
     if (r.dias != null && r.dias <= 3){ o.acabando++; o.acabandoNomes.push(shortName(it.produto)); }

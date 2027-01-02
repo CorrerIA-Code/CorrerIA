@@ -131,7 +131,7 @@ function chooseBrand(m, l, b){
       if (i < 0) return;
       var it = state.lista[i], stale = it.produto;
       setSELLUNDO(JSON.stringify({lista:state.lista, historico:state.historico, listas:state.listas, reposicao:state.reposicao}));
-      goesToHistory([{produto:stale, compras:arr(it.compras).slice(), ean:it.ean, foto:it.foto}]);
+      goesToHistory([Object.assign({}, it, {produto:stale})]);
       ofHistory(it, j.produto);
       state.listas.forEach(function(x){ x.comprados = arr(x.comprados).map(function(k){ return k === norm(stale) ? norm(j.produto) : k; }); });
       it.produto = j.produto; it.desde = markSince(); delete it.escolha; delete it.similares; delete it.ean; delete it.foto;

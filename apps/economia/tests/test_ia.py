@@ -84,8 +84,6 @@ class CallAI(Scenario):
         self.assertEqual(self._migrate("ai_task.velha"), {"conversa": "ai_task.velha"}, "uma tarefa de IA: a de conversar, que vale para as outras")
         self.assertEqual((S.ai_conversation(), S.chosen_ai("busca"), S.chosen_ai("fotos")), ("ai_task.velha",) * 3)
         self.assertEqual(ha.requests_of("/addons/self/info")[-1][2].get("Authorization"), "Bearer " + ha.token)
-        self.assertEqual([(m["tipo"], m["chave"], m["valor"], m["rev"]) for m in S.JOURNAL[-1:]],
-                         [("cfg", "ia", {"conversa": "ai_task.velha"}, S.load_config()["rev"])], "no diário: a página aberta não perde a troca")
         # uma vez só: escolher «Automático» depois não traz a opção de volta, nem pergunta de novo ao Supervisor
         n = len(ha.requests_of("/addons/self/info"))
         self.config(ia={"conversa": "", "voz": "stt.x"})

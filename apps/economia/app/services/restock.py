@@ -16,6 +16,7 @@ def restock_enabled(cfg, app):
 
 # ---------- a Reposição pelas ferramentas: a mesma conta da página (restock_upcoming) ----------
 RESTOCK_UN = {"dia": ("dia", "dias"), "semana": ("semana", "semanas"), "mes": ("mês", "meses")}
+UNIT_DAYS = {"dia": 1, "semana": 7, "mes": 30}
 RESTOCK_ARG = {"dias": "dia", "dia": "dia", "semanas": "semana", "semana": "semana", "meses": "mes", "mes": "mes", "mês": "mes"}
 
 
@@ -48,12 +49,33 @@ def restock_since(r):
     return max(r["desde"], account) if account <= dates.today_br() else r["desde"]
 
 
+def times_of(r):
+    """Por quantos intervalos a última compra dura: quem levou 3 no lugar de 1 espera 3 vezes o tempo."""
+    n = r.get("vezes")
+    return n if isinstance(n, (int, float)) and not isinstance(n, bool) and 0 < n <= 999 else 1
+
+
+def note_times(r, n):
+    if n and n != 1:
+        r["vezes"] = round(n, 3)
+    else:
+        r.pop("vezes", None)
+
+
+def restart(r, day, times=1):
+    """A contagem recomeça do dia: a compra, o Já tenho e o Pôr na lista."""
+    r["desde"] = day
+    note_times(r, times)
+
+
 def restock_next(r, since=None):
-    """Quando o item volta: de onde ele conta (ou do desde pedido) mais o intervalo; os meses pelo calendário (o mesmo dia, ou o último do mês)."""
+    """Quando o item volta: de onde ele conta (ou do desde pedido) mais o intervalo, tantas vezes quantas a compra trouxe; os meses pelo calendário (o
+    mesmo dia, ou o último do mês)."""
     d = datetime.strptime(since or restock_since(r), "%Y-%m-%d").date()
-    if r["unidade"] != "mes":
-        return (d + timedelta(days=r["cada"] * (7 if r["unidade"] == "semana" else 1))).isoformat()
-    m = d.month - 1 + r["cada"]
+    every = r["cada"] * times_of(r)
+    if r["unidade"] != "mes" or every != int(every):  # um mês e meio não tem dia no calendário: 45 dias
+        return (d + timedelta(days=int(every * UNIT_DAYS[r["unidade"]] + 0.5))).isoformat()
+    m = d.month - 1 + int(every)
     year, month = d.year + m // 12, m % 12 + 1
     end = (datetime(year + month // 12, month % 12 + 1, 1) - timedelta(days=1)).day
     return f"{year:04d}-{month:02d}-{min(d.day, end):02d}"

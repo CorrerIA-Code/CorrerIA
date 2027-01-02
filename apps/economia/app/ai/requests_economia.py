@@ -8,7 +8,7 @@ import urllib.request
 from datetime import datetime
 
 from ai import meaning, memory, usage
-from data import config, files as data_files, journal
+from data import config, files as data_files
 from helpers import dates, text_economia as text
 from integrations import correria_economia as correria, home_assistant, web as web_mod
 from services import options
@@ -47,7 +47,7 @@ def migrate_ai_option():
                 else:
                     stale = ""
                 if stale:
-                    journal._in_journal([{"tipo": "cfg", "chave": "ia", "valor": c["ia"]}], config.write_config(c)["rev"])
+                    config.write_config(c)
                     settings.log(f"opção antiga da IA: {stale} passou para as Configurações do EconomIA")
         data_files.write_json(settings.AI_OPTION, {"em": dates.now()})
     except (OSError, config.UnreadableData) as e:

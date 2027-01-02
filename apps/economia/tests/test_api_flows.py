@@ -272,11 +272,12 @@ class AisAndLists(Server):
         st, d = self.asks("POST", "/api/sincronizar-lista")
         self.assertEqual(d["sync"]["chegaram"], 1)
         self.assertEqual(d["rev"], rev_panel + 1, "o pão do HA entrou e a revisão subiu")
-        # o painel salva com a revisão antiga (sem o pão): o servidor junta o que veio do HA
+        # o painel salva com a revisão antiga (sem o pão): recebe o que veio do HA, junta e manda de novo
         st, d = self.asks("PUT", "/api/config", {"rev": rev_panel, "cep": CEP, "lista": [{"produto": "Leite", "compras": []}, {"produto": "Ovos"}],
                                                  "sync": {"ativo": True, "entidade": "todo.compras"}})
-        self.assertTrue(d["mesclado"])
-        self.assertEqual([i["produto"] for i in d["config"]["lista"]], ["Leite", "Ovos", "Pão francês"])
+        self.assertEqual((st, [i["produto"] for i in d["config"]["lista"]]), (409, ["Leite", "Pão francês"]))
+        st, d = self.asks("PUT", "/api/config", dict(d["config"], lista=[*d["config"]["lista"], {"produto": "Ovos"}]))
+        self.assertEqual((st, [i["produto"] for i in d["config"]["lista"]]), (200, ["Leite", "Pão francês", "Ovos"]))
         self.asks("POST", "/api/sincronizar-lista")
         self.assertIn("Ovos", [i["summary"] for i in self.ha.all_items["todo.compras"]], "o item novo do painel vai para o HA")
         self.ha.token, before = "outra", self.ha.token

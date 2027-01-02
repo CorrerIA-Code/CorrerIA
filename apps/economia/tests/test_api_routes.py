@@ -207,40 +207,36 @@ class State(RouteList):
 
 
 class Config(RouteList):
-    def test_revisao_antiga_junta_o_que_veio_do_ha(self):
+    def test_revisao_antiga_recebe_o_que_o_ha_gravou_para_juntar(self):
+        """Engenharia 1: quem junta é só a tela. O servidor recusa a versão velha e devolve a de agora, sem gravar nada."""
         S = self.S
-        rev = S.load_config()["rev"]
-        S.JOURNAL.append({"tipo": "novo", "produto": "Pão francês", "rev": rev + 1})
-        S.write_config(S.load_config())  # o HA gravou depois
-        _st, d = self.asks("PUT", "/api/config", {"rev": rev, "cep": CEP, "lista": [{"produto": "Leite integral"}]})
-        self.assertTrue(d["mesclado"])
-        self.assertEqual([i["produto"] for i in d["config"]["lista"]], ["Leite integral", "Pão francês"])
-        self.assertEqual(d["config"]["rev"], rev + 2)
+        cfg = S.load_config()
+        rev = cfg["rev"]
+        S.item_record.new_item(cfg, "Pão francês", origem="ha")
+        S.write_config(cfg, by="Home Assistant")
+        st, d = self.asks("PUT", "/api/config", {"rev": rev, "cep": CEP, "lista": [{"produto": "Leite integral"}]})
+        self.assertEqual((st, d["config"]["rev"]), (409, rev + 1))
+        self.assertIn("Pão francês", [i["produto"] for i in d["config"]["lista"]])
+        self.assertEqual(S.load_config()["rev"], rev + 1)
 
-    def test_revisao_em_dia_nao_mistura(self):
-        rev = self.S.load_config()["rev"]
-        self.S.JOURNAL.append({"tipo": "novo", "produto": "Pão francês", "rev": rev})
-        _st, d = self.asks("PUT", "/api/config", {"rev": rev, "cep": CEP, "lista": []})
-        self.assertEqual((d["mesclado"], d["config"]["lista"]), (False, []))
-
-    def test_revisao_velha_que_o_diario_nao_cobre_da_409(self):
+    def test_revisao_velha_da_409(self):
         """A revisão completa: o celular aberto desde ontem não grava por cima do que o computador pôs (antes: «Salvo» e
         os itens do computador sumiam). 409 com a configuração de agora; a mesma página (X-Pagina), com o Salvar de antes
-        ainda a caminho, grava; a cor, o restaurar e o Começar do zero não entram no diário; depois de reiniciar, 409."""
+        ainda a caminho, grava; depois de reiniciar, 409."""
         S = self.S
         pc, cel = {"X-Pagina": "pc-ana"}, {"X-Pagina": "celular-beto"}
         rev = S.load_config()["rev"]
         st, d = self.asks("PUT", "/api/config", {"rev": rev, "cep": CEP, "lista": [{"produto": "Arroz"}]}, hdr=pc)
         self.assertEqual((st, d["config"]["rev"]), (200, rev + 1))
         st, d = self.asks("PUT", "/api/config", {"rev": rev, "cep": CEP, "lista": [{"produto": "Arroz"}, {"produto": "Feijão"}]}, hdr=pc)
-        self.assertEqual((st, d["mesclado"], d["config"]["rev"]), (200, False, rev + 2), "a mesma página, dois Salvar seguidos: grava")
+        self.assertEqual((st, d["config"]["rev"]), (200, rev + 2), "a mesma página, dois Salvar seguidos: grava")
         st, d = self.asks("PUT", "/api/config", {"rev": rev, "cep": CEP, "lista": [{"produto": "Leite integral"}]}, hdr=cel)
         self.assertEqual((st, d["erro"]), (409, "A lista mudou em outro aparelho. Confira e tente de novo."))
         self.assertEqual([i["produto"] for i in d["config"]["lista"]], ["Arroz", "Feijão"], "volta o que está gravado, para a página mostrar")
         self.assertEqual([i["produto"] for i in S.load_config()["lista"]], ["Arroz", "Feijão"], "nada foi gravado por cima")
         self.assertEqual(self.asks("PUT", "/api/config", {"rev": rev, "cep": CEP, "lista": []})[0], 409, "sem dizer a página: também")
         self.assertEqual(self.asks("PUT", "/api/config", {"rev": -10 ** 12, "cep": CEP, "lista": []}, hdr=pc)[0], 409, "muito para trás: nem confere")
-        # a cor da casa (outro aparelho) não entra no diário; a da mesma página, sim
+        # a cor da casa gravada por outro aparelho dá conflito; a da mesma página, não
         rev = S.load_config()["rev"]
         S.write_color("azul", False)
         self.assertEqual(self.asks("PUT", "/api/config", {"rev": rev, "cep": CEP, "lista": []}, hdr=cel)[0], 409)
@@ -252,10 +248,9 @@ class Config(RouteList):
         rev = S.load_config()["rev"]
         S.reset()
         self.assertEqual(self.asks("PUT", "/api/config", {"rev": rev, "cep": CEP, "lista": [{"produto": "Café"}]}, hdr=pc)[0], 409)
-        # depois de reiniciar: o diário e as páginas de antes ficam na memória do processo que acabou
+        # depois de reiniciar: as páginas de antes ficam na memória do processo que acabou
         rev = S.load_config()["rev"]
         self.assertEqual(self.asks("PUT", "/api/config", {"rev": rev, "cep": CEP, "lista": []}, hdr=pc)[0], 200)
-        S.JOURNAL.clear()
         S.REV_PAGE.clear()
         self.assertEqual(self.asks("PUT", "/api/config", {"rev": rev, "cep": CEP, "lista": [{"produto": "Café"}]}, hdr=pc)[0], 409)
         self.assertEqual(self.asks("PUT", "/api/config", {"rev": "abc", "cep": CEP}), (400, {"erro": "Revisão inválida."}))
@@ -290,23 +285,17 @@ class Config(RouteList):
         st, d = self.asks("POST", "/api/integracao/ferramentas", {"nome": "mudar_opcoes", "argumentos": {"tipos": [["mercados"]]}}, hdr=hdr)
         self.assertEqual((st, d["erro"]), (400, "tipos: pelo menos um de mercados, farmacias, petshops e online."))
 
-    def test_o_diario_cortado_nao_cobre_a_revisao_que_perdeu_entradas(self):
-        """O diário guarda as últimas JOURNAL_MAX mudanças: a revisão que perdeu uma parte delas não é juntada pela metade."""
+    def test_as_paginas_lembradas_sao_as_ultimas(self):
         S = self.S
-        S.JOURNAL_MAX = 3
-        S._in_journal([{"tipo": "novo", "produto": "A"}], 10)
-        S._in_journal([{"tipo": "novo", "produto": "B"}, {"tipo": "novo", "produto": "C"}], 11)
-        self.assertEqual(S.JOURNAL_CUTOFF["rev"], 0)
-        S._in_journal([{"tipo": "novo", "produto": "D"}, {"tipo": "novo", "produto": "E"}], 12)
-        self.assertEqual([d["produto"] for d in S.JOURNAL], ["C", "D", "E"])
-        self.assertEqual(S.JOURNAL_CUTOFF["rev"], 11, "a 11 perdeu o B")
-        self.assertTrue(S._without_merging(10, 12, ""), "a 11 não está inteira no diário")
-        self.assertFalse(S._without_merging(11, 12, ""))
+        S.REV_PAGE_MAX = 3
         S.REV_PAGE.clear()
         for r in range(20, 25):
-            S._of_page(r, "pc-ana")
-        S._of_page(26, "")
+            S.note_page(r, "pc-ana")
+        S.note_page(26, "")
         self.assertEqual(S.REV_PAGE, {22: "pc-ana", 23: "pc-ana", 24: "pc-ana"}, "ficam as últimas; sem o X-Pagina, nada")
+        self.assertTrue(S.is_stale(20, 24, "pc-ana"), "da 21 não se sabe mais quem gravou")
+        self.assertFalse(S.is_stale(21, 24, "pc-ana"))
+        self.assertTrue(S.is_stale(21, 24, "celular-beto"))
 
     def test_guarda_versao_e_falha_da_versao_nao_impede(self):
         S = self.S

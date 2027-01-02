@@ -259,8 +259,6 @@ class Choice(Scenario):
         self.assertEqual(S.secret_keys(), {"brave": {"key": "b"}}, "só a chave do Gemini sai")
         self.assertIn("Gemini: a chave própria foi apagada (1.121.0)", self.log)
         self.assertGreater(c["rev"], rev)
-        self.assertEqual([(m["chave"], m["valor"], m["rev"]) for m in S.JOURNAL[-1:]], [("sentido", "correria", c["rev"])],
-                         "no diário: a página com a revisão de antes não perde a troca")
         rev, n = c["rev"], len(self.log)
         S.gemini_migrate()
         self.assertEqual((S.load_config()["rev"], len(self.log)), (rev, n), "de novo: nada muda")
@@ -359,17 +357,14 @@ class RouteList(Scenario):
         except urllib.error.HTTPError as e:
             return json.loads(e.read())
 
-    def test_a_escolha_no_diario(self):
-        """A escolha gravada pelo servidor entra no diário: a página que grava com a revisão de antes (e sem ela, como a página velha) não dá
-        conflito e não perde a escolha."""
+    def test_a_escolha_gravada_pelo_servidor_nao_se_perde(self):
+        """A página que grava com a revisão de antes da escolha recebe a de agora, com ela, e junta."""
         S = self.S
         rev = S.load_config()["rev"]
         self.asks("PUT", "/api/integracoes", {"sentido": "desligado"})
-        cfg = dict(S.load_config(), rev=rev, lista=[{"produto": "Café Vale 500 g"}])
-        cfg.pop("sentido")
-        j = self.asks("PUT", "/api/config", cfg)
-        self.assertTrue(j.get("ok"), j)
-        self.assertEqual((S.load_config()["sentido"], S.load_config()["lista"]), ("desligado", [{"produto": "Café Vale 500 g"}]))
+        j = self.asks("PUT", "/api/config", dict(S.load_config(), rev=rev, lista=[{"produto": "Café Vale 500 g"}]))
+        self.assertEqual(j["config"]["sentido"], "desligado")
+        self.assertEqual(S.load_config()["lista"], [], "nada foi gravado por cima")
 
     def test_a_chave_pela_tela(self):
         """Só Pelo CorrerIA ou Desligado; sem as rotas da chave própria."""

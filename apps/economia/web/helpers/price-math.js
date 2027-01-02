@@ -23,13 +23,30 @@ import { yearDate, brDate, fmtDayISO, longDay, daysUntil, todayISO, norm, total,
 import { activeCategory } from "./offers.js";
 
 // ===== Minha lista =====
-export function pace(purchases){
-  var c = arr(purchases).toSorted();
+// Quantas vezes o de sempre a compra deste dia levou (o `levou` do item: {n: quantos, x: quantas vezes o tamanho}); a de antes de isto ser guardado vale 1
+export function takenOn(it, day){
+  var p = it && it.levou && it.levou[day], ok = function(v){ return v > 0 && v <= 999 ? v : 1; };
+  return p ? Math.min(999, ok(Number(p.n)) * ok(Number(p.x))) : 1;
+}
+// Guarda o que a compra do dia levou; 1 do de sempre não ocupa lugar
+export function noteTaken(it, day, n, x){
+  var p = {}, all = Object.assign({}, it.levou), r3 = function(v){ return Math.round(v * 1000) / 1000; };
+  delete all[day];
+  if (n > 0 && n !== 1) p.n = r3(n);
+  if (x > 0 && x !== 1) p.x = r3(x);
+  if (Object.keys(p).length) all[day] = p;
+  it.levou = Object.keys(all).length ? all : undefined;
+}
+// quantas vezes o tamanho de sempre tem o que a pessoa escolheu para o item
+export function chosenTimes(it){ var e = it.escolha; return e && !e.sim && e.q > 0 && e.q_base > 0 ? e.q / e.q_base : 1; }
+// O ritmo de um item: cada compra dura pelo que levou, e a de 3 dura 3 vezes a de 1. A mesma conta do pace do servidor (item_record.py)
+export function pace(it){
+  var c = arr(it && it.compras).filter(function(d, i, a){ return a.indexOf(d) === i; }).toSorted();
   if (!c.length) return {txt:'', dias:null};  // a explicação aparece uma vez só, acima da lista
   if (c.length < 2) return {txt:'Última compra em ' + brDate(c[0]) + '.', dias:null};
-  var totalVal = 0; for (var i = 1; i < c.length; i++) totalVal += (utc(c[i]) - utc(c[i-1])) / 86400000;
-  var media = Math.max(1, Math.round(totalVal / (c.length - 1)));
-  var days = daysUntil(total(c[c.length - 1], media));
+  var last = c[c.length - 1], spent = (utc(last) - utc(c[0])) / 86400000, media = Math.max(1, Math.round(spent / (c.length - 1)));
+  var each = spent / c.slice(0, -1).reduce(function(s, d){ return s + takenOn(it, d); }, 0);
+  var days = daysUntil(total(last, Math.max(1, Math.round(each * takenOn(it, last)))));
   var end = days < 0 ? 'já deve ter acabado' : days === 0 ? 'deve acabar hoje' : days === 1 ? 'deve acabar amanhã' : 'deve acabar em ' + days + ' dias';
   return {txt:'Você compra a cada ~' + media + (media === 1 ? ' dia · ' : ' dias · ') + end, dias:days, media:media};
 }
@@ -361,18 +378,20 @@ export function itemName(name){
 }
 // O item leva as compras que o histórico tem com o nome dele, e elas saem de lá. Antes, no nome trocado, elas se perdiam. No servidor: do_historico
 export function ofHistory(it, name){
-  var k = norm(name), theirOwn = arr(it.compras);
+  var k = norm(name), theirOwn = arr(it.compras), taken = Object.assign({}, it.levou);
   state.historico = state.historico.filter(function(h){
     if (norm(h.produto) !== k) return true;
     theirOwn = theirOwn.concat(arr(h.compras).filter(function(d){ return theirOwn.indexOf(d) < 0; })).sort();
+    taken = Object.assign({}, h.levou, taken);
     return false;
   });
   it.compras = theirOwn;
+  it.levou = Object.keys(taken).length ? taken : undefined;
 }
 export function swapForSimilar(it, nt){
   if (itemFromList(nt) >= 0){ toast('"' + nt + '" já está na lista'); return; }
   var stale = it.produto;
-  goesToHistory([{produto:stale, compras:arr(it.compras).slice(), ean:it.ean, foto:it.foto}]);
+  goesToHistory([Object.assign({}, it, {produto:stale})]);
   ofHistory(it, nt);
   state.listas.forEach(function(l){ l.comprados = arr(l.comprados).map(function(k){ return k === norm(stale) ? norm(nt) : k; }); });
   it.produto = nt; it.desde = markSince(); delete it.escolha; delete it.similares; delete it.ean; delete it.foto;

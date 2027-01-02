@@ -6,7 +6,7 @@ import time
 
 from ai import embeddings
 from ai import usage
-from data import config, files as data_files, journal
+from data import config, files as data_files
 from helpers import text_economia as text
 from integrations import correria_economia as correria, keys
 from matching import item_name, loose, vocabulary
@@ -56,12 +56,10 @@ def gemini_migrate():
     """Ao iniciar: quem escolheu a antiga chave própria do Gemini passa ao Pelo CorrerIA, quando a central dele oferece o uso; senão,
     Desligado. A chave em /data/segredos.json é apagada."""
     with state.cfg_lock:
-        c, changed = config.load_config(), []
+        c = config.load_config()
         if c.get("sentido") == "chave":  # o Esse preço está bom? não tem escolha: usa a IA de pesquisar
             c["sentido"] = "desligado" if _hub_reason(c, hub_semantic()) else "correria"
-            changed.append({"tipo": "cfg", "chave": "sentido", "valor": c["sentido"]})
-        if changed:
-            journal._in_journal(changed, config.write_config(c)["rev"])
+            config.write_config(c)
     sec = keys.secret_keys()
     if "gemini" in sec:
         sec.pop("gemini")

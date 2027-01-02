@@ -10,7 +10,7 @@ import { save } from "../core/save.js";
 import { D, G, MODE, DEPARTMENTS, state, setToastT, toastT, ui } from "../core/state.js";
 import { saveUI } from "../core/theme.js";
 import { todayISO, norm } from "../helpers/format.js";
-import { openLink, separateBlock, searchedBlock, chooseButton, isChoice, choiceOf, sameQ, purchaseLink, measurementTxt, pctTxt, pricesOf, pace, linkArrow, departmentOf, watchedHtml, onlyHated, byCost, costOf, unitsTxt } from "../helpers/price-math.js";
+import { chosenTimes, noteTaken, takenOn, openLink, separateBlock, searchedBlock, chooseButton, isChoice, choiceOf, sameQ, purchaseLink, measurementTxt, pctTxt, pricesOf, pace, linkArrow, departmentOf, watchedHtml, onlyHated, byCost, costOf, unitsTxt } from "../helpers/price-math.js";
 import * as icons from "../shared/icon-set.js";
 import { attrs, draw, desenhoSvg, asText, html, keyed, keyedRow, keyedRows, live, nothing, chunks } from "../shared/lit.js";
 import { LOVED, ICO_LOVED, lovedBlock, freeChip, freeOf, freeRow } from "./benefits.js";
@@ -37,7 +37,7 @@ export function renderList(){
   if (!GEN_WAIT) asksGenerics();
   renderLists(); renderRestock();  // O Hora de repor diz o que já está na lista
   var opened = currentList();
-  var allItems = state.lista.map(function(it, i){ var r = pace(it.compras); return {it:it, i:i, r:r}; }).filter(function(x){ return inCurrentList(x.it); });
+  var allItems = state.lista.map(function(it, i){ var r = pace(it); return {it:it, i:i, r:r}; }).filter(function(x){ return inCurrentList(x.it); });
   var alreadyBought = allItems.filter(function(x){ return bought(x.it, opened); });
   renderBought(alreadyBought, opened);
   var items = allItems.filter(function(x){ return !bought(x.it, opened); })
@@ -314,11 +314,14 @@ function selRow(x){
 export function purchaseToday(its, lo){
   var today = todayISO();
   its.forEach(function(it){
-    if (arr(it.compras).indexOf(today) < 0) it.compras = arr(it.compras).concat([today]);
+    if (arr(it.compras).indexOf(today) < 0){
+      it.compras = arr(it.compras).concat([today]);
+      noteTaken(it, today, qtyOf(it), chosenTimes(it));
+    }
     (lo !== undefined ? [lo] : listsOn() ? arr(it.listas).map(listObj) : []).forEach(function(l){
       if (l && arr(l.comprados).indexOf(norm(it.produto)) < 0) l.comprados = arr(l.comprados).concat([norm(it.produto)]);
     });
-    restockBought(it.produto);
+    restockBought(it.produto, takenOn(it, today));
   });
 }
 export function toastUndo(msg, more){

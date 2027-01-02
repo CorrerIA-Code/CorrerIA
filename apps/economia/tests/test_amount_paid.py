@@ -141,11 +141,6 @@ class IBoughtSeveral(IBought):
         self.assertEqual(self.purchases(), {COFFEE: ["2026-10-05", "2026-10-19", TODAY], MILK: [TODAY], RICE: []})
         self.assertEqual(S.expenses_read(TODAY)["dias"], {TODAY: [{"loja": "Mercado Solaris", "total": 45.9, "fonte": "compra"}]})
         # a página aberta com a lista de antes grava por cima: as duas compras voltam pelo diário
-        stale = dict(S.load_config(), lista=[{"produto": COFFEE, "compras": ["2026-10-05", "2026-10-19"]}, {"produto": MILK, "compras": []}, {"produto": RICE, "compras": []}])
-        for d in S.JOURNAL:
-            if d["rev"] > rev:
-                S.apply_daily(stale, d)
-        self.assertEqual({i["produto"]: i["compras"] for i in stale["lista"]}, self.purchases())
         t = self.uses(produto="café", outros=["arroz"], total_pago="30,00")
         self.assertIn("já estava anotada.", t)
         self.assertTrue(t.endswith("Total da compra: R$ 30,00."), t)

@@ -1,7 +1,7 @@
 """O que está ligado nas opções, e a cor do app."""
 
 from services import charts_economia as charts
-from data import config, journal
+from data import config
 from helpers import money
 from shared.card_order import chart_cards, order_to_store
 import state
@@ -86,5 +86,4 @@ def write_card_order(datum):
         cfg = config.load_config()
         cfg.update(new_item)
         rev = config.write_config(cfg)["rev"]
-        journal._in_journal([{"tipo": "cfg", "chave": k, "valor": v} for k, v in new_item.items()], rev)
     return rev, new_item

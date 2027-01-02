@@ -131,6 +131,22 @@ def paid_undo(k):
         f = PAID_DONE_LIST.pop(str(k), None)
     if not f:
         raise settings.SearchError("Este preço não dá mais para desfazer.")
+    take_back(f)
+    return {"ok": True}
+
+
+def pay_item(name, day, store, total, each):
+    """O preço de um item dito junto com a compra: entra no gasto e nos preços pagos. Devolve o que o take_back desfaz."""
+    try:
+        expense, they_leave = _expense_record(day, store, total, "item", name)  # o gasto antes, como no store_paid
+    except Exception as e:  # noqa: BLE001
+        settings.log(f"gastos: {type(e).__name__}: {e}")
+        expense, they_leave = None, []
+    return {"data": day, "gasto": expense, "saem": they_leave, "pagos": [(text.norm(name), *note_paid(name, day, each, store))]}
+
+
+def take_back(f):
+    """Tira do gasto e dos preços pagos o que uma compra gravou, e põe de volta o que ela trocou. O que entrou depois fica."""
     with safe_files.lock(EXPENSES):
         today = dates.today_br()
         g = expenses_read(today)
@@ -150,7 +166,6 @@ def paid_undo(k):
                 if not h[item]:
                     del h[item]
         data_files.write_json(PAID_ALL, h)
-    return {"ok": True}
 
 
 def paid_for(product):

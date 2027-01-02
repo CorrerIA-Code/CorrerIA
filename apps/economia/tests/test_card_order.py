@@ -165,7 +165,6 @@ class Route(Scenario):
         self.assertEqual((st, j["relatorio_ordem"], j["relatorio_ocultos"], "graficos_ordem" in j), (200, ["itens", "numeros"], ["gasto"], False))
         cfg = S.load_config()
         self.assertEqual((cfg["relatorio_ordem"], cfg["relatorio_ocultos"], "graficos_ordem" in cfg), (["itens", "numeros"], ["gasto"], False))
-        self.assertEqual({d["chave"] for d in S.JOURNAL[-2:]}, {"relatorio_ordem", "relatorio_ocultos"})
         # o Baixar PDF: na ordem da casa e sem os escondidos
         with urllib.request.urlopen(f"http://127.0.0.1:{self.port}/api/relatorio.pdf?itens=0", timeout=30) as r:
             texts = [t for p in read_pdf(r.read()) for t in p]
@@ -193,11 +192,11 @@ class Route(Scenario):
         pc = dict(cfg, lista=[{"produto": "Café Serra Azul"}, {"produto": "Arroz Doce Lar"}])
         req = urllib.request.Request(f"http://127.0.0.1:{self.port}/api/config", data=json.dumps(pc).encode(), method="PUT",
                                      headers={"Content-Type": "application/json", "X-Pagina": "pc-ana"})
-        with urllib.request.urlopen(req, timeout=20) as r:
-            j = json.loads(r.read())
-        self.assertTrue(j["mesclado"])
-        new_item = S.load_config()
-        self.assertEqual((new_item["graficos_ordem"], new_item["graficos_ocultos"], len(new_item["lista"])), (["reposicao"], ["gasto"], 2))
+        with self.assertRaises(urllib.error.HTTPError) as refused:
+            urllib.request.urlopen(req, timeout=20)
+        self.assertEqual(refused.exception.code, 409, "a página recebe a ordem nova e junta com a lista dela")
+        new_item = json.loads(refused.exception.read())["config"]
+        self.assertEqual((new_item["graficos_ordem"], new_item["graficos_ocultos"]), (["reposicao"], ["gasto"]))
         # a mesma página que gravou a ordem não dá conflito no Salvar seguinte
         self.asks("POST", "/api/graficos/ordem", {"graficos_ordem": ["economia"]}, hdr={"X-Pagina": "pc-ana"})
         req = urllib.request.Request(f"http://127.0.0.1:{self.port}/api/config", data=json.dumps(dict(new_item, graficos_ordem=["economia"])).encode(), method="PUT",

@@ -1,0 +1,10 @@
+/* Roda uma expressão dentro da página de verdade, numa casa dada: recebe [{cfg, of, similar, run}] e devolve o que cada `run` dá. Quem chama é o on_screen, do
+   page_functions.py. */
+import { openPage } from "./_page.mjs";
+
+const inside = openPage(["DEPARTMENTS", "MKT", "NORMS", "SIMILAR", "STORE_GENERICS", "DISCOUNT_NAME"]);
+const open = inside("(h) => { setD(h.of || {versao: 2, categorias: [], lista: []}); indexes(); setState(normalizes(h.cfg)); setSIMILAR(h.similar || {}); }");
+
+let text = "";
+for await (const part of process.stdin) text += part;
+process.stdout.write(JSON.stringify(JSON.parse(text).map((h) => { open(h); const out = inside(`(${h.run})`); return out === undefined ? null : out; })));

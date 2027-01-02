@@ -43,7 +43,6 @@ class Closed(Scenario):
     def test_1_166_0_a_compra_desfeita_pelo_correria(self):
         """O consumível do InventarIA volta ao Dura até de antes, e só ele."""
         S = self.S
-        S.BOUGHT_BEFORE.clear()
         self.config(**home())
         name = "Creme de mãos"
         c = S.load_config()
@@ -384,8 +383,7 @@ class Names(Scenario):
             self.assertEqual([r["desde"] for r in S.load_config()["reposicao"]], since, name)
             self.assertEqual("Na Reposição" in text, TODAY in since, text)
             self.assertTrue(text.endswith("O InventarIA já sabe."), text)
-            r, back = S._bought_there(dict(S.load_config(), reposicao=[dict(x) for x in cfg["reposicao"]]), name, S.consumiveis_inventaria()["itens"], TODAY)
-            self.assertEqual((r is not None, "rep" in back), (TODAY in since,) * 2, "e o concluído na lista do Home Assistant")
+            self.assertEqual("rep" in S.forget(name), TODAY in since, "e o Desfazer sabe qual voltar")
 
     def test_o_parecido_do_consumivel_nao_e_o_produto(self):
         """Comprado o Sabonete Dove (o consumível é o Sabonete), o Sabonete líquido da Reposição continua contando de antes."""

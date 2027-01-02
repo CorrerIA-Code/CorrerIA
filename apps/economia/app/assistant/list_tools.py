@@ -7,7 +7,7 @@ from assistant import common
 from data import config, export
 from helpers import dates, money, text_economia as text
 from integrations import inventory, purchases
-from services import allergy, at_home, cheapest, generics, list_sync, offers, popular_pharmacy, price_history, restock, shopping_list, spending, tastes
+from services import allergy, at_home, cheapest, generics, item_record, offers, popular_pharmacy, price_history, purchase_record, restock, shopping_list, spending, tastes
 from stores import site_age
 from assistant import schema
 from shared.text_sizes import NAME
@@ -93,23 +93,9 @@ def _tool_put(a, cfg, of):
             shopping_list._missing_again(target, k)
             return f'Pus {already["produto"]} na lista {target["nome"]}.', {"tipo": "lista", "produto": already["produto"], "lista": target["id"]}
         return f"{config.name_of_item(already)} já está na lista" + (f' {target["nome"]}' if target else "") + ".", None
-    hist = cfg.get("historico") or []
-    h = next((x for x in hist if isinstance(x, dict) and text.norm(x.get("produto")) == k), None)
-    item = {"produto": h["produto"] if h else prod, "compras": sorted(c for c in (h.get("compras") or []) if dates.data_ok(c)) if h else []}
-    if h and h.get("ean"):
-        item["ean"] = h["ean"]
-    if h and h.get("foto"):
-        item["foto"] = h["foto"]
-    if h and h.get("similares") is True:
-        item["similares"] = True
-    if h and h.get("setor"):
-        item["setor"] = h["setor"]
-    if target:
-        item["listas"] = [target["id"]]
-    cfg["historico"] = [x for x in hist if x is not h]
-    item_list.append(item)
+    item = item_record.new_item(cfg, prod, **({"listas": [target["id"]]} if target else {}))
     n = len(item["compras"])
-    return (f'Pus {item["produto"]} na lista' + (f' {target["nome"]}' if target else "") + (f", de volta do histórico com {n} compra(s)" if h and n else "")
+    return (f'Pus {item["produto"]} na lista' + (f' {target["nome"]}' if target else "") + (f", de volta do histórico com {n} compra(s)" if n else "")
             + ". O preço vem na próxima busca do EconomIA." + at_home._home_notice(item["produto"], cfg) + allergy._allergy_notice(item, cfg)), {"tipo": "novo", "produto": item["produto"], "item": item}
 
 
@@ -119,7 +105,7 @@ def _tool_remove(a, cfg, of):
     if not isinstance(item, dict):
         item = {"produto": config.name_of_item(item), "compras": []}
     today = dates.today_br()
-    shopping_list.goes_to_history(cfg, item, today)
+    item_record.goes_to_history(cfg, item, today)
     return f'Tirei {item["produto"]} da lista. Ficou no histórico, com as compras.', {"tipo": "saiu", "produto": item["produto"], "data": today}
 
 
@@ -158,25 +144,24 @@ def _tool_i_bought(a, cfg, of, cons=None, notify=None):
     return "\n".join(texts), changes_list or None
 
 
-# O que o desfazer do comprei devolve: {nome (norm): {dia, rep, desde, con, dura_ate}}, como o de_la do _bought_there. Só na memória: a tela do
-# CorrerIA desfaz segundos depois; sem ele (o app reabriu no meio), só a compra sai
-BOUGHT_BEFORE = {}
-
-
 def _tool_undo_purchase(a, cfg, cons, notify):
-    """A compra de hoje marcada por engano: o item volta a faltar, e a Reposição e o consumível do InventarIA, a contar de antes, como o
-    Desfazer da tela."""
+    """A compra de hoje marcada por engano: o item volta a faltar, o preço dito junto sai do gasto, e a Reposição e o consumível do InventarIA voltam a
+    contar de antes, como o Desfazer da tela."""
     if any(a.get(k) is not None for k in ("data", "dura_dias", "preco_pago", "preco_cada", "quantidade", "loja", "outros", "total_pago")):
         raise schema.ToolError("desfazer vai só com o produto, e vale para a compra de hoje.")
     name, today = config.name_of_item(cfg["lista"][shopping_list._index_in_list(cfg, common._arg_text(a, "produto"))]), dates.today_br()
-    _, rep, con = list_sync._reopened_there(cfg, {"de_la": BOUGHT_BEFORE}, text.norm(name), today)
-    if not shopping_list.reopen_item(cfg, name, today) and not rep:
+    done, undone = purchase_record.forget(name), False
+    if done:
+        undone = purchase_record.undo(cfg, done, purchase_record.done_today())
+        purchase_record.undo_paid(done)
+    if not shopping_list.reopen_item(cfg, name, today) and not undone:
         return f"{name} não tem compra de hoje.", None
-    if con and notify is not None:
-        notify.append(("desfazer", *con))
-    elif con:
-        inventory.inventaria_desfazer(*con)
-    return f"Desfeita a compra de {name}: volta a faltar.", {"tipo": "reabriu", "produto": name, "data": today, **({"repor": dict(rep)} if rep else {})}
+    if done and done.get("con"):
+        if notify is not None:
+            notify.append(("desfazer", done["con"], done["dura_ate"]))
+        else:
+            inventory.inventaria_desfazer(done["con"], done["dura_ate"])
+    return f"Desfeita a compra de {name}: volta a faltar." + (" O preço saiu do gasto." if done and done.get("pagos") else ""), {"tipo": "reabriu", "produto": name}
 
 
 def _inv_learned(rs):
@@ -192,64 +177,37 @@ def _bought_one(a, cfg, cons, notify):
     each = purchases._days_in_each(a.get("dura_dias")) if a.get("dura_dias") is not None else None
     if a.get("dura_dias") is not None and not each:  # antes de anotar o preço: a compra recusada não deixa nada
         raise schema.ToolError("dura_dias vale de 1 a 3650.")
-    if total:  # o preço vale também para uma compra já anotada (a nota chegou depois). O gasto antes, como no store_paid
-        spending.expense_record(data, store, total, "item", config.name_of_item(cfg["lista"][i]))
-        spending.note_paid(config.name_of_item(cfg["lista"][i]), data, price, store)
-    item_list = cfg["lista"]
-    if not isinstance(item_list[i], dict):
-        item_list[i] = {"produto": config.name_of_item(item_list[i]), "compras": []}
-    item = item_list[i]
-    purchase_list = item.setdefault("compras", [])
-    did_pay = ""
-    if total:
-        weight = bool(n) and n != int(n)
-        did_pay = f" Pago: {money.br_price(total)}"
-        if price != total:  # as contas à vista: quem disse o preço de um e ele entrou como o total vê e corrige
-            did_pay += (f" por {spending._qty_txt(n)}{' kg' if weight else ''}" if n else "") + f", {money.br_price(price)} {'o quilo' if weight else 'cada'}"
-        did_pay += (f" ({store})" if store else "") + "."
-    did_mark = data == today and shopping_list.mark_bought(cfg, item["produto"])
-    if data in purchase_list:
-        return (f'A compra de {item["produto"]} em {dates.br_date(data)} já estava anotada.' + did_pay,
-                {"tipo": "compra", "produto": item["produto"], "data": data} if did_mark else None)
-    purchase_list.append(data)
-    purchase_list.sort()
-    back = {"dia": today}  # O que o desfazer devolve
-    # Como o Comprei hoje da tela: a Reposição do item (o igual ou o parecido) recomeça da compra, com a duração dita (dura_dias), e o consumível do
-    # InventarIA volta a contar de hoje
-    extra = ""
-    reps = restock.restock_items(cfg)
-    con = None
-    if restock.restock_enabled(cfg, "inventario") and data == today:
-        if cons is None:
-            cons = inventory.consumiveis_inventaria()["itens"]
-        con = (purchases.consumable_of(item["produto"], cons) or {}).get("nome")
-    r = purchases._restock_from_name(cfg, reps, item["produto"])
-    if not r and each and len(reps) < 200:
-        r = {"id": "r" + secrets.token_hex(4), "nome": con or item["produto"], "cada": 1, "unidade": "dia", "desde": data}
-        if con:
-            r["origem"] = "inventario"
-        reps = [*reps, r]
-    if r:
-        r["id"] = r.get("id") or "r" + secrets.token_hex(4)
-        back.update(rep=r["id"], desde=r["desde"])
-        r["desde"] = data
-        if each:
-            r["cada"], r["unidade"] = each[0], restock.RESTOCK_ARG[each[1]]
-        cfg["reposicao"] = reps
-        extra = f" Na Reposição, {r['nome']} volta em {dates.br_date(restock.restock_next(r))}."
-    if con:
-        back.update(con=con, dura_ate=next((c.get("dura_ate") or "" for c in cons if c["nome"] == con), ""))
+    weight = bool(n) and n != int(n)
+    if cons is None:
+        cons = inventory.consumiveis_inventaria()["itens"] if restock.restock_enabled(cfg, "inventario") and data == today else []
+    done = purchase_record.buy(cfg, i, data, count=1 if weight else n, every=(each[0], restock.RESTOCK_ARG[each[1]]) if each else None, cons=cons)
+    item, did_pay = cfg["lista"][i], ""
+    if total:  # o preço vale também para uma compra já anotada: a nota chegou depois
+        done["pagos"] = [spending.pay_item(done["produto"], data, store, total, price)]
+        did_pay = _paid_txt(total, price, n, weight, store)
+    if data == today:
+        purchase_record.remember(done)
+    changed = done["nova"] or done["listas"] or done.get("rep")
+    mud = {"tipo": "compra", "produto": item["produto"], "data": data} if changed else None
+    if not done["nova"]:
+        return f'A compra de {item["produto"]} em {dates.br_date(data)} já estava anotada.' + did_pay, mud
+    r = next((r for r in cfg.get("reposicao") or [] if done.get("rep") and r.get("id") == done["rep"]), None)
+    extra = f" Na Reposição, {r['nome']} volta em {dates.br_date(restock.restock_next(r))}." if r else ""
+    if done.get("con"):
         days = int(a["dura_dias"]) if each else None
         if notify is not None:
-            notify.append((con, days))
+            notify.append((done["con"], days))
         else:
-            extra += _inv_learned([inventory.inventaria_comprado(con, days)])
-    mud = {"tipo": "compra", "produto": item["produto"], "data": data}
-    if r:
-        mud["repor"] = dict(r)
-    if data == today:
-        BOUGHT_BEFORE[text.norm(item["produto"])] = back
-    return (f'Anotei a compra de {item["produto"]} em {dates.br_date(data)}' + common._due_date(item) + "." + did_pay + extra), mud
+            extra += _inv_learned([inventory.inventaria_comprado(done["con"], days)])
+    return f'Anotei a compra de {item["produto"]} em {dates.br_date(data)}' + common._due_date(item) + "." + did_pay + extra, mud
+
+
+def _paid_txt(total, price, n, weight, store):
+    """As contas à vista: quem disse o preço de um e ele entrou como o total vê e corrige."""
+    txt = f" Pago: {money.br_price(total)}"
+    if price != total:
+        txt += (f" por {spending._qty_txt(n)}{' kg' if weight else ''}" if n else "") + f", {money.br_price(price)} {'o quilo' if weight else 'cada'}"
+    return txt + (f" ({store})" if store else "") + "."
 
 
 def _tool_put_running_low(a, cfg, of, cons=None):
@@ -279,7 +237,7 @@ def _tool_put_running_low(a, cfg, of, cons=None):
         _tool_put(dict({"produto": n}, **({"lista": target["nome"]} if target else {})), cfg, of)
     for r in restock.restock_items(cfg):
         if r.get("id") in restock_item:
-            r["desde"] = today
+            restock.restart(r, today)
     args = dict({"de": src, "_nomes": names, "_repor": sorted(restock_item)}, **({"lista": target["nome"]} if target else {}))
     return (f'Pus {len(names)} {"item" if len(names) == 1 else "itens"} na lista' + (f' {target["nome"]}' if target else "") + ": " + ", ".join(names)
             + ". O preço vem na próxima busca do EconomIA."), common._redoes("por_acabando", args, f"{len(names)} itens")

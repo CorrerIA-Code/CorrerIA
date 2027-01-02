@@ -1,6 +1,6 @@
 /* Salvar as mudanças: juntar com o que outra pessoa mudou, a fila e o Desfazer. */
 import { BASE, QUEUE, OUT_MARK, OFFLINE, RECORDING, IC_OFFLINE, KEY_PEND, UNSAVED, SAVE_ERROR, backup, isEqual, mergeThree, saveT, noHA, setBASE, setQUEUE, setRECORDING, setTOSAVE, setSAVEERROR, setSaveT, has, toast } from "../api/server.js";
-import { norm } from "../helpers/format.js";
+import { norm, todayISO } from "../helpers/format.js";
 import { radiusOf } from "../helpers/offers.js";
 import { dataAs, renderBackups } from "../screens/backups.js";
 import { FP } from "../screens/benefits.js";
@@ -11,7 +11,7 @@ import { manages } from "../shared/home-assistant.js";
 import { ofHome } from "../shared/house.js";
 import * as icons from "../shared/icon-set.js";
 import { draw, desenhoSvg, html } from "../shared/lit.js";
-import { $, NEW } from "./boot.js";
+import { $, NEW, arr } from "./boot.js";
 import { asksFromList, everything } from "./navigation.js";
 import { newSaved } from "./new-from-correria.js";
 import { G, TWIN_ONE, KEY, STORE, MODE, PAGE, state, writeLocal, normalizes, setState } from "./state.js";
@@ -29,7 +29,32 @@ export function mergeKeys(b, m, d, where){
     var v = mergeKey(b, m, d, k, where ? where + '.' + k : k);
     if (v !== undefined) o[k] = v;
   });
+  return where === 'reposicao' ? latestCount(o, m, d) : o;
+}
+// A Reposição recomeçada nos dois lados conta da compra mais nova, e não da que chegou por último: a marcada sem sinal é mais antiga
+function latestCount(o, m, d){
+  if (!m.desde || !d.desde || m.desde === d.desde || o.desde !== m.desde || m.desde > d.desde) return o;
+  o.desde = d.desde;
+  if (d.vezes) o.vezes = d.vezes; else delete o.vezes;
   return o;
+}
+// O item que um tirou da lista e o outro só comprou continua fora: a compra vai para o Histórico dele, e o item não volta sozinho
+var PURCHASE_FIELDS = ['compras', 'levou'];
+function settleRemoved(base, sides, merged){
+  var find = function(l, k){ return arr(l).filter(function(x){ return norm(x.produto) === k; })[0]; };
+  arr(base && base.lista).forEach(function(stale){
+    var k = norm(stale.produto), kept = sides.filter(function(s){ return find(s.lista, k); });
+    if (kept.length !== 1) return;
+    var item = find(kept[0].lista, k), rest = function(x){ var o = Object.assign({}, x); PURCHASE_FIELDS.forEach(function(f){ delete o[f]; }); return o; };
+    if (!isEqual(rest(item), rest(stale))) return;
+    var i = merged.lista.findIndex(function(x){ return norm(x.produto) === k; }); if (i < 0) return;
+    merged.lista.splice(i, 1);
+    var h = find(merged.historico, k);
+    if (!h){ h = Object.assign({}, item, {saiu:todayISO()}); delete h.listas; delete h.desde; merged.historico.push(h); return; }
+    h.compras = arr(h.compras).concat(arr(item.compras).filter(function(d){ return arr(h.compras).indexOf(d) < 0; })).sort();
+    if (item.levou) h.levou = Object.assign({}, item.levou, h.levou);
+  });
+  return merged;
 }
 function listKeys(l){  // cada coisa da lista pela chave dela: o id, o produto, o nome (com a categoria) ou o próprio valor
   var o = {}, ks = [];
@@ -89,7 +114,8 @@ export function didRestore(cfg){
 }
 export function mergeWith(cfg){
   var theirs = backup(normalizes(cfg));
-  setState(normalizes(BASE ? mergeThree(BASE, backup(state), theirs) : theirs));
+  var mine = backup(state);
+  setState(normalizes(BASE ? settleRemoved(BASE, [mine, theirs], backup(mergeThree(BASE, mine, theirs))) : theirs));
   state.rev = theirs.rev; setBASE(theirs);
 }
 // gravado por outra rota (a cor, a ordem dos Gráficos): a BASE também tem
@@ -131,7 +157,7 @@ function writeQueue(){
     } else if (x.como === 'ok' || x.como === 'junto'){
       setTOSAVE(0); setSAVEERROR(false);
       var ms = batch.map(function(y){ return y.msg; }).filter(function(m){ return m !== false; });  // false: sem aviso
-      if (x.como === 'junto') toast('Salvo, junto com o que chegou do Home Assistant');
+      if (x.como === 'junto') toast('Salvo, junto com o que mudou em outro lugar');
       else if (ms.length) toast(ms[ms.length - 1] || 'Salvo');
     } else toast(x.erro || (x.como === 'cai' ? noHA() : 'Não consegui salvar. Tente de novo.'));
     storePend(); renderUnsaved(); asksFromList();
@@ -151,13 +177,11 @@ function sendConfig(occasion){
         return sendConfig(occasion + 1);
       });
       if (r.ok) return r.json().then(function(j){
-        var together = !!(j && j.mesclado && j.config);
         setBASE(wasDone);
-        if (together){ mergeWith(j.config); everything(); }  // o servidor juntou o que chegou do Home Assistant ou do CorrerIA
-        else BASE.rev = state.rev = Number(j && j.config && j.config.rev) || state.rev;
+        BASE.rev = state.rev = Number(j && j.config && j.config.rev) || state.rev;
         if (CAN_IMPORT){ CAN_IMPORT = false; renderData({}); everything(); }
         if (j && j.de_graca && JSON.stringify(j.de_graca) !== JSON.stringify(FP.itens)){ FP.itens = j.de_graca; renderList(); }  // O item que entrou agora
-        return {como:together ? 'junto' : 'ok'};
+        return {como:occasion ? 'junto' : 'ok'};
       });
       // o Home Assistant sem o app (reiniciando) ou o disco cheio: a mudança espera; o que ele recusa, não
       var waits = r.status >= 500 || r.status === 401 || r.status === 404;

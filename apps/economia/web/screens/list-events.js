@@ -50,7 +50,7 @@ $('wish').addEventListener('click', function(e){
     var info = itemOf(ie.produto), q0 = info && info.base ? Number(info.base.quantidade) : null, q = Number(b.dataset.escQ) || null;
     if (q && q0 && sameQ(q, q0)) q = null;  // o tamanho de sempre: vale a loja
     if (isChoice(ie, b.dataset.escRede, q, b.dataset.escObs)) delete ie.escolha;
-    else ie.escolha = {rede:b.dataset.escRede, q:q, obs:q ? b.dataset.escObs : ''};
+    else ie.escolha = {rede:b.dataset.escRede, q:q, q_base:q ? q0 || undefined : undefined, obs:q ? b.dataset.escObs : ''};
     save(ie.escolha ? 'Escolhido: ' + G[ie.escolha.rede].nome + ' para ' + ie.produto : 'Escolha desfeita');
     everything(); return;
   }

@@ -250,9 +250,6 @@ class Tools(Scenario):
         items, _ = S.list_data()
         mb = [i["mais_barato"] for i in items if i["mais_barato"] and i["mais_barato"]["loja"] == "Mercado Sol"][0]
         self.assertEqual((mb["preco"], mb["desconto"]), (17.91, 10.0))
-        stale = {}
-        S.apply_daily(stale, S.JOURNAL[-1])
-        self.assertEqual(stale["descontos"], {"sol": {"pct": 10.0, "como": "Cartão da loja"}}, "a página com a revisão velha refaz")
         self.assertEqual(json.loads(self.uses("opcoes"))["descontos"], {"Mercado Sol": {"pct": 10.0, "como": "Cartão da loja"}})
         self.assertEqual(self.uses("desconto_loja", loja="sol", tirar=True), "Sem desconto fixo: Mercado Sol.")
         self.assertEqual(self.uses("desconto_loja", loja="sol", tirar=True), "Mercado Sol não tinha desconto fixo.")
@@ -357,10 +354,6 @@ class Tools(Scenario):
         self.assertEqual(self.uses("mudar_loja", loja="lua", acompanhar=False), "Mercado Lua: inativa; as ofertas e os preços dela saem.")
         self.assertEqual(S.load_config()["lojas"], {"ignorar": ["lua"], "manter": []})
         self.assertEqual(self.uses("lojas", categoria="mercados").splitlines(), ["Acompanhadas (1):", "- Mercado Sol (Mercado, 1,0 km)", "Inativas (1):", "- Mercado Lua (Mercado, 1,5 km)"])
-        self.assertEqual(S.JOURNAL[-1]["tipo"], "loja")
-        stale = {"lojas": {"ignorar": [], "manter": []}}
-        S.apply_daily(stale, S.JOURNAL[-1])
-        self.assertEqual(stale["lojas"]["ignorar"], ["lua"], "a página aberta com a revisão velha junta a mudança")
         self.assertEqual(self.uses("mudar_loja", loja="Mercado Lua", acompanhar=True), "Mercado Lua: acompanhada de novo; as ofertas e os preços dela voltam.")
         self.assertEqual(S.load_config()["lojas"], {"ignorar": [], "manter": ["lua"]})
         self.assertEqual(self.uses("mudar_loja", loja="sol", acompanhar=True), "Mercado Sol já é acompanhada.")
@@ -382,9 +375,6 @@ class Tools(Scenario):
         self.uses("mudar_loja", loja="amazon", acompanhar=False)
         self.uses("mudar_loja", loja="mercado livre", acompanhar=False)
         self.assertEqual((marked_list(), S.online_mkts(S.load_config())), ([], []))
-        stale = {"online": {"marketplaces": ["mercadolivre", "amazon"], "assinaturas": ["prime"]}}
-        S.apply_daily(stale, S.JOURNAL[-1])
-        self.assertEqual(stale["online"], {"marketplaces": ["amazon"], "assinaturas": ["prime"]}, "a página aberta com a revisão velha junta a mudança")
         # nenhuma marcada: as Lojas dizem o porquê; a última busca não trouxe nenhuma, e ela volta pelo nome
         self.assertEqual(self.uses("lojas").splitlines()[-1], S.NO_ONLINE_STORE)
         self.assertNotIn(S.NO_ONLINE_STORE, self.uses("lojas", categoria="mercados"))
@@ -414,9 +404,6 @@ class Tools(Scenario):
         self.assertEqual(t, "Opções mudadas: CEP da casa trocado (a BrasilAPI não conhece esse CEP: confira os números); raio de 5 km; adultos 2; gatos 1; listas prontas ligado; sensores ligados. Para os preços da região nova, economia_buscar_agora.")
         c = S.load_config()
         self.assertEqual((c["cep"], c["raio_km"], c["perfil"]["adultos"], c["perfil"]["pets"]["gato"], c["opcoes"]["listas"], c["sensores"]), ("01000-000", 5, 2, 1, True, True))
-        stale = {"perfil": {}}
-        S.apply_daily(stale, S.JOURNAL[-1])
-        self.assertEqual((stale["cep"], stale["perfil"]["adultos"]), ("01000-000", 2), "a página com a revisão velha refaz")
         for args, error in ((dict(cep="123"), "8 números"), (dict(raio_km=101), "de 1 a 100"), (dict(tipos=["bares"]), "pelo menos um"), (dict(bebes=-1), "de 0 a 20"),
                            (dict(encartes="sim"), "true ou false"), (dict(remedios_do_cronologia=1), "true ou false"), (dict(sensores="x"), "true ou false"), ({}, "Nada a mudar")):
             with self.assertRaisesRegex(S.ToolError, error):
@@ -450,9 +437,6 @@ class Tools(Scenario):
             self.assertIn("que entregam desligados", self.uses("mudar_opcoes", mercados_que_entregam=False))
             n = json.loads(self.uses("opcoes"))
             self.assertEqual((n["mercados_que_entregam"], n["distancia_entrega_km"]), (False, 22.5), "desligados, a distância fica")
-            stale = {"online": {"marketplaces": ["amazon"]}}
-            S.apply_daily(stale, S.JOURNAL[-1])
-            self.assertEqual(stale["online"], {"marketplaces": ["amazon"], "mercados_entrega": False}, "a página com a revisão velha refaz")
             for args, error in ((dict(mercados_que_entregam="sim"), "true ou false"), (dict(distancia_entrega_km=5), "mais que os 5 km das lojas de perto, até 200"),
                                (dict(distancia_entrega_km=201), "até 200"), (dict(distancia_entrega_km=True), "até 200")):
                 with self.assertRaisesRegex(S.ToolError, error):
@@ -461,9 +445,6 @@ class Tools(Scenario):
         self.assertEqual(self.uses("esconder_oferta", produto="picanha"), "Oferta escondida: Picanha kg, no Mercado Sol (fica em Escondidas).")
         self.assertIn("g1", S.load_config()["ocultas"])
         self.assertNotIn("Picanha", self.uses("ofertas"))
-        stale = {"ocultas": []}
-        S.apply_daily(stale, S.JOURNAL[-1])
-        self.assertEqual(stale["ocultas"], ["g1"])
         self.assertEqual(self.uses("esconder_oferta", produto="g1", mostrar=True), "Volta a aparecer: g1.")
         self.assertIn("Picanha", self.uses("ofertas"))
         with self.assertRaisesRegex(S.ToolError, "Nenhuma oferta à vista"):
@@ -477,9 +458,6 @@ class Tools(Scenario):
         cfg["ocultas"] = ["a2", "sol|Café Pilão 500 g", "amazon|Café Melitta 500 g"]
         S.write_config(cfg)
         self.assertEqual(self.uses("esconder_oferta", produto="café", mostrar=True), "Voltam a aparecer 2 ofertas: café.")
-        stale = {"ocultas": ["a2", "sol|Café Pilão 500 g", "amazon|Café Melitta 500 g"]}
-        S.apply_daily(stale, S.JOURNAL[-1])
-        self.assertEqual(stale["ocultas"], ["a2"])
         # nunca mostrar
         self.assertEqual(self.uses("nunca_mostrar", palavra="cerveja"), "Nenhuma oferta com «cerveja» aparece mais.")
         self.assertEqual(self.uses("nunca_mostrar", palavra="Cerveja"), "Cerveja já está em Nunca mostrar.")
@@ -500,9 +478,6 @@ class Tools(Scenario):
         self.assertEqual(self.uses("clube", loja="lua", ligado=True), "Preço de clube ligado: Mercado Lua.")
         self.assertEqual(S.load_config()["clubes"], ["lua"])
         self.assertIn("já estava ligado", self.uses("clube", loja="Mercado Lua", ligado=True))
-        stale = {}
-        S.apply_daily(stale, {"tipo": "refaz", "nome": "clube", "args": {"_rede": "lua", "ligado": True}})
-        self.assertEqual(stale["clubes"], ["lua"])
         self.assertEqual(self.uses("clube", loja="lua", ligado=False), "Preço de clube desligado: Mercado Lua.")
         with self.assertRaisesRegex(S.ToolError, "ligado: true"):
             self.uses("clube", loja="lua")
@@ -549,7 +524,6 @@ class Tools(Scenario):
             with self.assertRaisesRegex(S.ToolError, "pasta do Home Assistant onde ficam os backups"):
                 self.uses("fazer_backup")
         # um diário de ferramenta que não vale mais na página (o item saiu) não atrapalha
-        S.apply_daily({"lista": []}, {"tipo": "refaz", "nome": "escolher_loja", "args": {"produto": "Nada", "_rede": "sol"}})
 
     def test_buscar_agora(self):
         """O Buscar da tela pelo CorrerIA: começa em segundo plano; uma busca rodando não começa outra."""
@@ -677,12 +651,13 @@ class Tools(Scenario):
         rev = S.load_config()["rev"]
         self.assertEqual(self.uses("por_na_lista", produto="  Pão   de forma "), "Pus Pão de forma na lista. O preço vem na próxima busca do EconomIA.")
         cfg = S.load_config()
+        self.assertTrue(cfg["lista"][-1].pop("desde"), "o preço de antes de ele entrar não vale")
         self.assertEqual(cfg["lista"][-1], {"produto": "Pão de forma", "compras": []})
         self.assertEqual((cfg["rev"], cfg["mudou_por"]), (rev + 1, "CorrerIA"))
-        self.assertEqual(S.JOURNAL[-1], {"tipo": "novo", "produto": "Pão de forma", "item": {"produto": "Pão de forma", "compras": []}, "rev": rev + 1})
         self.assertEqual(self.uses("por_na_lista", produto="sabonete dove"),
                          "Pus Sabonete Dove na lista, de volta do histórico com 2 compra(s). O preço vem na próxima busca do EconomIA.")
         cfg = S.load_config()
+        cfg["lista"][-1].pop("desde")
         self.assertEqual(cfg["lista"][-1], {"produto": "Sabonete Dove", "compras": ["2026-09-01", "2026-10-01"], "ean": "7891150037356"})
         self.assertEqual(cfg["historico"], [], "sai do histórico")
         self.assertEqual(self.uses("por_na_lista", produto="LEITE INTEGRAL"), "Leite integral já está na lista.")
@@ -701,26 +676,28 @@ class Tools(Scenario):
             self.uses("por_na_lista", produto="Pão de forma")
         self.prepares(opcoes={"listas": True}, listas=[{"id": "sem", "nome": "Compra semanal"}], lista=lc)
         self.assertEqual(self.uses("por_na_lista", produto="Pão de forma"), "Pus Pão de forma na lista Compra semanal. O preço vem na próxima busca do EconomIA.")
-        self.assertEqual(S.load_config()["lista"][-1], {"produto": "Pão de forma", "compras": [], "listas": ["sem"]}, "a única lista")
+        new = S.load_config()["lista"][-1]
+        new.pop("desde")
+        self.assertEqual(new, {"produto": "Pão de forma", "compras": [], "listas": ["sem"]}, "a única lista")
         self.prepares(opcoes={"listas": True}, listas=[{"id": "sem", "nome": "Compra semanal"}, {"id": "men", "nome": "Compra mensal"}], lista=lc)
         # Sem dizer qual lista, entra automaticamente na lista padrão (primeira quando nenhuma marcada)
         self.assertEqual(self.uses("por_na_lista", produto="Leite em pó"), "Pus Leite em pó na lista Compra semanal. O preço vem na próxima busca do EconomIA.")
-        self.assertEqual(S.load_config()["lista"][-1], {"produto": "Leite em pó", "compras": [], "listas": ["sem"]})
+        new = S.load_config()["lista"][-1]
+        new.pop("desde")
+        self.assertEqual(new, {"produto": "Leite em pó", "compras": [], "listas": ["sem"]})
         # marcando outra como padrão, sem dizer qual lista vai para ela
         self.prepares(opcoes={"listas": True}, listas=[{"id": "sem", "nome": "Compra semanal"}, {"id": "men", "nome": "Compra mensal", "padrao": True}], lista=lc)
         self.assertEqual(self.uses("por_na_lista", produto="Manteiga"), "Pus Manteiga na lista Compra mensal. O preço vem na próxima busca do EconomIA.")
-        self.assertEqual(S.load_config()["lista"][-1], {"produto": "Manteiga", "compras": [], "listas": ["men"]})
+        new = S.load_config()["lista"][-1]
+        new.pop("desde")
+        self.assertEqual(new, {"produto": "Manteiga", "compras": [], "listas": ["men"]})
         self.prepares(opcoes={"listas": True}, listas=[{"id": "sem", "nome": "Compra semanal"}, {"id": "men", "nome": "Compra mensal"}], lista=lc)
         with self.assertRaisesRegex(S.ToolError, r"lista vale: Compra semanal, Compra mensal\."):
             self.uses("por_na_lista", produto="Pão de forma", lista="Feira")
         self.assertEqual(self.uses("por_na_lista", produto="Pão de forma", lista="mensal"), "Pus Pão de forma na lista Compra mensal. O preço vem na próxima busca do EconomIA.")
         # já na lista, noutra lista pronta: entra também nesta (e a página que estava aberta junta)
-        page = json.loads(json.dumps(S.load_config()))
         self.assertEqual(self.uses("por_na_lista", produto="café pilão 500 g", lista="Compra mensal"), "Pus Café Pilão 500 g na lista Compra mensal.")
         self.assertEqual(S.load_config()["lista"][0]["listas"], ["sem", "men"])
-        self.assertEqual(S.JOURNAL[-1], {"tipo": "lista", "produto": "Café Pilão 500 g", "lista": "men", "rev": S.load_config()["rev"]})
-        S.apply_daily(page, S.JOURNAL[-1])
-        self.assertEqual(page["lista"][0]["listas"], ["sem", "men"])
         self.assertEqual(self.uses("por_na_lista", produto="Café Pilão 500 g", lista="Compra semanal"), "Café Pilão 500 g já está na lista Compra semanal.")
         # economia_lista diz em qual lista está cada item e qual é a padrão
         t = self.uses("lista")
@@ -739,7 +716,6 @@ class Tools(Scenario):
         cfg = S.load_config()
         self.assertEqual([i["produto"] for i in cfg["lista"]], ["Leite integral", "Leite desnatado"])
         self.assertEqual(cfg["historico"][-1], {"produto": "Café Pilão 500 g", "compras": ["2026-10-05", "2026-10-19"], "saiu": TODAY})
-        self.assertEqual(S.JOURNAL[-1]["tipo"], "saiu")
         with self.assertRaisesRegex(S.AmbiguousError, '"leite" bate com mais de um item da lista: Leite integral; Leite desnatado. Pergunte qual e use o nome inteiro.'):
             self.uses("tirar_da_lista", produto="leite")
         with self.assertRaisesRegex(S.ToolError, '"Abacaxi" não está na lista'):
@@ -792,12 +768,9 @@ class Tools(Scenario):
                                                  "listas": [{"id": "sem", "nome": "Compra semanal"}, {"id": "men", "nome": "Compra mensal", "comprados": ["sabao"]}]}, **kw))
         marked_items = lambda c: {x["id"]: x.get("comprados") or [] for x in c["listas"]}  # noqa: E731
         home()
-        page = json.loads(json.dumps(S.load_config()))
         self.uses("comprei", produto="café pilão 500 g")
         self.assertEqual(marked_items(S.load_config()), {"sem": [coffee], "men": ["sabao", coffee]}, "em todas as dele")
         self.assertNotIn(coffee, S.names_to_buy(S.load_config()))
-        S.apply_daily(page, S.JOURNAL[-1])
-        self.assertEqual(marked_items(page), {"sem": [coffee], "men": ["sabao", coffee]}, "a página com a revisão velha junta")
         # desmarcado na tela e comprado outra vez no mesmo dia: a data já está, a marca volta
         c = S.load_config()
         c["listas"][0]["comprados"] = []
@@ -811,17 +784,18 @@ class Tools(Scenario):
         home()
         self.uses("comprei", produto="Café Pilão 500 g", outros=[lc[1]["produto"]])
         self.assertEqual(marked_items(S.load_config()), {"sem": [coffee, S.norm(lc[1]["produto"])], "men": ["sabao", coffee]})
-        # a compra de outro dia só anota a data; com as listas desligadas, também
-        for kw, data in (({}, "2026-10-30"), ({"opcoes": {"listas": False}}, today)):
+        # a compra de outro dia, quando não há uma mais nova, marca também, como a nota fiscal; a de antes da última e as listas desligadas, só a data
+        for kw, data, marked in (({}, "2026-10-30", {"sem": [coffee], "men": ["sabao", coffee]}), ({}, "2026-10-10", {"sem": [], "men": ["sabao"]}),
+                                 ({"opcoes": {"listas": False}}, today, {"sem": [], "men": ["sabao"]})):
             home(**kw)
             self.uses("comprei", produto="Café Pilão 500 g", data=data)
-            self.assertEqual(marked_items(S.load_config()), {"sem": [], "men": ["sabao"]}, (kw, data))
+            self.assertEqual(marked_items(S.load_config()), marked, (kw, data))
             self.assertIn(data, S.load_config()["lista"][0]["compras"])
 
     def test_1_166_0_desfaz_a_compra_de_hoje(self):
         """O toque errado na tela do CorrerIA: a compra de hoje sai, e a Reposição volta a contar de antes."""
         S = self.S
-        S.BOUGHT_BEFORE.clear()
+        S.data_files.write_json(S.purchase_record.DONE_FILE, {})
         coffee = S.norm("Café Pilão 500 g")
         lc = list_cfg()
         lc[0]["listas"] = ["sem"]
@@ -837,37 +811,22 @@ class Tools(Scenario):
         self.assertEqual(self.uses("comprei", produto="café pilão 500 g", desfazer=True), "Desfeita a compra de Café Pilão 500 g: volta a faltar.")
         c = S.load_config()
         self.assertEqual((c["lista"][0]["compras"], c["reposicao"][0]["desde"], c["listas"][0]["comprados"]), (before, "2026-10-19", []))
-        self.assertEqual(S.JOURNAL[-1]["tipo"], "reabriu")
         self.assertNotIn("já comprado", row())
         rev = c["rev"]
         self.assertEqual(self.uses("comprei", produto="Café Pilão 500 g", desfazer=True), "Café Pilão 500 g não tem compra de hoje.")
         self.assertEqual(S.load_config()["rev"], rev, "nada mudou, nada gravado")
         # o app reabriu no meio: a compra sai, e a Reposição segue contando de hoje
         self.uses("comprei", produto="Café Pilão 500 g")
-        S.BOUGHT_BEFORE.clear()
+        S.data_files.write_json(S.purchase_record.DONE_FILE, {})
         self.uses("comprei", produto="Café Pilão 500 g", desfazer=True)
         self.assertEqual((S.load_config()["lista"][0]["compras"], S.load_config()["reposicao"][0]["desde"]), (before, TODAY))
         for in_excess in ({"data": "2026-10-30"}, {"preco_pago": 10}, {"outros": ["Leite integral"]}):
             with self.assertRaisesRegex(S.ToolError, "desfazer vai só com o produto"):
                 self.uses("comprei", produto="Café Pilão 500 g", desfazer=True, **in_excess)
 
-    def test_diario_junta_a_gravacao_da_pagina(self):
-        """A página abriu antes: a gravação dela (revisão velha) não perde o que o CorrerIA fez."""
-        S = self.S
-        page = json.loads(json.dumps(S.load_config()))
-        self.uses("por_na_lista", produto="Sabonete Dove")
-        self.uses("tirar_da_lista", produto="Leite desnatado")
-        self.uses("comprei", produto="Leite integral")
-        for d in [x for x in S.JOURNAL if x["rev"] > page["rev"]]:
-            S.apply_daily(page, d)
-        self.assertEqual([i["produto"] for i in page["lista"]], ["Café Pilão 500 g", "Leite integral", "Sabonete Dove"])
-        self.assertEqual(page["lista"][1]["compras"], [TODAY])
-        self.assertEqual([h["produto"] for h in page["historico"]], ["Leite desnatado"], "o Sabonete sai e o Leite desnatado entra")
-
     def test_mudar_item_nova_lista_e_cupom(self):
         """A quantidade e o setor, a lista pronta nova e o cupom guardado, com o diário."""
         S = self.S
-        page = json.loads(json.dumps(S.load_config()))
         self.assertEqual(self.uses("mudar_item", produto="leite integral", quantidade=3, setor="farmacia"), "Leite integral: 3 unidades, comprar na farmácia.")
         it = S.load_config()["lista"][1]
         self.assertEqual((it["qtd"], it["setor"]), (3, "farmacias"))
@@ -881,7 +840,6 @@ class Tools(Scenario):
         with self.assertRaisesRegex(S.ToolError, "listas prontas estão desligadas"):
             self.uses("nova_lista", nome="Churrasco")
         self.prepares(opcoes={"listas": True}, listas=[{"id": "sem", "nome": "Compra semanal"}])
-        page = json.loads(json.dumps(S.load_config()))
         self.assertTrue(self.uses("nova_lista", nome="Churrasco").startswith("Lista pronta criada: Churrasco."))
         self.assertEqual([x["nome"] for x in S.load_config()["listas"]], ["Compra semanal", "Churrasco"])
         with self.assertRaisesRegex(S.ToolError, "Já tem uma lista"):
@@ -908,15 +866,6 @@ class Tools(Scenario):
         self.uses("mudar_item", produto="Leite integral", setor="farmacia")
         self.assertEqual(self.uses("mudar_item", produto="Leite integral", setor="automatico"), "Leite integral: onde comprar automático.")
         self.assertNotIn("setor", next(i for i in S.load_config()["lista"] if i["produto"] == "Leite integral"))
-        # a página que estava aberta junta tudo ao gravar
-        for d in [x for x in S.JOURNAL if x["rev"] > page["rev"]]:
-            S.apply_daily(page, d)
-        self.assertEqual([x["nome"] for x in page["listas"]], ["Compra semanal", "Churrasco"])
-        self.assertEqual(page["cupons_meus"][-1]["beneficio"], "15% em carnes")
-        coffee = next(i for i in page["lista"] if i["produto"] == "Café Pilão 500 g")
-        self.assertEqual((coffee["qtd"], coffee["setor"]), (2, "mercados"))
-        self.assertEqual(next(i for i in page["lista"] if i["produto"] == "Picanha")["listas"], ["sem"])
-        self.assertNotIn("setor", next(i for i in page["lista"] if i["produto"] == "Leite integral"))
 
     # ----- A Reposição (HOJE é 2026-11-02) -----
     RESTOCK = [{"id": "aaaa1", "nome": "Filtro de água", "cada": 6, "unidade": "mes", "desde": "2026-04-30"},
@@ -1085,8 +1034,6 @@ class Tools(Scenario):
         cfg = self.S.load_config()
         self.assertEqual(cfg["listas"][0].get("comprados"), [], "volta a faltar na Semanal, como no Pôr na lista da tela")
         self.assertNotIn("precisam_de_atencao", json.loads(self.uses("agora")))
-        self.S.apply_daily(before, {"tipo": "lista", "produto": "Filtro de água", "lista": "sem"})
-        self.assertEqual((before["listas"][0]["comprados"], before["lista"][1]["listas"]), ([], ["sem"]), "e na página que gravou com a revisão de antes")
 
     def test_1_133_0_por_acabando(self):
         S = self.S
@@ -1094,7 +1041,6 @@ class Tools(Scenario):
         self.prepares(reposicao=json.loads(json.dumps(self.RESTOCK)), opcoes={"listas": True}, listas=all_lists, repor={"inventario": True},
                      lista=[{"produto": "Fio dental", "listas": ["sem"]}, {"produto": "Esponja", "listas": ["mes"]}],
                      historico=[{"produto": "Pilhas AA", "compras": ["2026-05-01"], "saiu": "2026-06-01"}])
-        page = json.loads(json.dumps(S.load_config()))
         with self._cons():
             txt = self.uses("por_acabando")
         self.assertEqual(txt, "Pus 5 itens na lista Semanal: Filtro de água, Vitamina D, Pilhas AA, Pasta de polir, Esponja. O preço vem na próxima busca do EconomIA.")
@@ -1111,15 +1057,6 @@ class Tools(Scenario):
             self.assertEqual(self.uses("por_acabando", de="inventario", lista="Mensal"), "Nada acabando no InventarIA fora da lista Mensal.")
             with self.assertRaisesRegex(S.ToolError, "de vale tudo, reposicao ou inventario"):
                 self.uses("por_acabando", de="geladeira")
-        # a página com a revisão de antes: o diário refaz com os nomes, sem ler o InventarIA de novo
-        page["lista"] = [i for i in page["lista"] if i["produto"] != "Esponja"]  # enquanto isso, a pessoa tirou a esponja na tela
-        with self._cons() as read:
-            for d in [x for x in S.JOURNAL if x["rev"] > page["rev"]]:
-                S.apply_daily(page, d)
-        self.assertFalse(read.called)
-        self.assertEqual(sorted(i["produto"] for i in page["lista"] if "sem" in (i.get("listas") or [])),
-                         ["Esponja", "Filtro de água", "Fio dental", "Pasta de polir", "Pilhas AA", "Vitamina D"])
-        self.assertEqual(next(r for r in page["reposicao"] if isinstance(r, dict) and r.get("id") == "aaaa1")["desde"], TODAY)
 
     def test_1_133_0_por_acabando_sem_listas_prontas_e_sem_o_inventaria(self):
         self.prepares(reposicao=json.loads(json.dumps(self.RESTOCK)), lista=[{"produto": "Vitamina D"}])
@@ -1217,13 +1154,7 @@ class Tools(Scenario):
         self.uses("reposto", item="Vitamina D")
         self.uses("repor", item="Ração 15 kg", a_cada=45)
         page["reposicao"] = [r for r in page["reposicao"] if r["id"] != "aaaa1"]  # enquanto isso, a pessoa apagou o filtro na tela
-        for d in [x for x in S.JOURNAL if x["rev"] > page["rev"]]:
-            S.apply_daily(page, d)
-        self.assertEqual(sorted((r["nome"], r["cada"], r["unidade"], r["desde"], r.get("origem")) for r in page["reposicao"]),
-                         [("Ração 15 kg", 45, "dia", "2026-10-20", None), ("Sabão em pó", 3, "semana", TODAY, None), ("Vitamina D", 2, "semana", TODAY, "cronologia")])
         without = {"lista": []}
-        S.apply_daily(without, next(x for x in S.JOURNAL if x["tipo"] == "repor"))
-        self.assertEqual([r["nome"] for r in without["reposicao"]], ["Sabão em pó"], "numa configuração sem a Reposição")
 
     def test_arquivo_para_o_correria(self):
         S = self.S
@@ -1389,12 +1320,12 @@ class ToolsViaAPI(Server):
         self.assertEqual(st, 400)
         self.assertIn("não está na lista", d["erro"])
         self.assertEqual(self.tool_def("POST", [1, 2])[0], 400)
-        # a página gravou com a revisão de antes: junta o que o CorrerIA fez
+        # a página gravou com a revisão de antes: recebe o que o CorrerIA fez, junta e manda de novo
         old_rev = est["config"]["rev"] - 1
         st, d = self.asks("PUT", "/api/config", dict(est["config"], rev=old_rev, lista=[{"produto": "Café Pilão 500 g", "compras": []}], mudou_por=None))
-        self.assertEqual((st, d["mesclado"]), (200, True))
+        self.assertEqual(st, 409)
         self.assertIn("Pão de forma", [i["produto"] for i in d["config"]["lista"]])
-        # A Reposição pela rota, e a página com a revisão de antes junta também
+        # A Reposição pela rota, e a página com a revisão de antes
         before = d["config"]
         st, d = self.tool_def("POST", {"nome": "repor", "argumentos": {"item": "Filtro de água", "a_cada": 6, "unidade": "meses"}, "cliente": "WhatsApp"})
         self.assertEqual(st, 200)
@@ -1403,7 +1334,9 @@ class ToolsViaAPI(Server):
         self.assertEqual((st, d["erro"]), (400, "a_cada vale de 1 a 365, e unidade, dias, semanas ou meses."))
         self.assertIn("- Filtro de água: a cada 6 meses; volta em", self.tool_def("POST", {"nome": "reposicao"})[1]["texto"])
         st, d = self.asks("PUT", "/api/config", dict(before, mudou_por=None))
-        self.assertEqual((st, d["mesclado"], [r["nome"] for r in d["config"]["reposicao"]]), (200, True, ["Filtro de água"]))
+        self.assertEqual((st, [r["nome"] for r in d["config"]["reposicao"]]), (409, ["Filtro de água"]))
+        st, d = self.asks("PUT", "/api/config", dict(d["config"], mudou_por=None))
+        self.assertEqual(st, 200)
         self.assertNotIn("mudou_por", d["config"], "gravado pela página: o aviso some")
         # Um pedido da tela pelo ingress (o cabeçalho X-Ingress-Path) põe o endereço dela no correria.json e no tela.txt
         self.assertEqual(self.asks("GET", "/api/estado", hdr={"X-Ingress-Path": "/api/hassio_ingress/TokenDaTela1"})[0], 200)

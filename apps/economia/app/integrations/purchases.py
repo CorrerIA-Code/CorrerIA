@@ -9,11 +9,11 @@ from functools import lru_cache
 
 from services import cleaning_products
 from assistant import common, list_tools, restock_tools
-from data import config, files as data_files, journal, versions
+from data import config, files as data_files, versions
 from helpers import dates, text_economia as text
 from integrations import google_routes, inventory
 from matching import vocabulary
-from services import list_sync, receipt, restock, shopping_list
+from services import item_record, list_sync, receipt, restock
 import settings
 import state
 from assistant import schema
@@ -254,7 +254,7 @@ def _back_to_list(name, cfg):
     if not item or time.monotonic() - when > REMOVED_VALID or any(text.norm(config.name_of_item(i)) == k for i in item_list):
         return None
     item_list.insert(min(pos, len(item_list)), item)
-    shopping_list.of_history(cfg, item)
+    item_record.of_history(cfg, item)
     return f"{config.name_of_item(item)} voltou para a lista.", {"tipo": "novo", "produto": config.name_of_item(item), "item": item}
 
 
@@ -296,8 +296,7 @@ def purchases_many(action, names, app):
                 versions.store_version("auto")
             except OSError as e:
                 settings.log(f"versão anterior: {e}")
-            rev = config.write_config(cfg, by=app)["rev"]
-            journal._in_journal(changes, rev)
+            config.write_config(cfg, by=app)
             settings.log(f"{app}: {action} {len(done)}")
     if changes and list_sync.sync_enabled(cfg):
         list_sync._sync_soon()
@@ -358,8 +357,7 @@ def shopping_do(datum, app="InventarIA"):
                 versions.store_version("auto")
             except OSError as e:
                 settings.log(f"versão anterior: {e}")
-            rev = config.write_config(cfg, by=app)["rev"]
-            journal._in_journal([change_info], rev)
+            config.write_config(cfg, by=app)
             settings.log(f"{app}: {action} {change_info['produto']}")
     if change_info and action not in ("repor", "tirar_repor") and list_sync.sync_enabled(cfg):
         list_sync._sync_soon()

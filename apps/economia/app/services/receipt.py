@@ -2,11 +2,11 @@
 import secrets
 import threading
 
-from data import config, export, files as data_files, journal, versions
+from data import config, export, files as data_files, versions
 from helpers import dates, text_economia as text
 from integrations import purchases
 from matching import vocabulary
-from services import list_sync, offers, restock, shopping_list, spending
+from services import list_sync, offers, purchase_record, shopping_list, spending
 import settings
 import state
 from assistant import schema
@@ -116,37 +116,12 @@ def _invoice_store(emitter, cfg, of):
     return max(names, key=len) if names else " ".join(str(emitter or "").split())[:NAME]
 
 
-def _invoice_purchase(cfg, i, data):
-    """Anota no item i da lista a compra do dia da nota. Devolve (o que o Desfazer desfaz, a mudança para o diário). Uma nota de antes
-    da última compra só guarda o dia: não marca a lista de agora nem recomeça a Reposição."""
-    item_list = cfg["lista"]
-    if not isinstance(item_list[i], dict):
-        item_list[i] = {"produto": config.name_of_item(item_list[i]), "compras": []}
-    item, name = item_list[i], config.name_of_item(item_list[i])
-    purchase_list = item.setdefault("compras", [])
-    new_one, current = data not in purchase_list, not any(dates.data_ok(c) and c > data for c in purchase_list)
-    if new_one:
-        purchase_list.append(data)
-        purchase_list.sort()
-    without = [l for l in cfg.get("listas") or [] if isinstance(l, dict) and text.norm(name) not in restock._bought_from(l)]
-    did_mark = current and shopping_list.mark_bought(cfg, name)
-    done = {"produto": name, "nova": new_one, "listas": [l["id"] for l in without if text.norm(name) in restock._bought_from(l)]}
-    mud = {"tipo": "compra", "produto": name, "data": data, "marca": did_mark}
-    r = purchases._restock_from_name(cfg, restock.restock_items(cfg), name)
-    if r and current and r["desde"] < data:
-        r["id"] = r.get("id") or "r" + secrets.token_hex(4)
-        done.update(rep=r["id"], desde=r["desde"])
-        r["desde"] = data
-        mud["repor"] = dict(r)
-    return done, mud if new_one or did_mark or done.get("rep") else None
-
-
-def _invoice_write(cfg, changes, app, log_text):
+def _invoice_write(cfg, app, log_text):
     try:
         versions.store_version("auto")
     except OSError as e:
         settings.log(f"versão anterior: {e}")
-    journal._in_journal(changes, config.write_config(cfg, by=app)["rev"])
+    config.write_config(cfg, by=app)
     settings.log(f"{app}: {log_text}")
 
 
@@ -160,22 +135,22 @@ def invoice_bought(datum, app="InventarIA"):
             j = together_list.setdefault(k, [0.0, 0.0])
             j[0] += spending._paid_amount(x.get("valor")) or 0
             j[1] += spending._paid_quantity(x.get("qtd")) or 1
-    done, changes, paid_items = [], [], []
+    done, changed, paid_items = [], False, []
     with state.cfg_lock:
         cfg = config.load_config()
         for i, it in enumerate(cfg.get("lista") or []):
             j = together_list.pop(text.norm(config.name_of_item(it)), None)
             if j is None:
                 continue
-            is_done, mud = _invoice_purchase(cfg, i, data)
+            is_done = purchase_record.buy(cfg, i, data, count=j[1] if j[1] == int(j[1]) else 1)  # o vendido por peso é uma compra
             done.append(is_done)
-            changes += [mud] if mud else []
+            changed = changed or is_done["nova"] or bool(is_done["listas"] or is_done.get("rep"))
             if j[0]:
                 paid_items.append({"produto": is_done["produto"], "preco": max(0.01, round(j[0] / j[1], 2))})
         if not done:
             raise schema.ToolError("Estes itens não estão mais na lista do EconomIA.")
-        if changes:
-            _invoice_write(cfg, changes, app, f"nota fiscal, {len(done)} na lista")
+        if changed:
+            _invoice_write(cfg, app, f"nota fiscal, {len(done)} na lista")
     paid = None
     if paid_items:
         total = round(sum(spending._paid_amount(x.get("valor")) or 0 for x in datum["itens"] if isinstance(x, dict)), 2)
@@ -186,7 +161,7 @@ def invoice_bought(datum, app="InventarIA"):
         DONE_INVOICES[k] = {"data": data, "itens": done, "pago": paid}
         for stale in list(DONE_INVOICES)[:-30]:
             del DONE_INVOICES[stale]
-    if changes and list_sync.sync_enabled(cfg):
+    if changed and list_sync.sync_enabled(cfg):
         list_sync._sync_soon()
     return {"versao": settings.VERSION, "marcados": [f["produto"] for f in done], "id": k}
 
@@ -198,17 +173,10 @@ def invoice_undo(datum, app="InventarIA"):
     if not f:
         raise schema.ToolError("Esta compra não dá mais para desfazer aqui. Desfaça na lista do EconomIA.")
     with state.cfg_lock:
-        cfg, changes = config.load_config(), []
-        for x in f["itens"]:
-            day = f["data"] if x["nova"] else None
-            changed = shopping_list.reopen_item(cfg, x["produto"], day, x["listas"])
-            r = next((r for r in restock.restock_items(cfg) if x.get("rep") and r.get("id") == x["rep"] and r["desde"] == f["data"]), None)
-            if r:
-                r["desde"] = x["desde"]
-            if changed or r:
-                changes.append({"tipo": "reabriu", "produto": x["produto"], "data": day, "listas": x["listas"], **({"repor": dict(r)} if r else {})})
-        if changes:
-            _invoice_write(cfg, changes, app, f"nota fiscal desfeita, {len(changes)} na lista")
+        cfg = config.load_config()
+        undone = sum(purchase_record.undo(cfg, x, f["itens"]) for x in f["itens"])
+        if undone:
+            _invoice_write(cfg, app, f"nota fiscal desfeita, {undone} na lista")
     if f["pago"]:
         try:
             spending.paid_undo(f["pago"])

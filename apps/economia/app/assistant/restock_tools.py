@@ -134,9 +134,9 @@ def _tool_restock_days(a, cfg, of):
 def _tool_restocked(a, cfg, of):
     r = restock._restock_one(cfg, common._arg_text(a, "item"))
     today = dates.today_br()
-    if r["desde"] == today:
+    if r["desde"] == today and restock.times_of(r) == 1:
         return f'A contagem de {r["nome"]} já começou hoje: volta em {dates.br_date(restock.restock_next(r))}.', None
-    r["desde"] = today
+    restock.restart(r, today)
     return f'{r["nome"]}: a contagem recomeçou hoje; volta em {dates.br_date(restock.restock_next(r))}.', {"tipo": "repor", "produto": r["nome"], "item": dict(r)}
 
 

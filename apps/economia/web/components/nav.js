@@ -46,7 +46,7 @@ function applySideSearch(){
 // o que falta comprar na lista aberta, na ordem do Agora (o que acaba antes primeiro)
 function itemsToBuy(){
   var opened = currentList();
-  return state.lista.map(function(it, i){ return {it:it, i:i, r:pace(it.compras)}; })
+  return state.lista.map(function(it, i){ return {it:it, i:i, r:pace(it)}; })
     .filter(function(x){ return inCurrentList(x.it) && !bought(x.it, opened); })
     .sort(function(a, b){ var x = a.r.dias == null ? 9999 : a.r.dias, y = b.r.dias == null ? 9999 : b.r.dias; return x - y || a.i - b.i; });
 }

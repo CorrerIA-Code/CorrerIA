@@ -24,9 +24,9 @@ SAVES = """async (modo) => { const T = ECO_T, f0 = window.fetch, t = document.ge
     if (modo === 'cai') return Promise.reject(new TypeError('Failed to fetch'));
     if (modo === 'recusa') return Promise.resolve({ok: false, json: () => Promise.resolve({})});
     const cfg = JSON.parse(JSON.stringify(T.state));
-    if (modo === 'junta') cfg.lista.push({produto: 'Feijão de Exemplo'});
+    if (modo === 'junta' && !window.JUNTOU){ window.JUNTOU = 1; cfg.lista.push({produto: 'Feijão de Exemplo'}); return Promise.resolve({status: 409, ok: false, json: () => Promise.resolve({config: cfg})}); }
     if (modo === 'sem-rev') cfg.rev = 'x';
-    return Promise.resolve({ok: true, json: () => Promise.resolve({config: cfg, mesclado: modo === 'junta'})}); };
+    return Promise.resolve({ok: true, json: () => Promise.resolve({config: cfg})}); };
   t.hidden = true; t.textContent = '';
   try { await T.save(modo === 'sem-rev' ? false : 'Pronto'); await dorme(50); }
   finally { window.fetch = f0; }
@@ -74,7 +74,7 @@ async def main():
             r = await pg.evaluate(SAVES, "sem-rev")
             check(r[0] == "", f"sem aviso ({r})")
             r = await pg.evaluate(SAVES, "junta")
-            check(r[0] == "Salvo, junto com o que chegou do Home Assistant" and "Feijão de Exemplo" in r[1], f"junto com o que chegou ({r})")
+            check(r[0] == "Salvo, junto com o que mudou em outro lugar" and "Feijão de Exemplo" in r[1], f"junto com o que chegou ({r})")
             loc = await pg.evaluate("""async () => { const T = ECO_T, s0 = Storage.prototype.setItem, t = document.getElementById('toast');
               T.MODE = 'exemplo'; Storage.prototype.setItem = () => { throw new Error('cheio'); };
               try { t.hidden = true; await T.save(); return t.textContent; } finally { Storage.prototype.setItem = s0; T.MODE = 'addon'; } }""")

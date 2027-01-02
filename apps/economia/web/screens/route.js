@@ -66,7 +66,7 @@ function routeItems(main, everything, without){
   var ls = listsOn() && state.listas.length ? [routeList()] : [];
   var res = state.lista.filter(function(it){ return main ? toBuy(it) && leftToBuy(it, currentList()) : (!ls.length || asList(it, ls[0])) && leftToBuy(it, ls[0]); })
     .filter(function(it){ return arr(without).indexOf(norm(it.produto)) < 0; })
-    .map(function(it){ var p = pricesOf(it.produto, qtyOf(it)), r = pace(it.compras), es = choiceOf(it, p) || worthOf(it, p, r); return {it:it, r:r, p:es ? [es.y] : rightOnes(p), n:timesOf(it, es), auto:!!(es && es.auto)}; })
+    .map(function(it){ var p = pricesOf(it.produto, qtyOf(it)), r = pace(it), es = choiceOf(it, p) || worthOf(it, p, r); return {it:it, r:r, p:es ? [es.y] : rightOnes(p), n:timesOf(it, es), auto:!!(es && es.auto)}; })
     .filter(function(x){ return everything || state.roteiro.escopo !== 'acabando' || (x.r.dias != null && x.r.dias <= 7); });
   return res;
 }

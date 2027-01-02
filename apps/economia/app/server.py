@@ -79,7 +79,7 @@ from services import purchase_photos
 from services import charts_economia as charts
 from ai import conversation, meaning, memory, reading, requests_economia as requests, speech, usage
 from assistant import run as assistant_run
-from data import backup, config, export, files as data_files, journal, versions
+from data import backup, config, export, files as data_files, page_revisions, versions
 from flyers import flyer_sites, instagram, weekly
 from helpers import dates, text_economia as text
 from integrations import (
@@ -475,23 +475,16 @@ class Panel(Request):
         return re.sub(r"[^A-Za-z0-9_-]", "", str(self.headers.get("X-Pagina") or ""))[:40]
 
     @staticmethod
-    def _write_from_page(cfg, current, base, cur, page, swap=False):
-        """Com a cfg_lock: junta o que o diário tem depois da revisão da página e grava. Devolve (novo, mesclado). troca: o Importar com o arquivo
-        dos dados que não abriu."""
-        blended = False
-        if cur > base:
-            for d in state.JOURNAL:
-                if d["rev"] > base:
-                    journal.apply_daily(cfg, d)
-                    blended = True
+    def _write_from_page(cfg, cur, page, swap=False):
+        """Com a cfg_lock: grava o que a página mandou. swap: o Importar com o arquivo dos dados que não abriu."""
         cfg["rev"] = config._new_rev() if swap else cur
         try:
             versions.store_version("auto")
         except OSError as e:
             settings.log(f"versão anterior: {e}")
         new_item = config.write_config(cfg, swap=swap)
-        journal._of_page(new_item["rev"], page)
-        return new_item, blended
+        page_revisions.note_page(new_item["rev"], page)
+        return new_item
 
     def do_PUT(self):
         if not self._is_allowed():
@@ -514,16 +507,13 @@ class Panel(Request):
                     cur = int(current.get("rev") or 0)
                     if config.DID_NOT_OPEN and not matters:
                         raise config.UnreadableData()
-                    if journal._without_merging(base, cur, page):
-                        new_item = None
-                    else:
-                        new_item, blended = self._write_from_page(cfg, current, base, cur, page, swap=bool(config.DID_NOT_OPEN))
+                    new_item = None if page_revisions.is_stale(base, cur, page) else self._write_from_page(cfg, cur, page, swap=bool(config.DID_NOT_OPEN))
             except config.UnreadableData as e:  # 503: a mudança espera na tela e entra depois do Restaurar
                 return self.submit(503, {"erro": str(e)})
             except Exception as e:  # noqa: BLE001 (a conexão fechava, e a página dizia «Sem conexão» para o disco cheio)
                 settings.log(f"gravar o config.json: {type(e).__name__}: {e}")
                 return self.submit(500, {"erro": "Não consegui salvar. Veja se há espaço livre no Home Assistant e tente de novo."})
-            if new_item is None:  # o outro aparelho gravou no meio, e não dá para juntar: recusa, em vez de gravar por cima
+            if new_item is None:  # outra pessoa, a IA ou o Home Assistant gravou no meio: a página junta e manda de novo
                 return self.submit(409, {"erro": "A lista mudou em outro aparelho. Confira e tente de novo.", "config": current})
             enabled = options.enabled_sensors(current), options.is_ai_enabled(current)
             if correria.correria_is_enabled(new_item) != correria.correria_is_enabled(current):
@@ -532,7 +522,7 @@ class Panel(Request):
                 threading.Thread(target=usage.publishes_usage_sensor, daemon=True).start()
             elif options.enabled_sensors(new_item) and fuel.gas_stations_on(new_item) != fuel.gas_stations_on(current):  # O sensor da gasolina, na hora
                 threading.Thread(target=sensors.publishes_list_sensors, kwargs={"force": True}, daemon=True).start()
-            self.submit(200, {"ok": True, "config": new_item, "mesclado": blended, "de_graca": popular_pharmacy.home_free_stuff(new_item)})  # O item novo já com a etiqueta
+            self.submit(200, {"ok": True, "config": new_item, "de_graca": popular_pharmacy.home_free_stuff(new_item)})  # O item novo já com a etiqueta
         elif route == "/api/integracoes":
             datum = self._body()
             if datum is None:
@@ -629,7 +619,7 @@ class Panel(Request):
                     c = config.load_config()
                     c["sentido"] = datum["sentido"]
                     try:
-                        journal._in_journal([{"tipo": "cfg", "chave": "sentido", "valor": datum["sentido"]}], config.write_config(c)["rev"])
+                        config.write_config(c)
                     except config.UnreadableData as e:
                         return self.submit(503, {"erro": str(e)})
             if "instagram" in datum:
@@ -824,7 +814,7 @@ class Panel(Request):
                 rev = options.write_color(datum.get("cor"), datum.get("cor_dia"))
             except config.UnreadableData as e:
                 return self.submit(503, {"erro": str(e)})
-            journal._of_page(rev, self._page())  # o Salvar seguinte desta página não dá conflito por causa da cor
+            page_revisions.note_page(rev, self._page())  # o Salvar seguinte desta página não dá conflito por causa da cor
             return self.submit(200, {"ok": True, "rev": rev})
         if urllib.parse.urlsplit(self.path).path == "/api/graficos/ordem":  # a Ordem dos cartões: A dos Gráficos; A do Relatório
             datum = self._body()
@@ -836,7 +826,7 @@ class Panel(Request):
                 return self.submit(400, {"erro": "Pedido inválido."})
             except config.UnreadableData as e:
                 return self.submit(503, {"erro": str(e)})
-            journal._of_page(rev, self._page())
+            page_revisions.note_page(rev, self._page())
             return self.submit(200, dict(new_item, ok=True, rev=rev))
         if urllib.parse.urlsplit(self.path).path == "/api/dados/entendi":  # O aviso da versão que voltou sai para a casa toda
             self._small_body(2000)

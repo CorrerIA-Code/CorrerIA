@@ -3,7 +3,7 @@ import threading
 
 from ai import usage
 from assistant import definitions_economia as definitions, files as assistant_files, list_tools, option_tools, price_tools, restock_tools, store_tools
-from data import backup, config, files as data_files, journal, versions
+from data import backup, config, files as data_files, versions
 from integrations import inventory
 from services import at_home, list_sync, restock, tastes
 import settings
@@ -79,9 +79,8 @@ def use_tool(name, arguments, client="CorrerIA", attachment=None, attachments=No
                 versions.store_version("auto")
             except OSError as e:
                 settings.log(f"versão anterior: {e}")
-            rev = config.write_config(cfg, by="CorrerIA")["rev"]
+            config.write_config(cfg, by="CorrerIA")
             changes_list = change_info if isinstance(change_info, list) else [change_info]  # O comprei de vários itens devolve um de cada
-            journal._in_journal(changes_list, rev)
             settings.log(f"CorrerIA ({client}): {name} {'; '.join(m['produto'] for m in changes_list)}")
     notices = outside.get("notify") or []
     for _, con, until in [x for x in notices if x[0] == "desfazer" and len(x) == 3]:

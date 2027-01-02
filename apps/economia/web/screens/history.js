@@ -17,23 +17,28 @@ import { asList, canPut, byBlocked } from "./lists.js";
 import { renderScreenOffers } from "./offers.js";
 
 // ===== Histórico: o que já esteve na lista (removido ou limpo), do mais comprado para o menos =====
+// O que o item leva para o Histórico e traz de volta (o KEPT_FIELDS do item_record.py); o código e a foto de antes continuam valendo
+var KEPT_FIELDS = ['ean', 'foto', 'similares', 'setor', 'qtd', 'escolha'];
 export function goesToHistory(items){
   var today = todayISO();
   items.forEach(function(it){
     var k = norm(it.produto), h = state.historico.filter(function(x){ return norm(x.produto) === k; })[0];
-    // Os similares ligados também (o item volta com eles, e os guardados aparecem sem outra busca)
-    if (h){ arr(it.compras).forEach(function(d){ if (h.compras.indexOf(d) < 0) h.compras.push(d); }); h.saiu = today; if (it.ean) h.ean = it.ean; if (it.foto) h.foto = it.foto; h.similares = it.similares ? true : undefined; h.setor = it.setor || undefined; }
-    else state.historico.push({produto:it.produto, compras:arr(it.compras).slice(), saiu:today, ean:it.ean, foto:it.foto, similares:it.similares ? true : undefined, setor:it.setor || undefined});
+    if (!h){ h = {produto:it.produto, compras:[]}; state.historico.push(h); }
+    arr(it.compras).forEach(function(d){ if (h.compras.indexOf(d) < 0) h.compras.push(d); });
+    if (it.levou) h.levou = Object.assign({}, it.levou, h.levou);
+    h.saiu = today;
+    KEPT_FIELDS.forEach(function(f){ if (it[f]) h[f] = it[f]; else if (f !== 'ean' && f !== 'foto') h[f] = undefined; });
   });
 }
 export function goesOnList(name, department, qtyCount){  // item novo ou de volta do histórico, com as compras de antes (só com uma lista aberta: canPut)
   if (!canPut()) return null;
   var target = addList(), k = norm(name), h = state.historico.filter(function(x){ return norm(x.produto) === k; })[0];
   state.historico = state.historico.filter(function(x){ return norm(x.produto) !== k; });
-  state.lista.push({produto:h ? h.produto : name, compras:h ? h.compras.toSorted() : [], ean:h && h.ean ? h.ean : undefined, foto:h && h.foto ? h.foto : undefined, listas:target ? [target] : undefined, similares:h && h.similares ? true : undefined,
-    desde:markSince(),  // O preço de antes (de quando estava na lista) não aparece
-    setor:DEPARTMENTS[department] ? department : h && DEPARTMENTS[h.setor] ? h.setor : undefined,  // O setor escolhido ao adicionar (ou o de antes)
-    qtd:qtyCount > 1 ? qtyCount : undefined});
+  var it = {produto:h ? h.produto : name, compras:h ? h.compras.toSorted() : [], levou:h ? h.levou : undefined, listas:target ? [target] : undefined, desde:markSince()};  // o preço de antes não aparece
+  KEPT_FIELDS.forEach(function(f){ if (h && h[f]) it[f] = h[f]; });
+  if (DEPARTMENTS[department]) it.setor = department;
+  if (qtyCount > 0) it.qtd = qtyCount > 1 ? qtyCount : undefined;
+  state.lista.push(it);
   return !!h;
 }
 // O item que já está em outra lista (ou em nenhuma) entra também na escolhida, com a quantidade maior; devolve o item, ou null

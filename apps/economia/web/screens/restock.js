@@ -57,14 +57,17 @@ function restockSince(r){
   var account = new Date(utc(c.dura_ate) - c.dias * 86400000).toISOString().slice(0, 10);
   return account > r.desde && account <= todayISO() ? account : r.desde;
 }
-export function restockUpcoming(r, src){  // de: contando deste dia, no lugar do desde do item
-  var a = (src || restockSince(r)).split('-').map(Number), d;
-  if (r.unidade === 'mes'){  // o mesmo dia do mês (ou o último dele: 31 de janeiro + 1 mês = 28 de fevereiro)
-    d = new Date(Date.UTC(a[0], a[1] - 1 + r.cada, 1));
+// de: contando deste dia, no lugar do desde do item. Quem levou 3 no lugar de 1 espera 3 vezes o intervalo (o times_of do servidor)
+export function restockUpcoming(r, src){
+  var a = (src || restockSince(r)).split('-').map(Number), every = r.cada * (r.vezes || 1), d;
+  if (r.unidade === 'mes' && every === Math.floor(every)){  // o mesmo dia do mês (ou o último dele: 31 de janeiro + 1 mês = 28 de fevereiro)
+    d = new Date(Date.UTC(a[0], a[1] - 1 + every, 1));
     d.setUTCDate(Math.min(a[2], new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate()));
-  } else d = new Date(Date.UTC(a[0], a[1] - 1, a[2] + r.cada * (r.unidade === 'semana' ? 7 : 1)));
+  } else d = new Date(Date.UTC(a[0], a[1] - 1, a[2] + Math.round(every * UNIT_DAYS[r.unidade])));
   return d.toISOString().slice(0, 10);
 }
+var UNIT_DAYS = {dia:1, semana:7, mes:30};
+export function restartRestock(r, day, times){ r.desde = day; r.vezes = times > 0 && times !== 1 ? Math.round(times * 1000) / 1000 : undefined; }
 // No Para repor do Agora, o vencido (de qualquer data), o do dia e o que vence em até 7 dias, como o Acabando no InventarIA; nunca antes de um dia
 // da contagem (o de 1 semana entra 6 dias antes, o de 1 dia só no dia), para o Já tenho e o Pôr na lista, que recomeçam de hoje, tirarem o item do
 // cartão. A mesma conta do repor_no_agora do servidor (o agora e o por_acabando do CorrerIA)
@@ -519,16 +522,16 @@ export function repFromName(product, con){
   }
   return n ? state.reposicao.filter(function(r){ return r.nome === n; })[0] : null;
 }
-export function restockBought(product){
+export function restockBought(product, times){
   var con = consOf(product), rep = repFromName(product, con);
   if (!rep && !con){ RESTOCK_COMP = null; renderRestockBought(); return; }
-  if (rep) rep.desde = todayISO();
+  if (rep) restartRestock(rep, todayISO(), times);
   if (con){
     if (MODE === 'addon') INV_BEFORE.push({nome:con.nome, dura_ate:con.dura_ate || '', em:todayISO()});  // para o Desfazer; Vazio, não tinha duração
     repAvisaInventaria(con.nome, 0, todayISO());
   }
   var d = !rep && con ? Math.round(Number(con.dias)) || 0 : 0, c = d > 0 ? restockOfDays(d) : null;
-  RESTOCK_COMP = {produto:product, em:todayISO(), rep:rep ? rep.id : null, con:con ? con.nome : null, n:rep ? rep.cada : c ? c[0] : 0, un:rep ? rep.unidade : c ? c[1] : 'dia'};
+  RESTOCK_COMP = {produto:product, em:todayISO(), vezes:times, rep:rep ? rep.id : null, con:con ? con.nome : null, n:rep ? rep.cada : c ? c[0] : 0, un:rep ? rep.unidade : c ? c[1] : 'dia'};
   DUE_DATES['restock-bought-op'].aberto = false;
   renderRestockBought();
 }
@@ -549,10 +552,11 @@ function restockChooseDur(n, unit){
   var c = RESTOCK_COMP, days = unit === 'mes' && n % 12 === 0 ? n / 12 * 365 : restockDays({cada:n, unidade:unit}); if (!c) return;
   var rep = c.rep ? restockOf(c.rep) : null;
   if (!rep){
-    rep = {id:'r' + Math.random().toString(36).slice(2, 10), nome:c.con || c.produto, cada:n, unidade:unit, desde:c.em};  // O dia da compra, também respondendo noutro dia
+    rep = {id:'r' + Math.random().toString(36).slice(2, 10), nome:c.con || c.produto, cada:n, unidade:unit};
     if (c.con) rep.origem = 'inventario';
     state.reposicao.push(rep);
-  } else { rep.cada = n; rep.unidade = unit; rep.desde = c.em; }
+  } else { rep.cada = n; rep.unidade = unit; }
+  restartRestock(rep, c.em, c.vezes);  // O dia da compra, também respondendo noutro dia
   if (c.con) repAvisaInventaria(c.con, days, c.em);
   RESTOCK_COMP = null;
   save('"' + rep.nome + '" volta ' + restockWhenTxt(rep));
@@ -592,14 +596,14 @@ $('restock-now-list').addEventListener('click', function(e){
   var by = e.target.closest('[data-rep-por]'), iHave = e.target.closest('[data-rep-tenho]');
   var r = restockOf(by ? by.dataset.repPor : iHave ? iHave.dataset.repTenho : ''); if (!r) return;
   // O Pôr na lista recomeça a contagem (o item sai do cartão); o Tirar da lista, não
-  if (by){ putOrRemove(r.nome, function(){ r.desde = todayISO(); }); return; }
-  r.desde = todayISO();
+  if (by){ putOrRemove(r.nome, function(){ restartRestock(r, todayISO()); }); return; }
+  restartRestock(r, todayISO());
   save('"' + r.nome + '" volta ' + restockWhenTxt(r));
   renderList(); renderScreenOffers(); renderHist(); renderSide(); renderRestock();
 });
 $('restock-now-all').addEventListener('click', function(){
   var occasion = restockInNowList();
-  putAll(occasion.map(function(r){ return r.nome; }), function(n){ occasion.forEach(function(r){ if (r.nome === n) r.desde = todayISO(); }); });
+  putAll(occasion.map(function(r){ return r.nome; }), function(n){ occasion.forEach(function(r){ if (r.nome === n) restartRestock(r, todayISO()); }); });
 });
 $('inventory-now-list').addEventListener('click', function(e){
   var a = e.target.closest('a.restock-ln');
