@@ -196,6 +196,13 @@ class Streams(unittest.TestCase):
         self.assertEqual(P._png(b"\1" + bytes([0, 1, 0, 2]), 2, 1, 16), bytes([0, 1, 0, 3]), "dezesseis bits: dois bytes cada um")
         self.assertEqual(P._png(b"\1" + bytes([1, 1]), 4, 1, 4), bytes([1, 2]), "quatro bits: o vizinho é o byte de antes")
 
+    def test_the_neighbor_that_is_nearest(self):
+        """O Paeth de dois pontos: a é o da esquerda, b o de cima, c o de cima à esquerda; vale o mais perto de a + b - c e, no empate, a, depois b."""
+        def chosen(a, b, c):
+            return P._png(bytes([0, c, b, 4, (a - c) % 256, 0]), 2)[3]
+        for a, b, c, want in ((10, 20, 15, 15), (10, 20, 12, 20), (20, 10, 12, 20), (0, 3, 2, 0), (3, 0, 2, 0), (10, 20, 20, 10), (100, 20, 20, 100)):
+            self.assertEqual(chosen(a, b, c), want, (a, b, c))
+
     def test_the_rows_that_end_short(self):
         self.assertEqual(P._png(b"\0\1\2\3", 3), b"\1\2\3")
         self.assertEqual(P._png(b"\0\1\2\3\0", 3), b"\1\2\3", "só o começo da linha seguinte não é uma linha")

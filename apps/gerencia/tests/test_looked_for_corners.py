@@ -5,7 +5,7 @@ from unittest import mock
 
 from tests.base import import_server
 S = import_server()
-from services import benefits as B, investment_offers as O, rate_opportunities as R  # noqa: E402
+from services import benefits as B, investment_offers as O, promotions as M, rate_opportunities as R  # noqa: E402
 import settings  # noqa: E402
 
 NOW = datetime(2026, 6, 20, 9, 30)
@@ -97,6 +97,23 @@ class Offers(unittest.TestCase):
         self.assertEqual([b.get("ofertas") for b in d["bancos"][1:]], [None, None, "https://www.sol.exemplo.com/ofertas"])
         with mock.patch.object(R, "ready_page", lambda name: {"Banco Sol": "https://sol.exemplo.com/a"}.get(name, "")):
             self.assertEqual([R._same_ready({"nome": n}, u) for n, u in (("Banco Sol", "https://sol.exemplo.com/b"), ("Banco Sol", "https://lua.exemplo.com"), ("Banco Lua", ""), ("Banco Lua", "https://lua.exemplo.com"))], [True, False, False, False])
+
+    def test_how_many_of_each_bank(self):
+        cache = {"busca": {"status": "ok", "bancos": ["Banco Sol", "Banco Lua"], "ofertas": [{"banco": "Banco Sol"}, {"banco": "Banco Sol"}, "torta", {"banco": "Banco Lua"}]}}
+        with mock.patch.object(O, "oport_read", lambda: cache), mock.patch.object(R, "banks_for_search", lambda d, pages: ["Banco Sol", "Banco Lua"]), mock.patch.object(R, "pages_of_banks", lambda d: ([], [])), \
+                mock.patch.object(O.usage, "is_ai_enabled", lambda d: True), mock.patch.object(O.savings_tips, "is_ai_available", lambda d: True):
+            search = O.oport_state({**S.empty()}, fire=False)["busca"]
+        self.assertEqual((search["status"], search["bancos"]), ("ok", [{"banco": "Banco Sol", "ofertas": 2}, {"banco": "Banco Lua", "ofertas": 1}]))
+
+    def test_the_partners_only_when_it_is_time(self):
+        """As promoções de parceiros são lidas quando a casa tem uma assinatura conhecida e já passou o tempo delas."""
+        for services, old, reads in (([{"id": "s", "nome": "Filmes"}], True, 1), ([{"id": "s", "nome": "Filmes"}], False, 0), ([], True, 0)):
+            read = []
+            with mock.patch.object(M, "promos_on", lambda d: True), mock.patch.object(M.store, "load", S.empty), mock.patch.object(M.promotion_search, "service_list", lambda *a, s=services: (s, [])), mock.patch.object(M, "promos_read", dict), \
+                    mock.patch.object(M, "_old_promo", lambda *a: False), mock.patch.object(M, "_old_partners", lambda *a, old=old: old), mock.patch.object(M, "partner_promo", lambda *a: read.append(1) or {"status": "ok", "promocoes": []}), \
+                    mock.patch.object(M, "promos_write", lambda c: None), mock.patch.object(settings, "log"):
+                M._check_promos()
+            self.assertEqual(len(read), reads, (services, old))
 
     def test_all_the_offers_there_are(self):
         cache = {"paginas": {"u1": {"ofertas": [{"nome": "a"}, "torta"]}, "u2": {"ofertas": None}, "u3": {"ofertas": [{"nome": "fora"}]}}, "busca": {"ofertas": [{"nome": "b", "banco": "Banco Sol"}, {"nome": "c", "banco": "Banco Lua"}]}}
