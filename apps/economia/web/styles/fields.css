@@ -97,8 +97,6 @@ button.btn.new-button{background:var(--new,#c83c0a)}
 #store-msg:empty{display:none}
 .hint.ok{color:var(--accent-text)}
 .hint.err{color:var(--deal)}
-.checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,8.5em),1fr));gap:6px 16px;font-size:14px}
-.checks label{display:inline-flex;align-items:center;gap:7px;cursor:pointer}
 /* Nada da caixinha do navegador. A marca de selecionar é a dos apps (o .irow .pk do InventarIA): um círculo de 26 px, vazio com a borda; marcado,
    cheio na cor do app com o visto (o visto escuro, como o --on-accent de todas as cores e o visto do .color) */
 input.circle{appearance:none;-webkit-appearance:none;width:26px;height:26px;margin:0;flex:none;border-radius:50%;border:2px solid color-mix(in srgb,var(--surface) 70%,var(--ink));background:var(--surface) no-repeat center/15px 15px;cursor:pointer}
@@ -184,7 +182,6 @@ input.circle:focus-visible{outline:3px solid var(--accent-text);outline-offset:2
 .t-main{padding:12px 14px;display:flex;flex-direction:column;gap:3px;flex:1}
 .t-network{font-size:13px;color:var(--muted);font-weight:500}
 .t-ben{font-family:var(--font-display);font-stretch:75%;font-weight:780;line-height:1.1}
-.ticket.login .t-ben,.ticket.testar .t-ben{}
 .t-cond{font-size:13px;color:var(--muted)}
 .stub{position:relative;border-top:1.5px dashed var(--ticket-line);padding:9px 14px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
 .ticket.login .stub,.ticket.testar .stub{border-top-color:var(--line)}

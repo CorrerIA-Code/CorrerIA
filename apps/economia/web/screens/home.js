@@ -90,8 +90,6 @@ function drawHero(){
   $('get-started-cep-txt').textContent = hasCep ? 'Preencher o perfil' : 'Salvar o CEP';
   cepB.className = hasCep ? 'ghost big' : 'btn'; itemB.className = hasCep ? 'btn new-button' : 'ghost big';
   cepB.parentNode.insertBefore(hasCep ? itemB : cepB, cepB.parentNode.firstChild);
-  $('hero-items').hidden = true;
-  draw(nothing, $('hero-items'));
   if (o.total > 0){
     $('heroK').textContent = 'Economia possível';
     $('hero-value').textContent = brl.format(o.total);

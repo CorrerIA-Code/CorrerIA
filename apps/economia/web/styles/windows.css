@@ -282,7 +282,7 @@ h3{font-size:14px;font-weight:500}
 .people .field{font-family:inherit;font-size:16px;font-weight:400;line-height:1.4} /* O campo de número é um campo como os outros (o #nfce-gerencia-installment-n do InventarIA) */
 .stop-n{font-family:var(--font-display);font-size:15px}
 /* textos secundários 14px, legendas 13px, selos 12px, avisos 15px */
-.sec-meta,.rhythm,.d-meta,.r-sub,.i-online,.i-size,.i-loose,.opp-txt small,.sync,.cat-note,.t-cond,.stop ul,.route-sub,.set-line,.checks,.photo-items{font-size:14px}
+.sec-meta,.rhythm,.d-meta,.r-sub,.i-online,.i-size,.i-loose,.opp-txt small,.cat-note,.t-cond,.stop ul,.route-sub,.set-line,.photo-items{font-size:14px}
 .de,.opp-val small,.i-foot,.fact .s,.why,footer,.size-list li,.i-others li,.stop-h .sub,.coupon-row .r-name small,.r-tip,.photo-add,.hide-menu{font-size:13px}
 .chip,.dchip,.src,.band,.t-network,.i-best .lbl,.route-total .lbl,.i-save{font-size:12px;font-weight:600}
 .banner,.search-msg,.empty,.confirm-box,.toast{font-size:15px}
