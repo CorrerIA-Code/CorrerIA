@@ -356,7 +356,7 @@ def _tool_change(a, cfg, of):
         fields.update({"falta": item.get("falta"), "pedido": None, "calma": None, "a_partir": None})
         mud.append("é para comprar agora")
     if a.get("novo_nome") is None and a.get("volta_a_cada") is None and not fields and not mud:
-        raise schema.ToolError("Diga o que muda: quantidade, quanto, recado, setor, lista, novo_nome, volta_a_cada, a_partir, sem_pressa ou acabou. Do preço: nao_e, volta_a_contar ou faixa.")
+        raise schema.ToolError("Diga o que muda: quantidade, quanto, recado, setor, lista, novo_nome, volta_a_cada, a_partir, sem_pressa ou acabou. Do preço: nao_e, volta_a_contar, faixa, na_prateleira ou nao_tinha.")
     common._apply_fields(item, fields)
     stale = item["produto"]
     if a.get("novo_nome") is not None:

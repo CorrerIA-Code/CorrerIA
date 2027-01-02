@@ -3,7 +3,7 @@ from assistant import common, schema
 from data import config
 from helpers import dates, money, text_economia as text
 from matching import store_parts
-from services import cheapest, not_this, own_discount, price_tiers, shopping_list
+from services import cheapest, not_this, own_discount, paid_here, price_tiers, shopping_list
 from shared.text_sizes import NAME
 
 MAX_PARTS = 20
@@ -19,7 +19,7 @@ def _pct_txt(deal):
 
 
 def price_fields(a, cfg, of, item):
-    """(os campos, o que dizer) do nao_e, do volta_a_contar e da faixa do mudar_item."""
+    """(os campos, o que dizer) do que o mudar_item muda no preço."""
     fields, said, name = {}, [], config.name_of_item(item)
     if a.get("nao_e"):
         network, store = common._network_by_name(cfg, of, a["nao_e"])
@@ -37,10 +37,29 @@ def price_fields(a, cfg, of, item):
             raise schema.ToolError("Nenhum produto tirado com esse nome." + (" Os tirados: " + "; ".join(r.get("nome") or "sem nome" for r in kept) + "." if kept else ""))
         fields["recusados"] = [r for r in kept if r not in back] or None
         said.append("; ".join(r.get("nome") or "o produto" for r in back) + ": de volta na conta")
+    if a.get("na_prateleira") is not None:
+        fields["prateleira"], txt = _shelf(a["na_prateleira"] if isinstance(a["na_prateleira"], dict) else {}, cfg, of, item)
+        said.append(txt)
+    if a.get("nao_tinha"):
+        network, store = common._network_by_name(cfg, of, a["nao_tinha"])
+        fields["faltou"] = item["faltou"] = {**(item.get("faltou") or {}), network: dates.today_br()}
+        left = next((r for r in cheapest.Prices(cfg, of).ranked(name) if not r.get("a_parte")), None)
+        said.append(f"não tinha no {store} hoje; " + (f'passa para o {left["loja"]}, {money.br_price(left["preco"])}' if left else "nenhuma outra loja tem o preço"))
     if a.get("faixa") is not None:
         fields["faixas"], txt = _tier(a["faixa"] if isinstance(a["faixa"], dict) else {}, cfg, of, item)
         said.append(txt)
     return fields, said
+
+
+def _shelf(t, cfg, of, item):
+    network, store = common._network_by_name(cfg, of, t.get("loja"))
+    kept = {k: v for k, v in (item.get("prateleira") or {}).items() if k != network}
+    if t.get("preco") == 0:
+        return kept or None, f"no {store}, vale de novo o preço da busca"
+    price = money.number(t.get("preco"))
+    if not price:
+        raise schema.ToolError("na_prateleira: a loja e o preco, em reais, de cada um (0 tira).")
+    return {**kept, network: {"preco": price, "em": dates.today_br()}}, f"no {store}, {money.br_price(price)} na prateleira, por {paid_here.COUNTS_DAYS} dias"
 
 
 def _tier(t, cfg, of, item):

@@ -1,4 +1,5 @@
 /* Comprar agora e mandar a lista. */
+import { closesShelf, shelfButton, shelfStrip, shelfClick, renderBeforePaying } from "./at-the-shelf.js";
 import { openAisles } from "./aisle-order.js";
 import * as icons from "../shared/icon-set.js";
 import { inAisles, aisleOf, aisleName } from "../helpers/aisles.js";
@@ -7,7 +8,7 @@ import { forgottenHtml, forgottenClick } from "./forgotten.js";
 import { closesExtra, renderExtras, purchaseExtraClick, extrasSum, extrasOf, waitsPrice, extrasBought, paidAnswered } from "./after-purchase.js";
 import { inLists, listsOfKey, purchaseList } from "./route-prep.js";
 import { openOtherDay } from "./past-purchases.js";
-import { lastPaidTxt } from "../helpers/last-paid.js";
+import { lastPaidTxt, missingToday } from "../helpers/last-paid.js";
 import { priceTimes } from "../helpers/how-much.js";
 import { forNow } from "../helpers/item-wait.js";
 import { toast } from "../api/server.js";
@@ -56,17 +57,17 @@ export function purchaseItems(id, key){
   return inAisles(fromHere, function(x){ return x.n; }, id);
 }
 export function openPurchase(id, list){
-  var l = list === undefined ? purchaseList() : list, key = id + '|' + l, g = startedPurchases()[key] || {itens:[], ok:[], nome:''}, stillMissing = {}, already = {}, now = {}, items = [];
+  var l = list === undefined ? purchaseList() : list, key = id + '|' + l, g = startedPurchases()[key] || {itens:[], ok:[], nome:''}, stillMissing = {}, already = {}, now = {}, items = []; closesShelf();
   state.lista.forEach(function(it){ if (inLists(it, listsOfKey(l)) && forNow(it)) stillMissing[norm(it.produto)] = it; });
   var fromHere = purchaseItems(id, l);
   fromHere.forEach(function(x){ now[x.k] = x; });
-  g.itens.concat(fromHere).forEach(function(x){ if (stillMissing[x.k] && !already[x.k]){ already[x.k] = 1; items.push(now[x.k] || x); } });
+  g.itens.concat(fromHere).forEach(function(x){ if (stillMissing[x.k] && !already[x.k] && !missingToday(stillMissing[x.k], id)){ already[x.k] = 1; items.push(now[x.k] || x); } });
   var c = setPURCHASE({chave:key, loja:id, lista:l, nome:G[id] ? G[id].nome : id ? g.nome : '', itens:items, ok:g.ok.filter(function(k){ return already[k]; }), extras:arr(g.extras)}); closesExtra();
   if (!items.length){ setPURCHASE(null); if (ui.compras) delete ui.compras[key]; saveUI(); renderItinerary(); toast('Os itens desta compra não estão mais na lista.'); return; }
   c.fotos = {};
   items.forEach(function(x){ var f = photoOf(stillMissing[x.k]); if (f) c.fotos[x.k] = f; });
   c.hasPhotos = Object.keys(c.fotos).length > 0;
-  openDialog(c.nome ? 'Compra em ' + c.nome : 'Compra', '', html`<div class="purchase-list${c.hasPhotos ? ' with-photo' : ''}" id="purchase-list" role="group" aria-label="Itens da compra"></div><div class="row-form purchase-tools">${id ? tierNoteButton() : ''}<button type="button" class="ghost big ic-btn" id="purchase-aisles">${drawIcon(icons.ARROW_UP_DOWN, 'b-ic')}Ordem dos corredores</button>${whichButton()}</div><div id="purchase-extra"></div><div id="purchase-forgot"></div><div
+  openDialog(c.nome ? 'Compra em ' + c.nome : 'Compra', '', html`<div class="purchase-list${c.hasPhotos ? ' with-photo' : ''}" id="purchase-list" role="group" aria-label="Itens da compra"></div><details class="source-detail purchase-tools"><summary>Mais opções</summary><div class="row-form">${id ? tierNoteButton() : ''}<button type="button" class="ghost big ic-btn" id="purchase-aisles">${drawIcon(icons.ARROW_UP_DOWN, 'b-ic')}Ordem dos corredores</button>${whichButton()}</div></details><div id="purchase-extra"></div><div id="purchase-forgot"></div><div id="purchase-before"></div><div
     class="row-form window-actions purchase-footer"><p class="purchase-tot num" id="purchase-tot" aria-live="polite"></p><button type="button" class="ghost big" id="purchase-other-day">${bIc('history')}Foi outro dia</button><button type="button" class="btn" id="purchase-end">${bIc('check')}Terminar</button></div>`, purchaseClick);
   document.querySelector('#window .window').classList.add('purchase');
   draw(drawIcon(IC_BASKET), $('window-ic'));
@@ -78,7 +79,7 @@ function purchaseRow(x){
   return html`<div class="purchase-line"><button type="button" class="purchase-l" role="checkbox" aria-checked="${live(String(PURCHASE.ok.indexOf(x.k) >= 0))}" data-cp="${x.k}"><span class="sel-brand" aria-hidden="true">${CHECK}</span><span
     class="purchase-t"><b>${x.n}${freeChip(freeOf(x.n))}</b>${x.a ? html`<small class="num">${x.a}${x.v && x.q !== 1 ? ' · ' + brl.format(x.v) + ' cada' : ''}</small>` : x.q > 1 ? html`<small class="num">${x.q}${x.v ? ' × ' + brl.format(x.v) : ' unidades'}</small>` : ''}${x.o ? html`<small class="i-note">${x.o}</small>` : ''}${x.d ? html`<small class="r-tip">${x.d}</small>` : ''}${x.v && x.g ? html`<small class="i-sign ${x.g.c}">${x.g.t}</small>` : ''}${x.s ? html`<small class="i-watched">${x.s}</small>` : ''}${lastPaidTxt(x.n) ? html`<small>${lastPaidTxt(x.n)}</small>` : ''}</span><span
     class="purchase-v num${x.v ? '' : ' no'}">${x.v ? brl.format(x.v * x.q) : 'sem preço'}</span></button>${
-    f ? html`<button type="button" class="purchase-photo" ${attrs(viewPhoto(f))}><img src="${f.src}" alt="" width="48" height="48" decoding="async" data-foto="${f.id}"></button>` : PURCHASE.hasPhotos ? html`<span class="purchase-photo is-empty" aria-hidden="true">${itemIcon(x.n)}</span>` : ''}</div>`;
+    f ? html`<button type="button" class="purchase-photo" ${attrs(viewPhoto(f))}><img src="${f.src}" alt="" width="48" height="48" decoding="async" data-foto="${f.id}"></button>` : PURCHASE.hasPhotos ? html`<span class="purchase-photo is-empty" aria-hidden="true">${itemIcon(x.n)}</span>` : ''}${shelfButton(x)}${shelfStrip(x)}</div>`;
 }
 function renderForgotten(){ if ($('purchase-forgot')) draw(forgottenHtml(), $('purchase-forgot')); }
 // o esquecido entra na lista e nesta compra
@@ -88,7 +89,7 @@ function joinsPurchase(name){
   renderPurchaseRows(); renderForgotten(); renderPurchaseFoot();
 }
 function purchaseClick(e){
-  if (!PURCHASE || purchaseExtraClick(e) || forgottenClick(e, joinsPurchase)) return;
+  if (!PURCHASE || shelfClick(e, function(){ renderPurchaseRows(); renderPurchaseFoot(); }) || purchaseExtraClick(e) || forgottenClick(e, joinsPurchase)) return;
   if (e.target.closest('#purchase-end')){ finishPurchase(); return; }
   if (e.target.closest('#purchase-other-day')){ endsOtherDay(); return; }
   var vf = e.target.closest('[data-ver-foto]'); if (vf){ openPhotoLb(vf.dataset.verFoto, vf.dataset.verTit, vf.dataset.verSub); return; }
@@ -107,6 +108,7 @@ function sumPurchase(){
   return Math.round(PURCHASE.itens.reduce(function(s, x){ return PURCHASE.ok.indexOf(x.k) >= 0 ? s + x.v * x.q : s; }, extrasSum(PURCHASE)) * 100) / 100;
 }
 export function renderPurchaseFoot(){
+  renderBeforePaying();
   var n = PURCHASE.itens.length - PURCHASE.ok.length, total = PURCHASE.itens.reduce(function(s, x){ return s + x.v * x.q; }, 0);
   draw(html`<b>${brl.format(sumPurchase())}</b><span>${total ? 'de ' + brl.format(total) : 'no carrinho'} · ${n > 1 ? 'faltam ' + n : n ? 'falta 1' : 'não falta nada'}</span>`, $('purchase-tot'));
   $('purchase-end').disabled = $('purchase-other-day').disabled = !PURCHASE.ok.length && !extrasOf(PURCHASE).length;

@@ -41,13 +41,16 @@ O **Comprar agora** também fica no fim da lista, para ir ao mercado com ou sem 
 
 Em cada parada, abre a lista daquela loja numa tela só, para marcar com uma mão. O preço de sócio vem com **clube** ao lado, e o item que você escolheu em outra loja mostra quanto custa nesta. O pé mostra quanto já está no carrinho, quanto dá a compra toda e quantos faltam. A tela não apaga. **Terminar** faz o **Comprei hoje** dos marcados, com **Desfazer** e **Quanto pagou?**. Foi em outro dia? **Foi outro dia**, ao lado.
 
+- **O preço é outro?** Toque nos três pontos do item e escreva o da prateleira. Ele vale como o preço daquela loja por 30 dias, e a linha diz quando outra loja sai mais barata.
+- **Não tinha**, no mesmo lugar: o item passa para a próxima loja do Roteiro, só por hoje, com **Desfazer**.
+- **Antes do caixa**: o clube de que vocês são e o cupom que serve nesta compra, com o código.
 - **Também levei outra coisa**: o que entrou no carrinho sem estar na lista, pelo nome ou pelo código de barras, com o preço. Fica no histórico como comprado, e no fim a tela diz quanto foi fora da lista.
 - **Vocês costumam levar e não está aqui**: o que a casa compra sempre, não está na lista e já deve ter acabado, com um **+** em cada. Aparece também ao **Mandar a lista**. Precisa de três compras do item.
 - Sem dizer quanto pagou, a compra fica no alto do **Roteiro**, com o **Quanto pagou?**, até você responder ou tirar.
 
 O que você marcou fica no aparelho por 12 horas, também se o EconomIA fechar ou a internet cair: o botão vira **Continuar a compra**.
 
-**Preço por quantidade**, embaixo dos itens, anota quanto sai cada um levando mais. **Qual sai mais em conta?** compara dois ou três tamanhos da prateleira.
+**Preço por quantidade**, em **Mais opções**, anota quanto sai cada um levando mais. **Qual sai mais em conta?** compara dois ou três tamanhos da prateleira.
 
 ### Simular carrinho
 

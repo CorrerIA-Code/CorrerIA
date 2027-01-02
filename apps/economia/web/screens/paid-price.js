@@ -21,7 +21,7 @@ import { storeDist } from "./route.js";
 import { NAME } from "../shared/text-sizes.js";
 var PAID = null;
 
-function brlTxt(v){ return v ? Number(v).toFixed(2).replace('.', ',') : ''; }
+export function brlTxt(v){ return v ? Number(v).toFixed(2).replace('.', ',') : ''; }
 // as lojas da janela: as do começo (as que têm o preço) e as mais perto, sem repetir o nome; até 7, mais o Outra
 export function paidStores(beginning, ok){
   var seenItems = {}, near = Object.keys(STORE).filter(function(id){ return G[id] && G[id].cat !== 'online' && activeCategory(id) && isTracking(id) && ok(id); })

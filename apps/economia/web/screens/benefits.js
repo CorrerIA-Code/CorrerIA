@@ -21,6 +21,11 @@ function clubOf(c, l){
   if (club) return club.nome || null;
   return arr(c.contas).some(function(a){ return a.rede === l.rede; }) || arr(l.fontes).indexOf('Clube') >= 0 ? 'tem' : '';
 }
+// «clube Mar Mais», para dizer no caixa; sem o nome, só «clube»
+export function clubNameAt(id){
+  var said = BEN_CLUBS[storeKey(G[id].nome)], k = said && said.clube || clubOf({id:G[id].cat}, {rede:id});
+  return k && k !== 'tem' ? k : 'clube';
+}
 export var SVG_CLUB = drawIcon(icons.TICKET);
 export function clubHtml(c, l){
   if (!/^(farmacias|mercados|petshops)$/.test(c.id)) return '';

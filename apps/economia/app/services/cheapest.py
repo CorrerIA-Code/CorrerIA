@@ -131,6 +131,21 @@ class Prices:
     def _street_store(self, name):
         return next((r for r, i in self.info.items() if i["cat"] != "online" and text.norm(i["nome"]) == text.norm(name) and self.is_tracking(r)), None)
 
+    def _why_not(self, product, network):
+        """Por que o preço desta loja fica fora da conta da casa: {} quando ele entra."""
+        part = store_parts.not_bought(self.cfg, network, product)
+        return {"a_parte": NOT_BOUGHT, "parte": part} if part else {"a_parte": paid_here.MISSING} if paid_here.is_missing_today(self.items.get(text.norm(product)), network) else {}
+
+    def _shelf_rows(self, product, n):
+        """O que alguém viu na prateleira, no lugar do preço do site."""
+        out = []
+        for p in paid_here.shelf_rows(self.items.get(text.norm(product))):
+            store, each = self.info.get(p["rede"]), round(float(p["preco"]), 2)
+            if store and self.is_tracking(p["rede"]):
+                out.append({"rede": p["rede"], "online": False, "loja": store["nome"], "tipo": store["tipo"], "preco": each, "total": round(each * n, 2), "sem_frete": each,
+                            "pago": p["dia"], "prateleira": True, **self._why_not(product, p["rede"])})
+        return out
+
     def _paid_rows(self, product, prices, n):
         """As lojas da rua que a busca não trouxe, com o que a casa pagou nelas da última vez: o preço já é o do caixa, sem outro desconto."""
         key, department, rows = text.norm(product), self.department(product), []
@@ -138,9 +153,9 @@ class Prices:
             network = self._street_store(paid["loja"])
             if not network or network in prices or department and self._cat(network) != department:
                 continue
-            store, each, part = self.info[network], round(float(paid["preco"]), 2), store_parts.not_bought(self.cfg, network, product)
+            store, each, why = self.info[network], round(float(paid["preco"]), 2), self._why_not(product, network)
             rows.append({"rede": network, "online": False, "loja": store["nome"], "tipo": store["tipo"], "preco": each, "total": round(each * n, 2), "sem_frete": each, "pago": paid["dia"],
-                         **({"a_parte": NOT_BOUGHT, "parte": part} if part else {"a_parte": paid_here.OLD} if paid_here.is_paid_old(paid["dia"]) else {})})
+                         **(why or ({"a_parte": paid_here.OLD} if paid_here.is_paid_old(paid["dia"]) else {}))})
         return rows
 
     def usual_store(self, product):
@@ -156,18 +171,21 @@ class Prices:
         key, ent = text.norm(product), self.entry(product, usual)
         aside = ent["a_parte"] if isinstance(ent.get("a_parte"), dict) else {}
         before, new_sites = offers.watched_before(ent, self.of.get("gerado_em")), ent.get("sites_novos") or {}
-        similar, rows = self.similar.get(key) or [], []
+        similar, rows = self.similar.get(key) or [], [] if usual else self._shelf_rows(product, n)
+        shelf = {r["rede"] for r in rows}
         for network, value in (ent.get("precos") or {}).items():
+            if network in shelf:
+                continue
             store, there = self.info.get(network), not_this.product_of(value)[0]
             price = self.price_here(product, network, value, n, not usual, not usual, there) if self.is_tracking(network) else None
             if not price:
                 continue
-            part = "" if usual else store_parts.not_bought(self.cfg, network, product)
+            why = {} if usual else self._why_not(product, network)
             rows.append({"rede": network, "online": store["cat"] == "online", "loja": store["nome"], "tipo": store["tipo"], **price,
-                         **({"la": there} if there else {}), **({"a_parte": NOT_BOUGHT, "parte": part} if part else {"a_parte": aside[network]} if aside.get(network) else {}),
+                         **({"la": there} if there else {}), **(why or ({"a_parte": aside[network]} if aside.get(network) else {})),
                          **({"parecido": True} if store["nome"] in similar else {}), **({"visto": before[network]} if before.get(network) else {}),
                          **({"site_novo": new_sites[network]} if new_sites.get(network) else {})})
-        rows += [] if usual else self._paid_rows(product, ent.get("precos") or {}, n)
+        rows += [] if usual else self._paid_rows(product, {**(ent.get("precos") or {}), **dict.fromkeys(shelf)}, n)
         return sorted(rows, key=lambda r: (bool(r.get("a_parte")), bool(r.get("parecido")), r["total"], r["online"]))
 
 

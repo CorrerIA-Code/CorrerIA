@@ -8,6 +8,7 @@ from services import spending
 
 COUNTS_DAYS, SHOWN_DAYS = 30, 365  # até quando entra na conta do mais barato, e até quando fica à vista com a data
 OLD = "pago_antes"  # o a_parte do preço pago há mais de um mês
+MISSING = "faltou"  # o a_parte da loja em que o item faltou hoje
 
 
 def _since(days):
@@ -33,6 +34,19 @@ def paid_rows(rows, item):
     """Os de um item: fora a compra em que a embalagem foi outra, que o preço não é o do tamanho de sempre."""
     taken = (item.get("levou") or {}) if isinstance(item, dict) else {}
     return [p for p in last_by_store(rows) if not (taken.get(p["dia"]) or {}).get("x")]
+
+
+def shelf_rows(item):
+    """[{rede, dia, preco}]: o que alguém viu na prateleira e corrigiu no Comprar agora. Vale mais que o preço do site, pelos mesmos 30 dias."""
+    kept = item.get("prateleira") if isinstance(item, dict) else None
+    return [{"rede": r, "dia": p["em"], "preco": p["preco"]} for r, p in (kept if isinstance(kept, dict) else {}).items()
+            if isinstance(p, dict) and dates.data_ok(p.get("em")) and not is_paid_old(p["em"]) and money.number(p.get("preco"))]
+
+
+def is_missing_today(item, network):
+    """O Não tinha: hoje esta loja não tem o item, e ele vai para a próxima."""
+    kept = item.get("faltou") if isinstance(item, dict) else None
+    return isinstance(kept, dict) and kept.get(network) == dates.today_br()
 
 
 def is_paid_old(day):

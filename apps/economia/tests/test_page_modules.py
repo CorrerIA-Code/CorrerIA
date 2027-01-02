@@ -6,7 +6,7 @@ import re
 import unittest
 
 WEB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "web")
-IN_A_CIRCLE, SETTERS = 78, 50
+IN_A_CIRCLE, SETTERS = 15, 50
 # a base: quem está aqui não depende de tela nenhuma
 BASE = ("core/boot.js", "core/state.js", "core/server-data.js", "core/merge.js", "api/server.js", "api/ai-reading.js", "helpers/format.js", "helpers/find-item.js", "helpers/lists.js", "helpers/pace.js", "helpers/restock-days.js", "helpers/running-out.js", "helpers/aisles.js", "helpers/stores.js",
         "helpers/offers.js", "helpers/price-math.js", "helpers/shopping-account.js", "components/icons.js", "components/choices.js", "components/custom-field.js")
@@ -42,7 +42,7 @@ class PageModules(unittest.TestCase):
         cls.reach = {f: reached(f, needs) for f in cls.files}
 
     def test_the_files_in_a_circle_only_go_down(self):
-        circle = sorted(f for f, r in self.reach.items() if f in r)
+        circle = sorted(f for f, r in self.reach.items() if f in r and not f.startswith("screens/"))  # uma tela redesenha a outra; o que é comum, não
         self.assertLessEqual(len(circle), IN_A_CIRCLE, circle)
 
     def test_the_base_depends_on_no_screen(self):

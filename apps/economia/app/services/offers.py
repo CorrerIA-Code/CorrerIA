@@ -210,7 +210,7 @@ def _list_bases(of):
 
 SEPARATE_TXT = {"tamanho": "sem tamanho no nome, à parte", "kit": "parece caixa ou kit, à parte", "baixo": "baixo demais, à parte",
                "confira": "muito diferente do outro preço, à parte", "nao_compro": "a casa não compra isto ali", "novo": "site novo, fora do mais barato",
-               paid_here.OLD: "faz mais de um mês, fora do mais barato"}
+               paid_here.MISSING: "não tinha hoje", paid_here.OLD: "faz mais de um mês, fora do mais barato"}
 SIMILAR_TXT = "é um parecido, não o produto da lista"
 
 
