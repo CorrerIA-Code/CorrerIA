@@ -11,7 +11,7 @@ from _boot import UnitBase, helpers, server as S
 from ai import requests_inventaria, tools_inventaria
 from data import restore, store
 from integrations import apps as integrations_apps, cronologia, economia, gerencia, notify, resolvia
-from routes import receipts as routes_receipts
+from routes import attachments as attachments_routes, items as items_routes, receipts as routes_receipts
 from services import access, attachments, email_receipt, features, market_price, merge, news, news_batch, news_settings, opinion, phone_apps
 import settings
 
@@ -254,6 +254,52 @@ class Files(UnitBase):
             self.assertEqual(ask("GET", "/api/relatorio/seguro.pdf")[0], 200)
         today, full = seen[0]
         self.assertEqual((today[TV], full[TV], full[SOUND]), (1234.57, 2300.0, 0.0))
+
+
+class House(UnitBase):
+    def test_the_choices_of_the_house(self):
+        """A IA e a voz escolhidas vão para a tela; sem escolha, vazio. A IA pode ser a do Home Assistant ou a de teste."""
+        fields = ("ai_entity", "ai_search", "ai_chat", "voice_stt")
+        self.assertEqual([ask("GET", "/api/data")[1]["settings"][f] for f in fields], [""] * 4)
+        self.store.settings.update({f: "x." + f for f in fields})
+        self.assertEqual([ask("GET", "/api/data")[1]["settings"][f] for f in fields], ["x." + f for f in fields])
+        for mocked, on in ((True, True), (False, False)):
+            with mock.patch.object(settings, "AI_MOCK", mocked):
+                self.assertIs(ask("GET", "/api/data")[1]["features"]["ai"], on)
+        with mock.patch.object(settings, "SUPERVISOR_TOKEN", "t"), mock.patch.object(items_routes.requests, "ai_enabled", lambda: False):
+            self.assertIs(ask("GET", "/api/data")[1]["features"]["ai"], True)
+
+    def test_the_way_to_another_module(self):
+        """O caminho para outro módulo só vai para quem abre esse módulo."""
+        for value, opens, goes in (("/app/x", True, "/app/x"), ("/app/x", False, None), ("", True, None), (None, True, None)):
+            with mock.patch.object(items_routes.access_control, "opens", lambda *a, opens=opens: opens):
+                self.assertEqual(items_routes.whose_opener(mock.Mock(headers={}), "memoria", value), goes, (value, opens))
+
+    def test_many_new_items(self):
+        for body in ({"items": {"name": "TV"}}, {"items": []}, {}, {"items": [{"room": "sala", "name": "TV"}], "roomPhoto": "x.jpg"}):
+            self.assertEqual(ask("POST", "/api/items/batch", body)[0], 400, body)
+        photo = {"room": "sala", "file": self.item(TV)["photos"][0]}
+        self.assertEqual(ask("POST", "/api/items/batch", {"items": [{"room": "sala", "name": "TV"}], "roomPhoto": photo})[0], 201)
+
+    def test_deleting_and_undoing(self):
+        """O apagado vai para os Apagados; o Desfazer de quem acabou de criar, não."""
+        ask("DELETE", f"/api/items/{TV}?desfazer=1")
+        ask("DELETE", f"/api/items/{SOUND}")
+        self.assertEqual([x["item"] for x in S.deleted_list()], [SOUND])
+
+    def test_the_order_of_the_rooms(self):
+        ids = [r["id"] for r in self.store.data["rooms"]][::-1]
+        self.assertEqual([r["id"] for r in ask("POST", "/api/rooms/order", {"ids": [*ids, 5]})[1]["rooms"]], ids)
+        self.assertEqual([r["id"] for r in ask("POST", "/api/rooms/order", {})[1]["rooms"]], ids, "sem a lista, nada muda")
+
+    def test_the_smaller_copy_of_a_receipt(self):
+        """A cópia menor é de uma nota em imagem, até o tamanho combinado."""
+        self.store.settings["anexos"] = True
+        side = attachments.SMALL_INVOICE_SIDE
+        pdf, photo = (ask("POST", f"/api/items/{TV}/anexos", raw=raw)[1]["item"]["anexos"][-1]["file"] for raw in (PDF, helpers.jpeg()))
+        for file, info, status in ((photo, (side, 10), 201), (photo, (side + 1, 10), 400), (photo, (10, side + 1), 400), (photo, None, 400), (pdf, (10, 10), 400)):
+            with mock.patch.object(attachments_routes.pdf, "jpeg_info", lambda b, info=info: info):
+                self.assertEqual(ask("POST", f"/api/items/{TV}/anexos/{file}/menor", raw=b"x")[0], status, info)
 
 
 class Others(UnitBase):

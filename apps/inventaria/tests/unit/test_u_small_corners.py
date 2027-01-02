@@ -10,7 +10,7 @@ from _boot import UnitBase
 from data import tables
 from integrations import notebook
 from routes import manual
-from services import deleted, news_settings, photos, split_receipt as split, year_inventaria
+from services import deleted, news_settings, photos, product_codes, split_receipt as split, year_inventaria
 import settings
 
 
@@ -37,6 +37,22 @@ class Small(UnitBase):
             else:
                 with self.assertRaises(ValueError):
                     tables.check_law(law)
+
+    def test_the_fiscal_codes(self):
+        """O nome de um código fiscal vale a partir de uma letra."""
+        table = lambda name: {"tipos": {"casa": {f"{n:04d}": name for n in range(1000, 1000 + product_codes.LEAST)}}}  # noqa: E731
+        self.assertIsNone(product_codes.check_table(table("A")))
+        self.assertIsNone(product_codes.check_table(table("A" * product_codes.MAX_NAME)))
+        for bad in ("", "A" * (product_codes.MAX_NAME + 1), 5):
+            with self.assertRaises(ValueError):
+                product_codes.check_table(table(bad))
+
+    def test_a_room_without_a_code(self):
+        """Num arquivo feito à mão, o cômodo sem código ganha um livre; o torto é recusado sem derrubar."""
+        room = lambda **r: {"id": "sala", "name": "Sala", **r}  # noqa: E731
+        d = self.store.check_inventory({"rooms": [room(), {"id": "s2", "name": "Outra", "code": "SAL"}], "items": []})
+        self.assertEqual([r["code"] for r in d["rooms"]], ["SAL2", "SAL"])
+        self.assertApiError(400, self.store.check_inventory, {"rooms": [room(), "torto"], "items": []})
 
     def test_where_it_was(self):
         """O apagado diz o cômodo com o nome de agora; o vendido, o de quando saiu."""
