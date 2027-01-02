@@ -19,6 +19,7 @@ export async function openPieces(env = {}, inside = () => {}) {
   const house = { asked: 0, list: [person("beto", "Beto", "u-beto"), person("ana", "Ana", "u-ana"), { entity_id: "light.sala", attributes: {} }] };
   // as pessoas; e, para o que só quem administra faz, os logins: a Ana administra
   context.ha.sendNow = async (msg) => (msg.type === "get_states" ? (house.asked++, house.list) : msg.type === "config/auth/list" ? [{ id: "u-ana", is_active: true, group_ids: ["system-admin"] }, { id: "u-beto", is_active: true, group_ids: ["system-users"] }] : null);
+  context.ha.send = context.ha.sendNow;
   context.ha.ready = true;
   context.sensor.changed = () => {};
   context.store.onText = (page, before, who) => context.historyLog.wroteOut(page, before, who); // como o server.js liga
