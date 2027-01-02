@@ -18,7 +18,8 @@ export const pageRoutes = {
 
   "memoria/page/delete"(id, type, msg) {
     const pageId = String(msg.page_id || "");
-    if (store.deletePage(pageId)) broadcast({ kind: "page_deleted", id: pageId });
+    const { so } = store.block((store.page(pageId) || {}).block) || {};
+    if (store.deletePage(pageId)) broadcast({ kind: "page_deleted", id: pageId }, { so });
     return this.result(id);
   },
 
@@ -87,9 +88,10 @@ export const blockRoutes = {
 
   "memoria/block/delete"(id, type, msg) {
     const blockId = String(msg.block_id || "");
+    const { so } = store.block(blockId) || {};
     const pages = store.deleteBlock(blockId);
     this.result(id, { pages });
-    return broadcast({ kind: "block_deleted", id: blockId, pages });
+    return broadcast({ kind: "block_deleted", id: blockId, pages }, { so });
   },
 
   // O Desfazer do Apagar bloco (o bloco, as folhas e as marcas do Agora)
