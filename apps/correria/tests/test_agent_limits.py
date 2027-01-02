@@ -52,9 +52,12 @@ class Base(unittest.TestCase):
             self.asked.append(instructions)
             return copy.deepcopy(script.pop(0) if len(script) > 1 else script[0])
         agent = I.Agent(self.tools, ai, lambda *a: None, **{x: k.pop(x) for x in ("do_research", "read") if x in k})
-        esc = {"apps": scope[0], "ids": set(scope[1]), "filtrou": True, "motivo": "teste"} if scope else {"apps": {f["app"]["app"] for f in items}, "ids": {f["id"] for f in items}, "filtrou": False, "motivo": "teste"}
-        esc.update(k.pop("esc", {}))
-        with mock.patch.object(I.E, "choose", lambda *a, **b: esc):
+        change = k.pop("esc", {})
+
+        def choose(every_one, *a, **b):
+            came = (scope[0], set(scope[1])) if scope else ({f["app"]["app"] for f in items}, {f["id"] for f in every_one})
+            return {"apps": came[0], "ids": came[1], "filtrou": bool(scope), "motivo": "teste", **change}
+        with mock.patch.object(I.E, "choose", choose):
             return agent.answer([*history, {"papel": "eu", "texto": text}], ANA, k.pop("channel", "correria"), "CorrerIA", NOW, photo="foto JPG" if photo else "", attachment=photo, step=self.steps.append, info=self.info, **k)
 
     def listed(self, n=-1):
