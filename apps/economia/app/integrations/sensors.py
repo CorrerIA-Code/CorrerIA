@@ -8,7 +8,7 @@ from ai import usage
 from data import config, files as data_files
 from helpers import dates, text_economia as text
 from integrations import home_assistant
-from services import ethanol, fuel, fuel_chart, fuel_choice, numbers, offers, official_tables, options, running_out, tastes
+from services import fuel, fuel_chart, fuel_choice, numbers, offers, official_tables, options, refuels, running_out, tastes
 import settings
 from shared import sensor_lists
 
@@ -80,7 +80,7 @@ def gas_state(today=None, cfg=None):
     cfg = config.load_config() if cfg is None else cfg
     today = today or dates.today_br()
     series = data_files.read_json(numbers.COMB_MONTH, {}) or {}
-    c = fuel_chart.by_month(series if isinstance(series, dict) else {}, today, ethanol.ethanol_limit(cfg), fuel_choice.saved_answer(cfg))
+    c = fuel_chart.by_month(series if isinstance(series, dict) else {}, today, refuels.ethanol_limit(cfg), fuel_choice.saved_answer(cfg))
     with_ = [x for x in c["meses"] if x["gasolina"]]
     var = None
     if c["atual"] and len(with_) >= 2 and c["meses"].index(with_[-2]) == c["meses"].index(with_[-1]) - 1:

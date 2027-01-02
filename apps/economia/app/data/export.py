@@ -218,7 +218,7 @@ def export_data(fmt_kind):
                 i["listas"] = uncooked["listas"]
         datum = {"app": "EconomIA", "exportado_em": dates.now(), "ultima_busca": last, "lista": items,
                 **({"listas": cfg["listas"]} if with_lists and cfg.get("listas") else {}),
-                **{k: cfg[k] for k in ("historico", "reposicao", "cupons_meus", "perfil", "cotidiano") if cfg.get(k)}}
+                **{k: cfg[k] for k in ("historico", "reposicao", "cupons_meus", "abastecimentos", "carros", "perfil", "cotidiano") if cfg.get(k)}}
         return data_files.json_bytes(datum, 2), "application/json; charset=utf-8"
     hdr = ["Produto", "Quantidade", "Mais barato em", "Tipo de loja", "Preço", "Economia", "Outras lojas",
            "Compra a cada (dias)", "Última compra", "Datas de compra"]

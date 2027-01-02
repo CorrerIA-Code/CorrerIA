@@ -34,6 +34,9 @@ PAGE = """<h3>Dezembro</h3><p><a href="/11-gasolina-etanol.csv">Novembro de 2026
 <li><a href="{base}/ultimas-4-semanas-glp.csv">GLP P13</a></li></ul>"""
 
 
+GLP = "https://www.gov.br/anp/arquivos/ultimas-4-semanas-glp.csv"
+
+
 class FakeAnp:
     def __init__(self):
         self.files = {"/ultimas-4-semanas-gasolina-etanol.csv": GAS.encode("utf-8"), "/ultimas-4-semanas-diesel-gnv.csv": DIESEL.encode("latin-1")}
@@ -100,9 +103,10 @@ class Module(Base):
     def test_the_files_the_page_points_to(self):
         A, page = self.S.anp, "https://www.gov.br/anp/precos"
         text = PAGE.format(base="https://www.gov.br/anp/arquivos")
-        self.assertEqual(A.files_in_page(text, page), ["https://www.gov.br/anp/ultimas-4-semanas-gasolina-etanol.csv", "https://www.gov.br/anp/arquivos/ultimas-4-semanas-diesel-gnv.csv"], "nunca o do mês nem o do gás de cozinha")
+        self.assertEqual(A.files_in_page(text, page), ["https://www.gov.br/anp/ultimas-4-semanas-gasolina-etanol.csv", "https://www.gov.br/anp/arquivos/ultimas-4-semanas-diesel-gnv.csv", GLP], "nunca o do mês; por último, o do botijão")
+        self.assertEqual(len(A.files_in_page(text.replace("GLP P13", "").replace("-glp", "-x"), page)), 2, "sem o do botijão, os outros valem")
         new = text.replace("ultimas-4-semanas-gasolina-etanol.csv", "novo/semanas_A.csv").replace("ultimas-4-semanas-diesel-gnv.csv", "novo/semanas_B.csv")
-        self.assertEqual(A.files_in_page(new, page), ["https://www.gov.br/anp/novo/semanas_A.csv", "https://www.gov.br/anp/arquivos/novo/semanas_B.csv"], "o nome novo, pelo que o link diz")
+        self.assertEqual(A.files_in_page(new, page), ["https://www.gov.br/anp/novo/semanas_A.csv", "https://www.gov.br/anp/arquivos/novo/semanas_B.csv", GLP], "o nome novo, pelo que o link diz")
         for wrong in ("", "<html></html>", text.replace("ltimas semanas", "x"), text.replace("ultimas-4-semanas-gasolina-etanol.csv", "pagina.html"),
                       text.replace("https://www.gov.br/anp/arquivos/ultimas-4-semanas-diesel", "https://outro.exemplo.org/diesel")):
             with self.subTest(wrong[:40]), self.assertRaises(ValueError):

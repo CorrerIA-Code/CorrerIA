@@ -72,7 +72,7 @@ O CorrerIA usa, com `Authorization: Bearer <chave>`:
 | | `pecas` | **O que ele usa** (Opções) |
 | EconomIA | `online` | **Online** (Configurações › Casa) |
 | | `shopee` | a Shopee em Mais › Lojas › Online, com as chaves |
-| | `postos` | **Postos de combustível**; sem ele, saem `economia_combustivel` e a `gasolina` dos indicadores |
+| | `postos` | **Postos de combustível**; sem ele, saem `economia_combustivel`, as três dos abastecimentos e a `gasolina` dos indicadores |
 | | `repor` | **Remédios e limpeza do CronologIA** ou **Consumíveis do InventarIA** (Opções › Reposição) |
 | | `folhetos` | **Folhetos** (Opções) |
 | | `listas` | **Listas prontas** (Opções › Listas); sem elas, saem `economia_nova_lista` e `economia_editar_lista` |

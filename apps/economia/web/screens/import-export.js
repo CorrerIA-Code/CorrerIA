@@ -1,4 +1,5 @@
 /* Exportar e importar. */
+import { readCars } from "../helpers/refuels.js";
 import { backup, errorMsg, isEqual, toast } from "../api/server.js";
 import { $, arr } from "../core/boot.js";
 import { everything } from "../core/navigation.js";
@@ -48,7 +49,7 @@ function importSpreadsheet(f){
 function matters(datum){
   var msg = $('impMsg'), uncooked = Array.isArray(datum) ? {lista:datum} : datum && typeof datum === 'object' ? datum : {}, blank = normalizes({});
   var has = function(l, field, v){ return l.some(function(x){ return norm(x[field]) === norm(v); }); };
-  var d = normalizes({listas:uncooked.listas, historico:uncooked.historico, reposicao:uncooked.reposicao, cupons_meus:uncooked.cupons_meus, perfil:uncooked.perfil, cotidiano:uncooked.cotidiano,
+  var d = normalizes({listas:uncooked.listas, historico:uncooked.historico, reposicao:uncooked.reposicao, cupons_meus:uncooked.cupons_meus, abastecimentos:uncooked.abastecimentos, carros:uncooked.carros, perfil:uncooked.perfil, cotidiano:uncooked.cotidiano,
     lista:arr(uncooked.lista).filter(Boolean).map(function(i){ return typeof i === 'string' ? i : Object.assign({}, i, {qtd:i.qtd || i.quantidade}); })});
   var newOnes = 0, merged = 0, more = [], ids = {}, noLists = !state.listas.length;
   d.listas.forEach(function(l){
@@ -78,6 +79,8 @@ function matters(datum){
   merge('historico', d.historico.filter(function(x){ return !has(state.historico, 'produto', x.produto) && !has(state.lista, 'produto', x.produto); }), 'item do Histórico', 'itens do Histórico');
   merge('reposicao', d.reposicao.filter(function(x){ return !has(state.reposicao, 'nome', x.nome); }), 'item da Reposição', 'itens da Reposição');
   merge('cupons_meus', d.cupons_meus.filter(function(c){ return !state.cupons_meus.some(function(x){ return x.rede === c.rede && norm(x.beneficio) === norm(c.beneficio) && (x.codigo || '') === (c.codigo || ''); }); }), 'cupom', 'cupons');
+  merge('abastecimentos', d.abastecimentos.filter(function(x){ return !state.abastecimentos.some(function(y){ return y.id === x.id || y.dia === x.dia && y.litros === x.litros && y.valor === x.valor; }); }), 'abastecimento', 'abastecimentos');
+  state.carros = readCars(state.carros.concat(d.carros));
   var empty = function(c){ return ['perfil', 'cotidiano'].every(function(k){ return isEqual(backup(c[k]), backup(blank[k])); }); };
   if (empty(state) && !empty(d)){ state.perfil = d.perfil; state.cotidiano = d.cotidiano; more.push('o perfil'); }
   if (!newOnes && !merged && !more.length){ msg.className = 'hint err'; msg.textContent = 'Não achei itens novos nesse arquivo.'; return; }

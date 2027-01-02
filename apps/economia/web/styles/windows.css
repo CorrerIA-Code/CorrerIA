@@ -63,7 +63,15 @@
 .fuel-p{display:flex;flex-direction:column;gap:2px;min-width:0}
 .fuel-p > span{font-size:14px;color:var(--muted);overflow-wrap:anywhere}
 .fuel-v{flex:none;font-variant-numeric:tabular-nums}
-@media (min-width:1000px){#fuel-body{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}#fuel-body > #combustivel{grid-column:1 / -1}#fuel-body > .folded{align-self:start}}
+.fuel-prices,.refuels{list-style:none;margin:0;padding:0}
+.fuel-prices li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0}
+.fuel-prices b{flex:none;font-family:var(--font-display);font-weight:700;font-size:19px;line-height:1.2;font-variant-numeric:tabular-nums}
+.fuel-name{display:flex;align-items:center;gap:10px;min-width:0;font-size:16px;font-weight:500}
+.fuel-name svg{flex:none;width:22px;height:22px;fill:none;stroke:var(--accent-text);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.fuel-name small{display:block;font-size:14px;font-weight:400;color:var(--muted)}
+.fuel-card .map-a{align-self:flex-start;margin-top:10px}
+.refuels button{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:50px;padding:10px 0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+@media (min-width:1000px){#fuel-body > .fuel-more{grid-column:1 / -1;margin:0}#fuel-body{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}#fuel-body > #combustivel,#fuel-body > #fuel-answer{grid-column:1 / -1}#fuel-body > .folded{align-self:start}}
 .rep-items .hist-add small b{font-weight:600;color:var(--warn)}
 /* As linhas da Reposição como as das outras listas (os postos, as Oportunidades): 10 px em cima e embaixo, a linha de baixo com 14 px */
 .rep-items .hist-row{padding:10px 0}
@@ -321,3 +329,7 @@ html:not(.no-ai) .only-no-ai{display:none!important}
    Configurações (em abas) e, por último, Sobre (a página dos outros apps, a do CronologIA, nas cores e fontes daqui) */
 .menu-list{margin:4px 0 0;padding:0 14px;list-style:none;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card)} /* O Mais é um cartão */
 .menu-list > li:last-child > .menu-row{border-bottom:0}
+.refuel-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.refuel-pair > .hint{grid-column:1 / -1}
+.refuel-pair > .hint:empty{display:none}
+#refuel-date,#refuel-station-name{margin-top:8px}

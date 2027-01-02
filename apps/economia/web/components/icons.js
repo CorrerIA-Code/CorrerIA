@@ -6,7 +6,7 @@ import { desenhoSvg, html } from "../shared/lit.js";
 export function peopleOf(v){ return arr(v).filter(function(x, i, a){ return /^person\.[a-z0-9_]+$/.test(x) && a.indexOf(x) === i; }); }
 // O desenho do ícone (o miolo do <svg>) de cada escolha em botões
 export var IC_PICK = {cal:desenhoSvg(icons.CALENDAR), nunca:desenhoSvg(icons.X),
-  comb:desenhoSvg(icons.FUEL),
+  comb:desenhoSvg(icons.FUEL), gas:desenhoSvg(icons.FLAME), carro:desenhoSvg(icons.CAR),
   lista:desenhoSvg(icons.LIST), relogio:desenhoSvg(icons.CLOCK),
   gosto:desenhoSvg(icons.HEART),
   mercados:desenhoSvg(icons.SHOPPING_CART),

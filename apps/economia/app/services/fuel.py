@@ -1,4 +1,4 @@
-"""O preço da gasolina na cidade."""
+"""O preço dos combustíveis e do botijão de gás na cidade."""
 import http.client
 import math
 import os
@@ -12,7 +12,7 @@ from data import config, files as data_files
 from flyers import aggregators
 from helpers import dates, money, text_economia as text
 from integrations import overpass, postal_code
-from services import numbers, official_tables
+from services import numbers, official_tables, refuels
 import settings
 from stores import map as map_mod, names, routine, store_list
 import contextlib
@@ -50,9 +50,10 @@ def fuel_fetch(city, uf, radius=0, map_only=False):
                 if set(other_ones) <= set((c if isinstance(c, dict) else {}).get("outras") or []):
                     return
         rows, urls = [], _files()
-        for url in urls:
+        for url in urls[:2]:
             rows += anp.download(_allowed(url), city, uf, other_ones=other_ones)
-        data_files.write_json(FUEL, {"cidade": city, "uf": uf, "outras": other_ones, "buscado_em": dates.now(), "linhas": rows, "arquivos": urls})
+        rows += _gas_rows(urls[2:], city, uf)
+        data_files.write_json(FUEL, {"cidade": city, "uf": uf, "outras": other_ones, "buscado_em": dates.now(), "linhas": rows, "arquivos": urls, "gas": True})
         numbers.comb_month_record(city, uf, rows)
         COMB.update(falhou=None, erro="")
     except settings.SearchError as e:
@@ -62,6 +63,20 @@ def fuel_fetch(city, uf, radius=0, map_only=False):
         COMB.update(falhou=datetime.now(timezone.utc), erro="Não consegui abrir os preços da ANP agora.")
     finally:
         COMB["rodando"] = False
+
+
+def _gas_rows(urls, city, uf):
+    """As revendas de botijão da cidade. O arquivo delas que não veio não derruba os preços dos postos."""
+    try:
+        return [x for url in urls for x in anp.download(_allowed(url), city, uf) if x["produto"] == anp.GAS]
+    except (OSError, ValueError, http.client.HTTPException, settings.SearchError) as e:
+        settings.log(f"ANP, o gás de cozinha: {e}")
+        return [x for x in _saved_rows(city, uf) if x.get("produto") == anp.GAS]
+
+
+def _saved_rows(city, uf):
+    saved = data_files.read_json(FUEL, {}) or {}
+    return saved.get("linhas") or [] if isinstance(saved, dict) and (saved.get("cidade"), saved.get("uf")) == (city, uf) else []
 
 
 def source_page():
@@ -97,7 +112,7 @@ def _stale(lines):
 
 def fuel_state(fetch=False, wait=False, map_data=True):
     """O que há guardado da cidade da casa: {cidade, uf, buscado_em, buscando, erro, produtos: [{produto, nome, data, media, n, postos}]}.
-    buscar: se o guardado está velho (ou é de outra cidade), começa a busca em segundo plano. Com a Distância (`raio_km`), só os postos
+    buscar: se o guardado está velho (ou é de outra cidade), começa a busca em segundo plano. gas: o botijão nas revendas da cidade toda, ou None. Com a Distância (`raio_km`), só os postos
     do mapa no raio, cada um com o `km`; `aviso` sem o mapa (a cidade toda)."""
     cfg = config.load_config()
     if not gas_stations_on(cfg):
@@ -116,7 +131,7 @@ def fuel_state(fetch=False, wait=False, map_data=True):
     c = c if isinstance(c, dict) and c.get("cidade") == city and c.get("uf") == uf else {}
     stale = True
     with contextlib.suppress(ValueError, TypeError):
-        stale = datetime.now(timezone.utc) - datetime.fromisoformat(c.get("buscado_em") or "") > timedelta(days=COMB_DAYS)
+        stale = datetime.now(timezone.utc) - datetime.fromisoformat(c.get("buscado_em") or "") > timedelta(days=COMB_DAYS) or bool(c.get("arquivos") and not c.get("gas"))
     # sem o mapa desta distância (o que não abriu, só no Atualizar da tela: mapa), só o mapa, se a ANP está em dia (a distância do Onde vale para
     # todos, e o mapa fora do ar baixava os 4 MB da ANP a cada toque); uma cidade vizinha que a ANP guardada não tem, tudo de novo
     map_only = bool(radius and m is None and ((fetch and map_data) or not COMB["erro_mapa"]))
@@ -128,23 +143,24 @@ def fuel_state(fetch=False, wait=False, map_data=True):
             t.join()
             return fuel_state()
         busy = True
-    rows, notice = c.get("linhas") or [], ""
+    every_row, notice = c.get("linhas") or [], ""
+    rows = surveyed = [x for x in every_row if x["produto"] != anp.GAS]
     error = failure or (f"A ANP não tem postos pesquisados em {city} nas últimas semanas." if c and not rows else "")
     if radius and m is None and COMB["erro_mapa"] and (m := _last_map(radius, city)):
         notice = "O mapa dos postos não respondeu: aparecem os da última leitura."
     if radius and m is not None:
         rows = gas_stations_in_radius(rows, m["postos"], radius, city)
-        if c.get("linhas") and not rows and not error:
+        if surveyed and not rows and not error:
             error = f"Nenhum posto da pesquisa da ANP a até {names._km_txt(radius)} km de casa. Aumente a Distância em Configurações › Casa › Onde."
-    elif radius and not busy and c.get("linhas"):
+    elif radius and not busy and surveyed:
         notice = COMB["erro_mapa"] or f"Aparecem os postos da cidade toda. Toque em Atualizar para ver só os de até {names._km_txt(radius)} km."
     stale = _stale(rows)
     notice = " ".join(x for x in (notice, stale) if x)
-    r = anp.summary(rows)
+    r = refuels.put_paid(anp.summary(rows), cfg, {(x["posto"], x["rua"]) for x in surveyed})
     order = [k for k, _ in anp.PRODUCTS_LIST]
-    products = [{"produto": p, "nome": anp.product_name(p), "data": x["data"], "media": x["media"], "n": x["n"], "postos": x["postos"]}
-                for p, x in sorted(r.items(), key=lambda kv: order.index(kv[0]) if kv[0] in order else 99)]
-    return {"cidade": city, "uf": uf, "buscado_em": c.get("buscado_em") or "", "buscando": busy, "erro": error, "produtos": products,
+    products = [{"produto": p, "nome": anp.product_name(p), **x} for p, x in sorted(r.items(), key=lambda kv: order.index(kv[0]) if kv[0] in order else 99)]
+    gas = anp.summary([x for x in every_row if x["produto"] == anp.GAS]).get(anp.GAS)
+    return {"cidade": city, "uf": uf, "buscado_em": c.get("buscado_em") or "", "buscando": busy, "erro": error, "produtos": products, "gas": gas,
             "raio_km": radius if m is not None else 0, "aviso": notice, "velho": stale, "fonte": source_page()}
 
 

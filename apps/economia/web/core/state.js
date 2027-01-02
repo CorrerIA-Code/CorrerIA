@@ -6,6 +6,7 @@ import stores from "../../app/tables/stores.json";
 import { daysEach } from "../components/custom-field.js";
 import { peopleOf } from "../components/icons.js";
 import { cuts, todayISO, norm } from "../helpers/format.js";
+import { GAS, readCars, readRefuels } from "../helpers/refuels.js";
 import { STOCK_ID, otherStock } from "../helpers/price-math.js";
 import { cardsOnly } from "../screens/charts.js";
 import { qtyOf } from "../screens/compare.js";
@@ -112,7 +113,7 @@ export var DEPARTMENTS = {mercados:'Mercado', farmacias:'Farmácia', petshops:'P
 // até quantos % da gasolina o etanol compensa no carro da casa; vazio, o ETHANOL_LIMIT do servidor
 export var ETHANOL_LIMIT = 70, ETHANOL_RANGE = [50, 100];
 export function ethanolLimit(v){ var n = Number(v); return Number.isInteger(n) && n >= ETHANOL_RANGE[0] && n <= ETHANOL_RANGE[1] ? n : null; }
-export var COMB_KINDS = [['gasolina', 'Gasolina'], ['gasolina aditivada', 'Gasolina aditivada'], ['etanol', 'Etanol'], ['diesel', 'Diesel'], ['diesel s10', 'Diesel S10'], ['gnv', 'GNV']];
+export var COMB_KINDS = [['gasolina', 'Gasolina'], ['gasolina aditivada', 'Gasolina aditivada'], ['etanol', 'Etanol'], ['diesel', 'Diesel'], ['diesel s10', 'Diesel S10'], ['gnv', 'GNV'], [GAS, 'Gás de cozinha']];
 // de quanto a pessoa quer saber que um item baixou, em % da média; o de início não fica guardado
 export var DROP_PCT = 5;
 // quantos folhetos, páginas e encartes a IA lê, de início (0: sem limite); o services/options.py tem os mesmos
@@ -181,6 +182,8 @@ export function normalizes(c){
     postos: c.postos !== false,
     comb_cada: daysEach(c.comb_cada),
     etanol_ate: ethanolLimit(c.etanol_ate),
+    // {id, dia, combustivel, litros, valor, km?, parcial?, posto?, rua?, carro?} e o nome de cada carro, quando a casa tem mais de um
+    abastecimentos: readRefuels(c.abastecimentos), carros: readCars(c.carros),
     // O Encontrar lojas a cada e o Procurar os benefícios a cada (dias; 0: Nunca), com o Avisar no celular e o Quem recebe
     lojas_cada: daysEach(c.lojas_cada), lojas_aviso: c.lojas_aviso === true, lojas_para: peopleOf(c.lojas_para),
     ben_cada: daysEach(c.ben_cada), ben_aviso: c.ben_aviso === true, ben_para: peopleOf(c.ben_para),

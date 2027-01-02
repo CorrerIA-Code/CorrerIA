@@ -39,7 +39,7 @@ async def main():
               ['sh-test', 'al-test', 'b-test', 'ml-test', 'i-test', 'g-test'].forEach((id) => r.push(av(() => document.getElementById(id).click())));
               r.push(av(() => document.getElementById('fetch').click()), av(() => T.searchItem('Arroz de Exemplo')));
               r.push(await T.searchBenefits('merc-azul'));
-              T.COMB = null; T.loadsFuel(false); r.push(T.COMB.produtos.length); T.loadsFuel(true); r.push(T.COMB.produtos.length);
+              T.COMB = null; T.loadsFuel(false); r.push(T.COMB.postos.length); T.loadsFuel(true); r.push(T.COMB.postos.length);
               T.loadsRepeatSources(); T.pullState(); T.syncNow(); T.refreshesRegion(); await T.storeVersion('x');
               T.MODE = m0; T.COMB = null; return r; }""")
             check(r[:6] == ["Só no Home Assistant"] * 6, f"os Testar fora do Home Assistant ({r[:6]})")
@@ -50,7 +50,7 @@ async def main():
             r = await pg.evaluate("""async () => { const T = ECO_T, r = [];
               R['GET api/combustivel'] = {ok: true, j: {buscando: true, produtos: []}}; T.goTo('lista'); T.loadsFuel(false); await dorme(100); r.push(T.COMB_T != null);
               T.goTo('mais', 'combustivel'); await dorme(100);
-              R['GET api/combustivel'] = {ok: true, j: {cidade: 'Exemplópolis', produtos: [{produto: 'gasolina', nome: 'Gasolina', media: 6, n: 1, postos: [{posto: 'Posto da Ana', preco: 6}]}]}};
+              R['GET api/combustivel'] = {ok: true, j: {cidade: 'Exemplópolis', postos: [{posto: 'Posto da Ana', rua: '', nome: 'Posto da Ana', endereco: '', km: null, data: '', precos: [{produto: 'gasolina', nome: 'Gasolina', preco: 6}]}]}};
               await dorme(3200); r.push(document.getElementById('fuel-body').textContent);
               T.COMB = null; T.renderFuel(); T.goTo('lista'); delete R['GET api/combustivel']; return r; }""")
             check("Posto da Ana" in r[1] and "(" not in r[1].split("Posto da Ana")[1][:3], f"o combustível que continua buscando; sem bairro ({r})")

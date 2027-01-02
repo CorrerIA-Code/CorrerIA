@@ -1,7 +1,8 @@
 /* As janelas: abrir, desenhar, fechar e perguntar se salva. */
+import { openRefuel } from "../screens/refuel-form.js";
 import { toast } from "../api/server.js";
 import { $, NEW, arr, setEARLYTAP } from "../core/boot.js";
-import { histScreen, goTo, inStores, inOffers, inRestock, putEntry } from "../core/navigation.js";
+import { histScreen, goTo, inStores, inOffers, inFuel, inRestock, putEntry } from "../core/navigation.js";
 import { CONFIG_TABS, D, state, setFilter, ui } from "../core/state.js";
 import { saveUI } from "../core/theme.js";
 import { norm } from "../helpers/format.js";
@@ -106,6 +107,7 @@ export function addNow(){
   if (!state){ setEARLYTAP($('tabAdd')); return; }  // O F2 de antes de os dados chegarem
   if (inRestock()){ openRepeat(null); return; }
   if (inStores()){ openStore(); return; }
+  if (inFuel()){ openRefuel(); return; }
   if (inOffers() && iaOn()){ openEnc(); return; }
   openAdd();
 }

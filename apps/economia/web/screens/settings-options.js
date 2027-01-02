@@ -1,4 +1,5 @@
 /* Configurações › Opções. */
+import { GAS, readCars } from "../helpers/refuels.js";
 import { reloads } from "../api/search.js";
 import { errorMsg, toast } from "../api/server.js";
 import { loadsAIs, loadsUsage, renderUsage, shortWhen } from "../components/ai-usage.js";
@@ -16,7 +17,7 @@ import { PALETTE } from "../shared/palette.js";
 import { MEM, memoryMissing, renderMemory, setMEM } from "./ai-memory.js";
 import { renderBackups } from "./backups.js";
 import { closeChatPanel } from "./chat.js";
-import { AV_PEOPLE, IC_SEND, IC_PERSON, IC_USERS, combSel, jsonResponse, noticePeople, renderFuel, noResponseTxt, tryHere } from "./fuel.js";
+import { AV_PEOPLE, IC_SEND, IC_PERSON, IC_USERS, combSel, jsonResponse, noticePeople, noResponseTxt, setCOMB, tryHere } from "./fuel.js";
 import { renderIntegSt, reloadsGemini } from "./integrations.js";
 import { renderList } from "./list.js";
 import { ensureDefaultList } from "./lists.js";
@@ -103,16 +104,21 @@ $('opLojasSec').addEventListener('click', function(e){
     .then(function(){ t.disabled = false; });
 });
 export function renderFuelOp(){
-  picks('option-fuel', COMB_KINDS.map(function(t){ return {id:t[0], nome:t[1], ic:IC_PICK.comb}; }), combSel());
+  picks('option-fuel', COMB_KINDS.map(function(t){ return {id:t[0], nome:t[1], ic:t[0] === GAS ? IC_PICK.gas : IC_PICK.comb}; }), combSel());
   renderDueDate('option-fuel-every');
   $('option-ethanol').placeholder = ETHANOL_LIMIT; $('option-ethanol').value = state.etanol_ate || '';
+  if (document.activeElement !== $('option-cars')) $('option-cars').value = state.carros.join(', ');
 }
 $('option-ethanol').addEventListener('input', function(){ var v = this.value.replace(/\D/g, ''); if (v !== this.value) this.value = v; });
 $('option-ethanol').addEventListener('change', function(){
   var n = ethanolLimit(this.value);
   if (this.value && !n){ toast('Ponha um número de ' + ETHANOL_RANGE[0] + ' a ' + ETHANOL_RANGE[1] + '.'); renderFuelOp(); return; }
-  state.etanol_ate = n;
+  state.etanol_ate = n; setCOMB(null);
   save('O etanol compensa até ' + (n || ETHANOL_LIMIT) + '% da gasolina'); renderFuelOp();
+});
+$('option-cars').addEventListener('change', function(){
+  state.carros = readCars(this.value.split(',')); setCOMB(null);
+  save(state.carros.length ? 'Carros salvos' : 'Sem carros com nome'); renderFuelOp();
 });
 $('option-fuel').addEventListener('click', function(e){
   var b = e.target.closest('.pick'); if (!b) return;
@@ -120,7 +126,7 @@ $('option-fuel').addEventListener('click', function(e){
   if (i >= 0 && sel.length === 1){ toast('Deixe pelo menos um combustível.'); return; }
   if (i >= 0) sel.splice(i, 1); else sel.push(k);
   state.combustiveis = sel.length === COMB_KINDS.length ? [] : COMB_KINDS.map(function(t){ return t[0]; }).filter(function(x){ return sel.indexOf(x) >= 0; });
-  save('Combustíveis salvos'); renderFuelOp(); renderFuel();
+  setCOMB(null); save('Combustíveis salvos'); renderFuelOp();
 });
 export function loadsMemory(){
   if (!iaOn()){ return; }

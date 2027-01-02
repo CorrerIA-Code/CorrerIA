@@ -199,7 +199,12 @@
       <div class="op-field">
       <label class="sub-lbl" for="option-ethanol"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon percent}}</svg>Etanol vale até quantos % da gasolina</label>
       <input class="field" id="option-ethanol" type="text" inputmode="numeric" maxlength="3" autocomplete="off" aria-describedby="option-ethanol-hint">
-      <p class="hint" id="option-ethanol-hint">Depende do carro: divida os km com um litro de etanol pelos km com um de gasolina. Sem um número aqui, vale 70%.</p>
+      <p class="hint" id="option-ethanol-hint">Depende do carro: divida os km com um litro de etanol pelos km com um de gasolina. Sem um número aqui, vale 70%. Com os abastecimentos anotados, vale o que o seu carro faz.</p>
+      </div>
+      <div class="op-field">
+      <label class="sub-lbl" for="option-cars"><svg viewBox="0 0 24 24" aria-hidden="true">{{icon car}}</svg>Carros da casa</label>
+      <input class="field" id="option-cars" type="text" maxlength="200" autocomplete="off" placeholder="Ex.: Gol, Fusca" aria-describedby="option-cars-hint">
+      <p class="hint" id="option-cars-hint">Com mais de um, separados por vírgula, o Abasteci pergunta qual.</p>
       </div>
     </section>
       <section class="panel settings fields" id="opAcesso" aria-labelledby="h-opacesso" hidden>
