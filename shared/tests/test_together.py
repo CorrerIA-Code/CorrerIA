@@ -1,4 +1,4 @@
-"""A trava do que muda junto (tools/together.py): versão, teste, manual e imagem."""
+"""A trava do que muda junto (tools/together.py): versão, teste, manual, imagem e a Conferência final."""
 import importlib.util
 import os
 import subprocess
@@ -72,6 +72,37 @@ class WhatIsMissing(unittest.TestCase):
         self.assertEqual([m[1] for m in T.REASON.finditer("Título\n\nSem teste: ok\nSem manual: só o nome de uma função")], ["manual"])
 
 
+class FinalCheck(unittest.TestCase):
+    """Uma mudança grande só sai com o resultado de cada conferência escrito."""
+
+    def test_a_small_change_asks_nothing(self):
+        self.assertEqual(T.unchecked(T.BIG, set()), [])
+
+    def test_a_big_one_names_each_one_forgotten(self):
+        [text] = T.unchecked(T.BIG + 1, set(T.CHECKS) - {"security", "docs"})
+        self.assertIn("501 linhas", text)
+        self.assertIn("o resultado de security, docs.", text)
+        self.assertEqual(T.unchecked(9999, set(T.CHECKS)), [])
+
+    def test_only_code_counts(self):
+        rows = ["10\t5\tapps/gerencia/app/pay.py", "1\t0\tshared/web/lit/shell.js", "2\t0\tsite/app/server.py", "4\t0\tandroid/phone/src/Main.kt"]
+        self.assertEqual(T.code_lines("\n".join(rows)), 22)
+        others = [f"900\t0\t{f}" for f in (TEST, TOPIC, "shared/testing/house.py", "shared/tests/test_x.py", "shared/vendor/lit.js", "apps/gerencia/CHANGELOG.md", "tools/check.py")]
+        self.assertEqual(T.code_lines("\n".join([*others, f"-\t-\t{IMAGE}"])), 0)
+
+    def test_the_result_needs_words(self):
+        text = "Fecha\n\nConferência data: ok\nConferência security: as 3 rotas novas pedem quem administra\nConferência docs:"
+        self.assertEqual([m[1] for m in T.FINAL.finditer(text)], ["security"])
+
+    def test_the_skill_explains_every_one(self):
+        """Quem lê o nome que o GitHub cobrou acha na skill o que fazer."""
+        skills = TOOLS.parent / ".agents" / "skills"
+        text = (skills / "release" / "SKILL.md").read_text(encoding="utf-8")
+        self.assertEqual([name for name in T.CHECKS if f"| `{name}` |" not in text], [])
+        outside = {"design-critique", "code-review"}  # de fora do repositório: a tabela diz o que fazer sem elas
+        self.assertEqual([name for name in T.CHECKS if name not in outside and not (skills / name / "SKILL.md").exists()], [])
+
+
 class AgainstMain(unittest.TestCase):
     """Num repositório de verdade, com o main publicado e um commit a mais."""
 
@@ -114,6 +145,19 @@ class AgainstMain(unittest.TestCase):
         self.write("apps/gerencia/config.yaml", 'version: "1.0.1"\n')
         self.write(TEST, "x\n")
         self.commit("Fecha\n\nSem manual: a tela diz o mesmo que dizia\nSem imagem: a tela diz o mesmo que dizia")
+        self.assertEqual(self.run_it()[0], 0)
+
+    def test_a_big_change_waits_for_the_final_check(self):
+        self.git("update-ref", "refs/remotes/origin/main", "HEAD")
+        self.write("apps/gerencia/app/pay.py", "x = 1\n" * 501)
+        self.write("apps/gerencia/config.yaml", 'version: "1.1.0"\n')
+        self.write(TEST, "x\n")
+        self.commit("Pagar tudo")
+        code, text = self.run_it()
+        self.assertEqual(code, 1)
+        self.assertIn("Conferência final: a mudança tem 501 linhas", text)
+        self.write(TEST, "y\n")
+        self.commit("Conferência final\n\n" + "\n".join(f"Conferência {name}: olhei tudo o que mudou, nada a mudar" for name in T.CHECKS))
         self.assertEqual(self.run_it()[0], 0)
 
     def test_without_main_github_refuses(self):

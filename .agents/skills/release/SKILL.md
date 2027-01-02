@@ -30,6 +30,38 @@ O Home Assistant instala do ramo `main`: o que está lá é o que a casa recebe.
 9. **Nenhum dado da casa de verdade** no diff: nome, valor, endereço, e-mail, telefone, número de série, print. Procure antes de cada
    commit (`git diff --cached`).
 
+## A Conferência final
+
+Depois de tudo pronto, com os testes escritos, e antes de publicar. Numa mudança grande (mais de 500 linhas de código), **todas**: o `tools/check.py` e o
+GitHub recusam a publicação sem o resultado de cada uma. Numa correção pequena, só as que têm a ver com ela, sem precisar escrever.
+
+Abra cada skill e siga até o fim; nada é dado por bom sem olhar. O que ela achar, conserte na hora, com o teste, e confira o mesmo caso nos outros módulos.
+
+| Conferência | O que se olha |
+|---|---|
+| `design-critique` | as telas novas e as que mudaram, em foto, no celular e no computador, no claro e no escuro, com a casa cheia e a vazia (é do plugin Design; sem ele, olhe cada foto como quem vê a tela pela primeira vez) |
+| `ui-standards` | cada tela, janela e botão no padrão, igual aos outros módulos; com uma opção desligada, nada dela sobra |
+| `compare-screens` | nenhuma outra tela mudou sem querer |
+| `text-review` | os textos novos, lidos por quem não conhece o código (e a `ui-writing`) |
+| `ai-standards` | o que a tela faz, a IA também faz, com a mesma regra |
+| `data` | o que a casa já tem guardado continua abrindo, e vai no backup, no Exportar e no Importar |
+| `security` | quem pode ver e mudar cada coisa nova, e o que vem de fora |
+| `self-hosted` | tudo funciona com e sem o Home Assistant, e nada dele é fixo |
+| `fixed-values` | nenhum preço, prazo ou endereço preso no código, e tudo o que vem de fora tem quem vigie (e a `live-tables` e a `watched`) |
+| `testing` | cada conserto com o seu teste, e a bateria inteira do módulo |
+| `code-review` | o diff inteiro, com a `code-standards`, e o mesmo caso nos outros sete módulos |
+| `docs` | o manual inteiro do módulo relido: os textos, as imagens, o README, a documentação técnica e as regras |
+
+O resultado vai no texto do último commit, uma linha para cada, com o que se olhou e o que se achou. Não era o caso? Diga por quê. O repositório é público:
+de uma falha de segurança, só que foi consertada.
+
+```
+Conferência compare-screens: as telas dos outros sete iguais; no InventarIA, um botão tinha descido, consertado
+Conferência self-hosted: não era o caso, nada aqui lê o Home Assistant
+```
+
+A última é esta skill: a versão, as novidades, a publicação e a conferência de que chegou (com a `ci-failures`). Conte a quem pediu o que cada uma achou.
+
 ## O commit
 
 Em português, com o app e a versão no título. **O motivo vai no texto do commit**, com as suas palavras: o que se pediu,

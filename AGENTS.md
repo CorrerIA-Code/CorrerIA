@@ -89,7 +89,7 @@ As skills moram em `.agents/skills/<nome>/SKILL.md`. Muitas IAs abrem sozinhas; 
 | Uma opção nova das Configurações, ou o que depende de uma: ver se, desligada, algo dela sobra na tela | `python3 tools/options_off.py`, na `ui-standards` |
 | Uma rodada do GitHub que falhou, os avisos do GitHub | `ci-failures` |
 | O manual, o README, as imagens, e toda mudança que a pessoa vê | `docs` |
-| Terminar e publicar | `release` |
+| Terminar e publicar, com a Conferência final de toda mudança grande | `release` |
 | O fim de uma rodada, ou uma conversa comprida: o arquivo para a próxima continuar | `handoff` |
 | Um app novo | `docs/new-module.md` |
 

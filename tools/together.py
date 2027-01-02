@@ -8,9 +8,11 @@
 - código de um app ou de shared/: algum teste dele muda junto
 - um extra (extras/<nome>): o que vai na imagem pede a versão nova, e o código, um teste dele
 - tela de um app: o assunto do manual (docs/topics) e a imagem dela (apps/<app>/docs) mudam junto
+- mudança grande (mais de 500 linhas de código): a Conferência final inteira, com o que cada uma achou (a tabela está na skill release)
 
 Quando não é o caso, o texto de um dos commits diz por quê, numa linha: «Sem teste: …», «Sem manual: …», «Sem imagem: …» ou «Sem versão: …».
-O motivo fica à vista de quem revisa; sem motivo escrito, não passa."""
+O motivo fica à vista de quem revisa; sem motivo escrito, não passa.
+O resultado de cada conferência também vai no texto de um commit, uma linha para cada: «Conferência security: …»."""
 import json
 import os
 import re
@@ -20,6 +22,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 REASON = re.compile(r"^Sem (teste|manual|imagem|versão): *(\S.{9,})$", re.M)
+FINAL = re.compile(r"^Conferência ([a-z-]+): *(\S.{19,})$", re.M)
+CHECKS = ("design-critique", "ui-standards", "compare-screens", "text-review", "ai-standards", "data", "security", "self-hosted", "fixed-values", "testing",
+          "code-review", "docs")
+BIG = 500  # linhas de código, somando as que entraram e as que saíram
+COUNTED = re.compile(r"^(?:apps|shared|site|android|extras)/(?!(?:.*/)?(?:tests|testing|vendor)/).+\.(?:py|js|mjs|css|html|kt|sh)$")
 CODE = re.compile(r"^apps/([a-z]+)/(?:app|web|rootfs|frontend/src)/.+\.(?:py|js|mjs|css|html)$")
 SCREEN = re.compile(r"^apps/([a-z]+)/(?:web|frontend/src)/(?:screens|components)/.+\.js$")
 CARD = re.compile(r"^apps/([a-z]+)/(?:Dockerfile[^/]*|apparmor\.txt|config\.yaml)$")
@@ -40,6 +47,21 @@ def users(manifest, path):
 def version(text):
     found = re.search(r'^version:\s*"?([^"\s]+)', text, re.M)
     return found[1] if found else ""
+
+
+def code_lines(numstat):
+    """Quantas linhas de código a mudança tem, sem contar os testes, o manual e o que é de terceiros."""
+    rows = [line.split("\t") for line in numstat.splitlines() if line.count("\t") == 2]
+    return sum(int(new) + int(old) for new, old, path in rows if new.isdigit() and COUNTED.match(path))
+
+
+def unchecked(lines, done):
+    """lines: o tamanho da mudança; done: as conferências com o resultado escrito. Devolve a frase das que faltam."""
+    left = [name for name in CHECKS if name not in done]
+    if lines <= BIG or not left:
+        return []
+    return [f"Conferência final: a mudança tem {lines} linhas de código e falta o resultado de {', '.join(left)}. "
+            "Rode cada uma e escreva no texto de um commit «Conferência <nome>: o que olhou e o que achou» (a skill release)"]
 
 
 def missing(files, reasons, bumped, manifest):
@@ -76,10 +98,12 @@ def main(args):
         print("não achei o main para comparar (no GitHub, o checkout pede fetch-depth: 0)" if os.environ.get("GITHUB_ACTIONS") else "")
         return 1 if os.environ.get("GITHUB_ACTIONS") else 0
     files = git("diff", "--name-only", start, "HEAD").split("\n")
-    reasons = {m[1]: m[2] for m in REASON.finditer(git("log", "--format=%B", f"{start}..HEAD"))}
+    texts = git("log", "--format=%B", f"{start}..HEAD")
+    reasons = {m[1]: m[2] for m in REASON.finditer(texts)}
     cards = {p.parent.name: p.relative_to(ROOT).as_posix() for area in ("apps", "extras") for p in ROOT.glob(f"{area}/*/config.yaml")}
     bumped = {name for name, card in cards.items() if version(git("show", f"HEAD:{card}")) != version(git("show", f"{start}:{card}"))}
     bad = missing(files, reasons, bumped, json.loads((ROOT / "shared" / "manifest.json").read_text(encoding="utf-8")))
+    bad += unchecked(code_lines(git("diff", "--numstat", start, "HEAD")), {m[1] for m in FINAL.finditer(texts)})
     print("\n".join(bad))
     return 1 if bad else 0
 
