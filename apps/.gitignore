@@ -372,6 +372,7 @@
 /economia/app/shared/database.py
 /economia/app/shared/dates.py
 /economia/app/shared/google_limits.py
+/economia/app/shared/holidays.py
 /economia/app/shared/home_country.py
 /economia/app/shared/house_numbers.py
 /economia/app/shared/http_app.py
@@ -393,6 +394,7 @@
 /economia/app/shared/pdf_parts.py
 /economia/app/shared/pdf_tags.py
 /economia/app/shared/people_colors.py
+/economia/app/shared/phone_codes.py
 /economia/app/shared/phone_notice.py
 /economia/app/shared/published_price.py
 /economia/app/shared/release_notes.py
@@ -419,7 +421,10 @@
 /economia/app/tables/flyer-sites.json
 /economia/app/tables/food-storage.json
 /economia/app/tables/google-limits.json
+/economia/app/tables/holidays.json
+/economia/app/tables/invoice-programs.json
 /economia/app/tables/medicine-icms.json
+/economia/app/tables/phone-codes.json
 /economia/app/tables/popular-pharmacy.json
 /economia/app/tables/produce-season.json
 /economia/app/tables/robot-walls.json
@@ -509,6 +514,7 @@
 /gerencia/app/shared/chat_turns.py
 /gerencia/app/shared/database.py
 /gerencia/app/shared/dates.py
+/gerencia/app/shared/holidays.py
 /gerencia/app/shared/house_numbers.py
 /gerencia/app/shared/http_app.py
 /gerencia/app/shared/internet.py

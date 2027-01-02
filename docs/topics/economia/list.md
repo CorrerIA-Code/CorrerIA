@@ -117,6 +117,7 @@ Em **Mais › Configurações › Casa › O que cada um não pode comer**, diga
 Ligue em **Mais › Configurações › Opções › Lista de compras** (desligado de início). Cada item mostra uma foto pequena do que foi comprado da última vez. Um toque abre grande, com o preço pago, a loja e o dia.
 
 - Ela vem do consumível no InventarIA: o item «Xampu» acha o «Xampu Lume 400 ml» de lá.
+- **Preciso hoje**, em **Mais ações**: para o que não pode esperar. Mostra as lojas da rua que têm o preço do item ou vendem aquele tipo de coisa, da mais perto para a mais longe, com o horário, o **Ligar** e o **Mapa**. As fechadas ficam no fim. Não é a mais barata: essa está no próprio item. Na Conversa, escreva «preciso de dipirona agora».
 - **Mudar o nome**, em **Mais ações**, corrige o nome do item. As compras, o que se pagou e a conta de quando acaba continuam com ele.
 - **A sua foto**: em **Foto**, no Novo item, ou em **Pôr foto**, em **Mais ações**. Ela vale no lugar da outra. **Tirar a foto** tira. Ela entra no **Criar backup**, mas não no **Exportar**. Depois de um **Começar do zero**, **Restaurar uma versão** traz os itens com a foto.
 

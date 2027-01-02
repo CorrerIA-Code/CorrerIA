@@ -1,15 +1,15 @@
 """Ferramentas: lojas, cupons e clubes."""
 import secrets
 
-from services import spending_limit
+from services import invoice_programs, spending_limit, vouchers
 from ai import search_prompts
-from assistant import common, own_price_tools
+from assistant import common, contact_tools, own_price_tools
 from data import config, export
 from helpers import dates, money, text_economia as text
 from matching import aisles
 from integrations import google_routes, postal_code, serpapi, store_rating, tomtom
 from search import silent_stores
-from services import cheapest, fits_money, month_limit, offers, restock, shopping_account, shopping_list, travel
+from services import cheapest, fits_money, month_limit, offers, popular_pharmacy, restock, shopping_account, shopping_list, travel
 import settings
 from stores import names, site_age, store_list
 from assistant import schema
@@ -40,13 +40,17 @@ def _tool_stores(a, cfg, of):
     cat = a.get("categoria") if a.get("categoria") in schema.CORRERIA_CATS else None
     if not info:
         return "Nenhuma loja: a primeira busca do EconomIA é que acha as lojas perto do CEP. Comece uma com economia_buscar_agora."
-    active, inactive_list, silent_list = [], [], silent_stores.no_response()
+    active, inactive_list, silent_list, rows_of = [], [], silent_stores.no_response(), contact_tools.rows_by_store(of)
     for rid, i in sorted(info.items(), key=lambda x: (str(x[1]["tipo"]), x[1]["dist"] is None, x[1]["dist"] or 0, text.norm(x[1]["nome"]))):
         if cat and i["cat"] != cat:
             continue
         row = f'- {i["nome"]} ({i["tipo"]}' + (f', {str(round(i["dist"], 1)).replace(".", ",")} km' if money.number(i["dist"]) else "") + ")"
         if is_tracking(rid) and text.norm(i["nome"]) in silent_list:
             row += f": sem resposta desde {dates.br_date(silent_list[text.norm(i['nome'])])[:5]}"
+        elif is_tracking(rid) and i["cat"] != "online" and (said := contact_tools.contact_txt(cfg, rid, rows_of.get(rid), i["nome"])):
+            row += f": {said}"
+        if has := _has_there(cfg, rid, i["nome"]):
+            row += f"; a casa tem ali: {has}"
         (active if is_tracking(rid) else inactive_list).append(row)
     none_found = cat in (None, "online") and "online" in (cfg.get("categorias") or settings.CATEGORIES) and not search_prompts.marked_mkts(cfg)
     if not active and not inactive_list:
@@ -68,14 +72,22 @@ def _aisles_of(a, cfg, network, label):
     order = [aisles.AISLE_NAMES[i] for i in aisles.order(cfg, network) if i != aisles.OTHERS]
     return f"{label}, os corredores nesta ordem: {', '.join(order)}." if said else f"{label}: a ordem dos corredores de sempre.", \
         common._redoes("mudar_loja", {"loja": a["loja"], **({"categoria": a["categoria"]} if a.get("categoria") else {}), "corredores": [aisles.AISLE_NAMES[i] for i in said]}, label)
+def _has_there(cfg, store, name):
+    """O que a casa tem nesta loja, como na linha O que eu tenho aqui da tela. A carteirinha fica de fora: o número dela não sai da casa."""
+    pct = money.discount_pct(cfg, store, name)
+    coupons = sum(1 for c in cfg.get("cupons_meus") or [] if isinstance(c, dict) and c.get("rede") == store and not c.get("usado") and not (c.get("valido_ate") and c["valido_ate"] < dates.today_br()))
+    return ", ".join(x for x in ("clube" if store in (cfg.get("clubes") or []) else "", f"{str(pct).replace('.', ',').removesuffix(',0')}% de desconto" if pct else "", *map(vouchers.said, vouchers.accepted_at(cfg, store)),
+                                 f"{coupons} {'cupom' if coupons == 1 else 'cupons'}" if coupons else "") if x)
+
+
 
 
 def _tool_change_store(a, cfg, of):
     name = " ".join(str(a.get("loja") or "").split())[:NAME]
     if not name:
         raise schema.ToolError('Falta "loja": o nome da loja, como em economia_lojas.')
-    if not isinstance(a.get("acompanhar"), bool) and a.get("nao_compro") is None and a.get("corredores") is None:
-        raise schema.ToolError('Falta "acompanhar": true (volta a acompanhar) ou false (deixa de acompanhar), "nao_compro": o que a casa não compra ali, ou "corredores": a ordem deles.')
+    if not isinstance(a.get("acompanhar"), bool) and a.get("nao_compro") is None and a.get("corredores") is None and not contact_tools.asked(a) and a.get("aceita_vale") is None:
+        raise schema.ToolError('Falta "acompanhar": true (volta a acompanhar) ou false (deixa de acompanhar), "nao_compro": o que a casa não compra ali, "corredores": a ordem deles, o telefone e o horário, ou "aceita_vale": os vales que passam ali.')
     info, is_tracking = export.followed_networks(cfg, of)
     outside = {}
     finds = lambda: common.stores_named(info, info, name, a.get("categoria"))  # noqa: E731
@@ -95,6 +107,11 @@ def _tool_change_store(a, cfg, of):
         return own_price_tools.not_bought_here(a, cfg, network, label)
     if a.get("corredores") is not None:
         return _aisles_of(a, cfg, network, label)
+    if a.get("aceita_vale") is not None:
+        kept = vouchers.keep(cfg, network, a["aceita_vale"] if isinstance(a["aceita_vale"], list) else [a["aceita_vale"]])
+        return (f"{label}: aceita {text.join_and(vouchers.said(v) for v in kept)}." if kept else f"{label}: nenhum vale da casa passa ali."), common._redoes("mudar_loja", {"loja": a["loja"], **({"categoria": a["categoria"]} if a.get("categoria") else {}), "aceita_vale": kept}, label)
+    if contact_tools.asked(a):
+        return contact_tools.change_contact(a, cfg, of, network, label)
     if is_tracking(network) == wants:
         return f'{label} já {"é acompanhada" if wants else "está inativa"}.', None
     mkt = names.mkt_id(info[network]["nome"]) if info[network]["cat"] == "online" else None
@@ -149,7 +166,21 @@ def _trip_of(a, cfg, info):
     lists = [found["id"] for name in a.get("listas") or [] if (found := shopping_list.find_ready_list(cfg.get("listas") or [], name))]
     if a.get("listas") and not lists:
         raise schema.ToolError("listas: o nome das listas prontas, como estão em economia_lista.")
-    return {"lists": lists, "via": via[:2], "way": "" if way == "carro" else way or ""}
+    return {"lists": lists, "via": via[:2], "way": "" if way == "carro" else way or "", "voucher": _voucher_of(a, cfg)}
+
+
+def _voucher_of(a, cfg):
+    """O vale desta ida: o que a pessoa disse ou, sem dizer, o da Preparação; «não» deixa todas as lojas."""
+    said = a.get("so_vale")
+    if said is None:
+        return vouchers.chosen(cfg)
+    if text.norm(said) in ("", "nao"):
+        return ""
+    known = vouchers.names(cfg)
+    found = [v for v in known if text.norm(said) in text.norm(v)] or (known if text.norm(said) in ("vale", "sim") and len(known) == 1 else [])
+    if len(found) != 1:
+        raise schema.ToolError("so_vale: qual vale? " + (f"Os da casa: {', '.join(known)}." if known else "Nenhuma loja está marcada como Aceita o meu vale: pergunte em quais ele passa e use economia_mudar_loja com aceita_vale."))
+    return found[0]
 
 
 def _tool_trip(a, cfg, of):
@@ -164,8 +195,8 @@ def _tool_trip(a, cfg, of):
     else:
         plan = shopping_account.itinerary(book, **trip)
     if not plan:
-        return "Nenhum item desta ida tem preço. Para buscar os preços, use economia_buscar_agora."
-    rows = plan_rows(plan, book.info)
+        return f"Nenhuma loja onde passa o {vouchers.said(trip['voucher'])} tem preço dos itens desta ida." if trip["voucher"] else "Nenhum item desta ida tem preço. Para buscar os preços, use economia_buscar_agora."
+    rows = ([f"Só nas lojas onde passa o {vouchers.said(trip['voucher'])}."] if trip["voucher"] else []) + plan_rows(plan, book.info) + contact_tools.hours_rows(cfg, of, book.info, plan["lojas"]) + popular_pharmacy.recipe_row(cfg, of, [x["item"]["produto"] for x in plan["linhas"]]) + (invoice_programs.rows_txt(cfg) if plan["lojas"] else [])
     if trip["via"]:
         only = plan["so_la"]
         rows.append(f'Só por onde já passa: {money.br_price(only["total"])}, com {len(only["linhas"])} de {len(plan["linhas"])} itens.')
@@ -183,7 +214,7 @@ def _list_item(cfg, name):
 
 def _tool_itinerary(a, cfg, of):
     """O Roteiro: as lojas acompanhadas e o total da lista em cada uma (a conta da melhor loja). Só o que falta comprar, como na tela."""
-    if any(a.get(k) for k in ("ja_passo_em", "como_vai", "tenho", "listas")):
+    if any(a.get(k) for k in ("ja_passo_em", "como_vai", "tenho", "listas")) or a.get("so_vale") is not None or vouchers.chosen(cfg):
         return _tool_trip(a, cfg, of)
     order, n, plan, info = offers.totals_by_store(cfg, of, only_missing=True)
     _, is_tracking = export.followed_networks(cfg, of)
@@ -197,7 +228,7 @@ def _tool_itinerary(a, cfg, of):
         rows.append("A lista de compras está vazia." if not all_items else "Tudo comprado." if not n else
                       "Nenhum item da lista tem preço nas lojas físicas. Para buscar os preços, use economia_buscar_agora.")
         return "\n".join(rows)
-    rows += plan_rows(plan, info)
+    rows += plan_rows(plan, info) + contact_tools.hours_rows(cfg, of, info, plan["lojas"]) + popular_pharmacy.recipe_row(cfg, of, [x["item"]["produto"] for x in plan["linhas"]])
     discounts = [f'{info[r]["nome"]} {str(money.discount_pct(cfg, r, info[r]["nome"])).replace(".", ",").removesuffix(",0")}%' for r in info if is_tracking(r) and money.discount_pct(cfg, r, info[r]["nome"])]
     rows.append(f"Total {'do que falta comprar' if n < all_items else 'da lista'} em cada loja física (de {n} {'item' if n == 1 else 'itens'}"
                   + (f"; {all_items - n} já {'comprado' if all_items - n == 1 else 'comprados'} fora da conta" if n < all_items else "")

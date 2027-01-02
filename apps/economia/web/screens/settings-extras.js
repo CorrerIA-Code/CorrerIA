@@ -6,6 +6,7 @@ import { renderFoodPeople } from "./food-people.js";
 import * as icms from "../../app/tables/medicine-icms.json";
 import { searchPrice } from "../api/search.js";
 import { errorMsg, toast, toastAlone, getJson, sendJson } from "../api/server.js";
+import { freeOf } from "./benefits.js";
 import { icPick, drawIcon } from "../components/icons.js";
 import { ICO_NOTICE, openMarks } from "../components/nav.js";
 import { changeList } from "../components/selection.js";
@@ -227,7 +228,8 @@ questionSwitch('option-allergy', ALLERGIES, 'Avisos do que não pode comer', fun
 /* =====: embaixo do remédio, quantos genéricos há com a mesma substância e dose, o mais barato que as farmácias já mostraram e o preço máximo por
    lei do estado da casa. A conta é do servidor (cmed.py, a tabela da Anvisa); o preço acima do máximo fica vermelho. Trocar é da pessoa: o Procurar
    genéricos abre a janela das marcas com o nome do genérico. ===== */
-var GEN_CLOCK = null, GENERICS = listQuestion('api/genericos', {whom:'ver a tabela da Anvisa', render:renderGenericOp, isOn:function(){ return !state.repor.sem_generico; },
+var GEN_CLOCK = null;
+export var GENERICS = listQuestion('api/genericos', {whom:'ver a tabela da Anvisa', render:renderGenericOp, isOn:function(){ return !state.repor.sem_generico; },
   body:function(){ return {itens:allergyItems(), de_novo:false}; }, changes:function(){ return [allergyItems(), D ? offerOf() : '']; },
   read:function(j){ return {ligado:!!j.ligado, aviso:textOf(j.aviso), buscando:!!j.buscando, tabela:textOf(j.tabela), velha:!!j.velha, pagina:textOf(j.pagina), uf:textOf(j.uf), icms:j.icms || null, itens:byItem(j.itens)}; },
   show:function(was){
@@ -238,9 +240,15 @@ var GEN_CLOCK = null, GENERICS = listQuestion('api/genericos', {whom:'ver a tabe
     return 'later';
   }});
 export var GEN_RECIPE = 'Com receita, a troca é com o farmacêutico ou o médico.';
-function genericOf(name){
+// o remédio pede receita: pela tabela da Anvisa ou para sair de graça na Farmácia Popular
+export function asksRecipe(name){ var g = genericOf(name); var free = freeOf(name); return !!(g && g.receita || free && !free.talvez); }
+export function recipeRow(names){
+  var l = names.filter(asksRecipe);
+  return l.length ? html`<p class="i-note">${drawIcon(icons.FILE_TEXT)}Leve a receita: ${joinWithAnd(l)}.</p>` : '';
+}
+export function genericOf(name){
   if (!genericOn()) return null;
-  if (MODE !== 'addon') return /\d ?mg\b/.test(name) ? {genericos:6, receita:true, maximo:38.2, quantos:'', acima:[], acima_nomes:[], mais_barato:null, busca:name} : null;  // o exemplo
+  if (MODE !== 'addon') return /\d ?mg\b/.test(name) ? {genericos:6, receita:true, maximo:38.2, quantos:'', laboratorios:['Aurora Farma', 'Laboratório Lume'], acima:[], acima_nomes:[], mais_barato:null, busca:name} : null;  // o exemplo
   return GENERICS.data && GENERICS.data.itens[name] || null;
 }
 export function asksGenerics(already){ GENERICS.ask(already); }
@@ -258,7 +266,7 @@ export function genericRow(x){
     type="button" class="link" data-generico="${x.i}" aria-label="Procurar genéricos de ${x.it.produto}">Procurar genéricos</button>${g.receita ? html`<br>${GEN_RECIPE}` : ''}</p>` : '');
   h = doMerge(h, g.maximo ? html`<p class="i-choice-note i-max num">Preço máximo por lei${g.tabela_velha ? ' (tabela de ' + g.tabela_velha + ')' : ''}: <b>${brl.format(g.maximo)}</b>${g.quantos ? ' (' + asText(g.quantos) + ')' : ''}.${
     g.acima_nomes.length ? html` <span class="i-above">Acima dele: ${joinWithAnd(g.acima_nomes)}.</span>${g.conferir ? ' Confira se é o mesmo laboratório.' : ''}` : ''}</p>` : '');
-  return h;
+  return doMerge(h, html`<p class="i-choice-note"><button type="button" class="link" data-counter="${x.it.produto}">Mostrar no balcão</button></p>`);
 }
 function rateText(rate){ return rate.replace('.', ',') + '%'; }
 // o ICMS do estado da casa: o da tabela ou um dos que a planilha da Anvisa tem

@@ -10,7 +10,7 @@ from integrations import google_quota, postal_code
 from search import merge
 import settings
 from shared import home_country
-from stores import direct as stores_direct, known_stores, map as map_mod, names, price_test, region
+from stores import direct as stores_direct, known_stores, map as map_mod, names, price_test, region, store_contact
 
 
 MAP_IN_PROMPT = 25
@@ -58,6 +58,7 @@ def apply_map(categories, map_data, cfg, mark_new=False):
                 l["distancia_km"], l["endereco"] = m["distancia_km"], m.get("endereco") or l.get("endereco")
                 l["fontes"] = sorted(set(l.get("fontes") or []) | {"Mapa"})
                 l.update({k: m[k] for k in ("lat", "lon", "place_id", "social") if m.get(k)})
+                l.update({k: m.get(k) for k in store_contact.FIELDS if m.get(k) or l.get(k)})
                 if not names.site_store(l.get("site")) and l.get("site"):
                     l["social"] = l.get("social") or names.social_store(l["site"])
                     l.pop("site", None)
@@ -72,7 +73,7 @@ def apply_map(categories, map_data, cfg, mark_new=False):
             name_list[rid] = m["nome"]
             cat.setdefault("redes", []).append({"id": rid, "nome": m["nome"], "curto": m["nome"][:16]})
             new_one = {"rede": rid, "distancia_km": m["distancia_km"], "horario": "", "endereco": m.get("endereco"), "fontes": ["Mapa"]}
-            new_one.update({k: m[k] for k in ("lat", "lon", "place_id", "site", "social") if m.get(k)})
+            new_one.update({k: m[k] for k in ("lat", "lon", "place_id", "site", "social", *store_contact.FIELDS) if m.get(k)})
             if mark_new:
                 new_one["nova"] = True  # registrada pelo Encontrar lojas: os preços vêm na próxima busca
             cat.setdefault("lojas", []).append(new_one)

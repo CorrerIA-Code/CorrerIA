@@ -6,7 +6,7 @@ import math
 
 from data import config
 from helpers import money, text_economia as text
-from services import cheapest, item_fields, own_discount, restock, travel
+from services import cheapest, item_fields, own_discount, restock, travel, vouchers
 
 FIRST_ONES = 16  # as lojas que mais aparecem com bom preço; a mais barata de cada item entra sempre, também fora delas
 MAX_SETS = 8000  # até quantas combinações de lojas a conta olha uma a uma; acima, ela melhora a de uma parada a menos
@@ -164,6 +164,13 @@ def _without_choice(book, names):
     return other
 
 
+def _paid_with(book, voucher, common, only_missing, lists):
+    """Os itens só com as lojas onde o vale passa. A loja escolhida que não o aceita dá lugar às outras."""
+    chosen_outside = [text.norm(config.name_of_item(i)) for i in book.cfg.get("lista") or [] if isinstance(i, dict) and isinstance(i.get("escolha"), dict) and not vouchers.passes(book.cfg, i["escolha"].get("rede"), voucher)]
+    items = takes(_without_choice(book, [*common, *chosen_outside]), only_missing, lists)
+    return [{**t, "rows": [r for r in t["rows"] if vouchers.passes(book.cfg, r["rede"], voucher)]} for t in items]
+
+
 def _reachable(items, way, distance):
     """Os itens só com as lojas aonde dá para ir deste jeito; a escolhida pela pessoa fica."""
     stores = travel.within({r["rede"]: distance(r["rede"]) for t in items if not t["escolha"] for r in t["rows"] if not r["online"]}, way)
@@ -184,12 +191,13 @@ def _by_stops(book, priced, stops, online, distance, via):
     return out or [_plan(book, priced, (), online, distance)]
 
 
-def itinerary(book, only_missing=True, stops=None, via=(), way="", lists=(), out=(), common=()):
+def itinerary(book, only_missing=True, stops=None, via=(), way="", lists=(), out=(), common=(), voucher=""):
     """O Roteiro que a tela recomenda: {"linhas": [{"item", "loja", "valor"}], "lojas", "fora", "total", "sem_preco", "cupons",
     "lembrar", "costuma"}: cupons, os da compra toda, já no total; lembrar, os que não dá para calcular; costuma, {loja: [(o item sem preço, por que ali)]}. None sem nada com preço. Com menos
     paradas quando a parada a mais economiza pouco. way: como se vai (o travel.py); lists: só destas listas prontas; out: os que
-    ficam para depois; common: os que vão na embalagem comum."""
-    items = [t for t in takes(_without_choice(book, common), only_missing, lists) if text.norm(t["produto"]) not in out]
+    ficam para depois; common: os que vão na embalagem comum; voucher: só onde este vale passa."""
+    items = _paid_with(book, voucher, common, only_missing, lists) if voucher else takes(_without_choice(book, common), only_missing, lists)
+    items = [t for t in items if text.norm(t["produto"]) not in out]
 
     def distance(network):
         km = book.info[network].get("dist")

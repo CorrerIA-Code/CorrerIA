@@ -58,6 +58,10 @@ CORRERIA_TOOLS = [
     {"nome": "na_epoca", "titulo": "Fruta e verdura da época", "grava": False, "apaga": False,
      "descricao": "As frutas, os legumes e as verduras que estão na época no estado da casa, neste mês ou em outro. Para «que fruta está boa agora?» e para montar a lista da feira.",
      "entrada": schema._obj({"mes": {"type": "integer", "minimum": 1, "maximum": 12, "description": "O mês, de 1 a 12. Vazio: o de agora."}})},
+    {"nome": "preciso_hoje", "titulo": "Preciso hoje", "grava": False, "apaga": False,
+     "descricao": "Onde comprar um produto agora, quando a pessoa tem pressa («preciso de dipirona agora», «onde compro leite a esta hora?»): as lojas da rua que têm o "
+                  "preço dele ou vendem esse tipo de coisa, da mais perto para a mais longe, com o horário, o telefone e o endereço. Não é a mais barata: para isso, economia_preco.",
+     "entrada": schema._obj({"produto": schema.PRODUCT, "categoria": {"type": "string", "enum": ["farmacias", "mercados", "petshops"], "description": "O tipo de loja, quando o nome não diz."}}, ["produto"])},
     {"nome": "escolher_marca", "titulo": "Escolher a marca", "grava": False, "apaga": False,
      "descricao": "As marcas de um produto sem marca (\"leite\", \"sabão em pó\") nas lojas com busca no site, como o Escolher a marca "
                   "da tela: cada produto com o menor preço, a loja e o preço por litro, quilo ou unidade; primeiro o que a casa ama "
@@ -153,7 +157,8 @@ CORRERIA_TOOLS = [
          "ja_passo_em": {"type": "array", "items": {"type": "string"}, "description": "Uma ou duas lojas em que a pessoa já vai passar: entram primeiro, e a resposta diz se outra parada compensa. Para \"vou ao Mercado Sol, o que compro lá?\"."},
          "como_vai": {"type": "string", "description": "a pé, de bicicleta, de ônibus ou de carro. Sem carro, só as lojas perto, com o peso da compra."},
          "tenho": {"type": "number", "description": "Quanto a pessoa tem hoje, em reais: a resposta diz o que cabe e o que fica para depois. Nada é gravado."},
-         "listas": {"type": "array", "items": {"type": "string"}, "description": "As listas prontas desta ida, uma ou mais. Vazio: tudo o que falta."}})},
+         "listas": {"type": "array", "items": {"type": "string"}, "description": "As listas prontas desta ida, uma ou mais. Vazio: tudo o que falta."},
+         "so_vale": {"type": "string", "description": "O nome de um vale da casa (alimentação, refeição): só as lojas onde ele passa. Sem dizer, vale o escolhido na tela; «não» deixa todas."}})},
     {"nome": "cupons", "titulo": "Cupons", "grava": False, "apaga": False,
      "descricao": "Os cupons válidos das lojas acompanhadas e os guardados pela pessoa, com o código e a validade.",
      "entrada": schema._obj({})},
@@ -312,16 +317,20 @@ CORRERIA_TOOLS = [
                       "uma_vez": {"type": "boolean", "description": "false: vale mais de uma vez (padrão: uma vez só)."}}, ["loja", "beneficio"])},
     # As lojas de Mais › Lojas e o Buscar da tela
     {"nome": "lojas", "titulo": "Lojas", "grava": False, "apaga": False,
-     "descricao": "As lojas da última busca, por tipo: as que a casa acompanha (com a distância e desde quando não respondem, se for o "
+     "descricao": "As lojas da última busca, por tipo: as que a casa acompanha (com a distância, se está aberta agora, o telefone e desde quando não respondem, se for o "
                   "caso: os preços delas são os de antes) e as inativas.",
      "entrada": schema._obj({"categoria": {"type": "string", "enum": list(schema.CORRERIA_CATS), "description": "O tipo de loja."}})},
     {"nome": "mudar_loja", "titulo": "Acompanhar ou deixar uma loja", "grava": True, "apaga": False,
      "descricao": "Deixa de acompanhar uma loja (as ofertas e os preços dela saem) ou volta a acompanhar uma inativa, como em "
-                  "Mais › Lojas; ou diz o que a casa não compra nela (nao_compro) e a ordem dos corredores dela (corredores). O nome é o de economia_lojas.",
+                  "Mais › Lojas; ou diz o que a casa não compra nela (nao_compro), a ordem dos corredores dela (corredores), o telefone e o horário dela, ou os vales que passam ali. O nome é o de economia_lojas.",
      "entrada": schema._obj({"loja": {"type": "string", "description": "O nome da loja ou parte dele."}, "categoria": schema.STORE_CAT, "acompanhar": {"type": "boolean"},
                       "nao_compro": {"type": "array", "maxItems": 20, "items": {"type": "string"}, "description": "O que a casa não compra nesta loja: carne, hortifrúti, padaria, remédio ou um produto. Toma o lugar da lista de antes; vazia, tudo vale ali."},
                       "corredores": {"type": "array", "maxItems": 20, "items": {"type": "string", "enum": list(aisles.AISLE_NAMES.values())},
-                                     "description": "A ordem dos corredores nesta loja, do primeiro ao último; os que faltarem vão para o fim. Vazia, a ordem de sempre."}}, ["loja"])},
+                                     "description": "A ordem dos corredores nesta loja, do primeiro ao último; os que faltarem vão para o fim. Vazia, a ordem de sempre."},
+                      "aceita_vale": {"type": "array", "maxItems": 10, "items": {"type": "string"}, "description": "Os vales da casa que passam nesta loja, pelo nome. Toma o lugar da lista de antes; vazia, nenhum passa. Quem sabe é a pessoa: não suponha."},
+                      "telefone": {"type": "string", "description": "O telefone da loja, com o DDD; vazio, volta o do mapa."}, "whatsapp": {"type": "string", "description": "O WhatsApp dela, se for outro número."},
+                      "horario_semana": {"type": "string", "description": "De segunda a sexta: «8h às 20h», «8h às 12h e 13h30 às 18h», «fechada» ou «24 horas»; vazio, volta o do mapa."},
+                      "horario_sabado": {"type": "string"}, "horario_domingo": {"type": "string"}, "horario_feriado": {"type": "string"}}, ["loja"])},
     {"nome": "buscar_agora", "titulo": "Buscar preços agora", "grava": True, "apaga": False,
      "descricao": "Começa a busca de ofertas e de preços da lista, como o Buscar da tela; leva alguns minutos e roda sozinha. Com "
                   "itens (até 8, da lista), busca só esses. O resultado vem depois em economia_lista e economia_preco.",

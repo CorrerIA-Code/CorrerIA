@@ -4,6 +4,7 @@ import os
 import sys
 import unittest
 
+from page_functions import WRITTEN, on_screen
 from support import Scenario
 from test_api_routes import RouteList
 
@@ -110,6 +111,38 @@ class OnPage(RouteList):
         cfg = self.S.load_config()
         st, d = self.asks("PUT", "/api/config", dict(cfg, lista=[{"produto": "Sinvastatina 20 mg"}]))
         self.assertEqual((st, d["de_graca"]), (200, {"sinvastatina 20 mg": {"nome": "Sinvastatina 20 mg", "para": "dislipidemia", "codigo": False}}))
+
+
+class WhoMayGetIt(Scenario):
+    """A fralda geriátrica e o absorvente dependem de quem usa: a etiqueta não promete."""
+    DIAPER, PAD = "Fralda geriátrica Aurora G 8 unidades", "Absorvente Aurora noturno 32 unidades"
+
+    def test_quem_entra_e_quem_nao(self):
+        found = {n: (self.S.farmacia_popular.checks(n) or {}).get("nome") for n in (self.DIAPER, self.PAD, "Fraldas Aurora geriátricas M", "Fralda infantil Aurora XG", "Absorvente interno Aurora", "Absorvente para seios Aurora", "Tapete higiênico absorvente para cães", "Losartana 50 mg")}
+        self.assertEqual(found, {self.DIAPER: "Fralda geriátrica", self.PAD: "Absorvente", "Fraldas Aurora geriátricas M": "Fralda geriátrica", "Fralda infantil Aurora XG": None, "Absorvente interno Aurora": None,
+                                 "Absorvente para seios Aurora": None, "Tapete higiênico absorvente para cães": None, "Losartana 50 mg": "Losartana potássica 50 mg"})
+
+    def test_a_tela_e_a_ia_dizem_para_quem(self):
+        cfg = self.config(lista=[{"produto": self.DIAPER}, {"produto": "Losartana 50 mg"}], correria=True)
+        self.offers({"versao": 2, "categorias": [], "lista": []})
+        said = self.S.use_tool("lista", {})
+        self.assertIn("pode ser de graça na Farmácia Popular, para quem tem 60 anos ou mais, ou uma deficiência", said)
+        self.assertEqual(self.S.recipe_row(cfg, {}, [self.DIAPER]), [], "a fralda pede laudo, e não receita")
+        run = f"[freeOf('{self.DIAPER}').talvez, ({WRITTEN})(freeChip(freeOf('{self.DIAPER}'))), ({WRITTEN})(freeChip(freeOf('Losartana 50 mg'))), ({WRITTEN})(htmlFree(freeOf('{self.DIAPER}'), 'btn')), asksRecipe('{self.DIAPER}'), asksRecipe('Losartana 50 mg')]"
+        page = on_screen({"cfg": cfg, "api": {"farmacia_popular": self.S.free_screen(cfg, None)}, "run": run})[0]
+        self.assertEqual((page[0], page[4], page[5]), (True, False, True))
+        self.assertIn("Pode ser de graça", page[1])
+        self.assertIn(">De graça<", page[2])
+        for t in ("60 anos ou mais", "com o CID", "https://www.gov.br/saude/"):
+            self.assertIn(t, page[3])
+
+    def test_a_tabela_de_antes_e_a_errada(self):
+        data = self.S.TABLES.data("popular-pharmacy")
+        old = {k: v for k, v in data.items() if k != "outros"}
+        self.S.official_tables.check_popular_pharmacy(old)
+        for bad in ({"pagina": "https://exemplo.com/x"}, {"levar": []}, {"levar": ["<b>x</b>"]}, {"quem": ""}):
+            with self.assertRaises(ValueError):
+                self.S.official_tables.check_popular_pharmacy(dict(old, outros=[dict(data["outros"][0], **bad)]))
 
 
 if __name__ == "__main__":

@@ -14,7 +14,8 @@ import unittest
 from datetime import date
 
 from tests.screen_base import Screen, base, spaces, BANKS
-from services import calc, holidays  # noqa: E402
+from services import calc  # noqa: E402
+from shared import holidays  # noqa: E402
 
 
 def wake_alarm(id, description, value, date_text, paid=False, **more):

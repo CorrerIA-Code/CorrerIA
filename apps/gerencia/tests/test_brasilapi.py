@@ -10,7 +10,8 @@ from tests.base import Server, FakeServer, import_server, temp_folder
 from tests.fakes import closed_port
 S = import_server()
 from integrations import brasilapi as B  # noqa: E402
-from services import holidays, month_dates  # noqa: E402
+from services import month_dates  # noqa: E402
+from shared import holidays  # noqa: E402
 from ai import tools_gerencia as F  # noqa: E402
 from assistant import definitions_gerencia as definitions  # noqa: E402
 

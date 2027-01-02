@@ -71,6 +71,7 @@ YEARLY = (is_year_old, "mais de um ano sem conferência", "Nenhum robô lê a fo
 BY_HAND = {**dict.fromkeys(("home-limits", "bank-notices", "peak-hours", "service-addresses", "robot-walls", "ai-errors", "parcel-phrases", "suggested-names", "streamings", "video-sites", "calendar-services", "stores", "subscriptions", "produce-season", "food-storage", "dog-food"), YEARLY),
            "starting-models": (is_last_quarter, "começou um trimestre", "Os modelos mudam a cada poucos meses, e a nota e o preço de cada um dizem qual indicar."),
            "service-limits": (is_last_quarter, "começou um trimestre", "O robô vigia as páginas do Google e do Telegram. As outras não deixam um robô ler, ou não existem."),
+           "invoice-programs": (is_last_quarter, "começou um trimestre", "Cada estado muda a regra do CPF na nota quando quer, e a reforma dos impostos deve acabar com esses programas aos poucos. O robô só vê se a página de cada um continua no ar."),
            "service-errors": (is_last_quarter, "começou um trimestre", "O robô vigia as páginas da Microsoft e do Google. A da Meta não deixa um robô ler, e a da Shopee e a do AliExpress só abrem com a conta de afiliado."),
            "api-versions": (is_last_quarter, "começou um trimestre", "O robô confere as outras versões, mas estas duas só uma pessoa vê."),
            "whatsapp-price": (is_last_quarter, "começou um trimestre", "A Meta só muda o preço no primeiro dia de um trimestre, e não deixa um robô ler a página dela.")}
@@ -581,6 +582,8 @@ def run_page_links(folder, today, save, visit=page_links.visit, path=page_links.
         return [], [], ""
     try:
         known = page_links.known(load(folder, page_links.TABLE)["data"], path)
+        for program in load(folder, "invoice-programs")["data"]["programas"] if os.path.exists(os.path.join(folder, "invoice-programs.json")) else []:
+            known.setdefault(program["pagina"], []).append(f"`{program['uf']}` em tables/invoice-programs.json")
         found = visit(list(known))
     except (fetch.FetchError, fetch.WrongPage) as e:
         say(f"{name}: {e}")

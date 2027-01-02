@@ -48,6 +48,9 @@ export function stopText(id){
   var pl = ITINERARY.pl, its = pl.lojas[id] || pl.online.filter(function(z){ return z.y.id === id; }), at = (STORE[id] || {}).endereco;
   return [[G[id].nome + (pl.lojas[id] ? '' : ' (online)'), at].filter(Boolean).join('\n'), inAisles(its, nameOfTake, id).map(pricedLine).concat(couponLine(pl.cupons[id]), pl.costuma[id] ? pl.costuma[id].map(function(z){ return itemLine(z.x) + ': sem preço'; }) : []).join('\n'), 'Total: ' + brl.format(stopSum(pl, id, its)) + moreShipping(its)].join('\n\n').replace(/\u00a0/g, ' ');
 }
+/* o pedido à loja, para o WhatsApp dela: os itens da parada e quantos, sem preço (ele se combina lá) */
+export function orderText(id){ return orderOf(ITINERARY && ITINERARY.pl.lojas[id] ? ITINERARY.pl.lojas[id].map(function(z){ return z.x; }) : []); }
+export function orderOf(taken){ return taken.length ? ['Olá! Quero fazer um pedido:', taken.map(itemLine).join('\n'), 'Tem tudo? Quanto fica?'].join('\n\n') : ''; }
 function routeText(){
   var c = computeRoute(), names = routeLists().map(listObj).filter(Boolean).map(function(l){ return l.nome; });
   return planText('Lista de compras' + (names.length ? ': ' + joinWithAnd(names) : ''), Object.assign({}, c, {rec:{pl:ITINERARY.pl}}));

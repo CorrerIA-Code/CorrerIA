@@ -69,7 +69,7 @@ function itemDiscount(it, id){
 export function pctOff(v, pct){ return Math.round(Math.round(v * 100) * (10000 - Math.round(pct * 100)) / 10000) / 100; }
 /* O preço de uma unidade com o desconto: a porcentagem, ou os reais a menos em cada uma */
 export function unitWith(v, deal){ return deal.pct ? pctOff(v, deal.pct) : deal.valor ? Math.max(0.01, Math.round((v - deal.valor) * 100) / 100) : v; }
-function couponsAt(id){ return arr(state.cupons_meus).filter(function(c){ return c.rede === id && couponValid(c); }); }
+export function couponsAt(id){ return arr(state.cupons_meus).filter(function(c){ return c.rede === id && couponValid(c); }); }
 /* O que pode baixar o preço do item nesta loja: o desconto dele e os cupons. Nunca se somam: a conta fica com o que dá menos */
 export function dealsFor(it, name, id, there){
   var mine = itemDiscount(it, id), out = mine ? [Object.assign({de:'desconto'}, mine)] : [];

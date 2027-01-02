@@ -13,6 +13,7 @@ import { lastPaidTxt, missingToday } from "../helpers/last-paid.js";
 import { priceTimes } from "../helpers/how-much.js";
 import { forNow } from "../helpers/item-wait.js";
 import { toast } from "../api/server.js";
+import { invoiceNote } from "../components/invoice-note.js";
 import { drawIcon } from "../components/icons.js";
 import { changeList } from "../components/selection.js";
 import { bIc } from "../components/title-icons.js";
@@ -68,7 +69,7 @@ export function openPurchase(id, list){
   c.fotos = {};
   items.forEach(function(x){ var f = photoOf(stillMissing[x.k]); if (f) c.fotos[x.k] = f; });
   c.hasPhotos = Object.keys(c.fotos).length > 0;
-  openDialog(c.nome ? 'Compra em ' + c.nome : 'Compra', '', html`<div class="purchase-list${c.hasPhotos ? ' with-photo' : ''}" id="purchase-list" role="group" aria-label="Itens da compra"></div><details class="source-detail purchase-tools"><summary>Mais opções</summary><div class="row-form">${id ? tierNoteButton() : ''}<button type="button" class="ghost big ic-btn" id="purchase-aisles">${drawIcon(icons.ARROW_UP_DOWN, 'b-ic')}Ordem dos corredores</button>${whichButton()}</div></details><div id="purchase-extra"></div><div id="purchase-forgot"></div><div id="purchase-before"></div><div
+  openDialog(c.nome ? 'Compra em ' + c.nome : 'Compra', '', html`${invoiceNote()}<div class="purchase-list${c.hasPhotos ? ' with-photo' : ''}" id="purchase-list" role="group" aria-label="Itens da compra"></div><details class="source-detail purchase-tools"><summary>Mais opções</summary><div class="row-form">${id ? tierNoteButton() : ''}<button type="button" class="ghost big ic-btn" id="purchase-aisles">${drawIcon(icons.ARROW_UP_DOWN, 'b-ic')}Ordem dos corredores</button>${whichButton()}</div></details><div id="purchase-extra"></div><div id="purchase-forgot"></div><div id="purchase-before"></div><div
     class="row-form window-actions purchase-footer"><p class="purchase-tot num" id="purchase-tot" aria-live="polite"></p><button type="button" class="ghost big" id="purchase-other-day">${bIc('history')}Foi outro dia</button><button type="button" class="btn" id="purchase-end">${bIc('check')}Terminar</button></div>`, purchaseClick);
   document.querySelector('#window .window').classList.add('purchase');
   draw(drawIcon(IC_BASKET), $('window-ic'));

@@ -175,7 +175,8 @@ def dump(table):
     head = "".join(f'"{k}": {json.dumps(table[k], ensure_ascii=False)},\n' for k in ("name", "updated", "source", "about"))
     data = table["data"]
     body = ",\n".join(json.dumps(r, ensure_ascii=False) for r in data["remedios"])
-    return f'{{\n{head}"data": {{"mes": "{data["mes"]}", "atualizada": "{data["atualizada"]}", "remedios": [\n{body}\n]}}\n}}\n'
+    others = ",\n".join(json.dumps(r, ensure_ascii=False) for r in data.get("outros") or [])
+    return f'{{\n{head}"data": {{"mes": "{data["mes"]}", "atualizada": "{data["atualizada"]}", "remedios": [\n{body}\n]{f', "outros": [\n{others}\n]' if others else ""}}}\n}}\n'
 
 
 def update(table, today, get=fetch.page, read=lambda url: fetch.pdf_text(fetch.download(url), layout=False)):
@@ -187,6 +188,8 @@ def update(table, today, get=fetch.page, read=lambda url: fetch.pdf_text(fetch.d
     except (WrongList, fetch.FetchError) as e:
         e.url = url
         raise
+    if table["data"].get("outros"):  # a regra da fralda e do absorvente não está no PDF: quem a muda é uma pessoa, pelo watch.py
+        new["outros"] = table["data"]["outros"]
     before, now = codes_of(table["data"]), codes_of(new)
     said = f"lista de {new['mes']}, atualizada em {new['atualizada']}: {len(new['remedios'])} remédios, {len(now)} códigos ({len(now - before)} novos, {len(before - now)} saíram)"
     if wrong:

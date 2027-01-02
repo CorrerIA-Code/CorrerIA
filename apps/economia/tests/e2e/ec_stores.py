@@ -7,7 +7,7 @@ from datetime import date, timedelta
 
 from playwright.async_api import async_playwright
 
-from base_e2e import TABS, CEP, FOLDS, SHOTS, App, open_actions, open_more, check, waits, page, summary, was_saved, shot
+from base_e2e import TABS, CEP, FOLDS, SHOTS, App, open_actions, open_have, open_more, close_dialog, check, waits, page, summary, was_saved, shot
 
 OFFERS = {"versao": 2, "gerado_em": "2026-11-02T10:00:00-03:00", "categorias": [
     {"id": "farmacias", "nome": "Farmácias", "singular": "Farmácia",
@@ -85,12 +85,12 @@ async def main():
             await pg.set_viewport_size({"width": 390, "height": 844})
             await pg.wait_for_timeout(200)
             vis = await pg.evaluate("() => [...document.querySelectorAll('#stores-cats li.row')].map((l) => [...l.querySelectorAll('.store-buttons button')].map((b) => b.textContent.trim()))")
-            check(vis == [["Adicionar site", "Ações"], ["Sou do clube", "Ações"]], f"à vista, só o que a loja guarda ou pede (a sem preços pede o site) e as Ações ({vis})")
+            check(vis == [["Adicionar site", "Ações"], ["Ações"]], f"à vista, só o que a loja guarda ou pede (a sem preços pede o site) e as Ações ({vis})")
             txt = await pg.inner_text("#stores-cats")
             check("Sem localização" not in txt and "Sem clube" not in txt, f"nada do que a loja não tem ({txt[:300]})")
             await open_actions(pg.locator("#stores-cats"))
             vis = await pg.evaluate("() => [...document.querySelectorAll('#stores-cats li.row')].map((l) => [...l.querySelectorAll('.store-buttons button')].map((b) => b.textContent.trim()))")
-            check(vis == [["Adicionar site", "Ações", "Desconto", "Benefícios", "Testar agora"], ["Sou do clube", "Ações"]], f"nas Ações, o resto, só da loja tocada ({vis})")
+            check(vis == [["Adicionar site", "Ações", "O que eu tenho aqui", "Aqui eu não compro", "Pôr telefone e horário", "Testar agora"], ["Ações"]], f"nas Ações, o resto, só da loja tocada ({vis})")
             await pg.locator("#stores-cats .opener-actions").first.click()
             check(await pg.locator("#stores-cats [data-testar]").count() == 0, "outro toque fecha")
             await pg.click('#stores-tabs [data-loja-aba="mercados"]')
@@ -107,24 +107,24 @@ async def main():
             txt = await pg.locator("#mp-lojas").inner_text()
             check("PET SHOPS SEM LOCALIZAÇÃO" in txt.upper() and "Pet Lua" in txt, "e aparece em Online, no grupo sem localização")
             # O Benefícios também nas lojas online (o Meli+ do Mercado Livre)
-            ml = pg.locator("#mp-lojas li.row", has=pg.locator(".r-name", has_text="Mercado Livre")).first
-            await open_actions(ml)
-            check(await ml.locator('[data-clube-ben="mkt:mercadolivre"]').count() == 1, "Mercado Livre com o botão Benefícios")
+            ml = await open_have(pg, "mkt:mercadolivre")
+            check(await ml.locator('[data-have-part="benefits"]').count() == 1, "Mercado Livre com o botão Procurar os benefícios")
             # A assinatura com frete grátis é o Sou do clube da linha (saiu de Compras online)
             sa = ml.locator('[data-assin="melimais"]')
             check(await sa.count() == 1 and (await sa.inner_text()).strip() == "Sou do clube" and await sa.get_attribute("aria-pressed") == "false"
                   and "Meli+" in await sa.get_attribute("aria-label"), "Mercado Livre: Sou do clube (o Meli+)")
-            amz = pg.locator("#mp-lojas li.row", has=pg.locator(".r-name", has_text="Amazon")).first
-            check(await amz.locator('[data-assin="prime"]').count() == 1, "Amazon: Sou do clube (o Prime)")
             check(await pg.locator("#pAss").count() == 0, "sem as Assinaturas com frete grátis em Compras online")
             await sa.click()
             await pg.wait_for_timeout(900)
             check("melimais" in (app.saved_config().get("online") or {}).get("assinaturas", []), "marcar grava o Meli+")
-            sa = pg.locator('#mp-lojas [data-assin="melimais"]').first
+            sa = pg.locator('#window [data-assin="melimais"]')
             check(await sa.get_attribute("aria-pressed") == "true", "a caixinha marcada")
             await sa.click()
             await pg.wait_for_timeout(900)
             check("melimais" not in (app.saved_config().get("online") or {}).get("assinaturas", []), "e desmarcar tira")
+            await close_dialog(pg)
+            check(await (await open_have(pg, "mkt:amazon")).locator('[data-assin="prime"]').count() == 1, "Amazon: Sou do clube (o Prime)")
+            await close_dialog(pg)
             # As inativas da aba (de todos os grupos: online, mercados e pet shops sem localização) numa só, no fim
             inat = pg.locator("#mp-lojas details.inactive")
             n0 = await inat.locator("li.row").count()  # os marketplaces não escolhidos
@@ -201,43 +201,43 @@ async def main():
             await pg.wait_for_timeout(1000)
             check("farm-raia" not in (app.saved_config().get("lojas") or {}).get("ignorar", []), "marcar de novo volta a acompanhar")
             # Os benefícios do clube, guardados, num toque; numa loja com clube ainda sem os benefícios, o botão para a IA procurar
-            ben = pg.locator('#mp-lojas details[data-clube-det="farm-farmacias-serra"]')
+            ben = (await open_have(pg, "farm-farmacias-serra")).locator("details")
             check(await ben.count() == 1 and "Benefícios do Clube Serra" in await ben.locator("summary").inner_text(), "os benefícios do Clube Serra")
             # O Benefícios fica sempre nos botões (os benefícios mudam: procura de novo daqui a meses); dentro, só o achado
-            mountains = pg.locator("#mp-lojas li.row", has=pg.locator('input[data-rede="farm-farmacias-serra"]')).first
-            await open_actions(mountains)
-            check(await mountains.locator('.store-buttons [data-clube-ben="farm-farmacias-serra"]').count() == 1 and await ben.locator("[data-clube-ben]").count() == 0,
-                  "Drogaria Serra: o Benefícios nos botões também com os benefícios guardados")
+            check(await pg.locator('#window [data-have-part="benefits"]').count() == 1, "Drogaria Serra: o Procurar também com os benefícios guardados")
+            bt = (await ben.inner_text()).replace("\xa0", " ")
+            check("Desconto de clube Até 40% em remédios marcados." in bt and "Custo: Grátis" in bt and "Como entrar: CPF no caixa" in bt and "farmaciasserra.exemplo" in bt, f"o que o clube dá, com a fonte ({bt[:160]})")
+            await close_dialog(pg)
             # Na loja sem clube, o Benefícios para procurar de novo (sem o selo que dizia o que ela não tem)
             raia = pg.locator("#mp-lojas li.row", has=pg.locator('input[data-rede="farm-raia"]')).first
             await open_actions(raia)
-            check(await raia.locator(".chip", has_text="Sem clube").count() == 0 and await raia.locator('.store-buttons [data-clube-ben="farm-raia"]').count() == 1,
-                  "Droga Raia, sem clube: nada escrito, com o Benefícios nas Ações")
+            check(await raia.locator(".chip", has_text="Sem clube").count() == 0 and await raia.locator('.store-buttons [data-have="farm-raia"]').count() == 1,
+                  "Droga Raia, sem clube: nada escrito, com o O que eu tenho aqui nas Ações")
             db = await pg.evaluate(FOLDS, "#mp-lojas details")
             check(len(db) >= 1 and all(x[1] for x in db), f"os recolhidos com a seta no fim da linha ({db})")
             check(await raia.locator(".r-l", has_text="Online").count() == 0, "o horário Online (não é horário) não aparece")
-            await ben.locator("summary").click()
-            bt = (await ben.inner_text()).replace("\xa0", " ")
-            check("Desconto de clube Até 40% em remédios marcados." in bt and "Custo: Grátis" in bt and "Como entrar: CPF no caixa" in bt and "farmaciasserra.exemplo" in bt, f"o que o clube dá, com a fonte ({bt[:160]})")
             await pg.click('#stores-tabs [data-loja-aba="mercados"]')
             await pg.wait_for_timeout(300)
-            await open_actions(pg.locator("#stores-cats"))
-            check(await pg.locator('#mp-lojas [data-clube-ben]').count() >= 1, "loja com clube sem os benefícios: Benefícios do clube")
             # O Mercado Rio (clube de pontos, sem o botão de início) ganha o Sou do clube depois que a IA achou os benefícios
-            ang = pg.locator('#mp-lojas [data-clube="merc-mercado-rio"]')
+            ang = (await open_have(pg, "merc-mercado-rio")).locator("[data-clube]")
             check(await ang.count() == 1 and "Sou do Clube Mercado Rio" in await ang.get_attribute("aria-label"), "Mercado Rio: Sou do clube, pelos benefícios achados")
-            check(await pg.locator('#mp-lojas [data-clube="merc-mercado-sol"]').count() == 0, "Mercado Sol: a tabela diz que o clube só junta pontos, e o botão não aparece")
-            check("Sou do Clube Norte" in (await pg.locator('#mp-lojas [data-clube="merc-atacado-norte"]').get_attribute("aria-label") or ""), "Atacado Norte: o nome do clube vem da tabela")
+            await close_dialog(pg)
+            check(await (await open_have(pg, "merc-mercado-sol")).locator("[data-clube]").count() == 0, "Mercado Sol: a tabela diz que o clube só junta pontos, e o botão não aparece")
+            await close_dialog(pg)
+            check("Sou do Clube Norte" in (await (await open_have(pg, "merc-atacado-norte")).locator("[data-clube]").get_attribute("aria-label") or ""), "Atacado Norte: o nome do clube vem da tabela")
+            await close_dialog(pg)
             await pg.click('#stores-tabs [data-loja-aba="farmacias"]')
             await pg.wait_for_timeout(300)
             # clube na linha da loja (Drogaria Serra: Clube Serra)
-            club = pg.locator('#mp-lojas [data-clube="farm-farmacias-serra"]')
+            club = (await open_have(pg, "farm-farmacias-serra")).locator("[data-clube]")
             check(await club.count() == 1 and (await club.inner_text()).strip() == "Sou do clube" and "Clube Serra" in await club.get_attribute("aria-label"),
-                  "clube da Drogaria Serra na linha da loja: Sou do clube, com a caixinha")
+                  "clube da Drogaria Serra: Sou do clube, com a caixinha")
             await club.click()
             await pg.wait_for_timeout(1000)
-            check(await pg.get_attribute('#mp-lojas [data-clube="farm-farmacias-serra"]', "aria-pressed") == "true", "toque marca que é do clube")
+            check(await club.get_attribute("aria-pressed") == "true", "toque marca que é do clube")
             check("farm-farmacias-serra" in (app.saved_config().get("clubes") or []), "gravado em clubes")
+            await close_dialog(pg)
+            check("Clube" in await pg.locator('#mp-lojas .store-have[data-have="farm-farmacias-serra"]').inner_text(), "e a linha da loja diz")
             await pg.locator("#mp-lojas").screenshot(path=SHOTS + "/ecj-farmacias.png")
             check(not pg.errors, f"sem erros na página {pg.errors}")
             await b.close()

@@ -1083,7 +1083,12 @@
     "gerencia"
    ],
    "phone_codes.py": [
-    "correria"
+    "correria",
+    "economia"
+   ],
+   "holidays.py": [
+    "gerencia",
+    "economia"
    ],
    "kept_copies.py": [
     "correria",
@@ -1917,6 +1922,9 @@
    "disaster-names.json": [
     "cronologia"
    ],
+   "invoice-programs.json": [
+    "economia"
+   ],
    "medicine-icms.json": [
     "economia"
    ],
@@ -2022,7 +2030,8 @@
    "holidays.json": [
     "resolvia",
     "cronologia",
-    "gerencia"
+    "gerencia",
+    "economia"
    ],
    "scam-signs.json": [
     "correria"
@@ -2101,7 +2110,8 @@
     "resolvia",
     "memoria",
     "correria",
-    "cronologia"
+    "cronologia",
+    "economia"
    ],
    "service-limits.json": [
     "correria",

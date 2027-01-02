@@ -5,8 +5,8 @@ from datetime import date
 
 import settings
 from integrations import brasilapi
-from services import benefit_math, calc, card_iof, holidays, income_tax, investment_tax, known_banks, mail_servers, peak_hours, purchase_notices, refund, savings_rule, starting_rates, subscription_list, unread_notices
-from shared import ai_errors, api_versions, browser_agent, key_domains, sensor_lists, suggested_names
+from services import benefit_math, calc, card_iof, income_tax, investment_tax, known_banks, mail_servers, peak_hours, purchase_notices, refund, savings_rule, starting_rates, subscription_list, unread_notices
+from shared import ai_errors, api_versions, browser_agent, holidays, key_domains, sensor_lists, suggested_names
 from shared.live_tables import LiveTables, check_addresses
 from shared.outside_pages import check_pages
 

@@ -3,11 +3,11 @@ import { careTable, careRow } from "./care-tables.js";
 import { norm, todayISO } from "./format.js";
 
 var RARE_MONTHS = 6, SHOWN = 10;
-function two(m){ return String(m).padStart(2, '0'); }
+function monthKey(m){ return String(m).padStart(2, '0'); }
 /* 'dentro', 'fora' ou '': fora só o que é de poucos meses e não está neste, no de antes nem no de depois */
 export function seasonOf(name, today){
   var t = careTable('epoca'); if (!t) return '';
-  var row = careRow(norm(name), t.produtos, t.outro), m = Number((today || todayISO()).slice(5, 7)), has = function(k){ return t.meses[two(k)].indexOf(row.id) >= 0; };
+  var row = careRow(norm(name), t.produtos, t.outro), m = Number((today || todayISO()).slice(5, 7)), has = function(k){ return t.meses[monthKey(k)].indexOf(row.id) >= 0; };
   if (!row) return '';
   if (has(m)) return 'dentro';
   var count = Object.keys(t.meses).filter(function(k){ return t.meses[k].indexOf(row.id) >= 0; }).length;

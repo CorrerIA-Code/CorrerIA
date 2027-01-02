@@ -4,7 +4,8 @@ from datetime import date, datetime
 
 from tests.base import import_server
 S = import_server()
-from services import financing, holidays, hourly_salary  # noqa: E402
+from services import financing, hourly_salary  # noqa: E402
+from shared import holidays  # noqa: E402
 
 TODAY = date(2026, 6, 19)
 

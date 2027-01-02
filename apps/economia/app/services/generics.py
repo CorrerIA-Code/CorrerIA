@@ -18,6 +18,7 @@ from services import allergy, cheapest, fuel, offers, official_tables, restock, 
 import settings
 import contextlib
 from shared import browser_agent
+from stores import names
 
 # Os genéricos e o preço máximo por lei, pela tabela da CMED (cmed.py), só com a chave ligada: o app confere a página da Anvisa uma vez por
 # semana e baixa a planilha quando sai uma nova. Ela é lida num processo à parte, numa pasta que some no fim; fica a base pequena (cmed.db),
@@ -28,6 +29,7 @@ CMED_DAYS, CMED_WAIT, CMED_TIME = 7, 6 * 3600, 900  # de quanto em quanto confer
 CMED_WITHOUT_OPEN = "Não consegui abrir a tabela de preços da Anvisa agora."
 CMED = {"rodando": False, "erro": "", "falhou": 0.0, "base": None, "uf_mudo": 0.0}
 _CMED_LOCK = threading.Lock()
+MAX_LABS = 20  # quantos nomes de laboratório cabem na tela do balcão
 
 
 def cmed_page():
@@ -251,9 +253,15 @@ def generics(items, cfg=None, of=None):
             above = [r for r, (v, _) in mine_list.items() if x["maximo"] and x["nome_diz"] and not many and v > x["maximo"] + 0.005]
             cheap = _cheapest_generic(base, x, name, min((v for v, _ in mine_list.values()), default=0), yeses.get(text.norm(name)) or [], farm, brand_list, price_at) if n else None
             out["itens"][name] = {"genericos": n, "receita": x["receita"], "maximo": x["maximo"], "quantos": "" if x["nome_diz"] else x["quantos"], "acima": above,
-                                  "acima_nomes": sorted({mine_list[r][1] for r in above}), "conferir": bool(above) and not x["lab"], "mais_barato": cheap, "busca": x["busca"],
+                                  "acima_nomes": sorted({mine_list[r][1] for r in above}), "conferir": bool(above) and not x["lab"], "mais_barato": cheap, "busca": x["busca"], "laboratorios": [names.pretty_name(lab) for lab in (x.get("laboratorios") or [])[:MAX_LABS]],
                                   **({"tabela_velha": dates.br_date(out["tabela"])} if out["velha"] else {})}
     return out
+
+
+def with_recipe(cfg, of, wanted):
+    """Dos itens da lista com estes nomes, os remédios que pedem receita. Na dúvida sobre qual é o remédio, ele fica de fora."""
+    rows = allergy._allerg_items([i for i in cfg.get("lista") or [] if config.name_of_item(i) in wanted])
+    return [n for n, x in generics(rows, cfg, of)["itens"].items() if x["receita"]] if rows else []
 
 
 def generics_only(j, medicine):

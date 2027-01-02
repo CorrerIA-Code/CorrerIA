@@ -7,7 +7,7 @@ from datetime import datetime, timedelta, timezone
 
 from playwright.async_api import async_playwright
 
-from base_e2e import CEP, SHOTS, App, open_more, category, check, page, summary
+from base_e2e import CEP, SHOTS, App, open_have, open_more, category, check, page, summary
 
 # o Comparar tamanhos ou o Online ou na loja (as Outras opções, as Ações, os Similares, o Histórico e o Procurado em têm
 # a chave com «|»)
@@ -124,7 +124,8 @@ async def main():
             check("Farmácias Serra" in await txt(dip.locator(".i-best")), "sem o clube, a Drogaria Serra é a mais barata")
             await open_more(pg, "lojas")
             await pg.click('#stores-tabs [data-loja-aba="farmacias"]')
-            await pg.click('#stores-cats [data-clube="farm-farmacia-azul"]')
+            await (await open_have(pg, "farm-farmacia-azul")).locator("[data-clube]").click()
+            await pg.click("#window-x")
             await pg.wait_for_timeout(700)
             check(app.saved_config()["clubes"] == ["farm-farmacia-azul"], "sócio do Clube Azul")
             await pg.click('.tabbar [data-view="lista"]')

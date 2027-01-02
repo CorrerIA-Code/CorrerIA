@@ -2,7 +2,7 @@
 import os
 import re
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from functools import lru_cache
 
 from flyers import aggregators
@@ -22,6 +22,11 @@ def house_minute(ts):
     """Os minutos do dia na casa, no mesmo fuso do house_day."""
     there = time.localtime(ts) if os.environ.get("TZ") else time.gmtime(ts - 3 * 3600)
     return there.tm_hour * 60 + there.tm_min
+def house_now():
+    """O dia e a hora na casa, sem fuso: o horário das lojas é o do relógio dela."""
+    return datetime.now() if os.environ.get("TZ") else datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(hours=3)
+
+
 
 
 def today_br():

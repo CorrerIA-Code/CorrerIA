@@ -3,6 +3,7 @@ import { lookAheadDay } from "../helpers/next-trip.js";
 import { pace } from "../helpers/pace.js";
 import { waitingHtml, agendaButton } from "./after-purchase.js";
 import { sendButton } from "./send-list.js";
+import { hoursNotice } from "../components/store-calls.js";
 import { viaHtml, weightHtml, stopCard } from "./route-stop.js";
 import { moneyHtml } from "./route-money.js";
 import { reaches, within, wayOf } from "../helpers/travel.js";
@@ -23,6 +24,7 @@ import { DLG, openDialog } from "../components/window.js";
 import { arr, brl, $ } from "../core/boot.js";
 import { G, STORE, MODE, state, example, ui, D, FAIR } from "../core/state.js";
 import { saveUI } from "../core/theme.js";
+import { routeVoucher, voucherPasses, voucherSaid } from "../helpers/vouchers.js";
 import { brDate, todayISO, km, norm } from "../helpers/format.js";
 import { catOf, orderLines, pricesOf, departmentOf, sumOf, oneDraw, costOf } from "../helpers/price-math.js";
 import * as icons from "../shared/icon-set.js";
@@ -75,11 +77,16 @@ function routeItems(main, everything, without){
     .filter(function(it){ return arr(without).indexOf(norm(it.produto)) < 0; })
     .map(function(it){ return Object.assign(main ? takeOf(it) : takeForRoute(it, ls), {r:pace(it)}); })
     .filter(function(x){ return everything || state.roteiro.escopo !== 'acabando' || isRunningOut(x.it, x.r); });
-  return main ? res : inReach(res);
+  return main ? res : inReach(whereVoucherPasses(res));
 }
 // na ida de hoje: a embalagem comum no lugar da grande (o Quanto tenho hoje) e a quantidade de cada lista marcada
+// só as lojas onde passa o vale escolhido na Preparação
+function whereVoucherPasses(items){
+  var v = routeVoucher(); if (!v) return items;
+  return items.map(function(x){ var p = x.p.filter(function(y){ return voucherPasses(y.id, v); }), y = p[0] || null; return Object.assign({}, x, {p:p, y:y, v:y ? costOf(y, x.n) : 0}); });
+}
 function takeForRoute(it, ls){
-  var times = timesInLists(it, ls), as = takesCommon(it) ? Object.assign({}, it, {escolha:undefined}) : it;
+  var times = timesInLists(it, ls), v = routeVoucher(), as = takesCommon(it) || v && it.escolha && !voucherPasses(it.escolha.rede, v) ? Object.assign({}, it, {escolha:undefined}) : it;
   if (times < 2) return Object.assign(takeOf(as), {it:it});
   var n = Math.min(99, priceTimes(as) * times), x = takeOf(Object.assign({}, as, {quanto:undefined, qtd:n}));
   return Object.assign(x, {it:it, somado:times});
@@ -226,11 +233,12 @@ function drawItinerary(){
   if (!routeItems().length && state.roteiro.escopo !== 'acabando') return empty(state.lista.some(function(it){ return !ofList || asList(it, ofList); }) ? 'Tudo comprado.' : 'Nenhum item nas listas escolhidas.');
   var c = computeRoute();
   if (!c.itens.length) return empty('Nada acaba ' + (lookAheadDay() ? 'antes da compra de ' + brDate(lookAheadDay()) : 'nos próximos 7 dias') + '. Escolha "Lista toda" para montar o roteiro com tudo.');
+  if (!c.porK && routeVoucher()) return empty('Nenhuma loja onde passa o ' + voucherSaid(routeVoucher()) + ' tem preço destes itens. Marque outras em Mais › Lojas, ou troque em Preparação.');
   if (!c.porK) return empty('Os preços aparecem depois da próxima busca. Aí o roteiro fica pronto.');
   var view = viewOf(c), pl = withUsual(c, view.pl), n = view.pl.ids.length, echo = economiaPlan(pl), left = pl.fora.length + c.semPreco.length;
   ITINERARY = {pl:pl, sem:c.semPreco, limite:routeLimit(pl, c.semPreco)};
   var h = doMerge(waitingHtml(), loosePurchases(pl.ids), html`<div class="route-total"><span class="lbl">Total</span><span class="via num">${brl.format(pl.total)}</span><span class="route-sub">${
-    n ? 'em ' + stopsTxt(n) : 'sem sair de casa'}${pl.online.length && n ? ' + pedido online' : ''}${echo > 0 ? ' · economia de ' + brl.format(echo) + ' sobre o preço médio' : ''}${left ? html`<span class="route-left">${left === 1 ? 'Falta 1 item, sem preço, nesta conta' : 'Faltam ' + left + ' itens, sem preço, nesta conta'}</span>` : ''}</span></div>`, html`<div class="row-form route-save">${swapsButton()}</div>`, limitHtml(ITINERARY.limite), moneyHtml(c, pl), viaHtml(c, view), weightHtml(c), usualListHtml());
+    n ? 'em ' + stopsTxt(n) : 'sem sair de casa'}${pl.online.length && n ? ' + pedido online' : ''}${echo > 0 ? ' · economia de ' + brl.format(echo) + ' sobre o preço médio' : ''}${left ? html`<span class="route-left">${left === 1 ? 'Falta 1 item, sem preço, nesta conta' : 'Faltam ' + left + ' itens, sem preço, nesta conta'}</span>` : ''}</span></div>`, html`<div class="row-form route-save">${swapsButton()}</div>`, limitHtml(ITINERARY.limite), hoursNotice(pl.ids), moneyHtml(c, pl), viaHtml(c, view), weightHtml(c), usualListHtml());
   if (view === c.rec && c.max.ids.length > n && c.max.cobre === pl.cobre){
     var diff = pl.total - c.max.total;
     h = doMerge(h, html`<p class="i-note">${'Com ' + stopsTxt(c.max.ids.length) + ' a economia sobe só ' + brl.format(diff) + ', por isso recomendo ' + stopsTxt(n) + '. Compare as opções abaixo.'}</p>`);
@@ -260,7 +268,7 @@ function drawItinerary(){
   }
   h = doMerge(h, noPriceBlock('Sem preço nas lojas deste roteiro', pl.fora));
   var placed = [].concat.apply([], Object.keys(pl.costuma).map(function(id){ return pl.costuma[id].map(function(z){ return z.x; }); }));
-  h = doMerge(h, noPriceBlock('Sem preço em nenhuma loja', c.semPreco.filter(function(x){ return placed.indexOf(x) < 0; })));
+  h = doMerge(h, noPriceBlock(routeVoucher() ? 'Sem preço onde passa o ' + voucherSaid(routeVoucher()) : 'Sem preço em nenhuma loja', c.semPreco.filter(function(x){ return placed.indexOf(x) < 0; })));
   var seenItems = {}, ops = [];
   c.porK.forEach(function(r){
     var keyP = r.pl.ids.toSorted().join('|') + '#' + r.pl.online.length;

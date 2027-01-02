@@ -144,6 +144,15 @@ class ChangeTest(unittest.TestCase):
         self.assertIn("(15 novos, 6 saíram)", said)
         self.assertEqual(json.loads(pharmacy.dump(table)), table)
 
+    def test_a_fralda_e_o_absorvente_ficam(self):
+        """A regra deles não vem do PDF: a lista nova não a leva embora."""
+        others = [{"id": "fralda", "nome": "Fralda geriátrica", "quem": "quem precisa", "levar": ["CPF."], "pagina": START}]
+        old = {**self.OLD, "data": {**self.OLD["data"], "outros": others}}
+        self.assertIsNone(pharmacy.update(old, "2026-12-30", pages(), lambda url: as_text(self.OLD["data"]))[0])
+        table = pharmacy.update(old, "2026-12-30", pages(more={"/codigos-de-barras/2026": [f"{YEARS}/2026/lista-de-medicamentos-ean-dezembro-2026.pdf"]}), lambda url: as_text(catalog(33, "2026-12", "2026-12-10", first=2)))[0]
+        self.assertEqual(table["data"]["outros"], others)
+        self.assertEqual(json.loads(pharmacy.dump(table)), table)
+
     def test_o_bom_senso(self):
         for new, why in ((catalog(30, "2026-11", "2026-11-10"), "O arquivo diz 12/2026"), (catalog(20, "2026-12", "2026-12-10"), "Só 20"), (catalog(45, "2026-12", "2026-12-10"), "entram 45"),
                          (catalog(30, "2026-12", "2026-12-10", first=11), "saem 33"), (catalog(30, "2026-12", "2026-12-10", codes=1), "saem 60")):
@@ -301,6 +310,8 @@ class WatchBase(unittest.TestCase):
     def setUp(self):
         columns = [f"PMC {r} %" for r in ("0", "12", "17", "17,5", "20,5")] + ["PMC 17 %  ALC", "PF 18 %"]
         self.site = {watch.CMED: b'<a href="/anvisa/x/lista_pmc_20261224_112947124.xlsx/@@download/file">', "https://www.gov.br/anvisa/x/lista_pmc_20261224_112947124.xlsx/@@download/file": sheet(columns),
+                     START: "<p>Ter idade igual ou superior a 60 (sessenta) anos ou ser pessoa com deficiência.</p><p>Apresentar prescrição, laudo ou atestado médico que indique a necessidade do uso de fralda geriátrica.</p>".encode(),
+                     "https://www.gov.br/saude/pt-br/composicao/saps/dignidade-menstrual": "<p>Pessoas entre 10 e 49 anos. A autorização sai no aplicativo Meu SUS Digital.</p>".encode(),
                      "https://www.gov.br/saude/pt-br/vacinacao/publicacoes": '<a href="/saude/instrucao-normativa-do-calendario-2026.pdf/view"><a href="/saude/outra">'.encode(),
                      next(url for name, _, _, url, _ in watch.PAGES if name == "allergens-list"): b"%PDF alergias",
                      self.ENCAT: "<table><tr><th>Estado</th><th>Endereço</th></tr><tr><td>Acre</td><td><a>nota.ac.gov.br</a></td></tr></table><table><tr><td>teste</td></tr></table>".encode(),
@@ -407,6 +418,8 @@ class WatchTest(WatchBase):
         self.assertEqual(texts["allergens-list"], "17.\nComo foi definida a lista dos principais alimentos alergênicos? São estes:\nleite, ovo.", "a pergunta, e não a linha do sumário")
         self.assertEqual(texts["receipt-portals-qr"], "Estado | Endereço\nAcre | nota.ac.gov.br", "sem a tabela de teste")
         self.assertEqual(texts["peak-hours"], "https://app.powerbi.com/view?r=abc&p=1")
+        self.assertEqual(texts["pharmacy-diapers"], "idade igual ou superior a 60 (sessenta) anos ou ser pessoa com deficiência\nprescrição, laudo ou atestado médico que indique a necessidade do uso de fralda geriátrica")
+        self.assertEqual(texts["pharmacy-pads"], "10 e 49 anos\nautorização sai no aplicativo Meu SUS Digital")
         self.assertEqual(texts["domestic-worker"], "O DAE emitido dentro do prazo normal virá com a data (até dia 20 do mês seguinte, antecipado no caso de dia não útil\npresta serviços de forma contínua, por mais de 2 (dois) dias por semana")
 
     def test_uma_pagina_ruim_nao_para_as_outras(self):

@@ -9,8 +9,8 @@ from flyers import flyer_sites
 from helpers import dates
 from matching import barcodes
 import settings
-from services import allergy_rules, dog_food, keeping, season
-from shared import ai_errors, api_versions, browser_agent, google_limits, key_domains, live_tables, model_lifecycle, open_facts, outside_pages, robot_walls, sensor_lists, suggested_names
+from services import allergy_rules, dog_food, invoice_programs, keeping, season
+from shared import ai_errors, api_versions, browser_agent, google_limits, holidays, key_domains, live_tables, model_lifecycle, open_facts, outside_pages, phone_codes, robot_walls, sensor_lists, suggested_names
 from stores import store_list
 
 STATES = frozenset("AC AL AM AP BA CE DF ES GO MA MG MS MT PA PB PE PI PR RJ RN RO RR RS SC SE SP TO".split())
@@ -65,6 +65,19 @@ def check_popular_pharmacy(data):
         names.append((item["nome"], item["para"]))
     if len(set(codes)) != len(codes) or len(set(names)) != len(names):
         raise ValueError("um código ou um remédio repetido")
+    _check_others(data.get("outros", []))
+
+
+def _check_others(rows):
+    """A fralda geriátrica e o absorvente: quem tem direito e o que levar. A tabela de antes não os tem."""
+    if not isinstance(rows, list) or len(rows) > 20:
+        raise ValueError("os outros itens da Farmácia Popular")
+    for item in rows:
+        if not isinstance(item, dict) or not _text(item.get("id"), 40) or not _text(item.get("nome"), 80) or not _text(item.get("quem"), 200) or not live_tables.is_page(item.get("pagina"), "gov.br") \
+                or not isinstance(item.get("levar"), list) or not 1 <= len(item["levar"]) <= 6 or not all(_text(t, 200) for t in item["levar"]):
+            raise ValueError("um dos outros itens da Farmácia Popular")
+    if len({item["id"] for item in rows}) != len(rows):
+        raise ValueError("um item repetido na Farmácia Popular")
 
 
 ADDRESSES = "service-addresses"
@@ -119,17 +132,17 @@ TABLES = live_tables.LiveTables({"medicine-icms": check_medicine_icms, "popular-
                                  robot_walls.TABLE: robot_walls.check_table, suggested_names.TABLE: suggested_names.check_table, model_lifecycle.TABLE: model_lifecycle.check_table,
                                  STORES: store_list.check_table, flyer_sites.TABLE: flyer_sites.check_table, browser_agent.TABLE: browser_agent.check_table, ai_errors.TABLE: ai_errors.check_table, api_versions.TABLE: api_versions.check_table,
                                  ADDRESSES: check_address_table, open_facts.LIMITS: check_service_limits,
-                                 season.SEASON_TABLE: season.check_season, keeping.KEEPING_TABLE: keeping.check_keeping, dog_food.DOG_TABLE: dog_food.check_dog_food},
+                                 season.SEASON_TABLE: season.check_season, keeping.KEEPING_TABLE: keeping.check_keeping, dog_food.DOG_TABLE: dog_food.check_dog_food, holidays.TABLE: holidays.check_table, phone_codes.TABLE: phone_codes.check_table, invoice_programs.TABLE: invoice_programs.check_table},
                                 os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tables"), os.path.join(settings.DATA, "tabelas"),
                                 log=lambda *a: settings.log(" ".join(map(str, a))),
                                 changed=lambda name: USE.get(name, lambda data: None)(TABLES.data(name)))
 USE = {api_versions.TABLE: api_versions.use_table, "allergens": allergy_rules.use_table, model_lifecycle.TABLE: model_lifecycle.use_table, STORES: store_list.use_table, flyer_sites.TABLE: flyer_sites.use_table, browser_agent.TABLE: browser_agent.use_table, ai_errors.TABLE: ai_errors.use_table,
-       season.SEASON_TABLE: season.use_season, keeping.KEEPING_TABLE: keeping.use_keeping, dog_food.DOG_TABLE: dog_food.use_dog_food}
+       season.SEASON_TABLE: season.use_season, keeping.KEEPING_TABLE: keeping.use_keeping, dog_food.DOG_TABLE: dog_food.use_dog_food, holidays.TABLE: holidays.use_table, phone_codes.TABLE: phone_codes.use_table, invoice_programs.TABLE: invoice_programs.use_table}
 for _name, _use in USE.items():
     _use(TABLES.data(_name))
 # Dados › Tabelas: o nome de cada uma para a pessoa; a dos modelos de IA aparece no CorrerIA, que é quem os usa
 TITLES = {"medicine-icms": "ICMS dos remédios por estado", "popular-pharmacy": "Lista da Farmácia Popular", "allergens": "Alimentos das alergias", google_limits.TABLE: google_limits.TITLE, STORES: "Lojas da internet", flyer_sites.TABLE: "Sites de folhetos", suggested_names.TABLE: "Clubes das lojas", SERVICE_ERRORS: "Códigos de erro das lojas",
-          season.SEASON_TABLE: "Fruta e verdura da época", keeping.KEEPING_TABLE: "Quanto dura o que estraga", dog_food.DOG_TABLE: "Quanto come um cachorro"}
+          season.SEASON_TABLE: "Fruta e verdura da época", keeping.KEEPING_TABLE: "Quanto dura o que estraga", dog_food.DOG_TABLE: "Quanto come um cachorro", holidays.TABLE: "Feriados nacionais", invoice_programs.TABLE: invoice_programs.TITLE}
 GOOGLE = ("lojas_perto", "lojas_texto", "lugares", "rotas", "distancias")  # os do cartão do Google Places
 # a tabela dos códigos de erro serve a vários módulos, e a página dela é a da Microsoft: os das lojas, a pessoa vê na própria tabela
 ERRORS_SOURCE = f"https://github.com/CorrerIA-Code/.github/blob/main/tables/{SERVICE_ERRORS}.json"

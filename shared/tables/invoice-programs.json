@@ -1,0 +1,26 @@
+{
+ "name": "invoice-programs",
+ "updated": "2027-01-02",
+ "source": "https://www.notaparana.pr.gov.br/",
+ "about": "O CPF na nota: o programa de cada estado, o que volta para quem pede e a página oficial dele. O estado que não está aqui não tem um, ou ninguém conferiu. Cada programa tem a página da Fazenda dele; a source é a de um deles.",
+ "data": {"programas": [
+  {"uf": "AC", "nome": "Nota Premiada Acreana", "volta": "a nota concorre a prêmios", "pagina": "https://notapremiadaacreana.ac.gov.br"},
+  {"uf": "AL", "nome": "Nota Fiscal Cidadã", "volta": "volta parte do imposto, e a nota concorre a prêmios", "pagina": "https://nfcidada.sefaz.al.gov.br"},
+  {"uf": "AM", "nome": "Nota Fiscal Amazonense", "volta": "a nota concorre a prêmios", "pagina": "https://nfamazonense.sefaz.am.gov.br/"},
+  {"uf": "BA", "nome": "Nota Premiada Bahia", "volta": "a nota concorre a prêmios", "pagina": "https://www.npb.sefaz.ba.gov.br/sistemas/nbpp/cidadao"},
+  {"uf": "CE", "nome": "Sua Nota Tem Valor", "volta": "a nota concorre a prêmios", "pagina": "https://suanotatemvalor.sefaz.ce.gov.br/"},
+  {"uf": "DF", "nome": "Nota Legal", "volta": "voltam créditos para o IPTU, o IPVA ou a sua conta, e a nota concorre a prêmios", "pagina": "https://www.notalegal.df.gov.br/"},
+  {"uf": "ES", "nome": "Nota Premiada Capixaba", "volta": "a nota concorre a prêmios", "pagina": "https://www.notapremiadacapixaba.es.gov.br/"},
+  {"uf": "GO", "nome": "Nota Fiscal Goiana", "volta": "a nota concorre a prêmios", "pagina": "https://nfgoiana.sefaz.go.gov.br/"},
+  {"uf": "MA", "nome": "Nota Legal", "volta": "voltam créditos, que também abatem o IPVA", "pagina": "https://egma.ma.gov.br/noticias/programa-nota-legal-transforma-consumo-em-cidadania-e-fortalece-rede-de-solidariedade-no-maranhao"},
+  {"uf": "MS", "nome": "Nota MS Premiada", "volta": "a nota concorre a prêmios", "pagina": "https://www.notamspremiada.ms.gov.br/"},
+  {"uf": "MT", "nome": "Nota MT", "volta": "a nota concorre a prêmios", "pagina": "https://www.sefaz.mt.gov.br/notamt/inicio"},
+  {"uf": "PB", "nome": "Nota Cidadã", "volta": "a nota concorre a prêmios", "pagina": "https://portaldacidadania.pb.gov.br/NotaCidada/Receita/NotaFiscalPB/ListarServicos"},
+  {"uf": "PR", "nome": "Nota Paraná", "volta": "volta parte do imposto, e a nota concorre a prêmios", "pagina": "https://www.notaparana.pr.gov.br/"},
+  {"uf": "RN", "nome": "Nota Potiguar", "volta": "a nota junta pontos, que dão desconto no IPVA", "pagina": "https://www.sefaz.rn.gov.br/postagem/ipva-calendario/"},
+  {"uf": "RO", "nome": "Nota Legal Rondoniense", "volta": "a nota concorre a prêmios", "pagina": "https://notalegal.sefin.ro.gov.br/nota-legal/"},
+  {"uf": "RS", "nome": "Nota Fiscal Gaúcha", "volta": "a nota dá desconto no IPVA e concorre a prêmios", "pagina": "https://nfg.sefaz.rs.gov.br/"},
+  {"uf": "SE", "nome": "Nota da Gente", "volta": "a nota concorre a prêmios", "pagina": "https://www.se.gov.br/noticias/governo/governo_de_sergipe_incentiva_cidadania_fiscal_com_lancamento_da_nova_versao_do_nota_da_gente_com_premio_de_ate_r_1_milhao"},
+  {"uf": "SP", "nome": "Nota Fiscal Paulista", "volta": "volta parte do imposto, e a nota concorre a prêmios", "pagina": "https://portal.fazenda.sp.gov.br/servicos/nfp/Paginas/Como-participar.aspx"}
+ ]}
+}

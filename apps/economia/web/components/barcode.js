@@ -27,8 +27,10 @@ export function openCod(yes){
 $('barcode-btn').addEventListener('click', function(){ openCod(!CODE_ID.aberto); });
 $('barcode-file').addEventListener('change', function(){
   var f = this.files && this.files[0]; this.value = '';
+  var onCard = CAM && CAM.onCard;
   if (CAM) closeCam();
   if (!f) return;
+  if (onCard){ readCardPhoto(f).then(onCard); return; }
   readCodePhoto(f);
 });
 function readCodePhoto(f){
@@ -63,26 +65,34 @@ $('barcode-by-photo').addEventListener('click', function(){
 });
 /* O app do Home Assistant no Android ignora o capture e abre a galeria. O Tirar foto da Conversa usa esta mesma câmera do app (modo chat: sem ler o
    código; a foto do botão vai para a conversa). */
-export function openCam(mode){
+/* A da carteirinha (modo cartao) lê também o código que não é de produto, e entrega o que leu a quem a abriu: {numero, qr?}, ou null. */
+var CARD_FORMATS = ['code_128', 'ean_13', 'ean_8', 'upc_a', 'itf', 'code_39', 'codabar', 'qr_code'];
+function cardReader(){ if (!('BarcodeDetector' in window)) return null; try { return new window.BarcodeDetector({formats:CARD_FORMATS}); } catch { return null; } }
+function cardOf(rs){ var r = (rs || []).filter(function(x){ return x.rawValue; })[0]; return r ? r.format === 'qr_code' ? {numero:r.rawValue, qr:true} : {numero:r.rawValue} : null; }
+export function readCardPhoto(file){
+  var det = cardReader(), plain = function(){ return readPhotoCode(file).then(function(n){ return n ? {numero:n} : null; }); };
+  return det && window.createImageBitmap ? createImageBitmap(file).then(function(img){ return det.detect(img); }).then(function(rs){ return cardOf(rs) || plain(); }).catch(plain) : plain();
+}
+export function openCam(mode, onCard){
   if (CAM || CAM_OPENING) return;
   CAM_OPENING = true;
   var chat = mode === 'chat' || mode === 'cupom';  // A dos cupons fica aberta para a próxima foto, como a da Conversa
   navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}, width:{ideal:1920}, height:{ideal:1080}}, audio:false}).then(function(st){
     CAM_OPENING = false;
-    CAM = {stream:st, timer:null, ocupado:false, modo:mode};
+    CAM = {stream:st, timer:null, ocupado:false, modo:mode, onCard:onCard};
     var v = $('barcode-video'); v.srcObject = st;
     try { var pr = v.play(); if (pr && pr.catch) pr.catch(function(){}); } catch { /* toca sozinho */ }
     $('barcode-cam-ui').setAttribute('aria-label', chat ? 'Tirar foto' : 'Foto do código de barras');
     $('barcode-cam-ui').classList.toggle('is-free', chat);
-    $('barcode-cam-tip').textContent = chat ? 'Enquadre e toque no botão.' : 'Aponte para o código ' + (codeReader() ? 'da embalagem' : 'de barras') + ', de perto e reto.';
+    $('barcode-cam-tip').textContent = chat ? 'Enquadre e toque no botão.' : 'Aponte para o código ' + (onCard ? 'do cartão' : codeReader() ? 'da embalagem' : 'de barras') + ', de perto e reto.';
     $('barcode-cam-gal').hidden = chat; $('barcode-cam-ready').hidden = true; CAM.n = 0; CAM.antes = mode === 'cupom' ? couponPhotos.length : CHAT.arqs.length;
     $('barcode-cam-ui').hidden = false; document.body.classList.add('with-cam');
     try { history.pushState(Object.assign({}, history.state || {}, {cam:true}), ''); } catch { /* ok */ }
-    var det = chat ? null : codeReader();
+    var det = chat ? null : onCard ? cardReader() : codeReader();
     if (det) CAM.timer = setInterval(function(){
       if (!CAM || CAM.ocupado || v.readyState < 2) return;
       CAM.ocupado = true;
-      det.detect(v).then(function(rs){ if (!CAM) return; CAM.ocupado = false; var e = eanOf(rs); if (e){ closeCam(); $('barcode-num').value = e; findCode(e); } })
+      det.detect(v).then(function(rs){ if (!CAM) return; CAM.ocupado = false; var card = onCard && cardOf(rs); if (card){ closeCam(); onCard(card); return; } var e = onCard ? null : eanOf(rs); if (e){ closeCam(); $('barcode-num').value = e; findCode(e); } })
         .catch(function(){ if (CAM) CAM.ocupado = false; });
     }, 300);
   }).catch(function(err){
@@ -91,6 +101,7 @@ export function openCam(mode){
     var why = err && (err.name === 'NotAllowedError' || err.name === 'SecurityError')
       ? 'Sem permissão para usar a câmera. ' + ofHome().camera + ', ou escolha uma foto.'
       : 'Não consegui abrir a câmera. Você pode escolher uma foto.';
+    if (onCard){ toast(why); return; }
     if (chat){ toast(why); return mode === 'cupom' ? $('coupon-file').click() : chooseChatFile('fotos'); }
     codeMsg(why, 'err');
     $('barcode-gal').hidden = false;
@@ -110,7 +121,7 @@ $('barcode-cam-ready').addEventListener('click', function(){ closeCam(); });
 $('barcode-cam-photo').addEventListener('click', function(){
   var v = $('barcode-video'), W = v.videoWidth, H = v.videoHeight;
   if (!W || !H) return;
-  var chat = CAM && (CAM.modo === 'chat' || CAM.modo === 'cupom'), coupon = CAM && CAM.modo === 'cupom';
+  var chat = CAM && (CAM.modo === 'chat' || CAM.modo === 'cupom'), coupon = CAM && CAM.modo === 'cupom', onCard = CAM && CAM.onCard;
   var cv = document.createElement('canvas'); cv.width = W; cv.height = H; cv.getContext('2d').drawImage(v, 0, 0, W, H);
   // Na Conversa a câmera fica aberta para a próxima foto; o Pronto fecha
   if (chat){
@@ -123,6 +134,7 @@ $('barcode-cam-photo').addEventListener('click', function(){
     if (!bl) return;
     if (coupon){ shrinks(bl).then(function(u){ couponPhotos.push(u); renderCouponPhotos(); }, function(){}); return; }
     if (chat){ var f; try { f = new File([bl], name, {type:'image/jpeg'}); } catch { f = bl; } putFiles([f]); return; }
+    if (onCard){ readCardPhoto(bl).then(onCard); return; }
     readCodePhoto(bl);
   }, 'image/jpeg', 0.92);
 });

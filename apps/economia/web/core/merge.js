@@ -12,8 +12,8 @@ export function isEqual(a, b){
   var ka = Object.keys(a);
   return ka.length === Object.keys(b).length && ka.every(function(k){ return has(b, k) && isEqual(a[k], b[k]); });
 }
-// o que não se junta por partes: a loja escolhida do item, a lista do Roteiro (uma só) e o desconto de cada loja
-var MERGE_WHOLE = /(^|\.)escolha$|^roteiro\.(listas|carro)$|^descontos\.[^.]+$/;
+// o que não se junta por partes: a loja escolhida do item, a lista do Roteiro (uma só), o desconto, a carteirinha e o telefone de cada loja
+var MERGE_WHOLE = /(^|\.)escolha$|^roteiro\.(listas|carro)$|^descontos\.[^.]+$|^lojas\.(cartoes|contato)\.[^.]+$/;
 export function mergeThree(base, myOne, theirs, where){
   where = where || '';
   if (isEqual(myOne, base)) return theirs;

@@ -2,6 +2,7 @@
 import { STOCK_ID, daysEach, otherStock } from "../helpers/due-dates.js";
 import { cardsChart } from "../shared/card-order.js";
 import { readPeople } from "../helpers/food.js";
+import { checkedHours } from "../helpers/opening-hours.js";
 import { qtyOf } from "../helpers/quantity.js";
 import { html } from "../shared/lit.js";
 import flyers from "../../app/tables/flyer-sites.json";
@@ -165,15 +166,32 @@ function priceFields(i){
     faixas:some(arr(i.faixas).filter(function(t){ return t && t.rede && Number.isInteger(t.n) && t.n > 1 && t.n <= 99 && Number(t.preco) > 0; })
       .map(function(t){ return {rede:String(t.rede), n:t.n, preco:Number(t.preco), em:String(t.em || '')}; }))};
 }
-// {loja: o que a casa não compra nela}
+// {loja: [nomes]}: o que a casa não compra nela, e os vales que ela aceita
 // os dias fora: {de, ate, origem?}, na ordem
 function awayOf(l){
   var day = /^\d{4}-\d{2}-\d{2}$/;
   return arr(l).filter(function(p){ return p && day.test(p.de) && day.test(p.ate) && p.de < p.ate; }).map(function(p){ return p.origem ? {de:p.de, ate:p.ate, origem:String(p.origem)} : {de:p.de, ate:p.ate}; }).sort(function(a, b){ return a.de.localeCompare(b.de); }).slice(-12);
 }
-function notHereOf(o){
+function namesByStore(o){
   var out = {};
   Object.keys(o && typeof o === 'object' ? o : {}).forEach(function(id){ var l = arr(o[id]).map(function(t){ return cuts(String(t || '').trim(), NAME); }).filter(Boolean); if (l.length) out[id] = l; });
+  return out;
+}
+// {loja: {numero, qr?}}, a carteirinha do clube
+function cardsOf(o){
+  var out = {};
+  Object.keys(o && typeof o === 'object' ? o : {}).forEach(function(id){ var c = o[id] || {}, n = cuts(String(c.numero || '').trim(), 80); if (n) out[id] = c.qr === true ? {numero:n, qr:true} : {numero:n}; });
+  return out;
+}
+// {loja: {fone?, zap?, horas?}}, o que a casa escreveu no lugar do que veio do mapa
+function contactsOf(o){
+  var out = {};
+  Object.keys(o && typeof o === 'object' ? o : {}).forEach(function(id){
+    var r = o[id] || {}, h = checkedHours(r.horas), row = {};
+    ['fone', 'zap'].forEach(function(k){ var t = cuts(String(r[k] || '').trim(), 40); if (t) row[k] = t; });
+    if (Object.keys(h).length) row.horas = h;
+    if (Object.keys(row).length) out[id] = row;
+  });
   return out;
 }
 export function normalizes(c){
@@ -204,7 +222,7 @@ export function normalizes(c){
     // Com todas desmarcadas (a lista vazia), nenhuma; o Mercado Livre e a Amazon são só de quem não escolheu
     online: {marketplaces: Array.isArray(on.marketplaces) ? on.marketplaces : ['mercadolivre', 'amazon'], assinaturas: arr(on.assinaturas), mercados_entrega: on.mercados_entrega !== false,
       entrega_km: Number(on.entrega_km) || null, entrega_sim: arr(on.entrega_sim).filter(function(x){ return typeof x === 'string' && x; })},
-    lojas: {nao_compro: notHereOf(l.nao_compro), corredores: notHereOf(l.corredores), ignorar: arr(l.ignorar), manter: arr(l.manter), adicionar: arr(l.adicionar), folhetos: arr(l.folhetos).filter(function(f){ return f && f.nome; }).map(function(f){ return {nome:String(f.nome), categoria:f.categoria || 'mercados'}; })},
+    lojas: {nao_compro: namesByStore(l.nao_compro), corredores: namesByStore(l.corredores), contato: contactsOf(l.contato), vales: namesByStore(l.vales), cartoes: cardsOf(l.cartoes), ignorar: arr(l.ignorar), manter: arr(l.manter), adicionar: arr(l.adicionar), folhetos: arr(l.folhetos).filter(function(f){ return f && f.nome; }).map(function(f){ return {nome:String(f.nome), categoria:f.categoria || 'mercados'}; })},
     lista: arr(c.lista).map(function(i){ return typeof i === 'string' ? {produto:i, compras:[]} : {produto:String(i.produto || ''), compras:arr(i.compras), origem:i.origem === 'ha' || i.origem === 'auto' ? i.origem : undefined,
       similares:i.similares ? true : undefined, ean:/^\d{8,14}$/.test(String(i.ean || '')) ? String(i.ean) : undefined, foto:/^[0-9a-f]{16}$/.test(String(i.foto || '')) ? String(i.foto) : undefined, qtd:qtyOf(i) > 1 ? qtyOf(i) : undefined, setor:DEPARTMENTS[i.setor] || i.setor === FAIR ? i.setor : undefined,
       ...waitFields(i), ...priceFields(i),
@@ -238,7 +256,7 @@ export function normalizes(c){
     // {rede: {pct de 0,5 a 50, como?}}, o cartão da loja ou o cashback
     descontos: (function(d){ var o = {}; Object.keys(d && typeof d === 'object' ? d : {}).forEach(function(id){ var x = d[id] || {}, n = Math.round(Number(x.pct) * 10) / 10; if (n >= 0.5 && n <= 50) o[id] = {pct:n, como:cuts(String(x.como || '').trim(), 40)}; }); return o; })(c.descontos),
     cupons_meus: arr(c.cupons_meus).filter(function(k){ return k && k.beneficio && k.rede; }),
-    roteiro: {paradas:Math.min(4, Math.max(1, Math.round(Number(ro.paradas)) || 2)), escopo:ro.escopo === 'acabando' ? 'acabando' : 'tudo',
+    roteiro: {paradas:Math.min(4, Math.max(1, Math.round(Number(ro.paradas)) || 2)), escopo:ro.escopo === 'acabando' ? 'acabando' : 'tudo', vale:cuts(String(ro.vale || ''), NAME) || undefined,
       // O Pedir online e o Incluir o que acabou no InventarIA saíram da Preparação; o online entra sempre que o Online está no Onde, e o
       // que acabou no InventarIA vai pelo Agora. O carro, desligado de início; o litro vazio usa a média da ANP. O carro saiu do Roteiro; o
       // guardado fica
@@ -256,7 +274,7 @@ export function normalizes(c){
     opcoes: {itens_sem_preco:(c.opcoes || {}).itens_sem_preco !== false, encartes_auto:(c.opcoes || {}).encartes_auto !== false, lojas_diretas:true, folhetos:(c.opcoes || {}).folhetos !== false,
       folheto_paginas:readLimit(c.opcoes, 'folheto_paginas'), folhetos_busca:readLimit(c.opcoes, 'folhetos_busca'), encartes_busca:readLimit(c.opcoes, 'encartes_busca'),
       baixou_pct:(function(v){ return Number.isInteger(v) && v >= 1 && v <= 90 && v !== DROP_PCT ? v : undefined; })((c.opcoes || {}).baixou_pct),
-      listas:allLists.length > 0 || undefined, backup_auto:(c.opcoes || {}).backup_auto === false ? false : undefined,
+      listas:allLists.length > 0 || undefined, sem_cpf_nota:(c.opcoes || {}).sem_cpf_nota === true || undefined, backup_auto:(c.opcoes || {}).backup_auto === false ? false : undefined,
       ...Object.fromEntries(Object.keys({...COPY_NUMBERS, ...HISTORY_NUMBERS, ...FREE_NUMBERS, ...VOICE_NUMBERS}).map(function(k){ return [k, (c.opcoes || {})[k]]; }))},  // O Criar backup sozinho: só o desligado fica guardado
     // Reposição: o que comprar de novo de tempos em tempos ({id, nome, cada, unidade: dia|semana|mes, desde: o dia em que o tempo começou a contar,
     // origem?: cronologia|inventario}) e as chaves de Opções (repor), desligadas de início

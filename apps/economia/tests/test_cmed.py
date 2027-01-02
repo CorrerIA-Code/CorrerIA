@@ -207,7 +207,7 @@ class TheQuery(unittest.TestCase):
         brl = lambda v: f"R$ {v:.2f}".replace(".", ",")  # noqa: E731
         x = {"genericos": 3, "receita": True, "maximo": 78.2, "quantos": "", "acima_nomes": ["Drogaria Sol"], "conferir": True, "mais_barato": {"nome": "Losartana Lume", "preco": 12.4, "loja": "Farmácia Lua"}}
         self.assertEqual(cmed.sentence(x, brl), "há 3 genéricos com a mesma substância e dose, o mais barato por R$ 12,40 no Farmácia Lua (Losartana Lume); com receita, a troca é com o farmacêutico "
-                         "ou o médico; preço máximo por lei R$ 78,20, e passa dele o preço de Drogaria Sol; confirmar se é o mesmo laboratório")
+                         "ou o médico; preço máximo por lei R$ 78,20, e passa dele o preço de Drogaria Sol; confirmar se é o mesmo laboratório; quem pagou acima pode reclamar, com a nota, no Procon e na Anvisa")
         self.assertEqual(cmed.sentence({"genericos": 1, "receita": False, "maximo": None}, brl), "há 1 genérico com a mesma substância e dose")
         self.assertEqual(cmed.sentence({"genericos": 0, "receita": True, "maximo": 5, "quantos": "20 ml"}, brl), "preço máximo por lei R$ 5,00 (20 ml)")
 
@@ -399,6 +399,9 @@ class InList(RouteList):
         x = r["itens"][coza]
         self.assertEqual((r["uf"], x["genericos"], x["maximo"], x["acima"], x["acima_nomes"], x["conferir"], x["quantos"]), ("ES", 3, 78.2, ["farm-sol"], ["Drogaria Sol"], False, ""))
         self.assertEqual(x["mais_barato"], {"nome": gen, "preco": 13.5, "loja": "Farmácia Lua"})
+        self.assertEqual(len(x["laboratorios"]), 3, "um nome para cada genérico, para mostrar no balcão")
+        self.assertTrue(all(lab.endswith("Farmacêutica Ltda") for lab in x["laboratorios"]), x["laboratorios"])
+        self.assertEqual(S.recipe_row(S.load_config(), S.read_json(S.OFFERS), [coza, "Arroz"]), [f"Leve a receita: {coza}."])
         y = r["itens"][LOS]
         self.assertEqual((y["maximo"], y["acima"], y["conferir"]), (38.2, ["farm-sol"], True), "o código diz o laboratório e o nome não: confira")
         self.assertEqual(set(r["itens"]), {coza, LOS})
