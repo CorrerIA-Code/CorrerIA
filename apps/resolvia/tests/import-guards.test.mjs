@@ -3,7 +3,8 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import path from "node:path";
 import { fileKind, parseImport } from "../rootfs/app/data/data.js";
-import { Store } from "../rootfs/app/data/store.js";
+import { normalize, Store } from "../rootfs/app/data/store.js";
+import { untouched } from "../rootfs/app/data/tables.js";
 import { fakeLog, tmpDir } from "./_helpers.mjs";
 
 describe("o tipo de um anexo, pelos primeiros bytes", () => {
@@ -36,5 +37,14 @@ describe("a IA das fotos", () => {
     assert.deepEqual(store.prefs.app, {});
     store.setAppPrefs({ ai_photos: "correria.gemini" });
     assert.deepEqual(store.prefs.app, { ai_photos: "correria.gemini" });
+  });
+});
+
+describe("a casa em que ninguém mexeu", () => {
+  it("é a que só tem o que o módulo anota sozinho: uma opção, uma lista com nome ou uma tarefa com pontos já é uma casa de verdade", () => {
+    const house = (raw = {}) => untouched({ ...normalize(raw), ids: { r1: "todo.casa" }, alerts: { prazos: "2026-11-08" }, owners_adopted: true });
+    assert.equal(house(), true);
+    assert.equal(untouched({ version: 1 }), true);
+    for (const raw of [{ prefs: { app: { accent: "azul" } } }, { prefs: { lists: { "todo.casa": { name: "Nossa casa" } } } }, { points: { "todo.casa": { varrer: 10 } } }, { consertos: [{ nome: "Carla", data: "2026-10-10" }] }]) assert.equal(house(raw), false, JSON.stringify(raw));
   });
 });

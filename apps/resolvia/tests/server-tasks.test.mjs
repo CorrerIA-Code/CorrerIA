@@ -13,7 +13,7 @@ const [BASIC, DUE, NOTES] = [1 | 2 | 4, 16 | 32, 64];
 
 const s = await openServer();
 const { store } = s;
-const { appSend, pushDues } = s.lists;
+const { appSend } = s.lists;
 const call = (service, id, service_data, more = {}) => appSend({ type: "call_service", domain: "todo", service, service_data, target: { entity_id: id }, ...more });
 /** As tarefas de uma lista como a tela as vê: [nome, prazo, notas]. */
 const seen = (id) => s.lists.recurring.items.get(id).map((i) => [i.summary, i.due || "", i.description || ""]);

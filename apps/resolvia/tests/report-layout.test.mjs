@@ -2,7 +2,7 @@
 // colunas e a linha têm o tamanho do número que mostram. Casa inventada.
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { pendingIssues, reportPdf } from "../rootfs/app/reports/report.js";
+import { charts, NO_CARDS, pendingIssues, reportPdf } from "../rootfs/app/reports/report.js";
 import { Pdf, textWidth } from "../rootfs/app/shared/pdf.js";
 import { trends } from "../rootfs/app/services/trends.js";
 import { DAY } from "../rootfs/app/data/history.js";
@@ -12,6 +12,7 @@ import { local } from "./_helpers.mjs";
 const NOW = local(2026, 11, 7, 17, 0).getTime();
 const day = (ago) => toIsoDay(NOW - ago * DAY);
 const SHEET = { left: 40, right: 595.28 - 40, top: 40, bottom: 841.89 - 64 }; // dentro das margens, e acima do rodapé
+const FOOT = 841.89 - 50; // a linha em cima do rodapé
 const GREEN = "#1a7f37";
 const RED = "#d92d20";
 
@@ -37,24 +38,26 @@ function drawn(t, rep, options) {
     const left = align === "right" ? x - w : align === "center" ? x - w / 2 : x;
     return { x: left, r: left + w, y: y - size * 0.72, b: y + size * 0.2, base: y, text: String(text), size, color, tag };
   });
-  watch("rect", (x, y, w, h, style = {}) => ({ ...style, x, y, r: x + w, b: y + h, w, h }));
+  watch("rect", (x, y, w, h, style = {}) => ({ ...style, corner: style.r, x, y, r: x + w, b: y + h, w, h }));
   watch("iconBox", (x, y, side) => ({ x, y, r: x + side, b: y + side }));
   watch("path", (points, style = {}) => ({ ...style, ...around(points), points }));
   watch("line", (x1, y1, x2, y2, style = {}) => ({ ...style, ...around([[x1, y1], [x2, y2]]) }));
   reportPdf(rep, options);
-  return out;
+  return out.slice(0, out.findIndex((p) => p.kind === "line" && Math.abs(p.y - FOOT) < 0.01)); // o rodapé vem por último, igual em toda página
 }
 
-const ROOMS = ["Cozinha com a copa e a mesa do café", "Sala de estar com a varanda do lado da rua", "Quarto", "Banheiro do corredor, em frente ao quarto", "Garagem", "Lavanderia", "Escritório", "Jardim dos fundos", "Despensa"];
+const ROOMS = ["Cozinha com a copa e a mesa do café, ab cd ab cd ab cd ab cd ab cd ab cd", "Sala de estar com a varanda do lado da rua", "Quarto", "Banheiro do corredor, em frente ao quarto", "Garagem", "Lavanderia", "Escritório", "Jardim dos fundos", "Despensa"];
 const CHARTS = ["atrasadas-tempo", "semanas", "idades", "listas", "rooms", "equips", "prazos", "pessoas", "repetidas", "quem"];
+const FULL = "ab cd ".repeat(20).trim(); // palavras curtas: cada linha enche até o fim
 /** Uma casa com de tudo: nomes compridos, três listas, prazos, pontos, cômodos, serviços externos e o histórico. */
 function fullHouse() {
-  const lists = [["casa", "Casa", "Ana"], ["jardim", "O jardim da frente, o dos fundos e a horta que a vizinha ajuda a regar", ""], ["mercado", "Mercado", "Beto"], ["vazia", "Vazia", ""]].map(([id, name, owner], k) => ({ id: `todo.${id}`, name, owner, hidden: false, due: k !== 2, color: ["#FF5A4F", "#8BD45F", "", "#62B5FF"][k] }));
+  const lists = [["casa", "Casa", "Ana"], ["jardim", `O jardim da frente e o dos fundos ${FULL}`, ""], ["mercado", "Mercado", "Beto"], ["vazia", "Vazia", ""]].map(([id, name, owner], k) => ({ id: `todo.${id}`, name, owner, hidden: false, due: k !== 2, color: ["#FF5A4F", "#8BD45F", "", "#62B5FF"][k] }));
   const many = (n, prefix) => Array.from({ length: n }, (_, k) => ({ uid: `${prefix}${k}`, status: "needs_action", summary: k % 5 ? `${prefix} ${k}` : `${prefix} ${k}: conferir tudo o que ficou para trás na semana passada e anotar o que ainda falta comprar para terminar de uma vez`, due: k % 4 === 3 ? undefined : day(k % 4 ? -k : k + 1) }));
   const items = new Map([["todo.casa", many(40, "Tarefa")], ["todo.jardim", many(9, "Canteiro")], ["todo.mercado", many(5, "Compra")], ["todo.vazia", []]]);
   const extra = (id, i) => {
     const k = Number(/\d+/.exec(i.uid)[0]);
     if (id !== "todo.casa") return {};
+    if (k === 7) return { rooms: ROOMS, roomIds: ROOMS.map((_, n) => `r${n}`), external: FULL };
     return { ...(k % 2 ? { rooms: [ROOMS[k % 9]], roomIds: [`r${k % 9}`] } : {}), ...(k % 7 ? {} : { equips: ["Geladeira"], equipIds: ["g"] }), ...(k % 6 ? {} : { external: "Eletricista" }), ...(k % 3 ? {} : { points: 10, repeat: 7 }) };
   };
   const rep = pendingIssues({ lists, items, now: NOW, extra });
@@ -69,12 +72,18 @@ const fits = (p, box, slack = 0.6) => p.x >= box.x - slack && p.r <= box.r + sla
 const touches = (a, b, slack = 0) => a.page === b.page && a.x < b.r - slack && b.x < a.r - slack && a.y < b.b - slack && b.y < a.b - slack;
 const where = (p) => `página ${p.page}, ${p.kind} ${p.text || ""} (${[p.x, p.y, p.r, p.b].map((n) => n.toFixed(1)).join(", ")})`;
 
-/** Tudo na folha, nenhum texto em cima de outro, e o que toca um cartão fica inteiro nele. Devolve o desenho, sem o rodapé, e os cartões. */
+/** Tudo na folha, nenhum texto em cima de outro, e o que toca um cartão fica inteiro nele. Devolve o desenho e os cartões. */
 function measured(all) {
-  const body = all.filter((p) => p.y < SHEET.bottom); // abaixo disso, o rodapé
+  const body = all;
   for (const p of body) assert.ok(p.x >= SHEET.left - 0.6 && p.r <= SHEET.right + 0.6 && p.y >= SHEET.top - 0.6 && p.b <= SHEET.bottom + 0.6, `fora da folha: ${where(p)}`);
   const texts = body.filter((p) => p.kind === "text");
   texts.forEach((a, k) => texts.slice(k + 1).forEach((b) => assert.ok(!touches(a, b, 0.3), `um em cima do outro: ${where(a)} e ${where(b)}`)));
+  texts.slice(1).forEach((b, k) => assert.ok(!(texts[k].page === b.page && texts[k].size === b.size && texts[k].color === b.color && Math.abs(texts[k].x - b.x) < 0.01) || b.base > texts[k].base, `a linha de baixo em cima: ${where(b)}`));
+  for (const bar of body.filter((p) => p.kind === "rect" && !p.stroke && p.h <= 7)) for (const p of texts) assert.ok(!touches(p, bar, 0.3), `a barra em cima do texto: ${where(p)} e ${where(bar)}`);
+  for (const ground of body.filter((p) => p.kind === "rect" && p.corner === 5)) { // o fundo da frase do sinal
+    const phrase = texts.filter((p) => p.size === 9.5 && p.page === ground.page && p.x >= ground.x - 12 && p.x < ground.r && p.base > ground.y && p.base < ground.y + 60);
+    assert.ok(ground.h > 0 && phrase.length && phrase.every((p) => fits(p, ground)), `a frase fora do fundo dela: ${where(ground)}`);
+  }
   const cards = body.filter((p) => p.kind === "rect" && p.stroke && p.h > 20);
   cards.forEach((a, k) => cards.slice(k + 1).forEach((b) => assert.ok(!touches(a, b), `dois cartões juntos: ${where(a)} e ${where(b)}`)));
   for (const c of cards) for (const p of body) if (p !== c && touches(p, c)) assert.ok(fits(p, c), `fora do cartão: ${where(p)} em ${where(c)}`);
@@ -92,19 +101,66 @@ describe("o PDF do Relatório, medido", () => {
       assert.ok(cards.length >= 6, "os números, os gráficos e o alto têm cada um o seu cartão");
     });
 
-  for (const [what, options] of [["sozinho", (id) => ({ ocultos: [...CHARTS.filter((x) => x !== id), "resumo"] })], ["com o resumo", (id) => ({ ocultos: CHARTS.filter((x) => x !== id), ordem: [id, "resumo"] })]])
-    it(`cada gráfico ${what}: o cartão é do tamanho do que há nele`, (t) => {
-      const rep = fullHouse();
-      for (const id of CHARTS) {
-        t.mock.restoreAll();
-        const { body, cards } = measured(drawn(t, rep, { itens: false, ...options(id) }));
-        assert.equal(cards.length, what === "sozinho" ? 2 : 6, id);
-        for (const p of body) assert.ok(cards.includes(p) || cards.some((c) => c.page === p.page && fits(p, c)), `${id}, solto na folha: ${where(p)}`);
-        const chart = cards[1];
-        const last = Math.max(...body.filter((p) => p !== chart && touches(p, chart)).map((p) => p.b));
-        assert.ok(chart.b - last <= 16, `${id}: sobra um vazio no fim do cartão (${(chart.b - last).toFixed(1)})`);
-      }
-    });
+  /** Só estes gráficos, e cada coisa dentro de algum cartão. Devolve os cartões dos gráficos. */
+  const only = (t, rep, ids, more = {}) => {
+    t.mock.restoreAll();
+    const { body, cards } = measured(drawn(t, rep, { itens: false, ocultos: [...CHARTS, "resumo"].filter((x) => !ids.includes(x)), ...more }));
+    for (const p of body) assert.ok(cards.includes(p) || cards.some((c) => c.page === p.page && fits(p, c)), `${ids}, solto na folha: ${where(p)}`);
+    return { body, cards: cards.slice(1) };
+  };
+
+  it("cada gráfico, sozinho ou com outro ao lado: o cartão é do tamanho do que há no maior", (t) => {
+    const rep = fullHouse();
+    for (const ids of [...CHARTS.map((id) => [id]), ...CHARTS.slice(1).map((id, k) => [CHARTS[k], id]), ["listas", "rooms"], ["rooms", "pessoas"]]) {
+      const { body, cards } = only(t, rep, ids);
+      assert.equal(cards.length, ids.length, ids.join());
+      const last = Math.max(...body.filter((p) => !cards.includes(p) && cards.some((c) => touches(p, c))).map((p) => p.b));
+      assert.ok(cards[0].b - last <= 16, `${ids}: sobra um vazio no fim do cartão (${(cards[0].b - last).toFixed(1)})`);
+    }
+  });
+
+  it("os números de cima, depois de um gráfico, e um gráfico que ainda espera o histórico", (t) => {
+    const rep = fullHouse();
+    for (const id of CHARTS) assert.equal(only(t, rep, [id, "resumo"], { ordem: [id, "resumo"] }).cards.length, 5, id);
+    for (const k of ["atrasadas", "semanas"]) rep.tend[k].pronto = false;
+    const { body, cards } = only(t, rep, CHARTS.slice(0, 2));
+    assert.equal(body.filter((p) => p.kind === "text" && p.size === 10 && cards.some((c) => fits(p, c))).map((p) => p.text).join(" "), "O gráfico aparece com 1 semana de histórico. O gráfico aparece com 2 semanas de histórico.");
+  });
+
+  it("no alto, o nome do módulo inteiro", (t) => {
+    const { body } = only(t, fullHouse(), ["quem"]);
+    const [first, second] = ["Resolv", "IA"].map((text) => body.find((p) => p.text === text));
+    assert.ok(Math.abs(second.x - first.r) < 0.01 && second.base === first.base);
+  });
+
+  it("sem nenhum cartão, ou sem nenhuma lista, a frase vem embaixo do alto da folha", (t) => {
+    const rep = fullHouse();
+    for (const [which, options, phrase] of [[rep, { itens: false, ocultos: [...CHARTS, "resumo"] }, NO_CARDS], [pendingIssues({ now: NOW }), {}, "Nenhuma lista marcada."]]) {
+      t.mock.restoreAll();
+      const { body, cards } = measured(drawn(t, which, options));
+      const text = body.find((p) => p.text === phrase);
+      assert.ok(text && text.y > cards[0].b, phrase);
+    }
+  });
+
+  it("com muitas listas, de nome curto e comprido, nenhuma começa nem acaba fora da folha", (t) => {
+    const lists = Array.from({ length: 70 }, (_, k) => ({ id: `todo.l${k}`, name: `${k} ${FULL.slice(0, (k * 7) % 120)}`, owner: k % 3 ? "" : "Ana", hidden: false, due: true }));
+    const items = new Map(lists.map((l, k) => [l.id, Array.from({ length: (k * 5) % 7 }, (_, n) => ({ uid: `${k}-${n}`, status: "needs_action", due: n % 2 ? day(-n) : undefined, summary: `${n} ${FULL.slice(0, (n * k * 11) % 120)}` }))]));
+    const rep = pendingIssues({ lists, items, now: NOW, extra: (_, i) => ({ rooms: i.uid.endsWith("3") ? ROOMS : [], points: 10 }) });
+    measured(drawn(t, rep));
+  });
+
+  it("a barra repartida vai de ponta a ponta, e cada parte tem o tamanho do número dela", (t) => {
+    const rep = fullHouse();
+    for (const [id, key] of [["prazos", "due"], ["quem", "who"]]) {
+      const { body, cards } = only(t, rep, [id]);
+      const parts = body.filter((p) => p.kind === "rect" && p.h === 7);
+      const numbers = charts(rep)[key].rows.map((r) => r.n);
+      const [width, sum] = [cards[0].w - 24, numbers.reduce((a, b) => a + b)];
+      assert.ok(Math.abs(parts.at(-1).r - parts[0].x - width) < 0.01, `${id}: ${parts.at(-1).r - parts[0].x} de ${width}`);
+      parts.forEach((p, k) => assert.ok(Math.abs(p.w / width - numbers[k] / sum) < 0.02, `${id}: ${numbers[k]} de ${sum}`));
+    }
+  });
 
   it("as barras de um gráfico têm o tamanho do número de cada linha", (t) => {
     const all = drawn(t, fullHouse(), { itens: false });
@@ -127,6 +183,26 @@ describe("o PDF do Relatório, medido", () => {
     assert.deepEqual(["Regar o canteiro 3", "Regar o canteiro 2", "Regar o canteiro 1"].map(rowOf), [[[GREEN, 60], [RED, 40]], [[GREEN, 57], [RED, 43]], [[GREEN, 50], [RED, 50]]]);
   });
 
+  it("as cores dizem o mesmo que as palavras: em vermelho o atrasado e o que piorou, e cada lista na cor dela", (t) => {
+    const rep = fullHouse();
+    rep.tend.atrasadas.sinal = "ruim";
+    rep.tend.semanas.sinal = "bom";
+    const all = drawn(t, rep, { itens: false });
+    const texts = all.filter((p) => p.kind === "text");
+    assert.deepEqual(texts.filter((p) => p.size === 9.5).slice(0, 1).map((p) => p.color), ["#b42318"]);
+    assert.ok(texts.some((p) => p.size === 9.5 && p.color === "#166c2f"));
+    const under = texts.filter((p) => p.size === 8.5);
+    assert.ok(under.some((p) => p.color === RED) && under.some((p) => p.color !== RED));
+    for (const p of under) assert.equal(p.color === RED, /\d+ atrasad/.test(p.text) && !/em dia/.test(p.text), where(p));
+    const barOf = (name) => {
+      const title = texts.find((p) => p.text === name && p.size === 10);
+      return all.filter((p) => p.kind === "rect" && p.h === 4 && p.page === title.page && Math.abs(p.x - title.x) < 0.01 && p.y > title.base)[1].fill;
+    };
+    assert.deepEqual(["Atrasados", "Próximos 7 dias", "Casa", "Mercado"].map(barOf), [RED, "#7b8590", "#FF5A4F", "#ff8a65"], "a lista sem cor, na do módulo");
+    const split = (title) => all.filter((p) => p.kind === "rect" && p.h === 7 && p.page === title.page && p.x >= title.x - 30 && p.x < title.x + 240 && p.y > title.base && p.y < title.base + 60)[0].fill;
+    assert.deepEqual(["Por prazo", "Por lista"].map((name) => split(texts.find((p) => p.text === name))), [RED, "#FF5A4F"]);
+  });
+
   it("as colunas e a linha têm a altura do número, e a de cima é a maior", (t) => {
     const rep = fullHouse();
     Object.assign(rep.tend.semanas, { serie: [{ de: "2026-10-25", ate: "2026-10-31", criadas: 20, feitas: 10 }, { de: "2026-11-01", ate: "2026-11-07", criadas: 5, feitas: 0 }] });
@@ -140,7 +216,15 @@ describe("o PDF do Relatório, medido", () => {
       const [first] = columns.filter((_, n) => (n < 2 ? 0 : 1) === k);
       assert.ok(Math.abs((name.x + name.r) / 2 - first.r - 1) < 0.01, `a semana embaixo da coluna dela: ${where(name)}`);
     }
+    const floor = columns[0].b;
+    const under = all.filter((p) => p.kind === "text" && p.size === 7.5 && ["25/10", "1/11"].includes(p.text));
+    assert.ok(under.length === 2 && under.every((p) => p.y > floor && p.b < floor + 16), "as semanas embaixo do chão");
+    for (const label of ["Criados 25", "Concluídos 10"]) {
+      const text = all.find((p) => p.text === label);
+      assert.ok(all.some((p) => p.kind === "rect" && p.h === 8 && p.w === 8 && text.x - p.r > 2 && text.x - p.r < 6 && p.y < text.base && p.b > text.y), `o quadradinho ao lado de ${label}`);
+    }
     const line = all.find((p) => p.kind === "path" && p.round && p.width === 1.8);
+    for (const label of ["31/10", "Hoje"]) assert.ok(all.some((p) => p.text === label && p.size === 8 && p.y > line.b), `${label} embaixo da linha`);
     const [x0, , x2] = line.points.map((p) => p[0]);
     const [low, high, middle] = line.points.map((p) => p[1]);
     assert.ok(Math.abs(line.points[1][0] - (x0 + x2) / 2) < 0.01, "um dia no meio de dois");
