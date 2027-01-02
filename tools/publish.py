@@ -6,7 +6,8 @@
   python3 tools/publish.py --watch               só espera a publicação deste commit, que já foi mandada
 
 Leva de 40 minutos a uma hora: rode em segundo plano e espere ele acabar. Ele não escreve nada no meio do caminho, e para na primeira parte que falhar.
-Pede o gh já conectado. Não repete uma parte que falhou: antes, é preciso saber por quê (a skill ci-failures)."""
+Pede o gh já conectado. Não repete uma parte que falhou: antes, é preciso saber por quê (a skill ci-failures). A parte em que a máquina do GitHub travou não falhou:
+essa ele manda de novo, uma vez só."""
 import json
 import re
 import subprocess
@@ -20,6 +21,7 @@ import together
 ROOT, REPO = ci_plan.ROOT, ci_failures.REPO
 EVERY, TO_START, LONGEST, SILENT = 60, 5 * 60, 3 * 60 * 60, 15  # segundos entre as perguntas, até a rodada aparecer e no total; respostas perdidas seguidas
 STOPPED = ("failure", "cancelled", "timed_out")
+FROZEN = "maximum execution time"  # o aviso do GitHub na parte que passou do limite; o teste que trava para antes, no limite do passo, e sai como «failure»
 VERSION = re.compile(r'^version:\s*"?([\d.]+)', re.M)
 
 
@@ -127,15 +129,29 @@ def jobs(run):
         page += 1
 
 
+def frozen(parts):
+    """A máquina do GitHub parou de responder nalguma destas partes."""
+    return any(FROZEN in (a.get("message") or "") for j in parts if j["conclusion"] in STOPPED for a in api(f"check-runs/{j['id']}/annotations") or [])
+
+
 def wait(run):
     """Espera calado. Para na primeira parte que falhar: o resto não muda o que há para fazer."""
-    start, lost = time.time(), 0
+    start, lost, again = time.time(), 0, False
     while time.time() - start < LONGEST:
         info, parts = api(f"actions/runs/{run}"), jobs(run)
         lost = lost + 1 if info is None or parts is None else 0
         if lost >= SILENT:
             raise Stop(f"o GitHub parou de responder; a publicação segue por lá: rodada {run}, e o --watch volta a esperar")
+        first = not info or info.get("run_attempt", 1) == 1
+        if again and first:  # o GitHub ainda não recomeçou
+            time.sleep(EVERY)
+            continue
         bad = {j["name"]: j["conclusion"] for j in parts or [] if j["conclusion"] in STOPPED}
+        if bad and first and "failure" not in bad.values() and frozen(parts):
+            if info and info["status"] == "completed":  # antes disso, ele recusa
+                again = api(f"actions/runs/{run}/rerun-failed-jobs", method="POST") is not None
+            time.sleep(EVERY)
+            continue
         if bad:  # com uma falha, o GitHub para as outras: elas não são o motivo
             raise Stop(f"falhou: {'; '.join([n for n, c in bad.items() if c == 'failure'] or bad)}. O motivo: python3 tools/ci_failures.py {run}")
         if info and info["status"] == "completed":
