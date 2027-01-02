@@ -1,6 +1,8 @@
 """Ferramentas: as opções do app."""
 import json
 import re
+from functools import partial
+from typing import Callable, NamedTuple
 
 from integrations import anp
 from ai import search_prompts
@@ -11,47 +13,115 @@ from helpers import money, text_economia as text
 from integrations import postal_code
 from services.number_options import NUMBERS
 from shared import house_numbers
-from services import ethanol, food_rules, fuel, generics, offers, options, refuels, restock
+from services import ethanol, food_rules, fuel, generics, offers, options, refuels
 from stores import benefits, names, region, routine
 from assistant import schema
 
 
-# quantos a IA lê: o nome na ferramenta e o da opção guardada
-READ_LIMIT_NAMES = (("paginas_por_folheto", "folheto_paginas"), ("folhetos_por_busca", "folhetos_busca"), ("encartes_por_busca", "encartes_busca"))
+class Option(NamedTuple):
+    name: str            # na ferramenta
+    where: tuple         # o caminho na configuração
+    valid: Callable      # o valor serve?
+    accepts: str         # o que o erro diz que serve
+    say: Callable        # a frase da resposta, pelo valor novo
+    read: Callable       # o valor de agora, pela configuração
+    start: object = None  # o de início, que não fica guardado
+
+    def change(self, value, cfg):
+        if not self.valid(value):
+            raise schema.ToolError(f"{self.name}: {self.accepts}.")
+        place = cfg
+        for step in self.where[:-1]:
+            if not isinstance(place.get(step), dict):
+                place[step] = {}
+            place = place[step]
+        place.pop(self.where[-1], None)
+        if value != self.start:
+            place[self.where[-1]] = value
+        return self.say(value)
+
+
+def _at(cfg, where):
+    for step in where:
+        cfg = cfg.get(step) if isinstance(cfg, dict) else None
+    return cfg
+
+
+def _switch(name, *where, read=None, on=None, off=None, start=None):
+    """Um liga e desliga. Sem o read, só o ligado à mão vale como ligado."""
+    label = name.replace("_", " ")
+    return Option(name, where, lambda v: isinstance(v, bool), "true ou false", lambda v: (on or f"{label} ligado") if v else (off or f"{label} desligado"),
+                  read or (lambda cfg: _at(cfg, where) is True), start)
+
+
+def _number(name, *where, low, high, accepts="", say, read, start=None):
+    return Option(name, where, lambda v: type(v) is int and low <= v <= high, accepts or f"de {low} a {high}", say, read, start)
+
+
+def _person(name, *where):
+    return _number(name, "perfil", *where, low=0, high=20, say=lambda v: f"{name} {v}", read=lambda cfg: _at(cfg, ("perfil", *where)) or 0)
+
+
+def _house_option(name, key, **more):
+    return _switch(name, "opcoes", key, read=lambda cfg: options.option(key, cfg), **more)
+
+
+def _read_limit(name, key):
+    return _number(name, "opcoes", key, low=0, high=money.COUNT_LIMIT, accepts=f"de 1 a {money.COUNT_LIMIT}, ou 0 para sem limite", start=options.READ_LIMITS[key],
+                   say=lambda v: f"{name.replace('_', ' ')}: {v or 'sem limite'}", read=lambda cfg: options.read_limit(key, cfg) or "sem limite")
+
+
+def _every(name, key, label, read):
+    """De quantos em quantos dias o módulo faz algo sozinho."""
+    return _number(name, key, low=0, high=money.EVERY_LIMIT, accepts=f"de 1 a {money.EVERY_LIMIT} dias, ou 0 (nunca)", read=read,
+                   say=lambda v: f"{label} a cada {v} {'dia' if v == 1 else 'dias'}" if v else f"{label} só quando pedido")
+
+
+def _notice(name, key, label):
+    return _switch(name, key, on=f"avisa {label} no celular", off=f"não avisa {label} no celular")
+
+
+PEOPLE = (_person("adultos", "adultos"), _person("criancas", "criancas"), _person("bebes", "bebes"), _person("cachorros", "pets", "cachorro"), _person("gatos", "pets", "gato"))
+HOUSE = (
+    _switch("listas_prontas", "opcoes", "listas"), _house_option("itens_sem_preco", "itens_sem_preco"), _house_option("encartes", "encartes_auto"),
+    _house_option("lojas_diretas", "lojas_diretas"), _house_option("folhetos", "folhetos"),
+    _read_limit("paginas_por_folheto", "folheto_paginas"), _read_limit("folhetos_por_busca", "folhetos_busca"), _read_limit("encartes_por_busca", "encartes_busca"),
+    _number("avisar_quando_baixar_pct", "opcoes", "baixou_pct", low=options.DROP_SPAN[0], high=options.DROP_SPAN[1], start=options.DROP_PCT,
+            say=lambda v: f"avisar quando baixar {v}%", read=options.drop_pct),
+    _house_option("backup_sozinho", "backup_auto", start=True))
+RESTOCKING = (
+    _switch("remedios_do_cronologia", "repor", "cronologia"), _switch("consumiveis_do_inventario", "repor", "inventario"), _switch("reposicao_entra_sozinha", "repor", "entra"),
+    _switch("receitas_do_memoria", "repor", "memoria"), _switch("limite_do_mercado", "repor", "limite"), _switch("ja_tem_em_casa", "repor", "casa"),
+    _switch("alergias_da_familia", "repor", "alergia", read=food_rules.switched), _switch("remedio_mais_barato", "repor", "generico"),
+    _switch("foto_do_que_compram", "repor", "fotos"), _switch("hora_de_sair_do_cronologia", "repor", "sair"))
+OUTSIDE = (
+    _switch("sensores", "sensores", on="sensores ligados", off="sensores desligados"),
+    _number("etanol_compensa_ate_pct", "etanol_ate", low=ethanol.ETHANOL_RANGE[0], high=ethanol.ETHANOL_RANGE[1], read=ethanol.ethanol_limit,
+            accepts="de %d a %d, em %% do preço da gasolina" % ethanol.ETHANOL_RANGE, say=lambda v: f"o etanol compensa até {v}% da gasolina"),
+    _switch("postos", "postos", read=fuel.gas_stations_on, on="postos de combustível ligados", off="postos de combustível desligados"),
+    _every("buscar_preco_a_cada_dias", "comb_cada", "o preço do combustível", fuel.comb_each),
+    _every("encontrar_lojas_a_cada_dias", "lojas_cada", "encontrar lojas", routine.each_store),
+    _every("beneficios_a_cada_dias", "ben_cada", "procurar os benefícios", benefits.ben_each),
+    _notice("avisar_lojas_novas", "lojas_aviso", "as lojas novas"), _notice("avisar_beneficios_novos", "ben_aviso", "os benefícios novos"),
+    _notice("avisar_item_que_baixou", "baixou_aviso", "os itens da lista que baixaram de preço"),
+    _switch("mercados_que_entregam", "online", "mercados_entrega", read=search_prompts.delivery_enabled,
+            on="mercados da região que entregam ligados", off="mercados da região que entregam desligados"))
 
 
 def _tool_options(a, cfg, of):
-    p = cfg.get("perfil") if isinstance(cfg.get("perfil"), dict) else {}
-    pets = p.get("pets") if isinstance(p.get("pets"), dict) else {}
-    op = cfg.get("opcoes") if isinstance(cfg.get("opcoes"), dict) else {}
+    p, repor = cfg.get("perfil") if isinstance(cfg.get("perfil"), dict) else {}, cfg.get("repor") or {}
     info, _ = export.followed_networks(cfg, of)
     return json.dumps({
         "tem_cep": bool(postal_code.cep_digits(cfg.get("cep"))), "raio_km": cfg.get("raio_km") or 2, "tipos": cfg.get("categorias") or [],
-        "casa": {"adultos": p.get("adultos", 0), "criancas": p.get("criancas", 0), "bebes": p.get("bebes", 0), "cachorros": pets.get("cachorro", 0), "gatos": pets.get("gato", 0)},
+        "casa": {o.name: o.read(cfg) for o in PEOPLE},
         "nunca_mostrar": p.get("nunca_produtos") or [], "clubes": [(info.get(c) or {}).get("nome") or c for c in cfg.get("clubes") or []],
-        "listas_prontas": op.get("listas") is True, "itens_sem_preco": op.get("itens_sem_preco") is not False, "encartes": op.get("encartes_auto") is not False,
-        "folhetos": options.option("folhetos", cfg), **({"nenhum_folheto_desde": since} if (since := weekly.none_since(cfg)) else {}), "backup_sozinho": options.option("backup_auto", cfg),
-        **{k: options.read_limit(key, cfg) or "sem limite" for k, key in READ_LIMIT_NAMES},
+        **{o.name: o.read(cfg) for o in HOUSE}, **({"nenhum_folheto_desde": since} if (since := weekly.none_since(cfg)) else {}),
         **{key: house_numbers.get(NUMBERS, cfg.get("opcoes"), key) for key in NUMBERS},
-        "lojas_diretas": op.get("lojas_diretas") is not False, "remedios_do_cronologia": (cfg.get("repor") or {}).get("cronologia") is True,
-        "consumiveis_do_inventario": (cfg.get("repor") or {}).get("inventario") is True,
-        "reposicao_entra_sozinha": restock.restock_enabled(cfg, "entra"),
-        "receitas_do_memoria": (cfg.get("repor") or {}).get("memoria") is True, "limite_do_mercado": restock.restock_enabled(cfg, "limite"),
-        "ja_tem_em_casa": restock.restock_enabled(cfg, "casa"),
-        "alergias_da_familia": food_rules.switched(cfg),
-        "remedio_mais_barato": restock.restock_enabled(cfg, "generico"),
-        "icms_do_remedio": (cfg.get("repor") or {}).get("icms") or "o da tabela",
-        "foto_do_que_compram": restock.restock_enabled(cfg, "fotos"),
-        "hora_de_sair_do_cronologia": (cfg.get("repor") or {}).get("sair") is True, "sensores": cfg.get("sensores") is True,
+        **{o.name: o.read(cfg) for o in RESTOCKING}, "icms_do_remedio": repor.get("icms") or "o da tabela",
         "descontos": {(info.get(r) or {}).get("nome") or str(r).removeprefix("nome:"): d for r, d in (cfg.get("descontos") or {}).items() if money.discount_pct(cfg, r)} if isinstance(cfg.get("descontos"), dict) else {},
-        "combustiveis": [anp.product_name(k) for k in fuel.fuels_cfg(cfg)],
-        "postos": fuel.gas_stations_on(cfg), "distancia_postos_km": fuel.comb_radius(cfg), "buscar_preco_a_cada_dias": fuel.comb_each(cfg),
-        "etanol_compensa_ate_pct": ethanol.ethanol_limit(cfg), "etanol_pelos_abastecimentos_pct": refuels.measured_limit(cfg), "carros": refuels.car_names(cfg),
-        "encontrar_lojas_a_cada_dias": routine.each_store(cfg), "avisar_lojas_novas": cfg.get("lojas_aviso") is True,
-        "beneficios_a_cada_dias": benefits.ben_each(cfg), "avisar_beneficios_novos": cfg.get("ben_aviso") is True,
-        "usar_ia": cfg.get("usar_ia") is not False,
-        "mercados_que_entregam": search_prompts.delivery_enabled(cfg), "distancia_entrega_km": region.delivery_km(cfg),
-        "avisar_item_que_baixou": cfg.get("baixou_aviso") is True, "avisar_quando_baixar_pct": options.drop_pct(cfg)}, ensure_ascii=False)
+        "combustiveis": [anp.product_name(k) for k in fuel.fuels_cfg(cfg)], "distancia_postos_km": fuel.comb_radius(cfg),
+        "etanol_pelos_abastecimentos_pct": refuels.measured_limit(cfg), "carros": refuels.car_names(cfg),
+        **{o.name: o.read(cfg) for o in OUTSIDE}, "usar_ia": options.is_ai_enabled(cfg), "distancia_entrega_km": region.delivery_km(cfg)}, ensure_ascii=False)
 
 
 def _tool_how_to_use(a, cfg, of):
@@ -62,156 +132,96 @@ def _tool_how_to_use(a, cfg, of):
     return schema.MANUAL.response(question, _tool_options({}, cfg, of))
 
 
-def _tool_change_options(a, cfg, of):
-    mud = []
-    if a.get("cep") is not None:
-        d = re.sub(r"\D", "", str(a["cep"]))
-        if len(d) != 8:
-            raise schema.ToolError("cep: os 8 números, como 01000-000.")
-        cfg["cep"] = f"{d[:5]}-{d[5:]}"
-        g = postal_code.cep_address(d)  # A BrasilAPI confere; Nem o CEP nem o endereço da casa voltam
-        mud.append("CEP da casa trocado" + (" (a BrasilAPI conhece esse CEP)" if g and not g.get("nada") else " (a BrasilAPI não conhece esse CEP: confira os números)" if g else ""))
-    if a.get("raio_km") is not None:
-        r = a["raio_km"]
-        if isinstance(r, bool) or not isinstance(r, (int, float)) or not 1 <= r <= money.RADIUS_MAX:
-            raise schema.ToolError(f"raio_km: de 1 a {money.RADIUS_MAX}.")
-        cfg["raio_km"] = r
-        mud.append(f"raio de {str(r).replace('.', ',')} km")
-    if a.get("tipos") is not None:
-        # só textos: a IA pode mandar uma lista dentro da lista
-        t = [x for x in dict.fromkeys(x for x in (a["tipos"] if isinstance(a["tipos"], list) else []) if isinstance(x, str))
-             if x in ("mercados", "farmacias", "petshops", "online")]
-        if not t:
-            raise schema.ToolError("tipos: pelo menos um de mercados, farmacias, petshops e online.")
-        cfg["categorias"] = t
-        mud.append("lojas: " + ", ".join(t))
-    p = cfg.setdefault("perfil", {}) if isinstance(cfg.get("perfil"), dict) else cfg.setdefault("perfil", {})
-    for k, where, sub in (("adultos", "adultos", None), ("criancas", "criancas", None), ("bebes", "bebes", None), ("cachorros", "cachorro", "pets"), ("gatos", "gato", "pets")):
-        if a.get(k) is None:
-            continue
-        v = a[k]
-        if isinstance(v, bool) or not isinstance(v, int) or not 0 <= v <= 20:
-            raise schema.ToolError(f"{k}: de 0 a 20.")
-        (p.setdefault("pets", {}) if sub else p)[where] = v
-        mud.append(f"{k} {v}")
-    op = cfg.setdefault("opcoes", {})
-    for k, key in (("listas_prontas", "listas"), ("itens_sem_preco", "itens_sem_preco"), ("encartes", "encartes_auto"), ("lojas_diretas", "lojas_diretas"),
-                     ("folhetos", "folhetos")):
-        if a.get(k) is not None:
-            if not isinstance(a[k], bool):
-                raise schema.ToolError(f"{k}: true ou false.")
-            op[key] = a[k]
-            mud.append(f"{k.replace('_', ' ')} {'ligado' if a[k] else 'desligado'}")
-    for k, key in READ_LIMIT_NAMES:
-        if a.get(k) is None:
-            continue
-        if not options.read_limit_ok(a[k]):
-            raise schema.ToolError(f"{k}: de 1 a {money.COUNT_LIMIT}, ou 0 para sem limite.")
-        op.pop(key, None)
-        if a[k] != options.READ_LIMITS[key]:  # O de início não fica guardado
-            op[key] = a[k]
-        mud.append(f"{k.replace('_', ' ')}: {a[k] or 'sem limite'}")
-    if a.get("avisar_quando_baixar_pct") is not None:
-        n = a["avisar_quando_baixar_pct"]
-        if type(n) is not int or not options.DROP_SPAN[0] <= n <= options.DROP_SPAN[1]:
-            raise schema.ToolError(f"avisar_quando_baixar_pct: de {options.DROP_SPAN[0]} a {options.DROP_SPAN[1]}.")
-        op.pop("baixou_pct", None)
-        if n != options.DROP_PCT:  # O de início não fica guardado
-            op["baixou_pct"] = n
-        mud.append(f"avisar quando baixar {n}%")
-    if a.get("backup_sozinho") is not None:  # Ligado de início, só o desligado fica guardado
-        if not isinstance(a["backup_sozinho"], bool):
-            raise schema.ToolError("backup_sozinho: true ou false.")
-        op.pop("backup_auto", None)
-        if not a["backup_sozinho"]:
-            op["backup_auto"] = False
-        mud.append(f"backup sozinho {'ligado' if a['backup_sozinho'] else 'desligado'}")
+def _change_cep(value, cfg):
+    d = re.sub(r"\D", "", str(value))
+    if len(d) != 8:
+        raise schema.ToolError("cep: os 8 números, como 01000-000.")
+    cfg["cep"] = f"{d[:5]}-{d[5:]}"
+    g = postal_code.cep_address(d)  # A BrasilAPI confere; Nem o CEP nem o endereço da casa voltam
+    return "CEP da casa trocado" + (" (a BrasilAPI conhece esse CEP)" if g and not g.get("nada") else " (a BrasilAPI não conhece esse CEP: confira os números)" if g else "")
+
+
+def _change_radius(value, cfg):
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or not 1 <= value <= money.RADIUS_MAX:
+        raise schema.ToolError(f"raio_km: de 1 a {money.RADIUS_MAX}.")
+    cfg["raio_km"] = value
+    return f"raio de {str(value).replace('.', ',')} km"
+
+
+def _change_kinds(value, cfg):
+    # só textos: a IA pode mandar uma lista dentro da lista
+    kinds = [x for x in dict.fromkeys(x for x in (value if isinstance(value, list) else []) if isinstance(x, str)) if x in ("mercados", "farmacias", "petshops", "online")]
+    if not kinds:
+        raise schema.ToolError("tipos: pelo menos um de mercados, farmacias, petshops e online.")
+    cfg["categorias"] = kinds
+    return "lojas: " + ", ".join(kinds)
+
+
+def _change_house_number(key, value, cfg):
     try:
-        for key, value, sentence in house_numbers.changes(NUMBERS, a):
-            op[key] = value
-            mud.append(sentence)
+        [(_, number, sentence)] = house_numbers.changes(NUMBERS, {key: value})
     except ValueError as e:
         raise schema.ToolError(str(e)) from e
-    for k, key in (("remedios_do_cronologia", "cronologia"), ("consumiveis_do_inventario", "inventario"), ("reposicao_entra_sozinha", "entra"), ("receitas_do_memoria", "memoria"), ("limite_do_mercado", "limite"), ("ja_tem_em_casa", "casa"), ("alergias_da_familia", "alergia"), ("remedio_mais_barato", "generico"), ("foto_do_que_compram", "fotos"), ("hora_de_sair_do_cronologia", "sair")):
-        if a.get(k) is not None:
-            if not isinstance(a[k], bool):
-                raise schema.ToolError(f"{k}: true ou false.")
-            cfg.setdefault("repor", {})[key] = a[k]
-            if key == "alergia":  # o desligado à mão não liga de novo sozinho
-                cfg["repor"]["sem_alergia"] = not a[k]
-            mud.append(f"{k.replace('_', ' ')} {'ligado' if a[k] else 'desligado'}")
-    if a.get("icms_do_remedio") is not None:
-        rate, columns = str(a["icms_do_remedio"]).strip().rstrip("% ").replace(",", "."), generics.rate_columns()
-        if rate and rate not in columns:
-            raise schema.ToolError("icms_do_remedio: " + (f"um destes, que estão na tabela da Anvisa: {', '.join(columns).replace('.', ',')}; vazio, o da tabela." if columns else
-                                                                "ligue o remedio_mais_barato antes e espere a tabela da Anvisa baixar."))
-        cfg.setdefault("repor", {}).pop("icms", None)
-        if rate:
-            cfg["repor"]["icms"] = rate
-        mud.append(f"ICMS do remédio {rate.replace('.', ',')}%" if rate else "ICMS do remédio pela tabela")
-    if a.get("sensores") is not None:
-        if not isinstance(a["sensores"], bool):
-            raise schema.ToolError("sensores: true ou false.")
-        cfg["sensores"] = a["sensores"]
-        mud.append(f"sensores {'ligados' if a['sensores'] else 'desligados'}")
-    # O carro do Roteiro saiu; o guardado fica (o campo de antes é recusado com os outros que a ferramenta não tem: check_arguments)
-    if a.get("combustiveis") is not None:
-        item_list = a["combustiveis"] if isinstance(a["combustiveis"], list) else []
-        ks = [anp.product(x) for x in item_list if isinstance(x, str)]
-        if not item_list or not all(ks):
-            raise schema.ToolError("combustiveis: pelo menos um de gasolina, gasolina aditivada, etanol, diesel, diesel s10, gnv e gás de cozinha.")
-        cfg["combustiveis"] = [k for k, _ in anp.PRODUCTS_LIST if k in ks]
-        mud.append("combustíveis: " + ", ".join(anp.product_name(k) for k in cfg["combustiveis"]))
-    if a.get("carros") is not None:
-        cfg["carros"] = refuels.car_names({"carros": a["carros"] if isinstance(a["carros"], list) else []})
-        mud.append("carros da casa: " + (", ".join(cfg["carros"]) or "nenhum"))
-    if a.get("etanol_compensa_ate_pct") is not None:
-        v = a["etanol_compensa_ate_pct"]
-        if type(v) is not int or not ethanol.ETHANOL_RANGE[0] <= v <= ethanol.ETHANOL_RANGE[1]:
-            raise schema.ToolError("etanol_compensa_ate_pct: de %d a %d, em %% do preço da gasolina." % ethanol.ETHANOL_RANGE)
-        cfg["etanol_ate"] = v
-        mud.append(f"o etanol compensa até {v}% da gasolina")
-    if a.get("postos") is not None:  # Os Postos de combustível do Onde
-        if not isinstance(a["postos"], bool):
-            raise schema.ToolError("postos: true ou false.")
-        cfg["postos"] = a["postos"]
-        mud.append("postos de combustível " + ("ligados" if a["postos"] else "desligados"))
-    for k, key, name in (("buscar_preco_a_cada_dias", "comb_cada", "o preço do combustível"),
-                           ("encontrar_lojas_a_cada_dias", "lojas_cada", "encontrar lojas"),
-                           ("beneficios_a_cada_dias", "ben_cada", "procurar os benefícios")):
-        if a.get(k) is not None:
-            v = a[k]
-            if isinstance(v, bool) or not isinstance(v, int) or not 0 <= v <= money.EVERY_LIMIT:
-                raise schema.ToolError(f"{k}: de 1 a {money.EVERY_LIMIT} dias, ou 0 (nunca).")
-            cfg[key] = v
-            mud.append(f"{name} a cada {v} {'dia' if v == 1 else 'dias'}" if v else f"{name} só quando pedido")
-    for k, key, name in (("avisar_lojas_novas", "lojas_aviso", "as lojas novas"), ("avisar_beneficios_novos", "ben_aviso", "os benefícios novos"),
-                           ("avisar_item_que_baixou", "baixou_aviso", "os itens da lista que baixaram de preço")):
-        if a.get(k) is not None:
-            if not isinstance(a[k], bool):
-                raise schema.ToolError(f"{k}: true ou false.")
-            cfg[key] = a[k]
-            mud.append(f"{'avisa' if a[k] else 'não avisa'} {name} no celular")
-    # Os mercados que entregam, como em Configurações › Casa › Onde
-    on = dict(cfg["online"]) if isinstance(cfg.get("online"), dict) else {}
-    if a.get("mercados_que_entregam") is not None:
-        if not isinstance(a["mercados_que_entregam"], bool):
-            raise schema.ToolError("mercados_que_entregam: true ou false.")
-        on["mercados_entrega"] = a["mercados_que_entregam"]
-        mud.append("mercados da região que entregam " + ("ligados" if a["mercados_que_entregam"] else "desligados"))
-    if a.get("distancia_entrega_km") is not None:
-        v, radius = a["distancia_entrega_km"], cfg.get("raio_km")
-        radius = radius if isinstance(radius, (int, float)) and radius else 2
-        if isinstance(v, bool) or not isinstance(v, (int, float)) or not radius < v <= region.DELIVERY_MAX:
-            raise schema.ToolError(f"distancia_entrega_km: mais que os {names._km_txt(radius)} km das lojas de perto, até {region.DELIVERY_MAX}.")
-        on["entrega_km"] = v
-        mud.append(f"mercados que entregam até {names._km_txt(v)} km")
-    if on:
-        cfg["online"] = on
-    if not mud:
+    cfg.setdefault("opcoes", {})[key] = number
+    return sentence
+
+
+def _change_allergies(option, value, cfg):
+    said = option.change(value, cfg)
+    cfg["repor"]["sem_alergia"] = not value  # o desligado à mão não liga de novo sozinho
+    return said
+
+
+def _change_medicine_tax(value, cfg):
+    rate, columns = str(value).strip().rstrip("% ").replace(",", "."), generics.rate_columns()
+    if rate and rate not in columns:
+        raise schema.ToolError("icms_do_remedio: " + (f"um destes, que estão na tabela da Anvisa: {', '.join(columns).replace('.', ',')}; vazio, o da tabela." if columns else
+                                                      "ligue o remedio_mais_barato antes e espere a tabela da Anvisa baixar."))
+    cfg.setdefault("repor", {}).pop("icms", None)
+    if rate:
+        cfg["repor"]["icms"] = rate
+    return f"ICMS do remédio {rate.replace('.', ',')}%" if rate else "ICMS do remédio pela tabela"
+
+
+def _change_fuels(value, cfg):
+    item_list = value if isinstance(value, list) else []
+    ks = [anp.product(x) for x in item_list if isinstance(x, str)]
+    if not item_list or not all(ks):
+        raise schema.ToolError("combustiveis: pelo menos um de gasolina, gasolina aditivada, etanol, diesel, diesel s10, gnv e gás de cozinha.")
+    cfg["combustiveis"] = [k for k, _ in anp.PRODUCTS_LIST if k in ks]
+    return "combustíveis: " + ", ".join(anp.product_name(k) for k in cfg["combustiveis"])
+
+
+def _change_cars(value, cfg):
+    cfg["carros"] = refuels.car_names({"carros": value if isinstance(value, list) else []})
+    return "carros da casa: " + (", ".join(cfg["carros"]) or "nenhum")
+
+
+def _change_delivery_distance(value, cfg):
+    radius = money.home_radius(cfg)
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or not radius < value <= region.DELIVERY_MAX:
+        raise schema.ToolError(f"distancia_entrega_km: mais que os {names._km_txt(radius)} km das lojas de perto, até {region.DELIVERY_MAX}.")
+    cfg["online"] = dict(cfg["online"] if isinstance(cfg.get("online"), dict) else {}, entrega_km=value)
+    return f"mercados que entregam até {names._km_txt(value)} km"
+
+
+def _changes(table):
+    return {o.name: o.change for o in table}
+
+
+# quem muda cada opção, na ordem em que a resposta conta. O carro do Roteiro saiu; o guardado fica (o campo de antes é recusado: check_arguments)
+CHANGES = {"cep": _change_cep, "raio_km": _change_radius, "tipos": _change_kinds, **_changes(PEOPLE), **_changes(HOUSE), **{key: partial(_change_house_number, key) for key in NUMBERS},
+           **_changes(RESTOCKING), "alergias_da_familia": partial(_change_allergies, next(o for o in RESTOCKING if o.name == "alergias_da_familia")),
+           "icms_do_remedio": _change_medicine_tax, **_changes(OUTSIDE[:1]), "combustiveis": _change_fuels, "carros": _change_cars, **_changes(OUTSIDE[1:]),
+           "distancia_entrega_km": _change_delivery_distance}
+
+
+def _tool_change_options(a, cfg, of):
+    said = [change(a[name], cfg) for name, change in CHANGES.items() if a.get(name) is not None]
+    if not said:
         raise schema.ToolError("Nada a mudar: mande ao menos uma opção. As de agora estão em economia_opcoes.")
     search = " Para os preços da região nova, economia_buscar_agora." if a.get("cep") is not None or a.get("tipos") is not None or a.get("raio_km") is not None else ""
-    return "Opções mudadas: " + "; ".join(mud) + "." + search, common._redoes("mudar_opcoes", dict(a), "opções")
+    return "Opções mudadas: " + "; ".join(said) + "." + search, common._redoes("mudar_opcoes", dict(a), "opções")
 
 
 def _hidden_store(cfg, of, hidden_id):
@@ -258,7 +268,7 @@ def _tool_hide(a, cfg, of):
     if len(found) > 1 and len({(o["produto"], o["rede"]) for o in found}) > 1:
         raise schema.ToolError("Mais de uma oferta: " + "; ".join(f'{o["produto"]} ({o["_loja"]})' for o in found[:8]) + ". Diga o produto inteiro e a loja.")
     o = found[0]
-    oid = o.get("id") or f'{o.get("rede")}|{o.get("produto")}'
+    oid = offers.offer_id(o)
     if oid not in hidden:
         hidden.append(oid)
     return f'Oferta escondida: {o["produto"]}, no {o["_loja"]} (fica em Escondidas).', common._redoes("esconder_oferta", {"_id": oid}, o["produto"])
