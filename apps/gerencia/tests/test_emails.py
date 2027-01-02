@@ -866,8 +866,12 @@ class TestRoutes(unittest.TestCase):
         self.assertEqual((st, r["erro"]), (400, "O PDF desse e-mail não está mais aqui."))
         st, _, r = self.s.post("/api/emails/ignorar", {"id": it["id"]})
         self.assertEqual(next(x for x in r["itens"] if x["id"] == it["id"])["estado"], "ignorado")
+        # com a senha certa, a IA de mentira leva 1,2 s: dá para pegar o «lendo» (sem ela, a leitura acaba antes de a resposta sair)
+        password = self.s.post("/api/senhas", {"nome": "CPF da Ana", "senha": "12345"})[2]["senhas"][-1]["id"]
+        self.addCleanup(self.s.post, "/api/senhas/apagar", {"id": password})
         st, _, r = self.s.post("/api/emails/ler", {"id": it["id"]})
         self.assertEqual(next(x for x in r["itens"] if x["id"] == it["id"])["estado"], "lendo", "ler de novo (em segundo plano)")
+        self.assertTrue(wait(lambda: next(x for x in self.items() if x["id"] == it["id"])["estado"] == "conferir", 15), "e, lida, volta para conferir")
 
     def test_fora_das_exportacoes(self):
         self.enable()

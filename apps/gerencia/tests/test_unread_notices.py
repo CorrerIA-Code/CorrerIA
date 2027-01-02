@@ -364,7 +364,8 @@ class House(WithServer):
         S.purchase_arrived(notice("Ana, passou R$ 32,40 no cartão final 1234: PADARIA SEGREDO, titular ANA MARIA"))
         S.answer({"id": self.waiting()[0]["id"], "resposta": "compra", "loja": "Padaria Segredo", "cartao": True})
         with open(S.LEARNED_FILE, encoding="utf-8") as f:
-            self.assertNotRegex(f.read().lower(), r"segredo|padaria|\bana\b|maria|32|1234")
+            kept = re.sub(r'"id": "[0-9a-f]+"', "", f.read().lower())  # o id é sorteado, e às vezes traz um 32
+            self.assertNotRegex(kept, r"segredo|padaria|\bana\b|maria|32|1234")
 
     def test_the_count_may_go(self):
         self.assertNotIn("não entendeu", S.email_tool("faturas_do_email", {})[0])
