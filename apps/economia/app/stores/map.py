@@ -6,7 +6,7 @@ import urllib.request
 from datetime import datetime, timedelta, timezone
 
 from data import files as data_files
-from helpers import dates, text_economia as text
+from helpers import dates, money, text_economia as text
 from integrations import google_quota, home_assistant, keys, overpass, web
 from services import official_tables
 import settings
@@ -258,10 +258,7 @@ def map_stores(cfg, cats, force=False):
     except Exception as e:  # noqa: BLE001
         settings.log(f"mapa: sem a localização da Casa no Home Assistant ({e})")
         return {}
-    try:
-        radius_m = int(float(cfg.get("raio_km") or 2) * 1000)
-    except (TypeError, ValueError):
-        radius_m = 2000
+    radius_m = int(money.home_radius(cfg) * 1000)
     g = google_key()
     key = f"v6,{lat:.4f},{lon:.4f},{radius_m},{','.join(sorted(cats))},{'g' if g else 'o'}"
     memo = data_files.read_json(MAP_STORES, {}) or {}

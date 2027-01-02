@@ -1,6 +1,5 @@
 """O preço dos combustíveis e do botijão de gás na cidade."""
 import http.client
-import math
 import os
 import re
 import threading
@@ -185,11 +184,7 @@ GAS_STATION_WORDS = {"posto", "postos", "auto", "comercio", "comercial", "combus
 
 def comb_radius(cfg):
     """A distância dos postos é a do Onde (`raio_km`, a das lojas), com o mesmo máximo dela; o `comb_raio_km` de antes não vale mais."""
-    try:
-        v = float((cfg or {}).get("raio_km") or 2)
-    except (TypeError, ValueError):
-        return 2
-    v = min(float(money.RADIUS_MAX), max(1.0, v)) if not math.isnan(v) else 2
+    v = min(float(money.RADIUS_MAX), max(1.0, money.home_radius(cfg)))
     return int(v) if v == int(v) else v
 
 

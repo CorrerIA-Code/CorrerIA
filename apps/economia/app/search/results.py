@@ -28,10 +28,7 @@ def normalize(cat_id, raw, cfg):
     def known(name):
         n = text.norm(name)
         return any(c in n or n in c for c in known_ones)
-    try:
-        radius_limit = max(float(cfg.get("raio_km") or 2), 1.0) * 2 + 1
-    except (TypeError, ValueError):
-        radius_limit = 5.0
+    radius_limit = max(money.home_radius(cfg), 1.0) * 2 + 1
     until = {"ate": raw["_ate"]} if raw.get("_ate") else {}  # o encarte: o preço dele vence com ele
     seen = {"em": dates.now(), "via": raw.get("_via") if raw.get("_via") in ("site", "api", "encarte") else "web", **until}
 

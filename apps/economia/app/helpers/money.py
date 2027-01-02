@@ -157,6 +157,17 @@ def similar_txt(p):
 # Nunca. Qualquer número até este; as opções prontas ficam na tela
 EVERY_LIMIT = 365
 RADIUS_MAX = 100  # km da casa até as lojas de perto: quem mora no sítio compra longe
+
+
+def home_radius(cfg):
+    """Até quantos km da casa vão as lojas de perto."""
+    try:
+        radius = float((cfg or {}).get("raio_km") or 2)
+    except (TypeError, ValueError):
+        return 2.0
+    return radius if radius == radius else 2.0
+
+
 COUNT_LIMIT = 200  # o maior número num campo de quantos por vez (services/options.py); mais que isso é Sem limite
 
 

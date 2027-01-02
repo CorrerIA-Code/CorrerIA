@@ -5,7 +5,7 @@ from datetime import datetime, timedelta, timezone
 
 from ai import search_prompts
 from data import files as data_files
-from helpers import dates, text_economia as text
+from helpers import dates, money, text_economia as text
 from integrations import postal_code, web
 import settings
 from stores import direct as stores_direct, known_stores, map as map_mod, names
@@ -20,10 +20,7 @@ SITES_A_TURN = 15  # os sites consultados numa busca; os outros vão na seguinte
 
 def delivery_km(cfg):
     """O raio de entrega escolhido; sem escolha (ou menor que o da casa), 15 km ou o primeiro maior que o da casa."""
-    try:
-        radius = float(cfg.get("raio_km") or 2)
-    except (TypeError, ValueError):
-        radius = 2.0
+    radius = money.home_radius(cfg)
     ok = [k for k in DELIVERY_KM if k > radius]
     v = (cfg.get("online") or {}).get("entrega_km")
     if isinstance(v, (int, float)) and not isinstance(v, bool) and radius < v <= DELIVERY_MAX:
@@ -69,7 +66,7 @@ def region_groceries(cfg, force=False):
         settings.log(f"mercados da região: sem a localização da Casa ({e})")
         return []
     km = delivery_km(cfg)
-    radius = float(cfg.get("raio_km") or 2)
+    radius = money.home_radius(cfg)
     key = f"r1,{lat:.4f},{lon:.4f},{radius:g},{km},{re.sub(r'[^0-9]', '', str(cfg.get('cep') or ''))}"
     memo = data_files.read_json(REGION_FILE, {}) or {}
     week = (datetime.now(timezone.utc) - timedelta(days=7)).isoformat(timespec="seconds")

@@ -2,18 +2,11 @@
 from datetime import datetime, timedelta, timezone
 
 from data import export, files as data_files
-from helpers import text_economia as text
+from helpers import money, text_economia as text
 import settings
 from stores import direct as stores_direct, known_stores, map as map_mod
 
 NEARBY = ("mercados", "farmacias", "petshops")
-
-
-def radius_of(cfg):
-    try:
-        return float(cfg.get("raio_km") or 2)
-    except (TypeError, ValueError):
-        return 2.0
 
 
 class Followed:
@@ -51,7 +44,7 @@ class Followed:
 
 def stores_around(cfg):
     """[(tipo, nome)] das lojas com endereço no raio, queira a casa ou não: a desligada continua a ser do bairro, e não um mercado que entrega."""
-    out, radius = [], radius_of(cfg)
+    out, radius = [], money.home_radius(cfg)
     for c in (data_files.read_json(settings.OFFERS, {}) or {}).get("categorias") or []:
         if not isinstance(c, dict) or c.get("id") not in NEARBY:
             continue

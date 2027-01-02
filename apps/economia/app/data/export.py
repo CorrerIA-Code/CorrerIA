@@ -110,10 +110,7 @@ def followed_networks(cfg, of):
     """Nome, tipo e categoria de cada rede das ofertas e quais o usuário acompanha (categoria ligada, perto ou mantida)."""
     stores_cfg = cfg.get("lojas") or {}
     ignore, keep = set(stores_cfg.get("ignorar") or []), set(stores_cfg.get("manter") or [])
-    try:
-        radius = float(cfg.get("raio_km") or 2)
-    except (TypeError, ValueError):
-        radius = 2.0
+    radius = money.home_radius(cfg)
     cats = of.get("categorias") or []
     active = set(cfg.get("categorias") or [c.get("id") for c in cats if isinstance(c, dict)])
     info = {}

@@ -5,7 +5,7 @@ import threading
 from datetime import datetime, timedelta, timezone
 
 from data import config, files as data_files
-from helpers import dates, text_economia as text
+from helpers import dates, money, text_economia as text
 from integrations import google_quota, postal_code
 from search import merge
 import settings
@@ -123,7 +123,7 @@ def refresh_map_stores(datum):
         threading.Thread(target=price_test.probe_stores, args=(cfg,), daemon=True).start()
     parts = [f"{len(v)} {settings.CATEGORIES[c]['nome'].lower()}" for c, v in map_data.items() if v]
     txt = parts[0] if len(parts) == 1 else ", ".join(parts[:-1]) + " e " + parts[-1]
-    msg = f"Achei {txt} até {names._km_txt(cfg.get('raio_km') or 2)} km ({' e '.join(sources)})."
+    msg = f"Achei {txt} até {names._km_txt(money.home_radius(cfg))} km ({' e '.join(sources)})."
     if "OpenStreetMap" not in sources:
         msg += " O OpenStreetMap não respondeu: as lojas que só ele mostra continuam como estavam."
     if map_mod.google_key() and google_quota.stopped("lojas"):
@@ -159,7 +159,7 @@ def refresh_region(datum):
     merge.blend_result([], cfg)
     km = names._km_txt(region.delivery_km(cfg))
     if not stores:
-        return {"ok": True, "msg": f"Nenhum mercado com site entre {names._km_txt(cfg.get('raio_km') or 2)} e {km} km."}
+        return {"ok": True, "msg": f"Nenhum mercado com site entre {names._km_txt(money.home_radius(cfg))} e {km} km."}
     yes = sum(1 for l in stores if (l.get("entrega") or {}).get("atende"))
     no = sum(1 for l in stores if (l.get("entrega") or {}).get("atende") is False)
     parts = [f"{yes} entrega{'m' if yes != 1 else ''} no seu CEP"] if yes else []
