@@ -337,3 +337,12 @@ html:not(.no-ai) .only-no-ai{display:none!important}
 .hours-rows ~ .link{align-self:flex-start}
 .hours-row{display:grid;grid-template-columns:8.5em minmax(0,1fr);align-items:center;gap:8px}
 .hours-row > label{font-size:14px;color:var(--ink-2)}
+/* Mostrar no balcão: a letra é grande de propósito, para outra pessoa ler do outro lado */
+.counter-card{display:flex;flex-direction:column;gap:18px}
+.counter-card h3{margin:0 0 2px;font-size:20px;font-weight:600}
+.counter-card p{margin:0;font-size:19px;line-height:1.4}
+.counter-card p.hint{font-size:16px}
+.counter-card .counter-name{font-size:34px;font-weight:700;line-height:1.1;overflow-wrap:anywhere}
+.counter-card .counter-max{font-size:34px;font-weight:700}
+.counter-recipe{display:flex;align-items:center;gap:8px;font-weight:600}
+.counter-recipe svg{width:22px;height:22px}

@@ -423,7 +423,7 @@ def sentence(x, brl):
             ps.append("com receita, a troca é com o farmacêutico ou o médico")
     if x["maximo"]:
         ps.append(f"preço máximo por lei {brl(x['maximo'])}" + (f", pela tabela da Anvisa de {x['tabela_velha']}, que tem mais de {OLD_DAYS} dias" if x.get("tabela_velha") else "") + (f" ({x['quantos']})" if x.get("quantos") else "")
-                  + (f", e passa dele o preço de {', '.join(x['acima_nomes'])}" + ("; confirmar se é o mesmo laboratório" if x["conferir"] else "") if x.get("acima_nomes") else ""))
+                  + (f", e passa dele o preço de {', '.join(x['acima_nomes'])}" + ("; confirmar se é o mesmo laboratório" if x["conferir"] else "") + "; quem pagou acima pode reclamar, com a nota, no Procon e na Anvisa" if x.get("acima_nomes") else ""))
     return "; ".join(ps)
 
 
@@ -513,7 +513,7 @@ class Base:
         return {"linhas": x[0], "codigo": False, "quant": x[1]["quant"], "nome_diz": bool(x[1]["quant"]), "lab": x[2]}
 
     def query(self, name, ean="", rates=("", "")):
-        """rates: o ICMS do estado, como as colunas da planilha: (o geral, o dos genéricos ou ""). O que a tela e as ferramentas dizem do remédio: {genericos (quantos laboratórios), maximo, receita, quant, nome_diz (a quantidade), lab (o nome
+        """rates: o ICMS do estado, como as colunas da planilha: (o geral, o dos genéricos ou ""). O que a tela e as ferramentas dizem do remédio: {genericos (quantos laboratórios), laboratorios (os nomes), maximo, receita, quant, nome_diz (a quantidade), lab (o nome
         diz de quem é), codigo (achou por ele), generico, substancia, dose, quantos («30 comprimidos»),
         busca (o nome para procurar o genérico), alvo}; None sem certeza."""
         a = self.finds(name, ean)
@@ -521,13 +521,13 @@ class Base:
             return None
         r = a["linhas"][0]
         equal = self._ap("subst=? AND doses=? AND forma=?", r["subst"], r["doses"], r["forma"])
-        generics = {x["cnpj"] for x in equal if x["tipo"] == "g" and x["vendido"] and (not a["quant"] or x["quant"] == a["quant"])}
+        generics = {x["cnpj"]: x["lab"] for x in equal if x["tipo"] == "g" and x["vendido"] and (not a["quant"] or x["quant"] == a["quant"])}
         # o preço máximo é de cada laboratório: só com o código de barras, a marca ou o laboratório no nome
         maximums = {self._pmc(x, rates) for x in a["linhas"]} if a["quant"] and (a["codigo"] or a["lab"]) else {0}
         maximum = maximums.pop() if len(maximums) == 1 else 0
         stripe_bands = [x["tarja"] for x in equal if x["tarja"]]
         subst = " + ".join(x.strip().capitalize() for x in r["nome_subst"].split(";"))
-        return {"genericos": len(generics), "maximo": maximum / 100 if maximum else None, "receita": stripe_bands.count("s") * 2 <= len(stripe_bands), "quant": a["quant"], "nome_diz": a["nome_diz"], "lab": a["lab"],
+        return {"genericos": len(generics), "laboratorios": sorted(set(filter(None, generics.values()))), "maximo": maximum / 100 if maximum else None, "receita": stripe_bands.count("s") * 2 <= len(stripe_bands), "quant": a["quant"], "nome_diz": a["nome_diz"], "lab": a["lab"],
                 "codigo": a["codigo"], "generico": r["tipo"] == "g", "substancia": subst, "dose": r["dose"], "quantos": quant_txt(a["quant"], r["forma"]),
                 "busca": search_name(r["nome_subst"], r["dose"], r["forma"], quant_txt(a["quant"], r["forma"])),
                 "alvo": {k: r[k] for k in ("subst", "doses", "forma")} | {"quant": a["quant"]}}

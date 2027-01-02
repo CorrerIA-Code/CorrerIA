@@ -1,6 +1,6 @@
 """De graça na Farmácia Popular."""
 
-from services import farmacia_popular, official_tables
+from services import farmacia_popular, generics, official_tables
 from data import config
 from helpers import text_economia as text
 from services import restock
@@ -34,6 +34,13 @@ def free_offers(of):
 def free_screen(cfg, of):
     """O que a página recebe: o mês da lista, a busca oficial das farmácias e o que está nela."""
     return {"lista": farmacia_popular.list_month(), "farmacias": official_tables.address("popular_pharmacy_search"), "itens": home_free_stuff(cfg), "ofertas": free_offers(of)}
+
+
+def recipe_row(cfg, of, wanted):
+    """[«Leve a receita: …»] dos itens com estes nomes que pedem uma: pela tabela da Anvisa ou para sair de graça no programa."""
+    free = home_free_stuff(cfg)
+    asks = {*generics.with_recipe(cfg, of, wanted), *(n for n in wanted if text.norm(n) in free)}
+    return [f"Leve a receita: {', '.join(n for n in wanted if n in asks)}."] if asks else []
 
 
 def free_txt(g):

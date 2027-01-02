@@ -8,7 +8,7 @@ from data import config, export
 from helpers import dates, money, text_economia as text
 from integrations import google_routes, postal_code, serpapi, store_rating, tomtom
 from search import silent_stores
-from services import cheapest, fits_money, month_limit, offers, restock, shopping_account, shopping_list, travel
+from services import cheapest, fits_money, month_limit, offers, popular_pharmacy, restock, shopping_account, shopping_list, travel
 import settings
 from stores import names, site_age, store_list
 from assistant import schema
@@ -148,7 +148,7 @@ def _tool_trip(a, cfg, of):
         plan = shopping_account.itinerary(book, **trip)
     if not plan:
         return "Nenhum item desta ida tem preço. Para buscar os preços, use economia_buscar_agora."
-    rows = plan_rows(plan, book.info) + contact_tools.hours_rows(cfg, of, book.info, plan["lojas"])
+    rows = plan_rows(plan, book.info) + contact_tools.hours_rows(cfg, of, book.info, plan["lojas"]) + popular_pharmacy.recipe_row(cfg, of, [x["item"]["produto"] for x in plan["linhas"]])
     if trip["via"]:
         only = plan["so_la"]
         rows.append(f'Só por onde já passa: {money.br_price(only["total"])}, com {len(only["linhas"])} de {len(plan["linhas"])} itens.')
@@ -180,7 +180,7 @@ def _tool_itinerary(a, cfg, of):
         rows.append("A lista de compras está vazia." if not all_items else "Tudo comprado." if not n else
                       "Nenhum item da lista tem preço nas lojas físicas. Para buscar os preços, use economia_buscar_agora.")
         return "\n".join(rows)
-    rows += plan_rows(plan, info) + contact_tools.hours_rows(cfg, of, info, plan["lojas"])
+    rows += plan_rows(plan, info) + contact_tools.hours_rows(cfg, of, info, plan["lojas"]) + popular_pharmacy.recipe_row(cfg, of, [x["item"]["produto"] for x in plan["linhas"]])
     discounts = [f'{info[r]["nome"]} {str(money.discount_pct(cfg, r, info[r]["nome"])).replace(".", ",").removesuffix(",0")}%' for r in info if is_tracking(r) and money.discount_pct(cfg, r, info[r]["nome"])]
     rows.append(f"Total {'do que falta comprar' if n < all_items else 'da lista'} em cada loja física (de {n} {'item' if n == 1 else 'itens'}"
                   + (f"; {all_items - n} já {'comprado' if all_items - n == 1 else 'comprados'} fora da conta" if n < all_items else "")

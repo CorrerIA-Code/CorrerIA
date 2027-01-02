@@ -12,6 +12,7 @@ import { mapUrl } from "../helpers/store-contact.js";
 import * as icons from "../shared/icon-set.js";
 import { draw, html } from "../shared/lit.js";
 import { orderOf } from "./send-list.js";
+import { recipeRow } from "./settings-extras.js";
 
 function nearRow(s, message){
   var at = mapUrl(STORE[s.rede] || {}, s.nome);
@@ -22,7 +23,7 @@ function nearRow(s, message){
 function openNeedToday(product){
   var found = storesToday(product), it = byName(arr(state.lista), product), message = it ? orderOf([takeOf(it)]) : '', unsure = found.every(function(s){ return !s.horario; });
   openDialog('Preciso hoje', '', html`<div class="window-form"><p class="hint">${product}: ${!found.length ? 'nenhuma loja da rua que você acompanha vende esse tipo de coisa. Marque outras em Mais › Lojas.'
-    : unsure ? 'da loja mais perto para a mais longe. Ninguém sabe o horário delas: ligue antes.' : 'da loja mais perto para a mais longe, com as fechadas no fim. Ligue antes de sair.'}</p>${found.length ? html`<ol class="stops need-today">${found.map(function(s){ return nearRow(s, message); })}</ol>` : ''}</div>`, null, true);
+    : unsure ? 'da loja mais perto para a mais longe. Ninguém sabe o horário delas: ligue antes.' : 'da loja mais perto para a mais longe, com as fechadas no fim. Ligue antes de sair.'}</p>${recipeRow([product])}${found.length ? html`<ol class="stops need-today">${found.map(function(s){ return nearRow(s, message); })}</ol>` : ''}</div>`, null, true);
   draw(drawIcon(icons.ZAP), $('window-ic'));
 }
 document.addEventListener('click', function(e){ var b = e.target.closest('[data-need-today]'); if (b) openNeedToday(b.dataset.needToday); });

@@ -10,6 +10,7 @@ import { weightTxt } from "../helpers/travel.js";
 import * as icons from "../shared/icon-set.js";
 import { desenhoSvg, html, nothing } from "../shared/lit.js";
 import { trip, wayNow } from "./route-prep.js";
+import { recipeRow } from "./settings-extras.js";
 import { cartButton, packRow, purchaseButton, renderItinerary, stoppedHint, stopSum } from "./route.js";
 import { orderText, sendButton } from "./send-list.js";
 import { callButtons } from "../components/store-calls.js";
@@ -28,7 +29,7 @@ export function stopCard(pl, id, at, its, said){
   return html`<li class="stop${open ? '' : ' is-shut'}"><div class="stop-h">${at ? html`<span class="stop-n">${at}</span>` : nothing}<b>${G[id].nome}</b><span class="chip">${at ? G[id].singular : 'Online'}</span><b
     class="stop-sum num">${brl.format(stopSum(pl, id, its))}</b></div><button type="button" class="stop-fold num" data-stop="${id}" aria-expanded="${open}"><span>${
     [its.length === 1 ? '1 item' : its.length + ' itens'].concat(arr(said), at ? openTxt(id) : '').filter(Boolean).join(' · ')}</span><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.CHEVRON_RIGHT)}</svg></button>${
-    at ? html`<div class="row-form stop-buy">${purchaseButton(id)}</div>` : nothing}<div class="stop-in"><ul>${its.map(function(z){ return stopItem(z, id); })}</ul>${couponRows(id, its, pl.cupons[id])}<div class="row-form cart-row">${cartButton(id, its)}${sendButton(id)}${at ? callButtons(id, orderText(id)) : ''}</div></div></li>`;
+    at ? html`<div class="row-form stop-buy">${purchaseButton(id)}</div>` : nothing}<div class="stop-in">${at ? recipeRow(its.map(function(z){ return z.x.it.produto; })) : ''}<ul>${its.map(function(z){ return stopItem(z, id); })}</ul>${couponRows(id, its, pl.cupons[id])}<div class="row-form cart-row">${cartButton(id, its)}${sendButton(id)}${at ? callButtons(id, orderText(id)) : ''}</div></div></li>`;
 }
 /* «Só no Mercado Sol, R$ 212,00. Com mais 1 parada, R$ 189,00.»: quem já vai passar numa loja vê se outra compensa */
 export function viaHtml(c, view){

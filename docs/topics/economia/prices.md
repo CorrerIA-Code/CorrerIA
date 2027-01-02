@@ -111,6 +111,8 @@ Liga sozinho quando há um remédio com a dose na lista, e desliga em **Mais ›
 
 - **Os genéricos**: quantos têm a mesma substância, dose, forma e quantidade, e o mais barato que o EconomIA já viu nas farmácias que você acompanha, já com o seu desconto na loja. **Procurar genéricos** mostra só os iguais; tocar num troca o item, com **Desfazer**.
 - **Preço máximo por lei**: o maior que a farmácia pode cobrar no seu estado. Acima dele, fica em vermelho. O frete não entra nessa conta. O remédio de preço livre não tem.
+- **Mostrar no balcão**: o remédio, os genéricos iguais e o preço máximo, com o dia da tabela, em letra grande, para virar a tela para o farmacêutico. Diz também se precisa de receita e como reclamar se cobraram acima. A tela não substitui o farmacêutico.
+- **Leve a receita**, na parada do **Roteiro**, antes de sair de casa.
 
 Trocar é sempre escolha sua. **Remédio com receita só se troca com o farmacêutico ou o médico.** O EconomIA acha o remédio pelo código de barras ou pelo nome com a dose e a quantidade; na dúvida, não diz nada.
 
