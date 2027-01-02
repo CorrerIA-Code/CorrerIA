@@ -100,13 +100,17 @@ def folder(name):
 
 
 def every_screen(apps, browsers):
-    """Todos os visuais destes apps nestes navegadores, que são mais lentos do que o Chromium: o dobro de máquinas."""
-    out = []
+    """Todos os visuais destes apps nestes navegadores, que são mais lentos do que o Chromium: o dobro de máquinas. Com o ONLY (o «only» do
+    tests.yml), só os que ele diz, numa máquina: os do tests/e2e ou, com test_ na frente, os do tests/."""
+    out, names = [], os.environ.get("ONLY", "").split()
     for a in apps:
         kinds = [("visual", 2 * VISUAL.get(a, 0) or 1, f"python tools/test.py {a} visual")] if a != "correria" else []  # o dele é um arquivo do tests/
         if a in SCREENS:
             kinds.append(("unit", 4, f"python tools/coverage.py {a} --part $E2E_PARTE/$E2E_PARTES --only '{SCREENS[a]}'"))
-        out += [{"app": a, "name": f"{NAMES[a]} on {BROWSER_NAMES[b]}, {kind} {p}", "browser": b, "kind": kind, "run": run, "part": p, "parts": n, "apt": UNIT[a].get("apt", ""), "pip": UNIT[a].get("pip", "")}
+        if names:
+            files = "|".join(n for n in names if n.startswith("test_"))
+            kinds = [("unit", 1, f"python tools/coverage.py {a} --only '^({files})$'") if files else ("visual", 1, f"python tools/test.py {a} visual {' '.join(names)}")]
+        out += [{"app": a, "name": f"{NAMES[a]} on {BROWSER_NAMES.get(b, 'Chromium')}, {kind} {p}", "browser": b, "kind": kind, "run": run, "part": p, "parts": n, "apt": UNIT[a].get("apt", ""), "pip": UNIT[a].get("pip", "")}
                 for b in browsers for kind, n, run in kinds for p in range(1, n + 1)]
     return out
 

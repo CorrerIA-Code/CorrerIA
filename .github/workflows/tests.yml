@@ -1,7 +1,7 @@
 # Os testes, só dos apps que mudaram (tools/ci_plan.py). Roda num pedido de mudança, num ramo test-*, à mão, e dentro da ação Publicar.
 name: CorrerIA - Tests
 
-run-name: ${{ inputs.browsers && format('CorrerIA - Tests, {0}, every screen on {1}', inputs.apps, inputs.browsers) || inputs.time && format('CorrerIA - Tests, {0} at {1} {2}{3}', inputs.apps, inputs.time, inputs.zone, inputs.each && ', each' || '') || inputs.days && format('CorrerIA - Tests, {0} days ahead', inputs.days) || '' }}
+run-name: ${{ inputs.browsers && format('CorrerIA - Tests, {0}, {2} on {1} {3}', inputs.apps, inputs.browsers, inputs.only || 'every screen', inputs.time) || inputs.time && format('CorrerIA - Tests, {0} at {1} {2}{3}', inputs.apps, inputs.time, inputs.zone, inputs.each && ', each' || '') || inputs.days && format('CorrerIA - Tests, {0} days ahead', inputs.days) || '' }}
 
 on:
   pull_request:
@@ -27,6 +27,9 @@ on:
         default: false
       browsers:
         description: "Só os visuais, e todos eles, noutro navegador: firefox, webkit (o motor do Safari) ou os dois, separados por espaço"
+        default: ""
+      only:
+        description: "Com browsers (aqui, chromium também vale): só estes visuais, separados por espaço"
         default: ""
   workflow_call:
     inputs:
@@ -62,6 +65,7 @@ jobs:
         env:
           APPS: ${{ inputs.apps }}
           EVERY_SCREEN: ${{ inputs.browsers }}
+          ONLY: ${{ inputs.only }}
         run: python3 tools/ci_plan.py --tests $APPS
 
   check:
@@ -255,9 +259,9 @@ jobs:
       - run: ${{ matrix.run }}
         timeout-minutes: ${{ inputs.browsers && 60 || 30 }}
         env:
-          TZ: America/Sao_Paulo
+          TZ: ${{ inputs.zone || 'America/Sao_Paulo' }}
           BROWSER: ${{ matrix.browser }}
-          PYTHONPATH: ${{ github.workspace }}/tools/browser
+          PYTHONPATH: ${{ github.workspace }}/tools/${{ inputs.each && 'clock' || 'browser' }}
           E2E_TMP: ${{ runner.temp }}/e2e
           E2E_PARTE: ${{ matrix.part }}
           E2E_PARTES: ${{ matrix.parts }}
