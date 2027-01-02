@@ -51,7 +51,7 @@ class Import(UnitBase):
     def test_the_photos_and_the_papers(self):
         """A foto e o anexo vão cada um para a pasta dele, também quando a dos anexos não existe; o anexo só o app lê."""
         shutil.rmtree(settings.ATTACHMENTS_DIR, ignore_errors=True)
-        sizes = {f"photos/{PHOTO}": 60 * MB, f"anexos/{PAPER}": 10, "photos/20261104-100000-bbbbbb.jpg": 60 * MB + 1}
+        sizes = {f"anexos/{PAPER}": 10, f"photos/{PHOTO}": 60 * MB, "photos/20261104-100000-bbbbbb.jpg": 60 * MB + 1}
         self.assertEqual(restore._extract_media(FakeZip(sizes)), 1)
         paper, photo = os.path.join(settings.ATTACHMENTS_DIR, PAPER), os.path.join(settings.PHOTOS_DIR, PHOTO)
         self.assertEqual([os.path.exists(x) for x in (paper, photo, os.path.join(settings.PHOTOS_DIR, "20261104-100000-bbbbbb.jpg"))], [True, True, False])
