@@ -62,6 +62,15 @@ class Ofx(unittest.TestCase):
                        ("DEBIT", "20261231", "-9.90", "t", "<MEMO>Tarifa\r\n"), ("DEBIT", "20261399", "-9.90", "u", "<MEMO>Data ruim\r\n")))
         self.assertEqual(short(read_data), [("2026-12-31", "Tarifa", -9.9)])
 
+    def test_o_codigo_do_banco_com_tres_numeros(self):
+        one = sgml(("DEBIT", "20261201", "-10.00", "1", "<MEMO>Café\r\n"))
+        read_data = {k: le(one.replace("<STMTRS>", f"<STMTRS>\r\n<BANKACCTFROM><BANKID>{k}\r\n"))["banco_codigo"] for k in ("001", "1", "0341", "77", "12345", "1234")}
+        self.assertEqual(read_data, {"001": "001", "1": "001", "0341": "341", "77": "077", "12345": "", "1234": ""})
+
+    def test_o_lancamento_sem_nome(self):
+        x = bank_statement.to_check(le(sgml(("DEBIT", "20261201", "-10.00", "1", ""), ("CREDIT", "20261202", "30.00", "2", ""))))
+        self.assertEqual([i["descricao"] for i in x], ["Gasto", "Recebimento"])
+
 
 class Csv(unittest.TestCase):
     def test_virgula_ponto_nos_centavos_e_o_id(self):
@@ -184,6 +193,35 @@ class Parts(unittest.TestCase):
 
     def test_utf16(self):
         self.assertEqual(short(bank_statement.read("Data;Descrição;Valor\n01/12/2026;Café;-5,00\n".encode("utf-16"))), [("2026-12-01", "Café", -5.0)])
+
+
+class Corners(unittest.TestCase):
+    """O CSV que vem pela metade ou com mais coisa do que devia."""
+
+    def test_sem_centavos_o_ponto_e_dos_milhares(self):
+        self.assertEqual(short(le("Data;Descrição;Valor\n01/12/2026;Aluguel;-1.500\n02/12/2026;Padaria;-20\n")), [("2026-12-01", "Aluguel", -1500), ("2026-12-02", "Padaria", -20)])
+
+    def test_o_resumo_em_cima_nao_e_o_cabecalho(self):
+        t = "Descrição;Valor;\nTotal do mês;-65,90;\n\nData;Descrição;Valor\n01/12/2026;Padaria;-45,90\n02/12/2026;Farmácia;-20,00\n"
+        self.assertEqual(short(le(t)), [("2026-12-01", "Padaria", -45.9), ("2026-12-02", "Farmácia", -20)])
+
+    def test_a_linha_mais_curta_nao_derruba_o_arquivo(self):
+        t = "Data;Valor;Descrição\n01/12/2026;-45,90;Padaria\n02/12/2026;-20,00\n03/12/2026\n"
+        self.assertEqual(short(le(t)), [("2026-12-01", "Padaria", -45.9), ("2026-12-02", "", -20)])
+
+    def test_a_virgula_no_nome_nao_e_coluna(self):
+        """Sem cabeçalho: o ponto e vírgula dá 3 colunas em quatro linhas; a vírgula, 6 numa linha só."""
+        t = "01/12/2026;Pão, leite, ovos, queijo, café;-45\n02/12/2026;Farmácia Sol;-20\n03/12/2026;Posto Lua;-90\n04/12/2026;Livraria;-30\n"
+        self.assertEqual([x[2] for x in short(le(t))], [-45, -20, -90, -30])
+
+    def test_a_parcela_que_existe(self):
+        t = "Data;Descrição;Valor\n01/12/2026;Loja Sol Parcela 1/2;-50,00\n02/12/2026;Loja Lua Parcela 5/3;-60,00\n"
+        self.assertEqual([(x["nome"], x["parcela_atual"], x["parcelas_total"]) for x in le(t)["itens"]], [("Loja Sol", 1, 2), ("Loja Lua Parcela 5/3", 0, 0)])
+
+    def test_o_saldo_do_meio_nao_muda_o_sinal_das_compras(self):
+        """A conta que traz tudo sem sinal, com o saldo negativo no fim: são gastos."""
+        t = "Data;Descrição;Valor\n01/12/2026;Padaria;50,00\n02/12/2026;Farmácia;20,00\n02/12/2026;Saldo do dia;-70,00\n"
+        self.assertEqual(short(le(t)), [("2026-12-01", "Padaria", -50), ("2026-12-02", "Farmácia", -20)])
 
 
 if __name__ == "__main__":

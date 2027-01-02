@@ -4,8 +4,8 @@ from datetime import date
 
 from tests.base import import_server
 S = import_server()
-from services import (card_iof, cash_or_installments, categories, emergency_fund, investment_quantity, investment_tax, investment_value, savings_rule,  # noqa: E402
-                      yearly_bills)
+from services import (card_iof, cash_or_installments, categories, emergency_fund, investment_compare, investment_quantity, investment_tax, investment_value,  # noqa: E402
+                      savings_rule, yearly_bills)
 
 TODAY = date(2026, 6, 20)
 CDI_10 = {"indices": {"cdi": 10}}
@@ -69,6 +69,13 @@ class WhatItYields(unittest.TestCase):
         savings_rule.use_table({"regras": [*before["regras"], {"desde": "2026-06-20", "selic_acima_de": 1, "mensal": 1, "parte_da_selic": 70}]})
         self.assertAlmostEqual(savings_rule.yearly_rate(half, 0.085, 0, "2026-06-20"), 1.01 ** 12 - 1, msg="a regra nova vale no dia em que começa")
         self.assertAlmostEqual(savings_rule.yearly_rate(half, 0.085, 0, "2026-06-19"), 0.0595)
+
+    def test_the_same_rate_is_neither_better_nor_worse(self):
+        """Três CDBs, de 100%, 110% e 90% do CDI, perto de um de 100%."""
+        cdb = lambda rate, name="": {"tipo": "cdb", "indexador": "cdi_pct", "taxa": rate, "nome": name, "valor": 500}  # noqa: E731
+        mine, ind = [cdb(100, "CDB Sol"), cdb(110, "CDB Lua"), cdb(90, "CDB Mar")], {"cdi": 10, "ipca": 4}
+        self.assertEqual(investment_compare.compare_mine(cdb(100), mine, ind, TODAY), {"n": 3, "abaixo": 1, "melhor": {"nome": "CDB Lua", "valor": 110}})
+        self.assertEqual(investment_compare.equivalent(cdb(100), {}, TODAY), {"grupo": "pos", "valor": 0}, "sem o CDI, nada a comparar")
 
 
 class TheTables(unittest.TestCase):
