@@ -278,6 +278,8 @@ class InServer(Base):
         self.assertEqual(self.sent_posts, [], "salvar sem mudar não avisa de novo")
         self.change("salvar", {**stored, "ate": "13:00"})
         self.assertIn("até 13:00", self.sent_posts.pop()[2])
+        self.change("salvar", {**stored, "ate": "13:00", "para": ["person.ana", "person.carla"]})
+        self.assertIn("Ana e Carla recebem um aviso quando você chegar", self.sent_posts.pop()[2], "quem é acompanhado sabe quem vê")
         self.assertEqual(self.j("/api/chegadas")[1]["lista"][0]["ate"], "13:00")
         self.assertEqual(self.j("/api/chegadas/salvar", {**DAVI, "dias": []}), (400, {"erro": "Escolha ao menos um dia."}))
         self.assertEqual(self.j("/api/chegadas/apagar", {"id": x["id"]})[1]["lista"], [])
