@@ -1,4 +1,4 @@
-"""As instruções das tabelas que só uma pessoa confere (tools/tables/robot/by_hand.py): cada uma diz o endereço, onde olhar, o valor de hoje e o que fazer depois."""
+"""As instruções das issues em que uma pessoa confere (tools/tables/robot/by_hand.py): cada uma diz o endereço, onde olhar, o valor de hoje e o que fazer depois."""
 import os
 import re
 import sys
@@ -10,6 +10,7 @@ sys.path.insert(0, os.path.join(ROOT, "tools", "tables", "robot"))
 import by_hand  # noqa: E402
 import issues  # noqa: E402
 import update  # noqa: E402
+import watch  # noqa: E402
 
 
 def issue(table, **changes):
@@ -54,6 +55,56 @@ class ByHand(unittest.TestCase):
     def test_a_table_that_lost_a_field_still_opens_the_issue(self):
         self.assertIn("| Respostas grátis por mês | não está mais na tabela |", issue("whatsapp-price", data={"dolar_por_resposta": 0.0068})[1])
         self.assertIn("### No fim", issue("subscriptions", data={})[1])
+
+
+def changed_page(name):
+    """O passo a passo de uma página da vigia, com as tabelas de verdade."""
+    _, tables, title, url, _ = next(page for page in watch.PAGES if page[0] == name)
+    contents = {table: update.load(TABLES, table) for table in tables}
+    return by_hand.changed_page(title, url or contents[tables[0]]["source"], contents)
+
+
+class ChangedPage(unittest.TestCase):
+    def check(self, text):
+        self.assertRegex(text, r"(?ms)^### 1\. .+\n1\. .+^### 2\. .+\n1\. .+^### 3\. .+\n1\. .+^### No fim\n- ", "um passo a passo numerado")
+        for part in ("](https://", "python3 tools/test.py ", "feche esta issue", "peça à IA", "**A página não abriu ou não diz:**"):
+            self.assertIn(part, text)
+        self.assertTrue(all(url.startswith("https://") and not re.search(r"[\s(]", url) for url in re.findall(r"\]\(([^)]*)\)", text)))
+        for path in re.findall(r"(?<![\w./-])(?:tools|shared|apps|\.agents)/[\w./-]*\w", text):
+            self.assertTrue(os.path.exists(os.path.join(ROOT, path)), f"{path} não existe no repositório")
+
+    def test_every_watched_page_has_its_steps(self):
+        for name, tables, title, _, _ in watch.PAGES:
+            with self.subTest(page=name):
+                text = changed_page(name)
+                self.check(text)
+                for table in tables:
+                    self.assertIn(f"/edit/main/tables/{table}.json", text, "o atalho para mudar")
+                for path in re.findall(r"`([a-z_]+(?:\.[a-z_]+)+)`", title) if tables else ():
+                    if not path.endswith((".py", ".js")):
+                        self.assertIn(f"| `{path}` | ", text, "o nome que o título diz existe na tabela")
+
+    def test_the_value_of_today(self):
+        text = changed_page("brave-rate")
+        self.assertIn(f"| `brave.por_segundo` | {update.load(TABLES, 'service-limits')['data']['brave']['por_segundo']} |", text)
+        self.assertIn("--apps shared/tables/service-limits.json`", text)
+        self.assertNotIn("| Hoje |", changed_page("vaccines-list"), "sem um nome no título, não há o que mostrar")
+
+    def test_a_page_of_two_tables(self):
+        text = changed_page("open-facts-api")
+        self.assertIn("`shared/tables/service-addresses.json` ou `shared/tables/service-limits.json`", text)
+        self.assertIn("--apps shared/tables/service-addresses.json shared/tables/service-limits.json`", text)
+
+    def test_a_page_that_only_the_code_reads(self):
+        text = changed_page("mercado-livre-condition")
+        self.assertIn("Rode `python3 tools/test.py economia` e `python3 tools/test.py inventaria`.", text, "um arquivo de dois módulos")
+        self.assertIn("/blob/main/shared/python/mercado_livre_condition.py)", text)
+        self.assertIn("`.agents/skills/release/SKILL.md`", text)
+        self.assertNotIn("Commit changes", text)
+        for name, tables, *_ in watch.PAGES:
+            if not tables:
+                for app in re.findall(r"tools/test\.py (\w+)", changed_page(name)):
+                    self.assertTrue(os.path.isdir(os.path.join(ROOT, "apps", app)), f"{name}: {app}")
 
 
 if __name__ == "__main__":

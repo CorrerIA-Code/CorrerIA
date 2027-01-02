@@ -8,7 +8,7 @@ IAs todo dia e as outras páginas toda quarta. À mão, em **Actions › CorrerI
 | O que aconteceu | O que o robô faz |
 |---|---|
 | não entendeu a página, ou a tabela nova não passou na conferência | uma issue na hora; continua valendo a de antes |
-| a página vigiada mudou | uma issue na hora, com o que mudou |
+| a página vigiada mudou | uma issue na hora, com o que mudou e o passo a passo: onde olhar, o que trocar, como testar e quando fechar |
 | a página não respondeu | anota em `tables/pending.json` e tenta todo dia; com 7 dias, a rodada fica vermelha e abre uma issue por site, que se fecha sozinha quando ele volta |
 | a tabela não tem página que um robô leia (`BY_HAND`, no `robot/update.py`) | uma issue quando o `updated` passa de 1 ano (o preço do WhatsApp, a cada trimestre) |
 | um site passou a recusar robôs no `robots.txt` | para de ler na hora, vale a tabela de antes, e a issue sai como a de quem não respondeu. As APIs feitas para programas (`FOR_PROGRAMS`, no `robot/fetch.py`) ficam de fora |

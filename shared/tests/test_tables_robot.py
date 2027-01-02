@@ -480,7 +480,8 @@ class UpdateTest(WatchBase):
         found = self.run_it(31)[0]
         self.assertEqual([x["title"] for x in found], ["Conferir Tavily: a página oficial mudou"])
         self.assertIn("`apps/correria/app/integrations/tavily.py`", found[0]["body"])
-        self.assertIn("veja se o módulo dito em cima continua certo", found[0]["body"])
+        self.assertIn("blob/main/apps/correria/app/integrations/tavily.py)", found[0]["body"])
+        self.assertIn("`python3 tools/test.py correria`", found[0]["body"])
         self.assertIn("+free_limit", found[0]["body"])
 
     def test_a_primeira_rodada_so_guarda_e_a_mudanca_vira_uma_issue(self):
@@ -496,7 +497,7 @@ class UpdateTest(WatchBase):
         found, _, _, log = self.run_it()
         self.assertEqual([x["title"] for x in found], ["Conferir vaccines: a página oficial mudou"])
         self.assertIn(self.SOURCES["vaccines"], found[0]["body"])
-        self.assertIn("veja se a tabela `tables/vaccines.json` muda", found[0]["body"])
+        self.assertRegex(found[0]["body"], r"(?s)\n```\n\n### 1\. .+\[a tabela `vaccines`\].+, conferida pela última vez em 01/12/2026\..+### No fim\n", "o passo a passo vem depois do quadro")
         self.assertIn("```diff\n-Outra dose aos 4 meses.\n+Outra dose aos 5 meses '''@ana.\n```", found[0]["body"], "o texto de fora fica preso no bloco")
         self.assertIn("vaccines-instruction: MUDOU", log)
         self.assertEqual(self.files()["vaccines.json"], before["vaccines.json"], "a tabela não muda sozinha")

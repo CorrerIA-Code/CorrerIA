@@ -82,9 +82,6 @@ REVIEWS = (
      "Veja se algo novo entrou sem passar por ela, como um serviço que só um módulo usa."))
 LATE_DAYS = 7  # há quantos dias uma página não responde para a rodada ficar vermelha e abrir uma issue
 ALIVE_DAYS = 28  # o GitHub desliga a ação agendada de um repositório parado há 60 dias: o dia da conferência é gravado antes disso
-NO_TABLE = ("**O que fazer:** abra a página e veja se o módulo dito em cima continua certo. Se ele precisar mudar, corrija no repositório CorrerIA. Se não, feche esta issue.")
-WHAT_TO_DO = ("**O que fazer:** abra a página, veja se {tables} muda e, se mudar, corrija a tabela e ponha o dia de hoje em `updated`. "
-              "As casas recebem em até um dia. Se não mudar nada, feche esta issue.")
 
 
 def clean(text):
@@ -615,7 +612,8 @@ def run_watch(folder, today, save, due=lambda name: True, read_all=watch.read_al
         if os.path.exists(os.path.join(texts_folder, f"{name}.txt")):
             with open(os.path.join(texts_folder, f"{name}.txt"), encoding="utf-8") as f:
                 before[name] = f.read()
-    sources = {table: load(folder, table)["source"] for p in watch.PAGES for table in p[1]}
+    tables = {table: load(folder, table) for p in watch.PAGES for table in p[1]}
+    sources = {table: content["source"] for table, content in tables.items()}
     texts, failed, wrong = read_all(sources, due)
     pages, changes = watch.compare(state["pages"], before, texts, sources, today)
     changed = {c["name"] for c in changes}
@@ -631,7 +629,7 @@ def run_watch(folder, today, save, due=lambda name: True, read_all=watch.read_al
         write(path, json.dumps({"checked": today, "pages": pages}, ensure_ascii=False, indent=1) + "\n")
     subject = lambda tables, title: " e ".join(tables) or title.partition(":")[0]  # noqa: E731
     issues = [{"mark": f"{c['name']} {c['fingerprint'][:16]}", "title": f"Conferir {subject(c['tables'], c['title'])}: a página oficial mudou",
-               "body": f"**Mudou:** {c['title']}\n\n**Onde:** {c['url']}\n\n{quote(c['difference'])}\n\n{WHAT_TO_DO.format(tables=' ou '.join(f"a tabela `tables/{t}.json`" for t in c['tables'])) if c['tables'] else NO_TABLE}"} for c in changes]
+               "body": f"**Mudou:** {c['title']}\n\n**Onde:** {c['url']}\n\n{quote(c['difference'])}\n\n{by_hand.changed_page(c['title'], c['url'], {t: tables[t] for t in c['tables']})}"} for c in changes]
     issues += [{"mark": f"watch {name} {today[:7]} {watch.fingerprint(wrong[name])[:16]}", "title": f"Conferir {subject(tables, title)}: não entendi a página oficial",
                 "body": f"**Página:** {title}\n\n**Onde:** {url or sources[tables[0]]}\n\nEla mudou de forma, e o robô não sabe dizer o que muda para os módulos. Continua valendo o de antes.\n\n{quote(wrong[name])}\n\n"
                         f"**O que fazer:** abra a página e confira {'a tabela' if tables else 'o módulo dito em cima'}. Depois, o `robot/watch.py` precisa aprender a forma nova."} for name, tables, title, url, _ in watch.PAGES if name in wrong]

@@ -1,8 +1,10 @@
-"""O passo a passo das tabelas que só uma pessoa confere (o BY_HAND do update.py): o que abrir, onde olhar, quanto está na tabela hoje e o que fazer depois. A issue
-traz tudo isso, para ninguém precisar conhecer a tabela nem o código. Um endereço só entra aqui depois de aberto ou achado numa busca: nunca de cabeça."""
+"""O passo a passo das issues em que uma pessoa confere: as tabelas que nenhum robô lê (o BY_HAND do update.py) e a página oficial que mudou. Diz o que abrir, onde olhar,
+quanto está na tabela hoje e o que fazer depois, para ninguém precisar conhecer a tabela nem o código. Um endereço só entra aqui depois de aberto ou achado numa busca: nunca de cabeça."""
+import re
 
 META = "https://developers.facebook.com/documentation/business-messaging/whatsapp"
 EDIT, SEE = "https://github.com/CorrerIA-Code/.github/edit/main/tables/{}.json", "https://github.com/CorrerIA-Code/.github/blob/main/tables/{}.json"
+PROJECT = "https://github.com/CorrerIA-Code/CorrerIA"
 NO_ACCOUNT = "Não precisa entrar com uma conta."
 
 # {tabela: (o nome dela em português, [(o título do passo, [o que fazer, em ordem], [(o que comparar, onde fica na tabela)], lista)])}
@@ -136,6 +138,58 @@ def shown(value):
 
 def show_day(day):
     return "/".join(reversed(day.split("-")))
+
+
+def numbered(title, lines):
+    """Um passo: o título e o que fazer, em ordem."""
+    return f"### {title}\n" + "\n".join(f"{k}. {line}" for k, line in enumerate(lines, 1))
+
+
+def changed_page(title, url, tables):
+    """O passo a passo de uma página vigiada que mudou, para vir depois do quadro com o que saiu e o que entrou. tables: {tabela: o conteúdo dela}; vazio quando quem lê a
+    página é o próprio módulo, e aí o título diz o arquivo dele."""
+    look = numbered("1. Veja se isso muda algo nas casas", [
+        "No quadro acima, a linha com `-` saiu da página, e a linha com `+` entrou.",
+        f"Abra [a página oficial]({url}), ache esse trecho e leia o que está em volta: o quadro só traz a parte que o robô vigia.",
+        "Mudou um valor, um prazo, um nome ou uma regra? Siga para o passo 2. Mudou só o jeito de escrever? Vá para **No fim**."])
+    return "\n\n".join([look, *(_change_tables(title, tables) if tables else _change_code(title))])
+
+
+def _change_tables(title, tables):
+    compare = [f"Abra [a tabela `{t}`]({SEE.format(t)}), conferida pela última vez em {show_day(x['updated'])}. O `about`, no começo dela, diz o que é cada valor." for t, x in tables.items()]
+    named = [(path, value) for x in tables.values() for path in re.findall(r"`([\w.]+)`", title) if (value := at(x["data"], path)) is not None]
+    files = [f"shared/tables/{t}.json" for t in tables]
+    edit = " ou ".join(f"[abra a tabela `{t}` para editar]({EDIT.format(t)})" for t in tables)
+    return [
+        numbered("2. Compare com a nossa tabela", [*compare, "Ache o valor que a página mudou."])
+        + ("\n\n| O nome na tabela | Hoje |\n|---|---|\n" + "\n".join(f"| `{path}` | {shown(value).replace('|', '/')} |" for path, value in named) if named else ""),
+        numbered("3. Teste a troca", [
+            f"No [repositório CorrerIA]({PROJECT}), troque o valor em {' ou '.join(f"`{file}`" for file in files)} e ponha o dia de hoje em `updated`.",
+            "Rode `python3 tools/build.py` e `python3 tools/test.py shared`.",
+            f"Rode `python3 tools/sync_shared.py --apps {' '.join(files)}`: ele diz os módulos que a usam. Para cada um, rode `python3 tools/test.py <módulo>`. Um teste que falhou só por esperar o valor de antes muda junto."]),
+        "### No fim\n- **Nada muda nas casas:** não mexa na tabela. Escreva aqui por quê e feche esta issue: a mesma mudança não avisa de novo.\n"
+        f"- **Mudou um valor, e os testes passaram:** {edit}, faça a mesma troca, sem mexer nas aspas nem nas vírgulas, e ponha o dia de hoje na linha `updated`, no formato `AAAA-MM-DD`. Toque em **Commit changes**. "
+        "As casas recebem em até um dia; para ver antes, abra o módulo em **Mais › Configurações › Dados › Tabelas** e toque em **Atualizar agora**. Publique também a troca do repositório CorrerIA (o caminho está em `.agents/skills/release/SKILL.md`) e feche esta issue.\n"
+        "- **Mudou algo que a tabela não tem:** o código precisa aprender primeiro. Escreva aqui o que é e deixe esta issue aberta até lá.\n"
+        "- **Sem mexer no arquivo:** escreva aqui o que você viu e peça à IA para testar e atualizar a tabela.\n"
+        "- **A página não abriu ou não diz:** escreva isso aqui e não troque nada."]
+
+
+def _change_code(title):
+    file = re.search(r"`((?:apps|shared)/[\w./-]+)`", title)[1]
+    apps = [file.split("/")[1]] if file.startswith("apps/") else [name.lower() for name in re.findall(r"\b[A-Z]\w+IA\b", title)]
+    return [
+        numbered("2. Compare com o nosso código", [
+            f"Nenhuma tabela guarda isto: quem lê é o módulo. Abra [o arquivo dele]({PROJECT}/blob/main/{file}), o `{file}`.",
+            "Procure nele as palavras que saíram da página (`-`): se ele ainda as usa, é ali que muda. Só entrou coisa nova (`+`)? Veja se ela avisa de um fim ou de uma troca."]),
+        numbered("3. Teste a mudança", [
+            f"No [repositório CorrerIA]({PROJECT}), corrija o arquivo e ponha um teste com a forma nova.",
+            "Rode " + " e ".join(f"`python3 tools/test.py {app}`" for app in apps) + ". Esses testes usam um serviço de mentira.",
+            "Abra o módulo no computador (o comando está no `AGENTS.md` da pasta dele, em `apps/`) e use, com a sua chave, a parte que fala com o serviço."]),
+        "### No fim\n- **Nada muda nas casas:** escreva aqui por quê e feche esta issue: a mesma mudança não avisa de novo.\n"
+        "- **O código mudou:** as casas só recebem numa versão nova do módulo. O caminho está em `.agents/skills/release/SKILL.md`. Publicada, feche esta issue.\n"
+        "- **Sem mexer no código:** escreva aqui o que você viu e peça à IA para testar e corrigir.\n"
+        "- **A página não abriu ou não diz:** escreva isso aqui e não troque nada."]
 
 
 def issue(table, content, when, why):
