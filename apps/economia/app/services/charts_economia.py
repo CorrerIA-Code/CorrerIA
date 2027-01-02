@@ -9,7 +9,7 @@ from datetime import date, timedelta
 from statistics import median
 
 from helpers.text_economia import norm as item_key
-from services import ethanol, fuel_chart, restock_chart
+from services import ethanol, fuel_chart, report_purchases, restock_chart
 from services.chart_drawing import PDF_COLOR, no_pdf, rgb, spoken, svg
 from services.restock_chart import UNIT_DAYS, _data_ok, _merge_all, _purchases_of, num, pairs, restock, restock_text
 from shared import pdf, pdf_parts
@@ -522,7 +522,7 @@ def blocks(d, wid=W, letter=0):
     return out
 
 
-def data(paid_items, day_prices, expenses, rep_items, purchases, today, comb=None, item_list=None, restock_time=0, store_kind=None, to_restock=0, ethanol_limit=ethanol.ETHANOL_LIMIT, fuel_now=None):
+def data(paid_items, day_prices, expenses, rep_items, purchases, today, comb=None, item_list=None, restock_time=0, store_kind=None, to_restock=0, ethanol_limit=ethanol.ETHANOL_LIMIT, fuel_now=None, trips=()):
     """Tudo o que a tela, o relatório, o PDF e o CorrerIA mostram. comb: None com os Postos desligados (o gráfico some); lista: os itens da
     lista com o mais barato (o Mostrar itens); store_kind: o tipo de cada loja dos gastos; para_repor: quantos o Para repor do Agora
     mostra; hora_de_repor: os que já estão na hora e fora da lista (o sensor e o indicador do CorrerIA)."""
@@ -530,7 +530,7 @@ def data(paid_items, day_prices, expenses, rep_items, purchases, today, comb=Non
     d = {"em": today, "pago": paid_above(comps, today), "economia": economia(comps, today), "gasto": expense(expenses, today, store_kind),
          "cesta": basket_br(day_prices, rep_items, purchases, today),
          "reposicao": restock(rep_items, purchases), "combustivel": fuel_chart.by_month(comb, today, ethanol_limit, fuel_now) if comb is not None else None,
-         "lista": item_list or [], "hora_de_repor": restock_time, "para_repor": to_restock}
+         "lista": item_list or [], "hora_de_repor": restock_time, "para_repor": to_restock, "compras": list(trips)}
     d["blocos"] = blocks(d)
     d["resumo"] = summary(d)
     return d
@@ -567,7 +567,7 @@ def to_screen(d, wid=None, full_screen=None):
         for b, c in zip(bs, blocks(d, full_screen, FONT)):
             b["svg_cheia"] = drawing(c)
     return {"em": d["em"], "resumo": [{"nome": n, "valor": v, "sinal": s, "ic": ic, "sub": sub} for n, v, s, ic, sub in d["resumo"]],
-            "blocos": bs, "itens": d["lista"]}
+            "blocos": bs, "itens": d["lista"], "compras": d.get("compras") or []}
 
 
 # ---------------------------------------------------------------- a Ordem dos cartões da tela Gráficos
@@ -576,7 +576,7 @@ def to_screen(d, wid=None, full_screen=None):
 # vazia, esta) e os escondidos (graficos_ocultos), os mesmos em todo aparelho. O Relatório tem a dele (relatorio_ordem e relatorio_ocultos),
 # com os números e os itens, e o PDF sai nela. Um cartão novo entra aqui e na tela.
 CARD_GRAPHS = ("pago_acima", "economia", "gasto", "inflacao", "reposicao", "combustivel")
-REL_CARDS = ("numeros", *CARD_GRAPHS, "itens")
+REL_CARDS = ("compras", "numeros", *CARD_GRAPHS, "itens")
 CARDS = {"graficos": CARD_GRAPHS, "relatorio": REL_CARDS}
 
 
@@ -761,13 +761,16 @@ def generate_pdf(d, color="#8BD45F", items=False, when="", ink=None, card_list=R
                 y += 10
         return y + 22
 
-    def item_list(y):
+    def heading(y, title_text):
         if y + 60 > END:
             y = sheet()
         doc.board_icon(M, y - 13, 18, ICON_SET["lista"], INK, hue(0.14))
-        doc.text(M + 25, y, "Itens", 12.5, True, PDF_TXT, tag="H2")
+        doc.text(M + 25, y, title_text, 12.5, True, PDF_TXT, tag="H2")
         doc.row(M, y + 6, DIR, y + 6, COLOR, 1.4)
-        y += 24
+        return y
+
+    def item_list(y):
+        y = heading(y, "Itens") + 24
         cols = [(M + 4, "Item", "esquerda"), (M + W_ * 0.55, "Mais barato", "esquerda"), (DIR - 4, "Preço", "direita")]
         doc.begin("Table")
         with doc.tag("TR", cell="TH"):
@@ -795,6 +798,8 @@ def generate_pdf(d, color="#8BD45F", items=False, when="", ink=None, card_list=R
     for c in card_list:
         if c == "numeros":
             y = numbers(y)
+        elif c == "compras" and d.get("compras"):
+            y = report_purchases.draw_trips(doc, sheet, (M, DIR, END, PDF_TXT, PDF_MUTED), d["compras"], heading(title(y), "Compras dos últimos 12 meses") + 8, lambda v: straight(brl(v))) + 35
         elif c in bs:
             for b in restock_chart.sheets(bs[c], W_) if c == "reposicao" else [bs[c]]:
                 y = chart(b, title(y))

@@ -159,6 +159,26 @@ CORRERIA_TOOLS = [
     {"nome": "tirar_da_lista", "titulo": "Tirar da lista", "grava": True, "apaga": False,
      "descricao": "Tira um item da lista. Ele fica no histórico, com as compras, e volta com economia_por_na_lista.",
      "entrada": schema._obj({"produto": schema.DO_ITEM}, ["produto"])},
+    {"nome": "compras", "titulo": "Compras já feitas", "grava": False, "apaga": False,
+     "descricao": "As compras que a casa já fez. Com produto, as daquele item: o dia, quantos vieram, a loja e quanto custou cada um, quando foi dito. Sem produto, as "
+                  "de cada dia e loja, com o total e os itens, a mais nova primeiro. Para \"quanto paguei da última vez?\", \"o que compramos em dezembro?\".",
+     "entrada": schema._obj({"produto": {"type": "string", "description": "O item. Vazio: as compras da casa, por dia e loja."},
+                             "desde": {"type": "string", "description": "Só as deste dia em diante, AAAA-MM-DD."}})},
+    {"nome": "corrigir_compra", "titulo": "Corrigir uma compra", "grava": True, "apaga": False,
+     "descricao": "Muda uma compra já anotada: o dia, a loja, o preço de cada um ou quantos vieram. O gasto do mês e a Reposição são refeitos. Sem data, a última compra do item.",
+     "entrada": schema._obj({"produto": {"type": "string"}, "data": {"type": "string", "description": "O dia em que a compra está anotada, AAAA-MM-DD."},
+                             "loja": {"type": "string", "description": "A loja em que está anotada, quando há duas no mesmo dia."},
+                             "nova_data": {"type": "string", "description": "O dia certo, AAAA-MM-DD."}, "nova_loja": {"type": "string"},
+                             "preco_cada": {"type": "number", "description": "O preço certo de cada um, em reais."},
+                             "quantidade": {"type": "number", "description": "Quantos vieram."}}, ["produto"])},
+    {"nome": "apagar_compra", "titulo": "Apagar uma compra", "grava": True, "apaga": True,
+     "descricao": "Apaga uma compra anotada que não houve: sai do gasto, e a conta de quando o item acaba é refeita. Sem data, a última compra do item. Para a de hoje marcada por "
+                  "engano, serve também o comprei com desfazer.",
+     "entrada": schema._obj({"produto": {"type": "string"}, "data": {"type": "string", "description": "O dia da compra, AAAA-MM-DD."}, "loja": {"type": "string"}}, ["produto"])},
+    {"nome": "repetir_compra", "titulo": "Repetir uma compra", "grava": True, "apaga": False,
+     "descricao": "Põe na lista tudo o que veio na compra de um dia. O que já está na lista fica como está. Os dias estão em economia_compras.",
+     "entrada": schema._obj({"data": {"type": "string", "description": "O dia da compra, AAAA-MM-DD."}, "loja": {"type": "string", "description": "Só a desta loja."},
+                             "lista": {"type": "string", "description": "A lista pronta em que os itens entram."}}, ["data"])},
     {"nome": "comprei", "titulo": "Anotar compra", "grava": True, "apaga": False,
      "descricao": "Anota que um item da lista foi comprado (hoje, ou na data dada). As compras dizem de quanto em quanto "
                   "tempo o item acaba, e a de hoje marca o item como comprado nas listas prontas dele. O preço, o que a pessoa disse: "

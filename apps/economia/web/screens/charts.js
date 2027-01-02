@@ -118,6 +118,7 @@ function blocksGr(){ var o = {}; arr(GR && GR.blocos).forEach(function(b){ o[b.i
 export function screenCards(screen){
   var o = blocksGr();
   if (screen === 'relatorio'){
+    if (arr(GR && GR.compras).length) o.compras = {titulo:'Compras', ic:'lista'};
     if (arr(GR && GR.resumo).length) o.numeros = {titulo:'Resumo', ic:'resumo'};
     if (ui.relItens && arr(GR && GR.itens).length) o.itens = {titulo:'Itens', ic:'lista'};
   }

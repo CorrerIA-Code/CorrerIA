@@ -23,7 +23,9 @@ Em cada item da lista:
 - **O ✓** ao lado de uma loja ou de um tamanho fixa **Sua escolha**, que vale também no Roteiro, no Quanto pagou?, na Conversa e no CorrerIA.
 - **O pacote que compensa** aparece embaixo do preço, com quanto a mais sai agora e quanto a menos por litro, quilo ou unidade. **Levar** fica com ele; sem tocar, vale o que você pediu.
 - **− e +** escolhem quantas unidades (de 1 a 99). O total, a economia e o Roteiro contam a quantidade. Online, o frete é um só para todas, e a loja mais barata pode mudar com a quantidade.
-- **Comprei hoje**: com **Desfazer** e **Quanto pagou?**.
+- **Comprei hoje**: com **Desfazer** e **Quanto pagou?**. Comprou antes? **Foi outro dia**, em **Mais ações**, no **Selecionar** e no fim do **Comprar agora**, pergunta o dia, e o gasto e a conta de quando acaba contam dele.
+- **Da última vez**: quanto se pagou pelo item, onde e em que dia. Aparece também no **Comprar agora**.
+- **Compras**: as que já foram feitas, com o dia, a loja e o preço. Toque em uma para corrigir o dia, o preço, quantos vieram ou a loja, ou para apagar a que não houve. O gasto do mês e a **Reposição** são refeitos, e o aviso tem o **Desfazer**.
 - **Buscar item**, no que ficou sem preço, ou **Buscar de novo**. Dá para tocar em vários: o que não começa na hora fica **Na fila**. No **Buscar ofertas**, a IA procura 8 dos itens sem preço, e o aviso do fim diz quantos ficaram de fora.
 - **Tirar da lista** põe o item no **Histórico**, com as compras; um toque ali traz de volta. **Limpar lista**, no fim, tira todos, com **Desfazer**. O item que volta fica **Sem preço** até uma busca nova. O **X** ao lado do preço limpa os preços daquele item em todas as lojas, e o **X** de um item do **Histórico** apaga as compras dele: os dois com **Desfazer**. Nada sai do **Histórico** sozinho: para achar um item antigo, escreva o nome em **Item**.
 
@@ -43,6 +45,10 @@ O aparelho lembra:
 - **De onde veio o preço**: «Clube» (só para sócio), «Encarte até 24/11», «Encarte vencido» ou «Da internet» (a IA achou: confira na loja). Sem nada, veio do site da loja. Com a última busca há mais de 7 dias, uma faixa diz de quando são os preços, e **Buscar** procura os de hoje.
 - **Agrupar por**: **Onde comprar**, **Loja** ou **Nenhum**.
 - **Selecionar**, ou segurar o dedo num item, marca vários. **Comprei hoje** anota em todos. **Alterar** muda o **Onde comprar** e a lista, ou tira da lista. Com **Desfazer**.
+
+### Repetir uma compra
+
+Em **Novo item › Histórico › Compras por dia**, cada compra da casa aparece com o dia, a loja, quantos itens vieram e o total. Toque em uma e em **Pôr tudo na lista**: o que já está na lista vem desmarcado. Nas compras antigas, a loja só aparece se alguém disse quanto pagou.
 
 ### Código de barras
 
@@ -111,8 +117,8 @@ Em **Mais › Configurações › Casa › O que cada um não pode comer**, diga
 Ligue em **Mais › Configurações › Opções › Lista de compras** (desligado de início). Cada item mostra uma foto pequena do que foi comprado da última vez. Um toque abre grande, com o preço pago, a loja e o dia.
 
 - Ela vem do consumível no InventarIA: o item «Xampu» acha o «Xampu Lume 400 ml» de lá.
-- **Mudar o nome**, nas Ações, corrige o nome do item. As compras e a conta de quando acaba continuam com ele.
-- **A sua foto**: em **Foto**, no Novo item, ou em **Pôr foto**, nas Ações. Ela vale no lugar da outra. **Tirar a foto** tira. Ela entra no **Criar backup**, mas não no **Exportar**. Depois de um **Começar do zero**, **Restaurar uma versão** traz os itens com a foto.
+- **Mudar o nome**, em **Mais ações**, corrige o nome do item. As compras, o que se pagou e a conta de quando acaba continuam com ele.
+- **A sua foto**: em **Foto**, no Novo item, ou em **Pôr foto**, em **Mais ações**. Ela vale no lugar da outra. **Tirar a foto** tira. Ela entra no **Criar backup**, mas não no **Exportar**. Depois de um **Começar do zero**, **Restaurar uma versão** traz os itens com a foto.
 
 ## <img src="../../../apps/economia/docs/icons/heart.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Amados e odiados
 

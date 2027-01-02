@@ -380,6 +380,10 @@ Na página, `noLocation(l)` (sem `distancia_km` e sem `mapUrl`) tira a loja da a
 Em `search_vtex`, item com `measurementUnit` de peso ou volume (kg, g, L, ml) e `unitMultiplier` diferente de 1: `Price` e `ListPrice` são por unidade de medida; o preço da embalagem é `Price × unitMultiplier` e o tamanho é o `unitMultiplier` nessa unidade. Com multiplicador 1 e sem tamanho no nome, o tamanho é 1 kg (ou 1 L).
 O carrinho (`simulate_cart`) faz a mesma conta com o que a simulação devolve.
 
+## <img src="icons/shopping-bag.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;As compras já feitas
+
+`services/past_purchases.py`: `of_item` (as de um item, com o preço e a loja do `pagos`), `trips` (por dia e loja, do `gastos` e das `compras` de cada item) e `fix_purchase` (corrige ou apaga: o gasto, o preço pago, o dia e a Reposição). O `restore_purchase` desfaz, e o que havia antes fica só na memória. Rota: `/api/compras` (`routes/purchase_routes.py`). Ferramentas: `compras`, `corrigir_compra`, `apagar_compra` e `repetir_compra`. O Foi outro dia é o `purchaseToday(its, lista, dia)` da página, e faz o mesmo que o `comprei` com `data`.
+
 ## <img src="icons/link.svg" width="24" height="24" align="absmiddle" alt="">&nbsp;Casamento do item com o produto
 
 `matching/another_product.py` guarda as duas regras por família: o que faz de um produto outro com as mesmas palavras (`is_another`: o fresco que virou frito, seco ou em pó; «de banho» contra «de louça»; com contra sem) e os outros nomes do mesmo produto (`as_item`: «Pasta de dente», «Bolacha», «Pap. Hig.»; `other_terms`: o que procurar quando o nome do item não acha nada). Os cenários de `tests/simulation` cobrem as duas.

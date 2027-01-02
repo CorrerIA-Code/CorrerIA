@@ -322,6 +322,7 @@ def _tool_change(a, cfg, of):
         if any(text.norm(config.name_of_item(i)) == text.norm(name) for i in cfg["lista"] if i is not item):
             raise schema.ToolError(f'"{name}" já está na lista. Para ficar com um só, tire o outro.')
         shopping_list.rename_item(cfg, stale, name)
+        spending.paid_follows(stale, name)
         mud.append(f"agora é {name}, com as mesmas compras")
     if a.get("volta_a_cada") is not None:
         mud.append(_come_back_every(a, cfg, item["produto"]))

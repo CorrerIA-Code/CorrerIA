@@ -1,4 +1,5 @@
 /* Lista: os cliques. */
+import { openOtherDay } from "./past-purchases.js";
 import { clearsPrices } from "./clear-prices.js";
 import { searchPrice } from "../api/search.js";
 import { toast } from "../api/server.js";
@@ -106,6 +107,13 @@ $('wish').addEventListener('click', function(e){
   if (b.dataset.comprei != null){
     var it = state.lista[Number(b.dataset.comprei)], lo = listObj(currentList());
     changeList(function(){ purchaseToday([it], lo); return 'Comprado: ' + it.produto; }, morePaid(itemPaid(it)));
+    return;
+  }
+  if (b.dataset.otherDay != null){
+    var late = state.lista[Number(b.dataset.otherDay)], ready = listObj(currentList()); if (!late) return;
+    openOtherDay(late.produto, function(day){
+      changeList(function(){ purchaseToday([late], ready, day); return late.produto + ': comprado em ' + brDate(day); }, morePaid(itemPaid(late, day)));
+    });
     return;
   }
   // numa lista pronta, sai só dela; se não está em outra, sai da lista e fica no histórico (nada vai para Nenhuma)

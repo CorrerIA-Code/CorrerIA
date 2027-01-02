@@ -1,4 +1,6 @@
 /* Comprar agora e mandar a lista. */
+import { openOtherDay } from "./past-purchases.js";
+import { lastPaidTxt } from "../helpers/last-paid.js";
 import { priceTimes, amountBefore } from "../helpers/how-much.js";
 import { forNow } from "../helpers/item-wait.js";
 import { backup, toast } from "../api/server.js";
@@ -51,7 +53,7 @@ export function openPurchase(id){
   items.forEach(function(x){ var f = photoOf(stillMissing[x.k]); if (f) c.fotos[x.k] = f; });
   c.hasPhotos = Object.keys(c.fotos).length > 0;
   openDialog('Compra em ' + c.nome, '', html`<div class="purchase-list${c.hasPhotos ? ' with-photo' : ''}" id="purchase-list" role="group" aria-label="Itens da compra"></div><div
-    class="row-form window-actions purchase-footer"><p class="purchase-tot num" id="purchase-tot" aria-live="polite"></p><button type="button" class="btn" id="purchase-end">${bIc('check')}Terminar</button></div>`, purchaseClick);
+    class="row-form window-actions purchase-footer"><p class="purchase-tot num" id="purchase-tot" aria-live="polite"></p><button type="button" class="ghost big" id="purchase-other-day">${bIc('history')}Foi outro dia</button><button type="button" class="btn" id="purchase-end">${bIc('check')}Terminar</button></div>`, purchaseClick);
   document.querySelector('#window .window').classList.add('purchase');
   draw(html`<svg viewBox="0 0 24 24" aria-hidden="true">${IC_BASKET}</svg>`, $('window-ic'));
   DLG.aoFechar = function(){ clearTimeout(purchaseT); setPURCHASE(null); screenOn(false); renderItinerary(); };
@@ -60,13 +62,14 @@ export function openPurchase(id){
 function purchaseRow(x){
   var f = PURCHASE.fotos[x.k];
   return html`<div class="purchase-line"><button type="button" class="purchase-l" role="checkbox" aria-checked="${live(String(PURCHASE.ok.indexOf(x.k) >= 0))}" data-cp="${x.k}"><span class="sel-brand" aria-hidden="true">${CHECK}</span><span
-    class="purchase-t"><b>${x.n}${freeChip(freeOf(x.n))}</b>${x.a ? html`<small class="num">${x.a}${x.v && x.q !== 1 ? ' · ' + brl.format(x.v) + ' cada' : ''}</small>` : x.q > 1 ? html`<small class="num">${x.q}${x.v ? ' × ' + brl.format(x.v) : ' unidades'}</small>` : ''}${x.o ? html`<small class="i-note">${x.o}</small>` : ''}${x.d ? html`<small class="r-tip">${x.d}</small>` : ''}${x.v && x.g ? html`<small class="i-sign ${x.g.c}">${x.g.t}</small>` : ''}${x.s ? html`<small class="i-watched">${x.s}</small>` : ''}</span><span
+    class="purchase-t"><b>${x.n}${freeChip(freeOf(x.n))}</b>${x.a ? html`<small class="num">${x.a}${x.v && x.q !== 1 ? ' · ' + brl.format(x.v) + ' cada' : ''}</small>` : x.q > 1 ? html`<small class="num">${x.q}${x.v ? ' × ' + brl.format(x.v) : ' unidades'}</small>` : ''}${x.o ? html`<small class="i-note">${x.o}</small>` : ''}${x.d ? html`<small class="r-tip">${x.d}</small>` : ''}${x.v && x.g ? html`<small class="i-sign ${x.g.c}">${x.g.t}</small>` : ''}${x.s ? html`<small class="i-watched">${x.s}</small>` : ''}${lastPaidTxt(x.n) ? html`<small>${lastPaidTxt(x.n)}</small>` : ''}</span><span
     class="purchase-v num${x.v ? '' : ' no'}">${x.v ? brl.format(x.v * x.q) : 'sem preço'}</span></button>${
     f ? html`<button type="button" class="purchase-photo" ${attrs(viewPhoto(f))}><img src="${f.src}" alt="" width="48" height="48" decoding="async" data-foto="${f.id}"></button>` : PURCHASE.hasPhotos ? html`<span class="purchase-photo is-empty" aria-hidden="true">${itemIcon(x.n)}</span>` : ''}</div>`;
 }
 function purchaseClick(e){
   if (!PURCHASE) return;
   if (e.target.closest('#purchase-end')){ finishPurchase(); return; }
+  if (e.target.closest('#purchase-other-day')){ endsOtherDay(); return; }
   var vf = e.target.closest('[data-ver-foto]'); if (vf){ openPhotoLb(vf.dataset.verFoto, vf.dataset.verTit, vf.dataset.verSub); return; }
   var b = e.target.closest('[data-cp]'); if (!b) return;
   var k = b.dataset.cp, i = PURCHASE.ok.indexOf(k);
@@ -82,7 +85,7 @@ function sumPurchase(){
 function renderPurchaseFoot(){
   var n = PURCHASE.itens.length - PURCHASE.ok.length;
   draw(html`<b>${brl.format(sumPurchase())}</b><span>no carrinho · ${n > 1 ? 'faltam ' + n : n ? 'falta 1' : 'não falta nada'}</span>`, $('purchase-tot'));
-  $('purchase-end').disabled = !PURCHASE.ok.length;
+  $('purchase-end').disabled = $('purchase-other-day').disabled = !PURCHASE.ok.length;
 }
 // a ordem: os que faltam, os que faltam sem preço nesta loja (embaixo do título deles) e, no fim, os marcados
 export function renderPurchaseRows(){
@@ -105,20 +108,25 @@ function tidyPurchase(){
     if (Math.abs(d) > 1) rows[k].animate([{transform:'translateY(' + d + 'px)'}, {transform:'none'}], {duration:220, easing:'ease'});
   });
 }
-function finishPurchase(){
+// o Foi outro dia troca a janela pela do dia; a compra guardada volta inteira se ela fechar sem escolher
+function endsOtherDay(){
+  var c = PURCHASE, n = c.ok.length; if (!n) return;
+  openOtherDay(n === 1 ? '1 item' : n + ' itens', function(day){ setPURCHASE(c); finishPurchase(day); setPURCHASE(null); });
+}
+function finishPurchase(day){
   var c = PURCHASE, theirs = {};
   state.lista.forEach(function(it){ theirs[norm(it.produto)] = it; });
   var done = c.ok.map(function(k){ return c.itens.filter(function(x){ return x.k === k; })[0]; }).filter(function(x){ return x && theirs[x.k]; }), its = done.map(function(x){ return theirs[x.k]; });
   if (!its.length) return;
-  var stored = backup(startedPurchases()[c.chave] || null), msg = boughtTxt(its.length), paid, ok = function(id){ return !G[c.loja] || G[id].cat === G[c.loja].cat; };
+  var stored = backup(startedPurchases()[c.chave] || null), msg = boughtTxt(its.length, day), paid, ok = function(id){ return !G[c.loja] || G[id].cat === G[c.loja].cat; };
   if (its.length === 1){
-    paid = itemPaid(its[0]);
+    paid = itemPaid(its[0], day);
     if (G[c.loja]){ paid.loja = c.loja; paid.precos[c.loja] = done[0].v; paid.lojas = paidStores([c.loja].concat(paid.lojas), ok); }
     paid.n = paid.itens[0].qtd = done[0].q; paid.msg = msg;
-  } else paid = {nome:msg, msg:msg, total:sumPurchase(), data:todayISO(), loja:G[c.loja] ? c.loja : '', lojas:paidStores([c.loja], ok),
+  } else paid = {nome:msg, msg:msg, total:sumPurchase(), data:day || todayISO(), loja:G[c.loja] ? c.loja : '', lojas:paidStores([c.loja], ok),
     itens:done.map(function(x){ return {produto:x.n, qtd:x.q, preco:x.v}; })};
   c.ok = []; storePurchase(c); closeDialog();
-  changeList(function(){ purchaseToday(its, listObj(c.lista)); return msg; }, morePaid(paid));
+  changeList(function(){ purchaseToday(its, listObj(c.lista), day); return msg; }, morePaid(paid));
   setSELLTOGETHER(function(){ if (!stored) return; ui.compras = startedPurchases(); stored.em = Date.now(); ui.compras[c.chave] = stored; saveUI(); });
 }
 // a tela acesa enquanto se compra: o Wake Lock do navegador. Sem ele (o app aberto em http, um iPhone antigo) ou recusado, um

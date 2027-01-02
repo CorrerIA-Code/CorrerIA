@@ -1,4 +1,5 @@
 /* Dentro do item da lista: a linha Volta a cada (a Reposição dele) e o Mudar o nome. */
+import { paidFollows } from "./past-purchases.js";
 import { whereChoices } from "./compare.js";
 import { fieldsOf, amountField, moreFields, bindFields, applyFields } from "../components/item-fields.js";
 import { toast } from "../api/server.js";
@@ -41,7 +42,7 @@ function openRename(it){
     if (!norm(name)){ toast('Escreva o nome.'); refuse(field); return; }
     if (other >= 0 && state.lista[other] !== it){ toast('"' + state.lista[other].produto + '" já está na lista'); refuse(field); return; }
     closeDialog();
-    if (name !== it.produto) afterWindow(function(){ changeList(function(){ renameItem(it, name); return 'Agora é ' + name; }); everything(); });
+    if (name !== it.produto) afterWindow(function(){ paidFollows(it.produto, name); changeList(function(){ renameItem(it, name); return 'Agora é ' + name; }); everything(); });
   });
 }
 // o recado, quando comprar, a surpresa e a quantidade de um item que já está na lista

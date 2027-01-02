@@ -326,16 +326,16 @@ export function repFromName(product, con){
   }
   return n ? state.reposicao.filter(function(r){ return r.nome === n; })[0] : null;
 }
-export function restockBought(product, times){
+export function restockBought(product, times, day){
   var con = consOf(product), rep = repFromName(product, con);
   if (!rep && !con){ renderRestockBought(); return; }
-  if (rep){ restartRestock(rep, todayISO(), times); houseRhythm(rep); }
-  if (con){
+  if (rep){ if (rep.desde <= day) restartRestock(rep, day, times); houseRhythm(rep); }
+  if (con && day === todayISO()){
     if (MODE === 'addon') INV_BEFORE.push({nome:con.nome, dura_ate:con.dura_ate || '', em:todayISO()});  // para o Desfazer; Vazio, não tinha duração
     repAvisaInventaria(con.nome, 0, todayISO());
   }
   var d = !rep && con ? Math.round(Number(con.dias)) || 0 : 0, c = d > 0 ? restockOfDays(d) : null;
-  RESTOCK_NEXT.push({produto:product, em:todayISO(), vezes:times, rep:rep ? rep.id : null, con:con ? con.nome : null, n:rep ? rep.cada : c ? c[0] : 0, un:rep ? rep.unidade : c ? c[1] : 'dia'});
+  RESTOCK_NEXT.push({produto:product, em:day, vezes:times, rep:rep ? rep.id : null, con:con ? con.nome : null, n:rep ? rep.cada : c ? c[0] : 0, un:rep ? rep.unidade : c ? c[1] : 'dia'});
   if (!RESTOCK_COMP) nextBought();
   renderRestockBought();
 }

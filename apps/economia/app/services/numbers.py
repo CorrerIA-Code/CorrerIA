@@ -4,7 +4,7 @@ import os
 from services import charts_economia as charts
 from data import config, export, files as data_files
 from helpers import dates, money, text_economia as text
-from services import fuel, fuel_choice, price_history, refuels, restock, running_out, spending
+from services import fuel, fuel_choice, past_purchases, price_history, refuels, report_purchases, restock, running_out, spending
 from services.number_options import number
 import settings
 from stores import names
@@ -59,10 +59,11 @@ def charts_data(cfg=None, of=None, today=None):
              for i in items]
     paid_items, price_values = data_files.read_json(spending.PAID_ALL, {}) or {}, data_files.read_json(price_history.DAY_PRICES, {}) or {}
     comb = (data_files.read_json(COMB_MONTH, {}) or {}) if fuel.gas_stations_on(cfg) else None
+    trips = report_purchases.trip_rows(past_purchases.trips(cfg, charts.months_until(today)[0] + "-01"))
     return charts.data(paid_items if isinstance(paid_items, dict) else {}, price_values if isinstance(price_values, dict) else {}, spending.expenses_read(today), restock.restock_items(cfg),
                           {k: sorted(v) for k, v in purchases.items()}, today, comb=comb if comb is None or isinstance(comb, dict) else {},
                           item_list=item_list, restock_time=time, store_kind=store_kind(cfg, of), to_restock=occasion,
-                          ethanol_limit=refuels.ethanol_limit(cfg), fuel_now=fuel_choice.saved_answer(cfg) if comb is not None else None)
+                          ethanol_limit=refuels.ethanol_limit(cfg), fuel_now=fuel_choice.saved_answer(cfg) if comb is not None else None, trips=trips)
 
 
 # O gasto de cada mês por tipo de loja (`mercado`, `farmacia`, `petshop` no `mensal` do indicadores), para o Orçamento × realizado do CorrerIA.

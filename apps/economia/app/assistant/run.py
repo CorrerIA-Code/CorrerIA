@@ -3,7 +3,7 @@ import re
 import threading
 
 from ai import usage
-from assistant import definitions_economia as definitions, files as assistant_files, food_tools, fuel_tools, list_tools, option_tools, price_tools, restock_tools, store_tools
+from assistant import definitions_economia as definitions, files as assistant_files, food_tools, fuel_tools, list_tools, option_tools, price_tools, purchase_tools, restock_tools, store_tools
 from data import backup, config, files as data_files, versions
 from helpers import text_economia as text
 from integrations import inventory
@@ -21,6 +21,8 @@ TOOL_IMPL = {"cep": store_tools._tool_cep, "carrinho": price_tools._tool_cart, "
              "apagar_abastecimento": fuel_tools._tool_delete_refuel, "ofertas": price_tools._tool_offers, "promocoes": price_tools._tool_promotions, "cupons": store_tools._tool_coupons,
              "por_na_lista": list_tools._tool_put_asking, "por_acabando": list_tools._tool_put_running_low, "tirar_da_lista": list_tools._tool_remove, "comprei": list_tools._tool_i_bought,
              "reposicao": restock_tools._tool_restocking, "repor": restock_tools._tool_restock, "repor_dias": restock_tools._tool_restock_days, "reposto": restock_tools._tool_restocked,
+             "compras": purchase_tools._tool_purchases, "corrigir_compra": purchase_tools._tool_fix, "apagar_compra": purchase_tools._tool_delete,
+             "repetir_compra": purchase_tools._tool_repeat,
              "mudar_item": list_tools._tool_change, "nova_lista": list_tools._tool_new_list, "guardar_cupom": store_tools._tool_store_coupon,
              "lojas": store_tools._tool_stores, "mudar_loja": store_tools._tool_change_store, "buscar_agora": None,  # A busca roda pelo fetch_correria_now
              "ler_arquivo": None,  # Recebe o arquivo; roda pelo read_correria_file

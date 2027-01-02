@@ -13,7 +13,7 @@ export var T_IC = {
   search: desenhoSvg(icons.SEARCH), image: desenhoSvg(icons.IMAGE), scan: desenhoSvg(icons.SCAN_TEXT),
   mic: desenhoSvg(icons.MIC), list: desenhoSvg(icons.LIST),
   plus: desenhoSvg(icons.PLUS), manda: desenhoSvg(icons.SEND), clock: desenhoSvg(icons.CLOCK), activity: desenhoSvg(icons.ACTIVITY),
-  calendar: desenhoSvg(icons.CALENDAR), store: desenhoSvg(icons.STORE),
+  history: desenhoSvg(icons.HISTORY), calendar: desenhoSvg(icons.CALENDAR), store: desenhoSvg(icons.STORE),
   tag: desenhoSvg(icons.TAG), key: desenhoSvg(icons.KEY),
   sheet: desenhoSvg(icons.SHEET), pin: desenhoSvg(icons.MAP_PIN), truck: desenhoSvg(icons.TRUCK),
   file: desenhoSvg(icons.FILE),

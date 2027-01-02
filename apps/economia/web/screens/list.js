@@ -1,4 +1,5 @@
 /* A Lista. */
+import { lastPaidRow, purchasesRow } from "./past-purchases.js";
 import { priceTimes } from "../helpers/how-much.js";
 import { renderWaiting } from "./waiting-list.js";
 import { clearsWait, whyWaits } from "../helpers/item-wait.js";
@@ -16,7 +17,7 @@ import { everything } from "../core/navigation.js";
 import { save } from "../core/save.js";
 import { D, G, MODE, DEPARTMENTS, state, setToastT, toastT, ui, FAIR } from "../core/state.js";
 import { saveUI } from "../core/theme.js";
-import { todayISO, norm } from "../helpers/format.js";
+import { todayISO, norm, brDate } from "../helpers/format.js";
 import { chosenTimes, noteTaken, takenOn, openLink, separateBlock, searchedBlock, chooseButton, isChoice, choiceOf, purchaseLink, pctTxt, pricesOf, pace, linkArrow, departmentOf, watchedHtml, onlyHated, costOf, storeMeasure, unitLine, oneDraw, signHtml, pricesAge, expiredOf, hintTxt } from "../helpers/price-math.js";
 import * as icons from "../shared/icon-set.js";
 import { attrs, draw, desenhoSvg, asText, html, keyed, keyedRow, keyedRows, live, nothing, chunks } from "../shared/lit.js";
@@ -105,7 +106,7 @@ function drawList(){
     var remove = html`<button type="button" class="ghost big ic-btn rm" data-rm="${x.i}"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.MINUS)}</svg>${opened ? 'Tirar desta lista' : 'Tirar da lista'}</button>`;
     // O Avaliar (a estrela), com a IA ligada; o Tirar da lista fica sozinho na linha de baixo quando sobra
     var rate = iaOn() ? html`<button type="button" class="ghost big ic-btn i-rate only-ai" data-avaliar="${x.it.produto}">${ICO_STAR}Avaliar</button>` : '';
-    var buttons = function(more){ return html`${departmentSelector(x)}<div class="i-buttons" data-choice-grid>${more}${rate}${photoButton(x)}<button type="button" class="ghost big ic-btn" data-rename="${x.i}">${bIc('edit')}Mudar o nome</button><button type="button" class="ghost big ic-btn" data-more-of="${x.i}">${bIc('calendar')}Recado e quando</button>${remove}</div>`; };
+    var buttons = function(more){ return html`${departmentSelector(x)}<div class="i-buttons" data-choice-grid>${more}${rate}${photoButton(x)}<button type="button" class="ghost big ic-btn" data-rename="${x.i}">${bIc('edit')}Mudar o nome</button><button type="button" class="ghost big ic-btn" data-more-of="${x.i}">${bIc('calendar')}Recado e quando</button><button type="button" class="ghost big ic-btn" data-other-day="${x.i}">${bIc('history')}Foi outro dia</button>${remove}</div>`; };
     var kIt = norm(x.it.produto);
     var actionsBlock = function(more){
       var kAc = kIt + '|acoes';
@@ -119,12 +120,13 @@ function drawList(){
       var searching = itSearching(x.it.produto), errorB = itError(x.it.produto), sug = ((D.relatorio || {}).sugestoes || {})[x.it.produto];
       return html`<li class="item wait" data-k="${norm(x.it.produto)}"><div class="i-head" ${attrs(closeRes(x, summarizedOne))}>${itemIcon(x.it.produto)}<p class="i-prod">${x.it.produto}${aloneChip(x.it)}</p>${photoItemHtml(x.it.produto)}</div>${
         x.r.txt ? html`<p class="rhythm${soon ? ' soon' : ''}">${x.r.txt}</p>` : ''}${
-        allergyRow(x)}${freeRow(x.it.produto)}${genericRow(x)}${homeRow(x, opened)}${lowRow(x)}${lovedBlock(x, [])}<div
+        allergyRow(x)}${freeRow(x.it.produto)}${genericRow(x)}${homeRow(x, opened)}${lowRow(x)}${lastPaidRow(x)}${lovedBlock(x, [])}<div
         class="i-best"><span class="lbl">Sem preço</span>${
         // O quadro só com o aviso e a sugestão numa linha dela; embaixo, as ações retraídas
         errorB ? html`<span class="i-wait i-error" role="status">${errorB}</span>` : hated ? html`<span class="i-wait">Só achei ${hated}, que está nos odiados.</span>` : itNothing(x.it.produto) ? html`<span class="i-wait">${itNothing(x.it.produto)}</span>` : expiredOf(x.it.produto) ? html`<span class="i-wait">${expiredOf(x.it.produto)}: o encarte venceu.</span>` : searched ? html`<span class="i-wait">A última busca não achou.${silentTxt}</span>${sug ? html`<span class="i-tried">Quis dizer <button type="button" class="link fix-btn" data-de="${x.it.produto}" data-para="${sug}">${sug}</button>? Toque no nome para trocar.</span>` : ''}` : ''}</div
         >${
         actions}${separateBlock(x)}${searchedBlock(x.it.produto, '')}${backRow(x)}${
+      purchasesRow(x)}${
         actionsBlock(html`<button type="button" class="ghost big ic-btn i-search" data-buscapreco="${x.i}" aria-busy=${searching ? 'true' : nothing}><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.TAG)}</svg>${searching ? itSearchTxt(x.it.produto) : 'Buscar preço'}</button><button
           type="button" class="ghost big ic-btn i-brand" data-buscaitem="${x.i}"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.SEARCH)}</svg>Buscar item</button>`)}</li>`;
     }
@@ -138,7 +140,7 @@ function drawList(){
     var clearBtn = html`<button type="button" class="i-clear-price" data-limpar-preco="${x.i}" aria-label="Limpar preços de ${x.it.produto}" title="Limpar preços"><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.X)}</svg></button>`;
     return html`<li class="item" data-k="${norm(x.it.produto)}"><div class="i-head" ${attrs(closeRes(x, summarizedOne))}>${itemIcon(x.it.produto, G[best.id].cat)}<p class="i-prod">${x.it.produto}${aloneChip(x.it)}</p>${photoItemHtml(x.it.produto)}</div>${
       x.r.txt ? html`<p class="rhythm${soon ? ' soon' : ''}">${x.r.txt}</p>` : ''}${
-      allergyRow(x)}${freeRow(x.it.produto)}${genericRow(x)}${homeRow(x, opened)}${lowRow(x)}${lovedBlock(x, p)}${
+      allergyRow(x)}${freeRow(x.it.produto)}${genericRow(x)}${homeRow(x, opened)}${lowRow(x)}${lastPaidRow(x)}${lovedBlock(x, p)}${
       x.it.escolha && !es ? html`<p class="i-choice-note">Sua escolha (${G[x.it.escolha.rede] ? G[x.it.escolha.rede].nome : 'a loja'}) não veio na última busca. <button type="button" class="link" data-desescolher="${x.i}">Desfazer escolha</button></p>` : ''}${
       es ? choiceBox(x, es, p, dc, clearBtn)
         : html`<div class="i-best-wrap">${openLink(purchaseLink(best.id, best.obs || x.it.produto, best.link), 'i-best i-link', html`<span class="lbl">${best.parecido ? 'Parecido' : 'Mais barato'}</span><span class="via num${aboveCls(x, best.id)}">${brl.format(costOf(best, N))}${unitLine(x.it.produto, best, N, true)}</span><span class="i-store">${G[best.id].nome} <span class="chip">${G[best.id].singular}</span>${signHtml(best, ' ')}${best.desc ? html` <span class="chip seal">−${pctTxt(best.desc)}%</span>` : ''}${watchedHtml(x.it.produto, best.id)}</span>${linkArrow(purchaseLink(best.id, '', best.link))}`, cmpAttr(x.it.produto, best.obs || x.it.produto, G[best.id].nome, best.v, q0Of(x.it.produto), baseOf(x.it.produto)))}${clearBtn}</div>`}${actions}${
@@ -151,6 +153,7 @@ function drawList(){
       similarBlock(x, p)}${
       searchedBlock(x.it.produto, 'Em ' + where + whenPrices(p), p.length)}${
       backRow(x)}${
+      purchasesRow(x)}${
       actionsBlock(html`<button type="button" class="ghost big ic-btn i-search-again" data-buscapreco="${x.i}" aria-busy=${itSearching(x.it.produto) ? 'true' : nothing}><svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.ROTATE_CW)}</svg>${itSearching(x.it.produto) ? itSearchTxt(x.it.produto) : 'Buscar de novo'}</button>${
         // Os similares (a mesma seção da loja) só vêm da busca direta; ligados, o mesmo lugar os esconde
         state.opcoes.lojas_diretas || x.it.similares ? html`<button type="button" class="ghost big ic-btn i-yes" data-sim="${x.i}" aria-pressed="${!!x.it.similares}" aria-label="${x.it.similares ? 'Esconder os similares' : 'Buscar similares'}" ?disabled=${itSearching(x.it.produto)}>${x.it.similares ? html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.SQUARE_CHECK)}</svg>` : html`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoSvg(icons.SQUARE)}</svg>`}Similares</button>` : ''}`)}${
@@ -325,21 +328,24 @@ function selRow(x){
     r ? html`<span class="i-mini-v num"><b>${brl.format(r.v)}</b></span>` : ''}</button></li>`;
 }
 // o Comprei hoje de um item, dos marcados no Selecionar e do Comprar agora: a compra de hoje, o comprado da lista pronta (lo; sem ela, como na
-// Conversa, as listas prontas do item) e a Reposição, que recomeça de hoje (o InventarIA fica sabendo e a tela pergunta quanto dura)
-export function purchaseToday(its, lo){
-  var today = todayISO();
+// Conversa, as listas prontas do item) e a Reposição, que recomeça de hoje (o InventarIA fica sabendo e a tela pergunta quanto dura). day: o do Foi
+// outro dia; uma compra de antes da última só guarda o dia, como no servidor (purchase_record.py)
+export function purchaseToday(its, lo, day){
+  var today = day || todayISO();
   setREPCOMP(null);
   its.forEach(function(it){
+    var latest = !arr(it.compras).some(function(d){ return d > today; });
     if (arr(it.compras).indexOf(today) < 0){
-      it.compras = arr(it.compras).concat([today]);
+      it.compras = arr(it.compras).concat([today]).toSorted();
       noteTaken(it, today, it.escolha && (it.escolha.q || it.escolha.sim) ? 1 : qtyOf(it), chosenTimes(it));
       if (it.origem === 'auto') it.origem = undefined;
     }
+    if (!latest) return;
     clearsWait(it);
     (lo !== undefined ? [lo] : listsOn() ? arr(it.listas).map(listObj) : []).forEach(function(l){
       if (l && arr(l.comprados).indexOf(norm(it.produto)) < 0) l.comprados = arr(l.comprados).concat([norm(it.produto)]);
     });
-    restockBought(it.produto, takenOn(it, today));
+    restockBought(it.produto, takenOn(it, today), today);
   });
 }
 export function toastUndo(msg, more){
@@ -384,7 +390,7 @@ $('toast').addEventListener('click', function(e){
 export var KEY_PAID = 'ofertas-bairro:pago-por-salvar', PAID = null;
 export function setPAID(v) { return (PAID = v); }
 export var IC_PAID = desenhoSvg(icons.BANKNOTE);
-export function boughtTxt(n){ return (n === 1 ? '1 item comprado' : n + ' itens comprados') + ' hoje'; }
+export function boughtTxt(n, day){ return (n === 1 ? '1 item comprado' : n + ' itens comprados') + (day && day !== todayISO() ? ' em ' + brDate(day) : ' hoje'); }
 // «1.299,90», «12,5» e «12.50» → o número (0 sem um)
 export function readBrl(t){
   t = String(t || '').replace(/[^\d.,]/g, '');

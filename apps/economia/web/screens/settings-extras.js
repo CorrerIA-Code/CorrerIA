@@ -142,7 +142,7 @@ export function asksPhotos(already){
 export function renderPhotosOp(){
   var on = state.repor.fotos, c = MODE !== 'addon' ? {tem:true, aviso:'', total:14} : PHOTOS, st = $('option-photos-st');
   $('option-photos').checked = on;
-  st.textContent = !on ? 'A lista e o Comprar agora mostram a foto e o preço da última compra.' : !c ? '' : c.aviso || (c.total ? c.total.toLocaleString('pt-BR') + (c.total > 1 ? ' consumíveis' : ' consumível') + ' com foto no InventarIA. ' : '') + 'Num item sem foto, ponha a sua nas Ações.';
+  st.textContent = !on ? 'A lista e o Comprar agora mostram a foto de cada produto.' : !c ? '' : c.aviso || (c.total ? c.total.toLocaleString('pt-BR') + (c.total > 1 ? ' consumíveis' : ' consumível') + ' com foto no InventarIA. ' : '') + 'Num item sem foto, ponha a sua em Mais ações.';
   st.className = 'ai-st' + (on && c ? (c.aviso ? ' error' : ' ok') : '');
   $('add-photo').hidden = !on || MODE !== 'addon';
 }

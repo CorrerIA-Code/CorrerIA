@@ -10,7 +10,8 @@ import { DLG, openDialog, closeDialog, photoJn } from "../components/window.js";
 import { $, brl } from "../core/boot.js";
 import { isTracking } from "../core/save.js";
 import { G, STORE, MODE } from "../core/state.js";
-import { cuts, todayISO, norm } from "../helpers/format.js";
+import { brDate, cuts, todayISO, norm } from "../helpers/format.js";
+import { noteLastPaid } from "../helpers/last-paid.js";
 import { activeCategory } from "../helpers/offers.js";
 import { eachOf, inSector, pricesOf, departmentOf } from "../helpers/price-math.js";
 import { draw, html, travar, valorVivo } from "../shared/lit.js";
@@ -31,11 +32,11 @@ export function paidStores(beginning, ok){
   }).slice(0, 7);
 }
 // de um item: o preço de cada um na loja escolhida (ou na mais barata), e o de cada outra loja, para quando ela troca
-export function itemPaid(it){
+export function itemPaid(it, day){
   var ps = pricesOf(it.produto, priceTimes(it)), t = takeOf(it, ps), priceValues = {}, n = t.n, store = t.y ? t.y.id : '';
   // O Preço de cada um leva a parte dele do frete, que é um só no pedido
   ps.concat(t.y ? [t.y] : []).forEach(function(y){ priceValues[y.id] = eachOf(y, n); });
-  return {nome:it.produto, itens:[{produto:it.produto, qtd:n}], n:n, precos:priceValues, loja:store, data:todayISO(), msg:'Comprado: ' + it.produto,
+  return {nome:it.produto, itens:[{produto:it.produto, qtd:n}], n:n, precos:priceValues, loja:store, data:day || todayISO(), msg:'Comprado: ' + it.produto + (day ? ', em ' + brDate(day) : ''),
     lojas:paidStores((store ? [store] : []).concat(ps.map(function(y){ return y.id; })), inSector(departmentOf(it.produto)))};
 }
 export function morePaid(c){
@@ -96,6 +97,7 @@ function savePaid(){
     if (PAID !== c){ undoPaid(f); return; }  // fechou enquanto gravava
     setPAID(null); DLG.foto = null; closeDialog();
     setPAIDDONE(f);
+    body.itens.forEach(function(x){ noteLastPaid(x.produto, c.data, x.preco, store); });
     showUndo(f.k ? 'Sem conexão. O preço vai quando a conexão voltar.' : c.nome + ': ' + brl.format(v * (c.n || 1)) + (store ? ' em ' + store : ''));
   }, function(e){ if (PAID === c){ bt.disabled = false; error(errorMsg(e)); } });
 }

@@ -1,4 +1,5 @@
 /* Selecionar vários e mudar de uma vez. */
+import { openOtherDay } from "../screens/past-purchases.js";
 import { openDaysOf } from "../screens/restock-form.js";
 import { $, arr } from "../core/boot.js";
 import { histScreen, putEntry } from "../core/navigation.js";
@@ -43,7 +44,7 @@ export function renderSel(){
     draw(html`<button type="button" class="btn" id="sel-put-rep" ?disabled=${!n}>${bIc('plus')}Pôr na lista</button><button type="button" class="ghost big" id="sel-days-rep" ?disabled=${!n}>${bIc('clock')}Mudar os dias</button><button type="button" class="ghost big risk" id="sel-delete-rep" ?disabled=${!n}>${IC_SEL.apagar}Apagar</button>`, $('sel-actions'));
     return;
   }
-  draw(html`<button type="button" class="ghost big" id="sel-bought" ?disabled=${!n}>${IC_SEL.comprei}Comprei hoje</button><button type="button" class="btn" id="sel-edit" ?disabled=${!n}>${IC_SEL.alterar}${n ? 'Alterar ' + (n === 1 ? '1 item' : n + ' itens') : 'Alterar'}</button>`, $('sel-actions'));
+  draw(html`<button type="button" class="ghost big" id="sel-bought" ?disabled=${!n}>${IC_SEL.comprei}Comprei hoje</button><button type="button" class="ghost big" id="sel-other-day" ?disabled=${!n}>${bIc('history')}Foi outro dia</button><button type="button" class="btn" id="sel-edit" ?disabled=${!n}>${IC_SEL.alterar}${n ? 'Alterar ' + (n === 1 ? '1 item' : n + ' itens') : 'Alterar'}</button>`, $('sel-actions'));
 }
 /* O Alterar abre uma janela, como no OdisseIA e no InventarIA. Cada campo começa em Manter; as escolhas são botões com a borda, do mesmo tamanho,
    numa grade até a borda do campo, a escolhida cheia na cor do app; embaixo, o Tirar da lista (ou o Tirar desta lista) e o Salvar, do mesmo tamanho.
@@ -147,6 +148,13 @@ function selClick(b){
   if (b.id === 'sel-bought'){
     var lo = listObj(currentList()), ms = selMarked(), n = ms.length;
     selDoes(boughtTxt(n), function(its){ purchaseToday(its, lo); }, n === 1 ? morePaid(itemPaid(ms[0])) : null);
+    return;
+  }
+  if (b.id === 'sel-other-day'){
+    var at = listObj(currentList()), picked = selMarked(), many = picked.length;
+    openOtherDay(many === 1 ? picked[0].produto : many + ' itens', function(day){
+      selDoes(boughtTxt(many, day), function(its){ purchaseToday(its, at, day); }, many === 1 ? morePaid(itemPaid(picked[0], day)) : null);
+    });
     return;
   }
   if (b.id === 'sel-remove'){

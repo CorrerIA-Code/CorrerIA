@@ -17,4 +17,4 @@ Sem histórico, o cartão diz o que falta. O EconomIA guarda para sempre o total
 
 <p align="center"><img src="https://raw.githubusercontent.com/CorrerIA-Code/CorrerIA/main/apps/economia/docs/relatorio.webp" width="260" alt="O Relatório"></p>
 
-Em **Mais › Relatório**: os números do mês, os mesmos gráficos e o **Baixar PDF**. **Mostrar itens**, no **Filtros** (desligado de início), põe a lista com a loja e o preço mais barato de cada um.
+Em **Mais › Relatório**: as compras dos últimos 12 meses, com o dia, a loja, o que veio e quanto custou, os números do mês, os mesmos gráficos e o **Baixar PDF**. O toque numa compra abre o que veio nela, para pôr de novo na lista. **Mostrar itens**, no **Filtros** (desligado de início), põe a lista com a loja e o preço mais barato de cada um.

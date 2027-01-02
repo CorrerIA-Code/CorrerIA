@@ -230,6 +230,17 @@ def take_back(f):
         data_files.write_json(PAID_ALL, h)
 
 
+def paid_follows(old, new):
+    """O item mudou de nome: o que se pagou por ele continua à vista. O nome de antes guarda o dele, para o Desfazer."""
+    with safe_files.lock(PAID_ALL):
+        h = data_files.read_json(PAID_ALL, {}) or {}
+        was, now = text.norm(old), text.norm(new)
+        if not isinstance(h, dict) or was == now or not h.get(was):
+            return
+        h[now] = sorted([*(h.get(now) or []), *(x for x in h[was] if x not in (h.get(now) or []))])
+        data_files.write_json(PAID_ALL, h)
+
+
 def paid_for(product):
     h = data_files.read_json(PAID_ALL, {}) or {}
     ls = h.get(text.norm(product)) if isinstance(h, dict) else None

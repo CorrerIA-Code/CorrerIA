@@ -68,19 +68,19 @@ class Accounts(unittest.TestCase):
 
     def test_o_relatorio_tem_a_ordem_dele(self):
         """Os números, os gráficos e os itens; a dos Gráficos não muda o Relatório, e a dele não muda os Gráficos."""
-        rel = ["numeros"] + ALWAYS + ["itens"]
+        rel = ["compras", "numeros"] + ALWAYS + ["itens"]
         self.assertEqual(list(G.REL_CARDS), rel)
         self.assertEqual(G.cards_to_show({}, "relatorio"), rel)
         cfg = {"graficos_ordem": ["gasto"], "graficos_ocultos": ["economia"], "relatorio_ordem": ["itens", "gasto", "numeros"], "relatorio_ocultos": ["gasto"]}
-        self.assertEqual(G.cards_to_show(cfg, "relatorio"), ["itens", "numeros", "pago_acima", "economia", "inflacao", "reposicao", "combustivel"])
+        self.assertEqual(G.cards_to_show(cfg, "relatorio"), ["itens", "numeros", "compras", "pago_acima", "economia", "inflacao", "reposicao", "combustivel"])
         self.assertEqual(G.cards_to_show(cfg), ["gasto", "pago_acima", "inflacao", "reposicao", "combustivel"])
         self.assertEqual(order_to_store(rel, G.REL_CARDS), [])
         self.assertEqual(chart_cards(["numeros", "itens", "gasto"], G.CARD_GRAPHS), ["gasto"], "os números e os itens são só do Relatório")
 
     def test_o_pdf_sai_na_ordem_e_sem_os_escondidos(self):
-        d = G.data({}, PRICES, {}, [], {}, "2026-12-14", comb={})
+        d = G.data({}, PRICES, {}, [], {}, "2026-12-14", comb={}, trips=[{"dia": "2026-12-10", "loja": "Mercado Solaris", "total": 21.9, "itens": ["Café Serra Azul"]}])
         d["lista"] = [{"produto": "Café Serra Azul", "loja": "Mercado Solaris", "preco": 21.9}]
-        names = {"Pago a mais": "numeros", "Pago acima do menor preço": "pago_acima", "Economia de verdade": "economia", "Gasto por mês e por loja": "gasto", "A inflação da sua casa": "inflacao",
+        names = {"Compras dos últimos 12 meses": "compras", "Pago a mais": "numeros", "Pago acima do menor preço": "pago_acima", "Economia de verdade": "economia", "Gasto por mês e por loja": "gasto", "A inflação da sua casa": "inflacao",
                  "Reposição: real × planejada": "reposicao", "Combustível": "combustivel", "Itens": "itens"}
 
         def has_left(**k):

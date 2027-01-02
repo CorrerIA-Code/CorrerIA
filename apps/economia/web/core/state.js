@@ -80,7 +80,7 @@ export var TITLES = {lista:'Agora', roteiro:'Roteiro', ofertas:'Ofertas', mais:'
 // Mais é um menu: as telas (ui.maisTela; '' é o menu) e as abas de Configurações (ui.maisAba): a Casa é uma aba das Configurações, depois
 // de Integrações (como o WhatsApp e o MCP do CorrerIA); o Combustível virou a tela Combustíveis. Os cartões dos Gráficos e do Relatório, na
 // ordem de sempre (o CARTOES do graficos.py; veja o openOrder)
-export var CARDS = {graficos:['pago_acima', 'economia', 'gasto', 'inflacao', 'reposicao', 'combustivel'], relatorio:['numeros', 'pago_acima', 'economia', 'gasto', 'inflacao', 'reposicao', 'combustivel', 'itens']};
+export var CARDS = {graficos:['pago_acima', 'economia', 'gasto', 'inflacao', 'reposicao', 'combustivel'], relatorio:['compras', 'numeros', 'pago_acima', 'economia', 'gasto', 'inflacao', 'reposicao', 'combustivel', 'itens']};
 export var MORE_IDS = ['lojas', 'reposicao', 'combustivel', 'graficos', 'relatorio', 'config', 'sobre'];
 export var MORE_SCREENS = {lojas:'Lojas', reposicao:'Reposição', combustivel:'Combustíveis', graficos:'Gráficos', relatorio:'Relatório', config:'Configurações', sobre:'Sobre'};
 export var CONFIG_TABS = ['integracoes', 'casa', 'dados', 'aparencia', 'opcoes'];
