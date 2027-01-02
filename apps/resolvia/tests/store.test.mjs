@@ -580,6 +580,15 @@ describe("Store: list and app prefs", () => {
     assert.deepEqual([1, 30, 0, 31, 2, null].map(kept), [1, 30, undefined, undefined, 2, undefined]);
   });
 
+  it("uma tarefa sem notas nem prazo que passa a ter o nome de outra não apaga os dela", (t) => {
+    const { store } = newStore(t);
+    store.setNote("todo.casa", "Varrer", "A sala também");
+    store.setDue("todo.casa", "Varrer", "2026-11-20");
+    store.renameNote("todo.casa", "Lavar", "Varrer");
+    store.renameDue("todo.casa", "Lavar", "Varrer");
+    assert.deepEqual([store.noteFor("todo.casa", "Varrer"), store.dueFor("todo.casa", "Varrer")], ["A sala também", "2026-11-20"]);
+  });
+
   it("a lista que trocou de id se junta ao que a nova já tinha, que vale mais, em qualquer ordem", (t) => {
     const { store } = newStore(t);
     const [there, here] = [{ lixo: 10, louca: 5 }, { louca: 8, varrer: 3 }];
