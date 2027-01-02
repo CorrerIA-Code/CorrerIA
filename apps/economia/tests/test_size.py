@@ -139,5 +139,22 @@ class TheSearch(Scenario):
         self.assertEqual([len(x) for x in self.S.offers_for_item("Papel higiênico 12 rolos", rows)], [1, 1])
 
 
+class ChooseTheBrand(Scenario):
+    def test_o_pacote_tem_o_preco_de_cada_um(self):
+        self.stores.catalog["giassi"] = [prod(n, p, "Bebês/Fraldas") for n, p in (("Fralda Lume G com 30 unidades", 27), ("Fralda Flor G 20 unidades", 24), ("Fralda Aurora G 10 unidades", 15))]
+        self.config(lista=[{"produto": "Fralda"}], usar_ia=False)
+        self.S.request_brands("Fralda")
+        self.waits(lambda: self.S.item_brands("Fralda")["estado"] == "pronto", 15)
+        self.assertEqual([(l["nome"], l["por_unidade"]) for l in self.S.item_brands("Fralda")["linhas"]],
+                         [("Fralda Lume G com 30 unidades", 0.9), ("Fralda Flor G 20 unidades", 1.2), ("Fralda Aurora G 10 unidades", 1.5)])
+
+    @unittest.skipUnless(HAS_NODE, "sem o Node")
+    def test_o_papel_diz_por_metro(self):
+        row = {"chave": "a", "nome": f"{PAPER} 12 rolos 30m", "loja": "Mercado Sol", "lojas": 1, "preco": 21.6, "quantidade": 360, "unidade": "m", "por_unidade": 0.06, "contra": 20}
+        out, = on_screen({"cfg": {"lista": []}, "run": "JSON.stringify(brandRow(" + json.dumps(row) + ", false))"})
+        self.assertIn("+20% por metro", out)
+        self.assertIn("por metro", self.S._brand_row(1, row))
+
+
 if __name__ == "__main__":
     unittest.main()

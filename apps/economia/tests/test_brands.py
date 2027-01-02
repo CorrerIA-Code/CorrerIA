@@ -161,17 +161,17 @@ class Search(Base):
         m = self.search()
         self.assertEqual((m["item"], m["parecido"], sorted(m["lojas"]), m["gostos"]), ("Leite", False, ["Angeloni", "Giassi"], True))
         names = [l["nome"] for l in m["linhas"]]
-        self.assertEqual(names[:3], ["Leite Integral Serra Azul 1L", "Leite Integral Vaca Feliz 1L", "Leite Desnatado Campo Verde 1L"],
+        self.assertEqual(names, ["Leite Integral Serra Azul 6x1L", "Leite Integral Serra Azul 1L", "Leite Integral Vaca Feliz 1L", "Leite Desnatado Campo Verde 1L"],
                          "do mais barato por litro para o mais caro")
-        cow = m["linhas"][1]
+        cow = m["linhas"][2]
         self.assertEqual((cow["preco"], cow["loja"], cow["lojas"], cow["marca"], cow["unidade"], cow["por_unidade"]),
                          (4.59, "Angeloni", 2, "Vaca Feliz", "L", 4.59), "o mesmo produto (o código de barras) nas duas lojas: uma linha")
         self.assertNotIn("ean", cow)
         self.assertRegex(cow["foto"], r"^[0-9a-f]{16}$")
         self.assertNotIn("foto", m["linhas"][0], "sem foto na loja, sem foto")
         self.assertIn("marcas de Leite: 4 produto(s) em 2 loja(s)", self.log)
-        package = m["linhas"][3]
-        self.assertEqual((package["nome"], "por_unidade" in package), ("Leite Integral Serra Azul 6x1L", False), "o pacote, sem o preço por litro, no fim")
+        package = m["linhas"][0]
+        self.assertEqual((package["preco"], package["quantidade"], package["por_unidade"]), (25.9, 6, 4.32), "o pacote, pelo litro")
         self.assertEqual(S.search_state()["tipo"], "marcas")
         # fresca: abrir de novo não busca de novo; o Buscar de novo busca
         self.assertEqual(S.request_brands("Leite")["estado"], "pronto")
@@ -182,7 +182,7 @@ class Search(Base):
     def test_a_foto_pela_rota_daqui_so_na_memoria(self):
         S = self.S
         m = self.search()
-        fid = m["linhas"][1]["foto"]
+        fid = m["linhas"][2]["foto"]
         self.assertEqual(S.brand_photo(fid), (JPEG, "image/jpeg"))
         self.stores.pages.clear()
         self.assertEqual(S.brand_photo(fid), (JPEG, "image/jpeg"), "a segunda vez, da memória")
@@ -305,7 +305,7 @@ class Tastes(Base):
         m = self.search()
         self.assertEqual([(l["nome"], "amado" in l, "odiado" in l) for l in m["linhas"]],
                          [("Leite Integral Vaca Feliz 1L", True, False), ("Leite Desnatado Campo Verde 1L", False, False),
-                          ("Leite Integral Serra Azul 1L", False, True), ("Leite Integral Serra Azul 6x1L", False, True)])
+                          ("Leite Integral Serra Azul 6x1L", False, True), ("Leite Integral Serra Azul 1L", False, True)])
         self.assertEqual(m["linhas"][0]["amado"], {"nome": "Leite Integral Vaca Feliz 1 L", "tipo": "produto", "porque": "O mais cremoso"})
         self.assertEqual(m["linhas"][-1]["odiado"], {"nome": "Serra Azul", "tipo": "marca"})
         # a ferramenta do CorrerIA diz o mesmo
@@ -383,8 +383,8 @@ class Tool(Base):
         release.set()
         self.waits(lambda: S.item_brands("Leite")["estado"] == "pronto", 15)
         t = S._tool_brands({"produto": "Leite"}, S.load_config(), None)
-        self.assertTrue(t.startswith("As marcas de Leite nas lojas:\n1. Leite Integral Serra Azul 1L: R$ 4,49 no Giassi, R$ 4,49 por litro\n"), t)
-        self.assertIn("4. Leite Integral Serra Azul 6x1L: R$ 25,90 no Giassi\n", t + "\n")
+        self.assertTrue(t.startswith("As marcas de Leite nas lojas:\n1. Leite Integral Serra Azul 6x1L: R$ 25,90 no Giassi, R$ 4,32 por litro\n"), t)
+        self.assertIn("2. Leite Integral Serra Azul 1L: R$ 4,49 no Giassi, R$ 4,49 por litro\n", t + "\n")
         S.store_brands("Café", {"item": "Café", "em": S.now(), "linhas": [], "lojas": ["Giassi"], "parecido": False})
         self.assertIn("Não achei Café nas lojas com busca no site (Giassi)", S._tool_brands({"produto": "Café"}, S.load_config(), None))
         S.store_brands("Chá", {"item": "Chá", "em": S.now(), "linhas": [{"chave": "a", "nome": "Chá Mate 250 g", "marca": "Sol", "preco": 7.5,
